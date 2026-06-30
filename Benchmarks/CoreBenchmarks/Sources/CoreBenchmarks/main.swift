@@ -154,6 +154,37 @@ func scrollbackPressure(iterations: Int) -> BenchResult {
     }
 }
 
+func visibleCOWAfterSnapshot(iterations: Int) -> BenchResult {
+    let parser = VTParser()
+    let buffer = TerminalBuffer(cols: 80, rows: 24)
+    let fillBytes = makeTUIRepaintBytes(rows: 24, cols: 80)
+    let mutationBytes = Array("\u{1b}[1;1HX".utf8)
+    parser.parse(fillBytes, into: buffer)
+    var retained = buffer.takeDirtySnapshot()
+
+    return measure("visible_cow_after_snapshot", iterations: iterations, bytesPerIteration: mutationBytes.count, detail: "snapshots=\(iterations)") {
+        retained = buffer.takeDirtySnapshot()
+        parser.parse(mutationBytes, into: buffer)
+        _ = retained.cursorCol
+    }
+}
+
+func scrollbackCOWAfterSnapshot(iterations: Int) -> BenchResult {
+    let parser = VTParser()
+    let buffer = TerminalBuffer(cols: 80, rows: 24, maxScrollbackRows: 5_000)
+    let preloadBytes = makeLogBytes(lines: 1_200, width: 80)
+    let mutationBytes = makeLogBytes(lines: 1, width: 80)
+    parser.parse(preloadBytes, into: buffer)
+    var retained = buffer.takeDirtySnapshot()
+    let retainedRows = retained.scrollbackRows
+
+    return measure("scrollback_cow_after_snapshot", iterations: iterations, bytesPerIteration: mutationBytes.count, detail: "retained_scrollback_rows=\(retainedRows)") {
+        retained = buffer.takeDirtySnapshot()
+        parser.parse(mutationBytes, into: buffer)
+        _ = retained.scrollbackRows
+    }
+}
+
 let results = [
     parseWorkload(bytes: makeLogBytes(lines: 500, width: 80), iterations: 20, name: "plain_log_output"),
     parseWorkload(bytes: makeTUIRepaintBytes(rows: 24, cols: 80), iterations: 200, name: "tui_full_repaint"),
@@ -161,7 +192,9 @@ let results = [
     parseWorkload(bytes: makeControlMixedBytes(repetitions: 300), iterations: 40, name: "csi_osc_mixed_stream"),
     snapshotSmallUpdate(iterations: 10_000),
     snapshotLargeUpdate(iterations: 500),
-    scrollbackPressure(iterations: 20)
+    scrollbackPressure(iterations: 20),
+    visibleCOWAfterSnapshot(iterations: 10_000),
+    scrollbackCOWAfterSnapshot(iterations: 200)
 ]
 
 print("Muxi CoreBenchmarks")

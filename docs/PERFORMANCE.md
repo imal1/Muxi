@@ -125,7 +125,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 
 ## Known Bottlenecks To Measure
 
-- `TerminalBuffer.takeDirtySnapshot()` copies visible `cells` and `scrollbackCells` into every snapshot.
+- `TerminalBuffer.takeDirtySnapshot()` shares visible `cells` and `scrollbackCells` through Swift copy-on-write; when the UI retains a snapshot, the next buffer mutation can pay the copy cost.
 - `TerminalView.draw(_:)` still converts each visible character into a `String` for drawing.
 - `TerminalEngine.feed(_:deliver:)` uses a fixed 4 ms coalescing delay for larger output.
 - `TerminalView.apply(_:)` can invalidate the full view when the viewport is not at the bottom, selection changes, or no dirty rows are present.
@@ -146,6 +146,8 @@ Core benchmarks should include:
 - Dirty snapshot after small update.
 - Dirty snapshot after large update.
 - Scrollback pressure workload.
+- Visible-cell copy-on-write pressure after a retained snapshot.
+- Scrollback copy-on-write pressure after a retained snapshot.
 
 Run benchmarks with:
 
@@ -176,3 +178,5 @@ Environment:
 | dirty_snapshot_small_update | 10000 | 11.420 ms | 1.142 us | 10000 snapshots |
 | dirty_snapshot_large_update | 500 | 220.173 ms | 440.347 us | 4728091 bytes/sec, 500 snapshots |
 | scrollback_pressure | 20 | 277.668 ms | 13883.375 us | 1620643 bytes/sec |
+| visible_cow_after_snapshot | 10000 | 125.666 ms | 12.567 us | 557032 bytes/sec, 10000 snapshots |
+| scrollback_cow_after_snapshot | 200 | 239.883 ms | 1199.415 us | 62530 bytes/sec, 1177 retained scrollback rows |
