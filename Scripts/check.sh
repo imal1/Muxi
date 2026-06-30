@@ -62,6 +62,31 @@ run_or_fail() {
   fi
 }
 
+run_in_root_or_fail() {
+  local label="$1"
+  shift
+  if (cd "${ROOT_DIR}" && "$@"); then
+    pass "${label}"
+  else
+    fail "${label}"
+  fi
+}
+
+run_xcodebuild_list() {
+  local output
+  local status
+  output="$(cd "${ROOT_DIR}" && xcodebuild -list -project Muxi.xcodeproj 2>&1)"
+  status=$?
+  printf '%s\n' "${output}"
+  if [[ "${status}" -eq 0 ]]; then
+    pass "xcodebuild project listing"
+  elif printf '%s\n' "${output}" | grep -Eq 'required plugin failed to load|DVTPlugInLoading|runFirstLaunch'; then
+    skip "xcodebuild project listing skipped because local Xcode failed to load required plug-ins"
+  else
+    fail "xcodebuild project listing"
+  fi
+}
+
 section "Tooling"
 if command -v swift >/dev/null 2>&1; then
   swift --version | head -n 1
@@ -107,11 +132,11 @@ fi
 
 section "Project"
 if command -v xcodegen >/dev/null 2>&1; then
-  (cd "${ROOT_DIR}" && run_or_fail "xcodegen generate" xcodegen generate)
+  run_in_root_or_fail "xcodegen generate" xcodegen generate
 fi
 
 if xcodebuild -version >/dev/null 2>&1; then
-  (cd "${ROOT_DIR}" && run_or_fail "xcodebuild project listing" xcodebuild -list -project Muxi.xcodeproj)
+  run_xcodebuild_list
 else
   skip "xcodebuild project listing skipped because full Xcode is unavailable"
 fi
@@ -226,7 +251,7 @@ fi
 if [[ "${RUN_BENCH}" -eq 1 ]]; then
   section "Benchmarks"
   if command -v swift >/dev/null 2>&1; then
-    (cd "${ROOT_DIR}" && run_or_fail "CoreBenchmarks" swift run -c release --package-path Benchmarks/CoreBenchmarks CoreBenchmarks)
+    run_in_root_or_fail "CoreBenchmarks" swift run -c release --package-path Benchmarks/CoreBenchmarks CoreBenchmarks
   else
     fail "swift missing; benchmark mode cannot run"
   fi

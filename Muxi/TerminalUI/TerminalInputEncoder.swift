@@ -1,6 +1,34 @@
 import UIKit
 
 enum TerminalInputEncoder {
+    static let deleteBackwardBytes: [UInt8] = [0x7f]
+    private static let escapeBytes: [UInt8] = [0x1b]
+    private static let tabBytes: [UInt8] = [0x09]
+    private static let enterBytes: [UInt8] = [0x0d]
+    private static let upBytes: [UInt8] = [0x1b, 0x5b, 0x41]
+    private static let downBytes: [UInt8] = [0x1b, 0x5b, 0x42]
+    private static let rightBytes: [UInt8] = [0x1b, 0x5b, 0x43]
+    private static let leftBytes: [UInt8] = [0x1b, 0x5b, 0x44]
+    private static let homeBytes: [UInt8] = [0x1b, 0x5b, 0x48]
+    private static let endBytes: [UInt8] = [0x1b, 0x5b, 0x46]
+    private static let pageUpBytes: [UInt8] = [0x1b, 0x5b, 0x35, 0x7e]
+    private static let pageDownBytes: [UInt8] = [0x1b, 0x5b, 0x36, 0x7e]
+    private static let deleteForwardBytes: [UInt8] = [0x1b, 0x5b, 0x33, 0x7e]
+    private static let f1Bytes: [UInt8] = [0x1b, 0x4f, 0x50]
+    private static let f2Bytes: [UInt8] = [0x1b, 0x4f, 0x51]
+    private static let f3Bytes: [UInt8] = [0x1b, 0x4f, 0x52]
+    private static let f4Bytes: [UInt8] = [0x1b, 0x4f, 0x53]
+    private static let f5Bytes = Array("\u{1b}[15~".utf8)
+    private static let f6Bytes = Array("\u{1b}[17~".utf8)
+    private static let f7Bytes = Array("\u{1b}[18~".utf8)
+    private static let f8Bytes = Array("\u{1b}[19~".utf8)
+    private static let f9Bytes = Array("\u{1b}[20~".utf8)
+    private static let f10Bytes = Array("\u{1b}[21~".utf8)
+    private static let f11Bytes = Array("\u{1b}[23~".utf8)
+    private static let f12Bytes = Array("\u{1b}[24~".utf8)
+    private static let focusInBytes: [UInt8] = [0x1b, 0x5b, 0x49]
+    private static let focusOutBytes: [UInt8] = [0x1b, 0x5b, 0x4f]
+
     enum MouseAction {
         case press
         case release
@@ -29,29 +57,29 @@ enum TerminalInputEncoder {
     static func bytes(for key: Key) -> [UInt8] {
         switch key {
         case .escape:
-            return [0x1b]
+            return escapeBytes
         case .tab:
-            return [0x09]
+            return tabBytes
         case .enter:
-            return [0x0d]
+            return enterBytes
         case .up:
-            return [0x1b, 0x5b, 0x41]
+            return upBytes
         case .down:
-            return [0x1b, 0x5b, 0x42]
+            return downBytes
         case .right:
-            return [0x1b, 0x5b, 0x43]
+            return rightBytes
         case .left:
-            return [0x1b, 0x5b, 0x44]
+            return leftBytes
         case .home:
-            return [0x1b, 0x5b, 0x48]
+            return homeBytes
         case .end:
-            return [0x1b, 0x5b, 0x46]
+            return endBytes
         case .pageUp:
-            return [0x1b, 0x5b, 0x35, 0x7e]
+            return pageUpBytes
         case .pageDown:
-            return [0x1b, 0x5b, 0x36, 0x7e]
+            return pageDownBytes
         case .deleteForward:
-            return [0x1b, 0x5b, 0x33, 0x7e]
+            return deleteForwardBytes
         case .control(let character):
             return controlBytes(for: character)
         case .function(let number):
@@ -88,16 +116,29 @@ enum TerminalInputEncoder {
     private static func functionBytes(_ number: Int) -> [UInt8] {
         switch number {
         case 1:
-            return [0x1b, 0x4f, 0x50]
+            return f1Bytes
         case 2:
-            return [0x1b, 0x4f, 0x51]
+            return f2Bytes
         case 3:
-            return [0x1b, 0x4f, 0x52]
+            return f3Bytes
         case 4:
-            return [0x1b, 0x4f, 0x53]
-        case 5...12:
-            let suffix = [15, 17, 18, 19, 20, 21, 23, 24][number - 5]
-            return Array("\u{1b}[\(suffix)~".utf8)
+            return f4Bytes
+        case 5:
+            return f5Bytes
+        case 6:
+            return f6Bytes
+        case 7:
+            return f7Bytes
+        case 8:
+            return f8Bytes
+        case 9:
+            return f9Bytes
+        case 10:
+            return f10Bytes
+        case 11:
+            return f11Bytes
+        case 12:
+            return f12Bytes
         default:
             return []
         }
@@ -137,7 +178,7 @@ enum TerminalInputEncoder {
     }
 
     static func focusBytes(focused: Bool) -> [UInt8] {
-        focused ? [0x1b, 0x5b, 0x49] : [0x1b, 0x5b, 0x4f]
+        focused ? focusInBytes : focusOutBytes
     }
 
     static func bytes(for press: UIPress) -> [UInt8]? {

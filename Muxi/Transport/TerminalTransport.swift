@@ -9,7 +9,7 @@ enum TransportEvent {
 protocol TerminalTransport: AnyObject {
     var events: AsyncStream<TransportEvent> { get }
     func connect(_ profile: ConnectionProfile, window: TerminalWindowSize) async throws
-    func write(_ bytes: ArraySlice<UInt8>)
+    func write(_ bytes: [UInt8])
     func resize(_ window: TerminalWindowSize)
     func disconnect()
 }

@@ -137,6 +137,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 - `TerminalView.draw(_:)` caches `UIColor` lookups and text attribute dictionaries by terminal style, avoiding repeated per-cell color conversion and `[NSAttributedString.Key: Any]` allocation for common styles.
 - Ordinary output snapshots now carry incremental scrollback deltas instead of the full scrollback buffer. `TerminalView` merges those deltas into a local scrollback cache, avoiding full-history copy-on-write pressure during continuous output.
 - `TerminalBuffer.scrollUp(top:bottom:)` now shifts the visible region with one contiguous range replacement instead of one replacement per row, reducing allocation churn during continuous scroll output.
+- Terminal input now passes owned byte arrays directly through `TerminalView`, `TerminalSession`, and `TerminalTransport`, avoiding the previous `ArraySlice` to `Array` copy in `SSHTransport.write`; fixed special-key sequences are cached after warmup.
 
 ## Benchmark Scenarios
 

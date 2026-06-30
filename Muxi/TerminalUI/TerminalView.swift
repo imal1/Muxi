@@ -1,7 +1,7 @@
 import UIKit
 
 final class TerminalView: UIView, UIKeyInput {
-    var inputSink: ((ArraySlice<UInt8>) -> Void)?
+    var inputSink: (([UInt8]) -> Void)?
     var resizeSink: ((Int, Int) -> Void)?
     private var snapshot = TerminalSnapshot(cols: 80, rows: 24, cells: [], dirtyRows: [], cursorRow: 0, cursorCol: 0)
     private let font = UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
@@ -96,14 +96,14 @@ final class TerminalView: UIView, UIKeyInput {
         defer { TerminalSignposts.end("TerminalView.insertText", signpost) }
 
         let bytes = Array(text.utf8)
-        inputSink?(bytes[...])
+        inputSink?(bytes)
     }
 
     func deleteBackward() {
         let signpost = TerminalSignposts.begin("TerminalView.deleteBackward")
         defer { TerminalSignposts.end("TerminalView.deleteBackward", signpost) }
 
-        inputSink?([0x7f][...])
+        inputSink?(TerminalInputEncoder.deleteBackwardBytes)
     }
 
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
@@ -132,7 +132,7 @@ final class TerminalView: UIView, UIKeyInput {
 
         guard let text = UIPasteboard.general.string, !text.isEmpty else { return }
         let bytes = TerminalInputEncoder.bracketedPasteBytes(for: text, enabled: snapshot.bracketedPasteEnabled)
-        inputSink?(bytes[...])
+        inputSink?(bytes)
     }
 
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
@@ -142,7 +142,7 @@ final class TerminalView: UIView, UIKeyInput {
         var handled = false
         for press in presses {
             guard let bytes = TerminalInputEncoder.bytes(for: press) else { continue }
-            inputSink?(bytes[...])
+            inputSink?(bytes)
             handled = true
         }
         if !handled {
@@ -385,7 +385,7 @@ final class TerminalView: UIView, UIKeyInput {
         let col = min(max(Int(point.x / cellSize.width), 0), max(snapshot.cols - 1, 0))
         let row = min(max(Int(point.y / cellSize.height), 0), max(snapshot.rows - 1, 0))
         let bytes = TerminalInputEncoder.sgrMouseBytes(action: action, col: col, row: row)
-        inputSink?(bytes[...])
+        inputSink?(bytes)
     }
 
     private func cellForVisibleRow(_ row: Int, col: Int) -> TerminalCell {
@@ -471,7 +471,7 @@ final class TerminalView: UIView, UIKeyInput {
         defer { TerminalSignposts.end("TerminalView.sendFocus", signpost) }
 
         let bytes = TerminalInputEncoder.focusBytes(focused: focused)
-        inputSink?(bytes[...])
+        inputSink?(bytes)
         focusReported = focused
     }
 }

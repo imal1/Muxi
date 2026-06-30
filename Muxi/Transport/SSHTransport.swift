@@ -46,12 +46,11 @@ final class SSHTransport: TerminalTransport {
         continuation.yield(.connected)
     }
 
-    func write(_ bytes: ArraySlice<UInt8>) {
+    func write(_ bytes: [UInt8]) {
         guard let shellChannel else { return }
-        let data = Array(bytes)
         shellChannel.eventLoop.execute {
-            var buffer = shellChannel.allocator.buffer(capacity: data.count)
-            buffer.writeBytes(data)
+            var buffer = shellChannel.allocator.buffer(capacity: bytes.count)
+            buffer.writeBytes(bytes)
             shellChannel.writeAndFlush(SSHChannelData(type: .channel, data: .byteBuffer(buffer)), promise: nil)
         }
     }
