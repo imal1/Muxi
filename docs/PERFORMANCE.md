@@ -1,0 +1,141 @@
+# Muxi Performance
+
+Muxi treats terminal performance as a product requirement. Input must stay independent from rendering, output must be batched without starving the keyboard, and renderer work must be measured before it is replaced.
+
+## Goals
+
+- Key event to `TerminalTransport.write`: p95 under 1 ms, p99 under 2 ms on real devices.
+- Output parsing and buffer mutation happen off the main thread on the engine queue.
+- UIKit rendering applies snapshots on the main thread and draws dirty rows only.
+- Core benchmarks produce comparable numbers before and after performance-sensitive changes.
+- Device profiling records Time Profiler, Core Animation, and Allocations evidence before renderer rewrites.
+
+## Quick Verification
+
+Run:
+
+```sh
+Scripts/check.sh
+```
+
+The script reports `PASS`, `SKIP`, and `FAIL` sections. Missing full Xcode or the iPhoneOS SDK is reported as `SKIP`, not silent success.
+
+## Input Latency
+
+The synchronous input path is:
+
+```text
+TerminalView input event -> TerminalInputEncoder -> TerminalSession inputSink -> TerminalTransport.write
+```
+
+Rules:
+
+- Input writes must not wait for parser work.
+- Input writes must not wait for `TerminalBuffer` mutation.
+- Input writes must not wait for snapshot delivery.
+- Input writes must not wait for `TerminalView.apply(_:)` or `draw(_:)`.
+- Special-key input should be near zero-allocation after warmup.
+
+Targets:
+
+| Metric | Target |
+| --- | --- |
+| key event to transport write p95 | < 1 ms |
+| key event to transport write p99 | < 2 ms |
+| dependency on output/rendering | none |
+
+## Output Throughput
+
+The output path is:
+
+```text
+Transport read -> TerminalEngine.feed -> VTParser -> TerminalBuffer -> TerminalSnapshot -> TerminalView.apply
+```
+
+Core benchmarks should track:
+
+- Bytes parsed per second.
+- Rows mutated per second.
+- Dirty rows emitted per batch.
+- Snapshot creation time.
+- Scrollback pressure behavior.
+- Allocation trend where tooling supports it.
+
+Initial throughput numbers are local baselines, not final thresholds. Tighten them only after representative measurements exist.
+
+## Rendering Stability
+
+Rendering should stay dirty-row based until measurements prove a different renderer is needed.
+
+Targets:
+
+- No visible stalls during large output.
+- No full redraw unless viewport, selection, resize, or mode state requires it.
+- Main-thread drawing respects the frame budget:
+  - 60 Hz: 16.67 ms.
+  - 120 Hz: 8.33 ms.
+- Renderer changes must compare against the current CoreGraphics baseline.
+
+## Device Profiling Checklist
+
+Use a real device when judging perceived latency.
+
+1. Build and run Muxi on device with a Release or profiling configuration.
+2. Connect to a low-latency SSH host.
+3. Record Time Profiler while running:
+   - shell prompt typing
+   - `cat` or `yes`-style large output
+   - `htop`, `vim`, or another full-screen TUI
+   - scrollback pan when mouse reporting is off
+4. Record Core Animation while repeating large output and TUI refresh.
+5. Record Allocations while sending special keys, paste, large output, and alternate screen transitions.
+6. Copy summary observations into the Baseline Results table below.
+
+## Signpost Plan
+
+Future app-side instrumentation should use structured signposts at these points:
+
+- Input begin in `TerminalView.insertText(_:)`, `deleteBackward()`, and `pressesBegan(_:with:)`.
+- Transport write in the `TerminalSession.attach(_:)` input sink.
+- Parse begin/end in `TerminalEngine.feed(_:deliver:)`.
+- Snapshot delivery from `TerminalEngine`.
+- Main-thread apply in `TerminalView.apply(_:)`.
+- Draw begin/end in `TerminalView.draw(_:)`.
+
+This document only defines the insertion points for the initial baseline. App-side signpost implementation belongs to the later input/rendering instrumentation phase.
+
+## Known Bottlenecks To Measure
+
+- `TerminalBuffer.takeDirtySnapshot()` copies visible `cells` and `scrollbackCells` into every snapshot.
+- `TerminalView.draw(_:)` builds attributed strings per visible non-space cell.
+- `TerminalEngine.feed(_:deliver:)` uses a fixed 4 ms coalescing delay for larger output.
+- `TerminalView.apply(_:)` can invalidate the full view when the viewport is not at the bottom, selection changes, or no dirty rows are present.
+- Current rendering uses CoreGraphics/UIKit drawing; CoreText or Metal should be compared only after the current path is measured.
+
+## Benchmark Scenarios
+
+Core benchmarks should include:
+
+- Plain log output.
+- TUI-style full-screen repaint.
+- UTF-8 mixed scalar output.
+- CSI/OSC mixed control stream.
+- Dirty snapshot after small update.
+- Dirty snapshot after large update.
+- Scrollback pressure workload.
+
+Run benchmarks with:
+
+```sh
+Scripts/check.sh --bench
+```
+
+If the benchmark harness is not available yet, the script should report an actionable failure in benchmark mode.
+
+## Baseline Results
+
+No core benchmark baseline has been recorded yet.
+
+| Date | Machine | Swift | Command | Scenario | Result |
+| --- | --- | --- | --- | --- | --- |
+
