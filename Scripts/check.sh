@@ -11,19 +11,23 @@ PASSES=0
 SKIPS=0
 FAILURES=0
 RUN_BENCH=0
+RUN_APP_BUILD=0
 
 for arg in "$@"; do
   case "${arg}" in
     --bench)
       RUN_BENCH=1
       ;;
+    --app-build)
+      RUN_APP_BUILD=1
+      ;;
     -h|--help)
-      printf 'Usage: %s [--bench]\n' "$0"
+      printf 'Usage: %s [--bench] [--app-build]\n' "$0"
       exit 0
       ;;
     *)
       printf 'Unknown argument: %s\n' "${arg}" >&2
-      printf 'Usage: %s [--bench]\n' "$0" >&2
+      printf 'Usage: %s [--bench] [--app-build]\n' "$0" >&2
       exit 2
       ;;
   esac
@@ -127,6 +131,40 @@ run_xcodebuild_list() {
   fi
 }
 
+is_xcode_platform_unavailable() {
+  grep -Eq 'iOS [0-9.]+ is not installed|Unable to find a destination|Found no destinations|Supported platforms for the buildables in the current scheme is empty'
+}
+
+run_xcodebuild_destinations() {
+  local output
+  local status
+  output="$(cd "${ROOT_DIR}" && xcodebuild -project Muxi.xcodeproj -scheme Muxi -showdestinations 2>&1)"
+  status=$?
+  printf '%s\n' "${output}"
+  if [[ "${status}" -eq 0 ]] && ! printf '%s\n' "${output}" | is_xcode_platform_unavailable; then
+    pass "xcodebuild app destinations available"
+  elif printf '%s\n' "${output}" | is_xcode_platform_unavailable; then
+    skip "xcodebuild app destinations unavailable; install the iOS platform/runtime in Xcode before deployability can be verified"
+  else
+    fail "xcodebuild app destinations"
+  fi
+}
+
+run_xcodebuild_app_build() {
+  local output
+  local status
+  output="$(cd "${ROOT_DIR}" && xcodebuild -project Muxi.xcodeproj -scheme Muxi -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build 2>&1)"
+  status=$?
+  printf '%s\n' "${output}"
+  if [[ "${status}" -eq 0 ]]; then
+    pass "xcodebuild app build"
+  elif printf '%s\n' "${output}" | is_xcode_platform_unavailable; then
+    skip "xcodebuild app build skipped because this Xcode installation has no eligible iOS destination"
+  else
+    fail "xcodebuild app build"
+  fi
+}
+
 section "Tooling"
 if command -v swift >/dev/null 2>&1; then
   swift --version | head -n 1
@@ -177,8 +215,10 @@ fi
 
 if xcodebuild -version >/dev/null 2>&1; then
   run_xcodebuild_list
+  run_xcodebuild_destinations
 else
   skip "xcodebuild project listing skipped because full Xcode is unavailable"
+  skip "xcodebuild app destination check skipped because full Xcode is unavailable"
 fi
 
 section "TerminalCore"
@@ -338,6 +378,15 @@ if [[ "${RUN_BENCH}" -eq 1 ]]; then
     run_in_root_or_fail "CoreBenchmarks" swift run -c release --package-path Benchmarks/CoreBenchmarks CoreBenchmarks
   else
     fail "swift missing; benchmark mode cannot run"
+  fi
+fi
+
+if [[ "${RUN_APP_BUILD}" -eq 1 ]]; then
+  section "App Build"
+  if xcodebuild -version >/dev/null 2>&1; then
+    run_xcodebuild_app_build
+  else
+    skip "xcodebuild app build skipped because full Xcode is unavailable"
   fi
 fi
 

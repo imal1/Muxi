@@ -18,7 +18,41 @@ Run:
 Scripts/check.sh
 ```
 
-The script reports `PASS`, `SKIP`, and `FAIL` sections. Missing full Xcode or the iPhoneOS SDK is reported as `SKIP`, not silent success.
+The script reports `PASS`, `SKIP`, and `FAIL` sections. Missing full Xcode, the iPhoneOS SDK, or an eligible iOS build destination is reported as `SKIP`, not silent success.
+
+For the minimum deployable build gate, run:
+
+```sh
+Scripts/check.sh --app-build
+```
+
+This adds a generic iOS app build with code signing disabled. A passing app build proves the generated Xcode project can compile the deployable target on the current machine. A skipped app build means the local Xcode installation still lacks an eligible iOS platform, runtime, or destination, so deployability is not yet verified.
+
+For performance regression checks, run:
+
+```sh
+Scripts/check.sh --bench
+```
+
+Benchmark mode is separate from the deployable app build gate so fast local checks stay usable during terminal-core work.
+
+## Minimum Deployable Performance MVP
+
+The smallest deployable version is not feature-complete SSH product polish. It is the current terminal app with explicit evidence that the low-latency architecture still holds and the generated iOS app can build.
+
+Required evidence:
+
+- `Scripts/check.sh` passes with no failures.
+- `Scripts/check.sh --bench` passes and prints comparable core benchmark numbers.
+- `Scripts/check.sh --app-build` passes on a machine with an eligible iOS destination.
+- UIKit terminal files typecheck against the iPhoneOS SDK when renderer changes land.
+- Device profiling records `TerminalView.draw`, `TerminalView.apply`, `TerminalEngine.feed`, and `TerminalSession.transportWrite` signposts before claiming frame-stable rendering.
+
+Current local deployability status:
+
+- The iPhoneOS SDK is visible to `xcrun`.
+- `xcodebuild -showdestinations` reports no eligible iOS destination on this machine and says iOS 26.5 is not installed through Xcode Components.
+- Until `Scripts/check.sh --app-build` passes, this machine has not proven the deployable app build gate.
 
 ## Input Latency
 
