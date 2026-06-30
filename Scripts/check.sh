@@ -121,6 +121,8 @@ if command -v swiftc >/dev/null 2>&1; then
   TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/muxi-core-check.XXXXXX")"
   HARNESS="${TMP_DIR}/main.swift"
   BINARY="${TMP_DIR}/corecheck"
+  ENGINE_HARNESS="${TMP_DIR}/main.swift"
+  ENGINE_BINARY="${TMP_DIR}/enginecheck"
 
   cat >"${HARNESS}" <<'SWIFT'
 import Foundation
@@ -155,6 +157,49 @@ SWIFT
 
   if [[ -x "${BINARY}" ]]; then
     run_or_fail "TerminalCore behavior harness" "${BINARY}"
+  fi
+
+  cat >"${ENGINE_HARNESS}" <<'SWIFT'
+import Foundation
+
+func expect(_ condition: @autoclosure () -> Bool, _ message: String) {
+    if !condition() {
+        fputs("enginecheck failed: \(message)\n", stderr)
+        exit(1)
+    }
+}
+
+let engine = TerminalEngine()
+let semaphore = DispatchSemaphore(value: 0)
+var received: TerminalSnapshot?
+
+engine.resize(cols: 8, rows: 2) { snapshot in
+    received = snapshot
+    semaphore.signal()
+}
+expect(semaphore.wait(timeout: .now() + .seconds(2)) == .success, "resize snapshot should arrive")
+expect(received?.cols == 8, "resize should update columns")
+
+let feedSemaphore = DispatchSemaphore(value: 0)
+engine.feed(Array("ok".utf8)) { snapshot in
+    received = snapshot
+    feedSemaphore.signal()
+}
+expect(feedSemaphore.wait(timeout: .now() + .seconds(2)) == .success, "feed snapshot should arrive")
+expect(received?.cell(row: 0, col: 0).character == "o", "feed should parse output")
+
+print("enginecheck ok")
+SWIFT
+
+  run_or_fail "TerminalEngine diagnostics compile" \
+    swiftc "${ROOT_DIR}"/Muxi/TerminalCore/*.swift \
+      "${ROOT_DIR}"/Muxi/Diagnostics/*.swift \
+      "${ROOT_DIR}"/Muxi/Session/TerminalEngine.swift \
+      "${ENGINE_HARNESS}" \
+      -o "${ENGINE_BINARY}"
+
+  if [[ -x "${ENGINE_BINARY}" ]]; then
+    run_or_fail "TerminalEngine diagnostics harness" "${ENGINE_BINARY}"
   fi
 else
   fail "swiftc missing"

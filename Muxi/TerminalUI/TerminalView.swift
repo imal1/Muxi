@@ -54,6 +54,9 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     func apply(_ snapshot: TerminalSnapshot) {
+        let signpost = TerminalSignposts.begin("TerminalView.apply")
+        defer { TerminalSignposts.end("TerminalView.apply", signpost) }
+
         let wasAtBottom = viewportOffsetRows == 0
         let focusWasEnabled = self.snapshot.focusReportingEnabled
         self.snapshot = snapshot
@@ -83,11 +86,17 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     func insertText(_ text: String) {
+        let signpost = TerminalSignposts.begin("TerminalView.insertText")
+        defer { TerminalSignposts.end("TerminalView.insertText", signpost) }
+
         let bytes = Array(text.utf8)
         inputSink?(bytes[...])
     }
 
     func deleteBackward() {
+        let signpost = TerminalSignposts.begin("TerminalView.deleteBackward")
+        defer { TerminalSignposts.end("TerminalView.deleteBackward", signpost) }
+
         inputSink?([0x7f][...])
     }
 
@@ -112,12 +121,18 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     override func paste(_ sender: Any?) {
+        let signpost = TerminalSignposts.begin("TerminalView.paste")
+        defer { TerminalSignposts.end("TerminalView.paste", signpost) }
+
         guard let text = UIPasteboard.general.string, !text.isEmpty else { return }
         let bytes = TerminalInputEncoder.bracketedPasteBytes(for: text, enabled: snapshot.bracketedPasteEnabled)
         inputSink?(bytes[...])
     }
 
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        let signpost = TerminalSignposts.begin("TerminalView.pressesBegan")
+        defer { TerminalSignposts.end("TerminalView.pressesBegan", signpost) }
+
         var handled = false
         for press in presses {
             guard let bytes = TerminalInputEncoder.bytes(for: press) else { continue }
@@ -192,6 +207,9 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     override func draw(_ rect: CGRect) {
+        let signpost = TerminalSignposts.begin("TerminalView.draw")
+        defer { TerminalSignposts.end("TerminalView.draw", signpost) }
+
         guard let context = UIGraphicsGetCurrentContext(), !snapshot.cells.isEmpty else { return }
         context.setFillColor(TerminalPalette.background.cgColor)
         context.fill(rect)
@@ -290,6 +308,9 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func sendMouse(_ action: TerminalInputEncoder.MouseAction, at point: CGPoint) {
+        let signpost = TerminalSignposts.begin("TerminalView.sendMouse")
+        defer { TerminalSignposts.end("TerminalView.sendMouse", signpost) }
+
         let col = min(max(Int(point.x / cellSize.width), 0), max(snapshot.cols - 1, 0))
         let row = min(max(Int(point.y / cellSize.height), 0), max(snapshot.rows - 1, 0))
         let bytes = TerminalInputEncoder.sgrMouseBytes(action: action, col: col, row: row)
@@ -371,6 +392,9 @@ final class TerminalView: UIView, UIKeyInput {
 
     private func sendFocusIfNeeded(_ focused: Bool) {
         guard snapshot.focusReportingEnabled, focusReported != focused else { return }
+        let signpost = TerminalSignposts.begin("TerminalView.sendFocus")
+        defer { TerminalSignposts.end("TerminalView.sendFocus", signpost) }
+
         let bytes = TerminalInputEncoder.focusBytes(focused: focused)
         inputSink?(bytes[...])
         focusReported = focused

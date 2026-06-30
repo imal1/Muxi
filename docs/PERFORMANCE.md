@@ -91,18 +91,37 @@ Use a real device when judging perceived latency.
 5. Record Allocations while sending special keys, paste, large output, and alternate screen transitions.
 6. Copy summary observations into the Baseline Results table below.
 
-## Signpost Plan
+## Signposts
 
-Future app-side instrumentation should use structured signposts at these points:
+App-side instrumentation uses `OSLog` signposts under subsystem `dev.imali.Muxi` and category `TerminalPipeline`.
 
-- Input begin in `TerminalView.insertText(_:)`, `deleteBackward()`, and `pressesBegan(_:with:)`.
-- Transport write in the `TerminalSession.attach(_:)` input sink.
-- Parse begin/end in `TerminalEngine.feed(_:deliver:)`.
-- Snapshot delivery from `TerminalEngine`.
-- Main-thread apply in `TerminalView.apply(_:)`.
-- Draw begin/end in `TerminalView.draw(_:)`.
+Implemented intervals:
 
-This document only defines the insertion points for the initial baseline. App-side signpost implementation belongs to the later input/rendering instrumentation phase.
+- `TerminalView.insertText`
+- `TerminalView.deleteBackward`
+- `TerminalView.paste`
+- `TerminalView.pressesBegan`
+- `TerminalView.sendMouse`
+- `TerminalView.sendFocus`
+- `TerminalSession.transportWrite`
+- `TerminalEngine.feed`
+- `TerminalEngine.resize`
+- `TerminalEngine.snapshot.initial`
+- `TerminalEngine.snapshot.resize`
+- `TerminalEngine.snapshot.immediate`
+- `TerminalEngine.snapshot.deferred`
+- `TerminalView.apply`
+- `TerminalView.draw`
+
+Use these signposts in Instruments to compare:
+
+- input event handling against `TerminalSession.transportWrite`
+- parser and buffer work inside `TerminalEngine.feed`
+- snapshot copy cost in the `TerminalEngine.snapshot.*` intervals
+- main-thread snapshot application in `TerminalView.apply`
+- main-thread rendering cost in `TerminalView.draw`
+
+The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost path. Full `TerminalView` and `TerminalSession` signpost validation requires full Xcode and an iOS build.
 
 ## Known Bottlenecks To Measure
 

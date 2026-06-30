@@ -9,14 +9,20 @@ final class TerminalEngine: @unchecked Sendable {
     func resize(cols: Int, rows: Int, deliver: @escaping @Sendable (TerminalSnapshot) -> Void) {
         queue.async { [weak self] in
             guard let self else { return }
+            let signpost = TerminalSignposts.begin("TerminalEngine.resize")
+            defer { TerminalSignposts.end("TerminalEngine.resize", signpost) }
+
             self.buffer.resize(cols: cols, rows: rows)
-            deliver(self.buffer.takeDirtySnapshot())
+            self.deliverSnapshot("TerminalEngine.snapshot.resize", deliver: deliver)
         }
     }
 
     func feed(_ bytes: [UInt8], deliver: @escaping @Sendable (TerminalSnapshot) -> Void) {
         queue.async { [weak self] in
             guard let self else { return }
+            let signpost = TerminalSignposts.begin("TerminalEngine.feed")
+            defer { TerminalSignposts.end("TerminalEngine.feed", signpost) }
+
             self.parser.parse(bytes, into: self.buffer)
             self.requestRender(immediate: bytes.count < 256, deliver: deliver)
         }
@@ -25,14 +31,14 @@ final class TerminalEngine: @unchecked Sendable {
     func snapshot(deliver: @escaping @Sendable (TerminalSnapshot) -> Void) {
         queue.async { [weak self] in
             guard let self else { return }
-            deliver(self.buffer.takeDirtySnapshot())
+            self.deliverSnapshot("TerminalEngine.snapshot.initial", deliver: deliver)
         }
     }
 
     private func requestRender(immediate: Bool, deliver: @escaping @Sendable (TerminalSnapshot) -> Void) {
         if immediate {
             renderScheduled = false
-            deliver(buffer.takeDirtySnapshot())
+            deliverSnapshot("TerminalEngine.snapshot.immediate", deliver: deliver)
             return
         }
 
@@ -41,7 +47,14 @@ final class TerminalEngine: @unchecked Sendable {
         queue.asyncAfter(deadline: .now() + .milliseconds(4)) { [weak self] in
             guard let self else { return }
             self.renderScheduled = false
-            deliver(self.buffer.takeDirtySnapshot())
+            self.deliverSnapshot("TerminalEngine.snapshot.deferred", deliver: deliver)
         }
+    }
+
+    private func deliverSnapshot(_ name: StaticString, deliver: @escaping @Sendable (TerminalSnapshot) -> Void) {
+        let signpost = TerminalSignposts.begin(name)
+        let snapshot = buffer.takeDirtySnapshot()
+        TerminalSignposts.end(name, signpost)
+        deliver(snapshot)
     }
 }

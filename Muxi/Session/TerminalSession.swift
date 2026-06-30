@@ -11,6 +11,9 @@ final class TerminalSession: ObservableObject {
     func attach(_ view: TerminalView) {
         terminalView = view
         view.inputSink = { [weak self] bytes in
+            let signpost = TerminalSignposts.begin("TerminalSession.transportWrite")
+            defer { TerminalSignposts.end("TerminalSession.transportWrite", signpost) }
+
             self?.transport?.write(bytes)
         }
         view.resizeSink = { [weak self] cols, rows in
