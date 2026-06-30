@@ -3,7 +3,10 @@
 set -u
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+PROJECT_LOCK_ID="$(printf '%s' "${ROOT_DIR}" | cksum | awk '{print $1}')"
+XCODEGEN_LOCK_DIR="${TMPDIR:-/tmp}/muxi-xcodegen-${PROJECT_LOCK_ID}.lock"
 TMP_DIR=""
+XCODEGEN_LOCK_HELD=0
 PASSES=0
 SKIPS=0
 FAILURES=0
@@ -27,6 +30,9 @@ for arg in "$@"; do
 done
 
 cleanup() {
+  if [[ "${XCODEGEN_LOCK_HELD}" -eq 1 && -d "${XCODEGEN_LOCK_DIR}" ]]; then
+    rmdir "${XCODEGEN_LOCK_DIR}" 2>/dev/null || true
+  fi
   if [[ -n "${TMP_DIR}" && -d "${TMP_DIR}" ]]; then
     rm -rf "${TMP_DIR}"
   fi
@@ -69,6 +75,40 @@ run_in_root_or_fail() {
     pass "${label}"
   else
     fail "${label}"
+  fi
+}
+
+acquire_xcodegen_lock() {
+  local waited=0
+  while ! mkdir "${XCODEGEN_LOCK_DIR}" 2>/dev/null; do
+    waited=$((waited + 1))
+    if [[ "${waited}" -ge 120 ]]; then
+      return 1
+    fi
+    sleep 1
+  done
+  XCODEGEN_LOCK_HELD=1
+}
+
+release_xcodegen_lock() {
+  if [[ "${XCODEGEN_LOCK_HELD}" -eq 1 ]]; then
+    rmdir "${XCODEGEN_LOCK_DIR}" 2>/dev/null || true
+    XCODEGEN_LOCK_HELD=0
+  fi
+}
+
+run_xcodegen_generate() {
+  if ! acquire_xcodegen_lock; then
+    fail "xcodegen generate timed out waiting for project generation lock"
+    return
+  fi
+
+  if (cd "${ROOT_DIR}" && xcodegen generate); then
+    release_xcodegen_lock
+    pass "xcodegen generate"
+  else
+    release_xcodegen_lock
+    fail "xcodegen generate"
   fi
 }
 
@@ -132,7 +172,7 @@ fi
 
 section "Project"
 if command -v xcodegen >/dev/null 2>&1; then
-  run_in_root_or_fail "xcodegen generate" xcodegen generate
+  run_xcodegen_generate
 fi
 
 if xcodebuild -version >/dev/null 2>&1; then
