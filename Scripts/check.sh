@@ -12,6 +12,7 @@ SKIPS=0
 FAILURES=0
 RUN_BENCH=0
 RUN_APP_BUILD=0
+RUN_SIM_BUILD=0
 
 for arg in "$@"; do
   case "${arg}" in
@@ -21,13 +22,16 @@ for arg in "$@"; do
     --app-build)
       RUN_APP_BUILD=1
       ;;
+    --sim-build)
+      RUN_SIM_BUILD=1
+      ;;
     -h|--help)
-      printf 'Usage: %s [--bench] [--app-build]\n' "$0"
+      printf 'Usage: %s [--bench] [--app-build] [--sim-build]\n' "$0"
       exit 0
       ;;
     *)
       printf 'Unknown argument: %s\n' "${arg}" >&2
-      printf 'Usage: %s [--bench] [--app-build]\n' "$0" >&2
+      printf 'Usage: %s [--bench] [--app-build] [--sim-build]\n' "$0" >&2
       exit 2
       ;;
   esac
@@ -162,6 +166,21 @@ run_xcodebuild_app_build() {
     skip "xcodebuild app build skipped because this Xcode installation has no eligible iOS destination"
   else
     fail "xcodebuild app build"
+  fi
+}
+
+run_xcodebuild_sim_build() {
+  local output
+  local status
+  output="$(cd "${ROOT_DIR}" && xcodebuild -project Muxi.xcodeproj -scheme Muxi -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1)"
+  status=$?
+  printf '%s\n' "${output}"
+  if [[ "${status}" -eq 0 ]]; then
+    pass "xcodebuild simulator app build"
+  elif printf '%s\n' "${output}" | is_xcode_platform_unavailable; then
+    skip "xcodebuild simulator app build skipped because this Xcode installation has no eligible iOS Simulator destination"
+  else
+    fail "xcodebuild simulator app build"
   fi
 }
 
@@ -387,6 +406,15 @@ if [[ "${RUN_APP_BUILD}" -eq 1 ]]; then
     run_xcodebuild_app_build
   else
     skip "xcodebuild app build skipped because full Xcode is unavailable"
+  fi
+fi
+
+if [[ "${RUN_SIM_BUILD}" -eq 1 ]]; then
+  section "Simulator App Build"
+  if xcodebuild -version >/dev/null 2>&1; then
+    run_xcodebuild_sim_build
+  else
+    skip "xcodebuild simulator app build skipped because full Xcode is unavailable"
   fi
 fi
 
