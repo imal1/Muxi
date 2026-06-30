@@ -129,7 +129,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 - Full scrollback snapshots are still used for initial attach and resize so the UI cache can rebuild safely.
 - `TerminalView.draw(_:)` now coalesces contiguous draw runs, but main-thread render duration still needs device Instruments validation under real SSH output and TUI refresh.
 - Large output snapshots are delivered from the engine queue tail without a fixed millisecond delay, but device profiling still needs to confirm main-thread frame stability under sustained output.
-- `TerminalView.apply(_:)` can invalidate the full view when the viewport is not at the bottom, selection changes, or no dirty rows are present.
+- `TerminalView.apply(_:)` can still invalidate the full view when the viewport is not at the bottom or selection changes.
 - Current rendering uses CoreGraphics/UIKit drawing; CoreText or Metal should be compared only after the current path is measured.
 
 ## Optimizations Landed
@@ -141,6 +141,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 - `TerminalView.draw(_:)` now coalesces same-style foreground text into row runs, fills only non-default or selected background runs, and avoids drawing the extra row that dirty-row invalidation previously included at exact row boundaries.
 - `TerminalEngine.feed(_:deliver:)` no longer waits on a fixed 4 ms timer for larger output. It schedules one queue-tail coalesced snapshot and cancels stale queued deliveries when an immediate snapshot already carried the dirty rows.
 - Ordinary output snapshots now carry visible-cell deltas for dirty rows. `TerminalView` merges those deltas into a local visible-cell cache, avoiding retained-snapshot copy-on-write pressure on the next buffer mutation.
+- Cursor-only snapshots now invalidate at most the old and new cursor rows instead of falling back to a full-view redraw when no content rows are dirty.
 
 ## Benchmark Scenarios
 

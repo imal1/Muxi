@@ -66,6 +66,8 @@ final class TerminalView: UIView, UIKeyInput {
         defer { TerminalSignposts.end("TerminalView.apply", signpost) }
 
         let wasAtBottom = viewportOffsetRows == 0
+        let previousCursorRow = self.snapshot.cursorRow
+        let previousCursorCol = self.snapshot.cursorCol
         let focusWasEnabled = self.snapshot.focusReportingEnabled
         applyVisibleSnapshot(snapshot)
         applyScrollbackSnapshot(snapshot)
@@ -85,12 +87,18 @@ final class TerminalView: UIView, UIKeyInput {
         }
         clampSelectionToSnapshot()
 
-        if !wasAtBottom || viewportOffsetRows > 0 || snapshot.dirtyRows.isEmpty {
+        if !wasAtBottom || viewportOffsetRows > 0 {
             setNeedsDisplay()
+        } else if snapshot.dirtyRows.isEmpty {
+            setNeedsDisplayForCursorMove(
+                fromRow: previousCursorRow,
+                fromCol: previousCursorCol,
+                toRow: snapshot.cursorRow,
+                toCol: snapshot.cursorCol
+            )
         } else {
             for row in snapshot.dirtyRows {
-                let rect = CGRect(x: 0, y: CGFloat(row) * cellSize.height, width: bounds.width, height: cellSize.height)
-                setNeedsDisplay(rect)
+                setNeedsDisplay(rowRect(row))
             }
         }
     }
@@ -327,6 +335,18 @@ final class TerminalView: UIView, UIKeyInput {
         )
         context.setFillColor(UIColor.white.withAlphaComponent(0.22).cgColor)
         context.fill(rect)
+    }
+
+    private func setNeedsDisplayForCursorMove(fromRow: Int, fromCol: Int, toRow: Int, toCol: Int) {
+        guard fromRow != toRow || fromCol != toCol else { return }
+        setNeedsDisplay(rowRect(fromRow))
+        if toRow != fromRow {
+            setNeedsDisplay(rowRect(toRow))
+        }
+    }
+
+    private func rowRect(_ row: Int) -> CGRect {
+        CGRect(x: 0, y: CGFloat(row) * cellSize.height, width: bounds.width, height: cellSize.height)
     }
 
     private func recalculateMetrics() {
