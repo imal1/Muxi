@@ -130,12 +130,13 @@ final class TerminalView: UIView, UIKeyInput {
 
     override func copy(_ sender: Any?) {
         guard let text = selectedText() else { return }
+        let oldSelection = selectionRange()
         UIPasteboard.general.string = text
         selectionAnchor = nil
         selectionFocus = nil
         isSelecting = false
         UIMenuController.shared.setMenuVisible(false, animated: true)
-        setNeedsDisplay()
+        invalidateSelectionChange(from: oldSelection, to: nil)
     }
 
     override func paste(_ sender: Any?) {
@@ -477,20 +478,23 @@ final class TerminalView: UIView, UIKeyInput {
 
         switch recognizer.state {
         case .began:
+            let oldSelection = selectionRange()
             becomeFirstResponder()
             isSelecting = true
             selectionAnchor = position
             selectionFocus = position
-            setNeedsDisplay()
+            invalidateSelectionChange(from: oldSelection, to: selectionRange())
         case .changed:
             guard isSelecting else { return }
+            let oldSelection = selectionRange()
             selectionFocus = position
-            setNeedsDisplay()
+            invalidateSelectionChange(from: oldSelection, to: selectionRange())
         case .ended, .cancelled, .failed:
             guard isSelecting else { return }
+            let oldSelection = selectionRange()
             selectionFocus = position
             showCopyMenu(at: point)
-            setNeedsDisplay()
+            invalidateSelectionChange(from: oldSelection, to: selectionRange())
         default:
             break
         }
@@ -525,6 +529,26 @@ final class TerminalView: UIView, UIKeyInput {
     private func selectionRange() -> CellRange? {
         guard let anchor = selectionAnchor, let focus = selectionFocus else { return nil }
         return CellRange(anchor, focus, cols: snapshot.cols)
+    }
+
+    private func invalidateSelectionChange(from oldRange: CellRange?, to newRange: CellRange?) {
+        var rows = IndexSet()
+        addVisibleRows(for: oldRange, to: &rows)
+        addVisibleRows(for: newRange, to: &rows)
+        guard !rows.isEmpty else { return }
+        for row in rows {
+            setNeedsDisplay(rowRect(row))
+        }
+    }
+
+    private func addVisibleRows(for range: CellRange?, to rows: inout IndexSet) {
+        guard let range else { return }
+        let firstVisibleGlobalRow = globalRow(forVisibleRow: 0)
+        let lastVisibleGlobalRow = globalRow(forVisibleRow: max(snapshot.rows - 1, 0))
+        let firstInvalidRow = max(range.start.row, firstVisibleGlobalRow)
+        let lastInvalidRow = min(range.end.row, lastVisibleGlobalRow)
+        guard firstInvalidRow <= lastInvalidRow else { return }
+        rows.insert(integersIn: (firstInvalidRow - firstVisibleGlobalRow)...(lastInvalidRow - firstVisibleGlobalRow))
     }
 
     private func selectedText() -> String? {
