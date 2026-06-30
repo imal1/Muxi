@@ -115,7 +115,7 @@ Tasks:
 - Seed known bottlenecks from current code:
   - full `cells` and `scrollbackCells` copy in `TerminalBuffer.takeDirtySnapshot()`
   - repeated per-cell attributed string drawing in `TerminalView.draw(_:)`
-  - current fixed 4 ms large-output coalescing policy in `TerminalEngine`
+  - previous fixed 4 ms large-output coalescing policy in `TerminalEngine`
 
 Verification:
 
@@ -297,4 +297,3 @@ Expected evidence:
 - Mosh transport.
 - CoreText or Metal renderer replacement.
 - App-side signpost implementation beyond documented insertion points.
-

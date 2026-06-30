@@ -231,6 +231,37 @@ engine.feed(Array("ok".utf8)) { snapshot in
 expect(feedSemaphore.wait(timeout: .now() + .seconds(2)) == .success, "feed snapshot should arrive")
 expect(received?.cell(row: 0, col: 0).character == "o", "feed should parse output")
 
+let largeSemaphore = DispatchSemaphore(value: 0)
+var largeReceived: TerminalSnapshot?
+engine.feed(Array(String(repeating: "x", count: 512).utf8)) { snapshot in
+    largeReceived = snapshot
+    largeSemaphore.signal()
+}
+expect(largeSemaphore.wait(timeout: .now() + .seconds(2)) == .success, "large feed snapshot should arrive")
+expect(largeReceived?.dirtyRows.isEmpty == false, "large feed snapshot should carry dirty rows")
+
+let coalescingEngine = TerminalEngine()
+let coalescingSemaphore = DispatchSemaphore(value: 0)
+let coalescingLock = NSLock()
+var coalescedSnapshots: [TerminalSnapshot] = []
+let recordCoalesced: @Sendable (TerminalSnapshot) -> Void = { snapshot in
+    coalescingLock.lock()
+    coalescedSnapshots.append(snapshot)
+    coalescingLock.unlock()
+    coalescingSemaphore.signal()
+}
+
+coalescingEngine.feed(Array(String(repeating: "y", count: 512).utf8), deliver: recordCoalesced)
+coalescingEngine.feed(Array("z".utf8), deliver: recordCoalesced)
+expect(coalescingSemaphore.wait(timeout: .now() + .seconds(2)) == .success, "coalesced feed snapshot should arrive")
+Thread.sleep(forTimeInterval: 0.05)
+coalescingLock.lock()
+let coalescedCount = coalescedSnapshots.count
+let coalescedDirtyRowsEmpty = coalescedSnapshots.first?.dirtyRows.isEmpty ?? true
+coalescingLock.unlock()
+expect(coalescedCount == 1, "stale coalesced render task should not emit an empty follow-up snapshot")
+expect(!coalescedDirtyRowsEmpty, "coalesced feed snapshot should retain dirty rows")
+
 print("enginecheck ok")
 SWIFT
 

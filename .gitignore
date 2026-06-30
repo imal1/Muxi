@@ -2,6 +2,7 @@
 
 # Xcode local state and generated output
 DerivedData/
+build/
 *.xcuserstate
 xcuserdata/
 Muxi.xcodeproj/

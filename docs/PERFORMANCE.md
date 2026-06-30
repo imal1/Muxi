@@ -109,7 +109,7 @@ Implemented intervals:
 - `TerminalEngine.snapshot.initial`
 - `TerminalEngine.snapshot.resize`
 - `TerminalEngine.snapshot.immediate`
-- `TerminalEngine.snapshot.deferred`
+- `TerminalEngine.snapshot.coalesced`
 - `TerminalView.apply`
 - `TerminalView.draw`
 
@@ -128,7 +128,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 - `TerminalBuffer.takeDirtySnapshot()` still shares visible `cells` through Swift copy-on-write; when the UI retains a snapshot, the next visible-cell mutation can pay that copy cost.
 - Full scrollback snapshots are still used for initial attach and resize so the UI cache can rebuild safely.
 - `TerminalView.draw(_:)` now coalesces contiguous draw runs, but main-thread render duration still needs device Instruments validation under real SSH output and TUI refresh.
-- `TerminalEngine.feed(_:deliver:)` uses a fixed 4 ms coalescing delay for larger output.
+- Large output snapshots are delivered from the engine queue tail without a fixed millisecond delay, but device profiling still needs to confirm main-thread frame stability under sustained output.
 - `TerminalView.apply(_:)` can invalidate the full view when the viewport is not at the bottom, selection changes, or no dirty rows are present.
 - Current rendering uses CoreGraphics/UIKit drawing; CoreText or Metal should be compared only after the current path is measured.
 
@@ -139,6 +139,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 - `TerminalBuffer.scrollUp(top:bottom:)` now shifts the visible region with one contiguous range replacement instead of one replacement per row, reducing allocation churn during continuous scroll output.
 - Terminal input now passes owned byte arrays directly through `TerminalView`, `TerminalSession`, and `TerminalTransport`, avoiding the previous `ArraySlice` to `Array` copy in `SSHTransport.write`; fixed special-key sequences are cached after warmup.
 - `TerminalView.draw(_:)` now coalesces same-style foreground text into row runs, fills only non-default or selected background runs, and avoids drawing the extra row that dirty-row invalidation previously included at exact row boundaries.
+- `TerminalEngine.feed(_:deliver:)` no longer waits on a fixed 4 ms timer for larger output. It schedules one queue-tail coalesced snapshot and cancels stale queued deliveries when an immediate snapshot already carried the dirty rows.
 
 ## Benchmark Scenarios
 

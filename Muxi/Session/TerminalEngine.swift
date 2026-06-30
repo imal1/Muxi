@@ -44,10 +44,11 @@ final class TerminalEngine: @unchecked Sendable {
 
         guard !renderScheduled else { return }
         renderScheduled = true
-        queue.asyncAfter(deadline: .now() + .milliseconds(4)) { [weak self] in
+        queue.async { [weak self] in
             guard let self else { return }
+            guard self.renderScheduled else { return }
             self.renderScheduled = false
-            self.deliverSnapshot("TerminalEngine.snapshot.deferred", scrollbackMode: .delta, deliver: deliver)
+            self.deliverSnapshot("TerminalEngine.snapshot.coalesced", scrollbackMode: .delta, deliver: deliver)
         }
     }
 
