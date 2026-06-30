@@ -127,7 +127,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 
 - Ordinary output snapshots carry visible-cell deltas, but full visible snapshots are still used for initial attach and resize so the UI cache can rebuild safely.
 - Full scrollback snapshots are still used for initial attach and resize so the UI cache can rebuild safely.
-- `TerminalView.draw(_:)` now coalesces contiguous draw runs, but main-thread render duration still needs device Instruments validation under real SSH output and TUI refresh.
+- `TerminalView.draw(_:)` now coalesces contiguous draw runs and resolves row-local cell/selection state once per row, but main-thread render duration still needs device Instruments validation under real SSH output and TUI refresh.
 - Large output snapshots are delivered from the engine queue tail without a fixed millisecond delay, but device profiling still needs to confirm main-thread frame stability under sustained output.
 - `TerminalView.apply(_:)` can still invalidate the full view when the viewport is not at the bottom.
 - Current rendering uses CoreGraphics/UIKit drawing; CoreText or Metal should be compared only after the current path is measured.
@@ -143,6 +143,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 - Ordinary output snapshots now carry visible-cell deltas for dirty rows. `TerminalView` merges those deltas into a local visible-cell cache, avoiding retained-snapshot copy-on-write pressure on the next buffer mutation.
 - Cursor-only snapshots now invalidate at most the old and new cursor rows instead of falling back to a full-view redraw when no content rows are dirty.
 - Selection changes now invalidate only the visible rows covered by the previous and next selection ranges, instead of redrawing the entire terminal view during drag selection or copy-clear.
+- `TerminalView.draw(_:)` now resolves each visible/history row once and reuses a row-local selected-column range, reducing per-cell cached-row lookup and selection-boundary branching during CoreGraphics drawing.
 
 ## Benchmark Scenarios
 

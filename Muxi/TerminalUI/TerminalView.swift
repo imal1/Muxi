@@ -236,28 +236,31 @@ final class TerminalView: UIView, UIKeyInput {
         let startRow = max(0, Int(rect.minY / cellSize.height))
         let endRow = min(snapshot.rows - 1, Int(rect.maxY.nextDown / cellSize.height))
         guard startRow <= endRow else { return }
+        let selection = selectionRange()
         for row in startRow...endRow where row < snapshot.rows {
-            drawRow(row, context: context)
+            drawRow(row, selection: selection, context: context)
         }
         if viewportOffsetRows == 0 {
             drawCursor(context)
         }
     }
 
-    private func drawRow(_ row: Int, context: CGContext) {
+    private func drawRow(_ row: Int, selection: CellRange?, context: CGContext) {
         let y = CGFloat(row) * cellSize.height
         let globalRow = globalRow(forVisibleRow: row)
-        let selection = selectionRange()
+        guard let rowCells = cachedCellsForGlobalRow(globalRow) else { return }
+        let rowStartIndex = rowCells.startIndex
+        let selectedColumns = selectedColumns(globalRow: globalRow, in: selection)
         var col = 0
         while col < snapshot.cols {
-            let cell = cellForGlobalRow(globalRow, col: col)
-            let selected = isSelected(globalRow: globalRow, col: col, in: selection)
+            let cell = rowCells[rowStartIndex + col]
+            let selected = selectedColumns?.contains(col) ?? false
             let backgroundKey = BackgroundFillKey(color: cell.background, selected: selected)
             let startCol = col
             col += 1
             while col < snapshot.cols {
-                let nextCell = cellForGlobalRow(globalRow, col: col)
-                let nextSelected = isSelected(globalRow: globalRow, col: col, in: selection)
+                let nextCell = rowCells[rowStartIndex + col]
+                let nextSelected = selectedColumns?.contains(col) ?? false
                 let nextKey = BackgroundFillKey(color: nextCell.background, selected: nextSelected)
                 guard nextKey == backgroundKey else { break }
                 col += 1
@@ -267,21 +270,21 @@ final class TerminalView: UIView, UIKeyInput {
 
         col = 0
         while col < snapshot.cols {
-            let cell = cellForGlobalRow(globalRow, col: col)
+            let cell = rowCells[rowStartIndex + col]
             guard cell.character != " " else {
                 col += 1
                 continue
             }
 
-            let selected = isSelected(globalRow: globalRow, col: col, in: selection)
+            let selected = selectedColumns?.contains(col) ?? false
             let key = textAttributesKey(for: cell, selected: selected)
             let startCol = col
             var text = String(cell.character)
             col += 1
             while col < snapshot.cols {
-                let nextCell = cellForGlobalRow(globalRow, col: col)
+                let nextCell = rowCells[rowStartIndex + col]
                 guard nextCell.character != " " else { break }
-                let nextSelected = isSelected(globalRow: globalRow, col: col, in: selection)
+                let nextSelected = selectedColumns?.contains(col) ?? false
                 guard textAttributesKey(for: nextCell, selected: nextSelected) == key else { break }
                 text.append(nextCell.character)
                 col += 1
@@ -526,6 +529,28 @@ final class TerminalView: UIView, UIKeyInput {
         return range.contains(position)
     }
 
+    private func selectedColumns(globalRow: Int, in range: CellRange?) -> ClosedRange<Int>? {
+        guard let range, globalRow >= range.start.row, globalRow <= range.end.row else { return nil }
+        let startCol: Int
+        let endCol: Int
+        if range.start.row == range.end.row {
+            startCol = range.start.col
+            endCol = range.end.col
+        } else if globalRow == range.start.row {
+            startCol = range.start.col
+            endCol = snapshot.cols - 1
+        } else if globalRow == range.end.row {
+            startCol = 0
+            endCol = range.end.col
+        } else {
+            startCol = 0
+            endCol = snapshot.cols - 1
+        }
+        let clampedStart = min(max(startCol, 0), max(snapshot.cols - 1, 0))
+        let clampedEnd = min(max(endCol, 0), max(snapshot.cols - 1, 0))
+        return clampedStart <= clampedEnd ? clampedStart...clampedEnd : nil
+    }
+
     private func selectionRange() -> CellRange? {
         guard let anchor = selectionAnchor, let focus = selectionFocus else { return nil }
         return CellRange(anchor, focus, cols: snapshot.cols)
@@ -570,6 +595,26 @@ final class TerminalView: UIView, UIKeyInput {
             return historyCell(row: row, col: col)
         }
         return visibleCell(row: row - cachedScrollbackRows, col: col)
+    }
+
+    private func cachedCellsForGlobalRow(_ row: Int) -> ArraySlice<TerminalCell>? {
+        let sourceCells: [TerminalCell]
+        let sourceCols: Int
+        let sourceRow: Int
+        if row < cachedScrollbackRows {
+            sourceCells = cachedScrollbackCells
+            sourceCols = cachedScrollbackCols
+            sourceRow = row
+        } else {
+            sourceCells = cachedVisibleCells
+            sourceCols = cachedVisibleCols
+            sourceRow = row - cachedScrollbackRows
+        }
+        guard sourceCols == snapshot.cols, sourceRow >= 0 else { return nil }
+        let start = sourceRow * sourceCols
+        let end = start + sourceCols
+        guard end <= sourceCells.count else { return nil }
+        return sourceCells[start..<end]
     }
 
     private func visibleCell(row: Int, col: Int) -> TerminalCell {
