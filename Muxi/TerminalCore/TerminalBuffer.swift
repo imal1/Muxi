@@ -321,14 +321,15 @@ final class TerminalBuffer {
             appendScrollbackRow(cells[0..<cols])
         }
         if top < bottom {
-            for row in top..<bottom {
-                let destination = row * cols
-                let source = (row + 1) * cols
-                cells.replaceSubrange(destination..<(destination + cols), with: Array(cells[source..<(source + cols)]))
-            }
+            let destinationStart = top * cols
+            let sourceStart = (top + 1) * cols
+            let cellsToMove = (bottom - top) * cols
+            cells.replaceSubrange(
+                destinationStart..<(destinationStart + cellsToMove),
+                with: cells[sourceStart..<(sourceStart + cellsToMove)]
+            )
         }
-        let last = bottom * cols
-        cells.replaceSubrange(last..<(last + cols), with: Array(repeating: TerminalCell(), count: cols))
+        clearRowCells(bottom)
         dirtyRows.insert(integersIn: top...(bottom))
     }
 
@@ -362,9 +363,13 @@ final class TerminalBuffer {
     }
 
     private func eraseRow(_ row: Int) {
+        clearRowCells(row)
+        dirtyRows.insert(row)
+    }
+
+    private func clearRowCells(_ row: Int) {
         let start = row * cols
         cells.replaceSubrange(start..<(start + cols), with: Array(repeating: TerminalCell(), count: cols))
-        dirtyRows.insert(row)
     }
 
     private func styledCell(_ char: Character) -> TerminalCell {

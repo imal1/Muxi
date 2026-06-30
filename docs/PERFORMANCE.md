@@ -136,6 +136,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 
 - `TerminalView.draw(_:)` caches `UIColor` lookups and text attribute dictionaries by terminal style, avoiding repeated per-cell color conversion and `[NSAttributedString.Key: Any]` allocation for common styles.
 - Ordinary output snapshots now carry incremental scrollback deltas instead of the full scrollback buffer. `TerminalView` merges those deltas into a local scrollback cache, avoiding full-history copy-on-write pressure during continuous output.
+- `TerminalBuffer.scrollUp(top:bottom:)` now shifts the visible region with one contiguous range replacement instead of one replacement per row, reducing allocation churn during continuous scroll output.
 
 ## Benchmark Scenarios
 
@@ -173,12 +174,12 @@ Environment:
 
 | Scenario | Iterations | Elapsed | Per Iteration | Throughput |
 | --- | ---: | ---: | ---: | ---: |
-| plain_log_output | 20 | 636.423 ms | 31821.156 us | 1178461 bytes/sec |
-| tui_full_repaint | 200 | 65.192 ms | 325.959 us | 6387307 bytes/sec |
-| utf8_mixed_scalars | 40 | 744.442 ms | 18611.053 us | 886570 bytes/sec |
-| csi_osc_mixed_stream | 40 | 18.454 ms | 461.359 us | 17402919 bytes/sec |
-| dirty_snapshot_small_update | 10000 | 7.337 ms | 0.734 us | 10000 snapshots |
-| dirty_snapshot_large_update | 500 | 139.630 ms | 279.259 us | 7455433 bytes/sec, 500 snapshots |
-| scrollback_pressure | 20 | 206.679 ms | 10333.973 us | 2177285 bytes/sec |
-| visible_cow_after_snapshot | 10000 | 101.369 ms | 10.137 us | 690549 bytes/sec, 10000 snapshots |
-| scrollback_cow_after_snapshot | 200 | 15.786 ms | 78.929 us | 950224 bytes/sec, 1177 retained scrollback rows |
+| plain_log_output | 20 | 273.895 ms | 13694.744 us | 2738277 bytes/sec |
+| tui_full_repaint | 200 | 45.175 ms | 225.874 us | 9217530 bytes/sec |
+| utf8_mixed_scalars | 40 | 444.322 ms | 11108.056 us | 1485408 bytes/sec |
+| csi_osc_mixed_stream | 40 | 16.984 ms | 424.602 us | 18909470 bytes/sec |
+| dirty_snapshot_small_update | 10000 | 6.636 ms | 0.664 us | 10000 snapshots |
+| dirty_snapshot_large_update | 500 | 125.388 ms | 250.776 us | 8302219 bytes/sec, 500 snapshots |
+| scrollback_pressure | 20 | 183.602 ms | 9180.100 us | 2450954 bytes/sec |
+| visible_cow_after_snapshot | 10000 | 118.133 ms | 11.813 us | 592552 bytes/sec, 10000 snapshots |
+| scrollback_cow_after_snapshot | 200 | 23.613 ms | 118.065 us | 635242 bytes/sec, 1177 retained scrollback rows |
