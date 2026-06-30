@@ -7,6 +7,24 @@ TMP_DIR=""
 PASSES=0
 SKIPS=0
 FAILURES=0
+RUN_BENCH=0
+
+for arg in "$@"; do
+  case "${arg}" in
+    --bench)
+      RUN_BENCH=1
+      ;;
+    -h|--help)
+      printf 'Usage: %s [--bench]\n' "$0"
+      exit 0
+      ;;
+    *)
+      printf 'Unknown argument: %s\n' "${arg}" >&2
+      printf 'Usage: %s [--bench]\n' "$0" >&2
+      exit 2
+      ;;
+  esac
+done
 
 cleanup() {
   if [[ -n "${TMP_DIR}" && -d "${TMP_DIR}" ]]; then
@@ -140,6 +158,15 @@ SWIFT
   fi
 else
   fail "swiftc missing"
+fi
+
+if [[ "${RUN_BENCH}" -eq 1 ]]; then
+  section "Benchmarks"
+  if command -v swift >/dev/null 2>&1; then
+    (cd "${ROOT_DIR}" && run_or_fail "CoreBenchmarks" swift run -c release --package-path Benchmarks/CoreBenchmarks CoreBenchmarks)
+  else
+    fail "swift missing; benchmark mode cannot run"
+  fi
 fi
 
 section "Summary"
