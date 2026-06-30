@@ -132,7 +132,7 @@ run_xcodebuild_list() {
 }
 
 is_xcode_platform_unavailable() {
-  grep -Eq 'iOS [0-9.]+ is not installed|Unable to find a destination|Found no destinations|Supported platforms for the buildables in the current scheme is empty'
+  grep -Eq 'iOS [0-9.]+ is not installed|Unable to find a destination|Found no destinations'
 }
 
 run_xcodebuild_destinations() {
@@ -141,7 +141,7 @@ run_xcodebuild_destinations() {
   output="$(cd "${ROOT_DIR}" && xcodebuild -project Muxi.xcodeproj -scheme Muxi -showdestinations 2>&1)"
   status=$?
   printf '%s\n' "${output}"
-  if [[ "${status}" -eq 0 ]] && ! printf '%s\n' "${output}" | is_xcode_platform_unavailable; then
+  if [[ "${status}" -eq 0 ]] && printf '%s\n' "${output}" | grep -Eq 'platform:iOS(,| )|platform:iOS Simulator'; then
     pass "xcodebuild app destinations available"
   elif printf '%s\n' "${output}" | is_xcode_platform_unavailable; then
     skip "xcodebuild app destinations unavailable; install the iOS platform/runtime in Xcode before deployability can be verified"

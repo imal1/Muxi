@@ -28,6 +28,12 @@ Scripts/check.sh --app-build
 
 This adds a generic iOS app build with code signing disabled. A passing app build proves the generated Xcode project can compile the deployable target on the current machine. A skipped app build means the local Xcode installation still lacks an eligible iOS platform, runtime, or destination, so deployability is not yet verified.
 
+If Xcode reports that the matching iOS platform is not installed, install it from Xcode Settings > Components or run:
+
+```sh
+xcodebuild -downloadPlatform iOS
+```
+
 For performance regression checks, run:
 
 ```sh
@@ -50,9 +56,11 @@ Required evidence:
 
 Current local deployability status:
 
+- Date: 2026-07-01
 - The iPhoneOS SDK is visible to `xcrun`.
-- `xcodebuild -showdestinations` reports no eligible iOS destination on this machine and says iOS 26.5 is not installed through Xcode Components.
-- Until `Scripts/check.sh --app-build` passes, this machine has not proven the deployable app build gate.
+- `xcodebuild -downloadPlatform iOS` installed iOS 26.5 simulator/runtime support.
+- `xcodebuild -showdestinations` reports eligible iOS and iOS Simulator destinations.
+- `Scripts/check.sh --app-build` passes with `PASS: 14`, `SKIP: 0`, `FAIL: 0`.
 
 ## Input Latency
 
