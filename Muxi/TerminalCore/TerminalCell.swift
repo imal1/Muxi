@@ -5,7 +5,7 @@ struct TerminalCell: Equatable, Sendable {
     var bold = false
 }
 
-enum TerminalColor: Equatable, Sendable {
+enum TerminalColor: Hashable, Sendable {
     case defaultForeground
     case defaultBackground
     case ansi(Int)

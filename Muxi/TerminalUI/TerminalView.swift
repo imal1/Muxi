@@ -7,6 +7,8 @@ final class TerminalView: UIView, UIKeyInput {
     private let font = UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
     private lazy var boldFont = UIFont.monospacedSystemFont(ofSize: 14, weight: .semibold)
     private var cellSize = CGSize(width: 8.4, height: 17)
+    private var colorCache: [TerminalColor: UIColor] = [:]
+    private var textAttributesCache: [TextAttributesKey: [NSAttributedString.Key: Any]] = [:]
     private var lastReportedSize = TerminalWindowSize(cols: 0, rows: 0)
     private var activeTouch: UITouch?
     private var viewportOffsetRows = 0
@@ -230,14 +232,10 @@ final class TerminalView: UIView, UIKeyInput {
             let cell = cellForVisibleRow(row, col: col)
             let rect = CGRect(x: CGFloat(col) * cellSize.width, y: y, width: cellSize.width, height: cellSize.height)
             let selected = isSelected(visibleRow: row, col: col)
-            context.setFillColor((selected ? TerminalPalette.selection : TerminalPalette.uiColor(cell.background)).cgColor)
+            context.setFillColor(backgroundColor(for: cell, selected: selected).cgColor)
             context.fill(rect)
             guard cell.character != " " else { continue }
-            let attrs: [NSAttributedString.Key: Any] = [
-                .font: cell.bold ? boldFont : font,
-                .foregroundColor: selected ? TerminalPalette.selectedForeground : TerminalPalette.uiColor(cell.foreground)
-            ]
-            String(cell.character).draw(at: CGPoint(x: rect.minX, y: rect.minY), withAttributes: attrs)
+            String(cell.character).draw(at: CGPoint(x: rect.minX, y: rect.minY), withAttributes: textAttributes(for: cell, selected: selected))
         }
     }
 
@@ -256,6 +254,35 @@ final class TerminalView: UIView, UIKeyInput {
         let sample = "M" as NSString
         let size = sample.size(withAttributes: [.font: font])
         cellSize = CGSize(width: ceil(size.width), height: ceil(font.lineHeight + 2))
+        textAttributesCache.removeAll(keepingCapacity: true)
+    }
+
+    private func backgroundColor(for cell: TerminalCell, selected: Bool) -> UIColor {
+        selected ? TerminalPalette.selection : cachedColor(cell.background)
+    }
+
+    private func textAttributes(for cell: TerminalCell, selected: Bool) -> [NSAttributedString.Key: Any] {
+        let key = TextAttributesKey(foreground: selected ? .defaultForeground : cell.foreground, bold: cell.bold, selected: selected)
+        if let cached = textAttributesCache[key] {
+            return cached
+        }
+
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: cell.bold ? boldFont : font,
+            .foregroundColor: selected ? TerminalPalette.selectedForeground : cachedColor(cell.foreground)
+        ]
+        textAttributesCache[key] = attrs
+        return attrs
+    }
+
+    private func cachedColor(_ color: TerminalColor) -> UIColor {
+        if let cached = colorCache[color] {
+            return cached
+        }
+
+        let uiColor = TerminalPalette.uiColor(color)
+        colorCache[color] = uiColor
+        return uiColor
     }
 
     private func reportResizeIfNeeded() {
@@ -438,6 +465,12 @@ private struct CellRange {
         }
         return true
     }
+}
+
+private struct TextAttributesKey: Hashable {
+    var foreground: TerminalColor
+    var bold: Bool
+    var selected: Bool
 }
 
 private extension String {

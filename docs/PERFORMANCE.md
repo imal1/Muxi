@@ -126,10 +126,14 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 ## Known Bottlenecks To Measure
 
 - `TerminalBuffer.takeDirtySnapshot()` copies visible `cells` and `scrollbackCells` into every snapshot.
-- `TerminalView.draw(_:)` builds attributed strings per visible non-space cell.
+- `TerminalView.draw(_:)` still converts each visible character into a `String` for drawing.
 - `TerminalEngine.feed(_:deliver:)` uses a fixed 4 ms coalescing delay for larger output.
 - `TerminalView.apply(_:)` can invalidate the full view when the viewport is not at the bottom, selection changes, or no dirty rows are present.
 - Current rendering uses CoreGraphics/UIKit drawing; CoreText or Metal should be compared only after the current path is measured.
+
+## Optimizations Landed
+
+- `TerminalView.draw(_:)` caches `UIColor` lookups and text attribute dictionaries by terminal style, avoiding repeated per-cell color conversion and `[NSAttributedString.Key: Any]` allocation for common styles.
 
 ## Benchmark Scenarios
 
