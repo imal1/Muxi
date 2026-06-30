@@ -41,6 +41,30 @@ final class TerminalBufferTests: XCTestCase {
         XCTAssertEqual(rowText(snapshot, 1), "cccc")
     }
 
+    func testDeltaSnapshotCarriesOnlyNewScrollbackRows() {
+        let buffer = TerminalBuffer(cols: 4, rows: 2, maxScrollbackRows: 8)
+        Array("aaaa\r\nbbbb\r\ncccc".utf8).forEach { byte in
+            buffer.put(Character(UnicodeScalar(byte)))
+        }
+
+        let first = buffer.takeDirtySnapshot(scrollbackMode: .delta)
+        XCTAssertEqual(first.scrollbackMode, .delta)
+        XCTAssertEqual(first.scrollbackRows, 1)
+        XCTAssertEqual(first.scrollbackDroppedRows, 0)
+        XCTAssertEqual(deltaRowText(first, 0), "aaaa")
+
+        Array("\r\ndddd".utf8).forEach { byte in
+            buffer.put(Character(UnicodeScalar(byte)))
+        }
+
+        let second = buffer.takeDirtySnapshot(scrollbackMode: .delta)
+        XCTAssertEqual(second.scrollbackMode, .delta)
+        XCTAssertEqual(second.scrollbackRows, 2)
+        XCTAssertEqual(second.scrollbackDroppedRows, 0)
+        XCTAssertEqual(second.scrollbackCells.count, 4)
+        XCTAssertEqual(deltaRowText(second, 0), "bbbb")
+    }
+
     func testAlternateScreenDoesNotWriteScrollback() {
         let buffer = TerminalBuffer(cols: 4, rows: 2, maxScrollbackRows: 8)
         buffer.useAlternateScreen(true, clear: true)
@@ -60,5 +84,9 @@ final class TerminalBufferTests: XCTestCase {
 
     private func historyRowText(_ snapshot: TerminalSnapshot, _ row: Int) -> String {
         String((0..<snapshot.cols).map { snapshot.historyCell(row: row, col: $0).character })
+    }
+
+    private func deltaRowText(_ snapshot: TerminalSnapshot, _ row: Int) -> String {
+        String((0..<snapshot.cols).map { snapshot.scrollbackCells[row * snapshot.cols + $0].character })
     }
 }

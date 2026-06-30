@@ -9,6 +9,9 @@ final class TerminalView: UIView, UIKeyInput {
     private var cellSize = CGSize(width: 8.4, height: 17)
     private var colorCache: [TerminalColor: UIColor] = [:]
     private var textAttributesCache: [TextAttributesKey: [NSAttributedString.Key: Any]] = [:]
+    private var cachedScrollbackCells: [TerminalCell] = []
+    private var cachedScrollbackRows = 0
+    private var cachedScrollbackCols = 80
     private var lastReportedSize = TerminalWindowSize(cols: 0, rows: 0)
     private var activeTouch: UITouch?
     private var viewportOffsetRows = 0
@@ -61,6 +64,7 @@ final class TerminalView: UIView, UIKeyInput {
 
         let wasAtBottom = viewportOffsetRows == 0
         let focusWasEnabled = self.snapshot.focusReportingEnabled
+        applyScrollbackSnapshot(snapshot)
         self.snapshot = snapshot
         if let clipboardWrite = snapshot.clipboardWrite {
             UIPasteboard.general.string = clipboardWrite
@@ -70,10 +74,10 @@ final class TerminalView: UIView, UIKeyInput {
         } else if focusWasEnabled, !snapshot.focusReportingEnabled {
             focusReported = false
         }
-        if snapshot.usesAlternateScreen || snapshot.scrollbackRows == 0 {
+        if snapshot.usesAlternateScreen || cachedScrollbackRows == 0 {
             viewportOffsetRows = 0
         } else {
-            viewportOffsetRows = min(viewportOffsetRows, snapshot.scrollbackRows)
+            viewportOffsetRows = min(viewportOffsetRows, cachedScrollbackRows)
         }
         clampSelectionToSnapshot()
 
@@ -292,18 +296,58 @@ final class TerminalView: UIView, UIKeyInput {
         resizeSink?(next.cols, next.rows)
     }
 
+    private func applyScrollbackSnapshot(_ snapshot: TerminalSnapshot) {
+        guard !snapshot.usesAlternateScreen, snapshot.scrollbackRows > 0 else {
+            cachedScrollbackCells.removeAll(keepingCapacity: true)
+            cachedScrollbackRows = 0
+            cachedScrollbackCols = snapshot.cols
+            return
+        }
+
+        let expectedCells = snapshot.scrollbackRows * snapshot.cols
+        let deltaContainsCompleteHistory = snapshot.scrollbackMode == .delta && snapshot.scrollbackCells.count == expectedCells
+        if snapshot.scrollbackMode == .full || deltaContainsCompleteHistory {
+            cachedScrollbackCells = snapshot.scrollbackCells
+            cachedScrollbackRows = snapshot.scrollbackRows
+            cachedScrollbackCols = snapshot.cols
+            return
+        }
+
+        guard cachedScrollbackCols == snapshot.cols else {
+            cachedScrollbackCells.removeAll(keepingCapacity: true)
+            cachedScrollbackRows = 0
+            cachedScrollbackCols = snapshot.cols
+            return
+        }
+
+        let droppedCells = min(snapshot.scrollbackDroppedRows * snapshot.cols, cachedScrollbackCells.count)
+        if droppedCells > 0 {
+            cachedScrollbackCells.removeFirst(droppedCells)
+        }
+        if !snapshot.scrollbackCells.isEmpty {
+            cachedScrollbackCells.append(contentsOf: snapshot.scrollbackCells)
+        }
+
+        if cachedScrollbackCells.count > expectedCells {
+            cachedScrollbackCells.removeFirst(cachedScrollbackCells.count - expectedCells)
+        }
+
+        cachedScrollbackRows = cachedScrollbackCells.count / snapshot.cols
+        cachedScrollbackCols = snapshot.cols
+    }
+
     @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) {
         guard !isSelecting else { return }
         guard snapshot.mouseTrackingMode == .off,
               !snapshot.usesAlternateScreen,
-              snapshot.scrollbackRows > 0 else {
+              cachedScrollbackRows > 0 else {
             return
         }
 
         let translation = recognizer.translation(in: self)
         let rowDelta = Int(translation.y / cellSize.height)
         guard rowDelta != 0 else { return }
-        viewportOffsetRows = min(max(viewportOffsetRows + rowDelta, 0), snapshot.scrollbackRows)
+        viewportOffsetRows = min(max(viewportOffsetRows + rowDelta, 0), cachedScrollbackRows)
         recognizer.setTranslation(.zero, in: self)
         setNeedsDisplay()
     }
@@ -346,14 +390,14 @@ final class TerminalView: UIView, UIKeyInput {
 
     private func cellForVisibleRow(_ row: Int, col: Int) -> TerminalCell {
         let sourceRow = globalRow(forVisibleRow: row)
-        if sourceRow < snapshot.scrollbackRows {
-            return snapshot.historyCell(row: sourceRow, col: col)
+        if sourceRow < cachedScrollbackRows {
+            return historyCell(row: sourceRow, col: col)
         }
-        return snapshot.cell(row: sourceRow - snapshot.scrollbackRows, col: col)
+        return snapshot.cell(row: sourceRow - cachedScrollbackRows, col: col)
     }
 
     private func globalRow(forVisibleRow row: Int) -> Int {
-        snapshot.scrollbackRows - viewportOffsetRows + row
+        cachedScrollbackRows - viewportOffsetRows + row
     }
 
     private func cellPosition(at point: CGPoint) -> CellPosition {
@@ -388,10 +432,14 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func cellForGlobalRow(_ row: Int, col: Int) -> TerminalCell {
-        if row < snapshot.scrollbackRows {
-            return snapshot.historyCell(row: row, col: col)
+        if row < cachedScrollbackRows {
+            return historyCell(row: row, col: col)
         }
-        return snapshot.cell(row: row - snapshot.scrollbackRows, col: col)
+        return snapshot.cell(row: row - cachedScrollbackRows, col: col)
+    }
+
+    private func historyCell(row: Int, col: Int) -> TerminalCell {
+        cachedScrollbackCells[row * cachedScrollbackCols + col]
     }
 
     private func showCopyMenu(at point: CGPoint) {
@@ -403,7 +451,7 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func clampSelectionToSnapshot() {
-        let maxRow = max(snapshot.scrollbackRows + snapshot.rows - 1, 0)
+        let maxRow = max(cachedScrollbackRows + snapshot.rows - 1, 0)
         let maxCol = max(snapshot.cols - 1, 0)
         selectionAnchor = selectionAnchor?.clamped(maxRow: maxRow, maxCol: maxCol)
         selectionFocus = selectionFocus?.clamped(maxRow: maxRow, maxCol: maxCol)

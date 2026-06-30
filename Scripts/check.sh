@@ -149,6 +149,24 @@ expect(snapshot.cursorCol == 4, "wide character should advance cursor by 2")
 expect(snapshot.bracketedPasteEnabled, "bracketed paste mode should be enabled")
 expect(snapshot.focusReportingEnabled, "focus reporting mode should be enabled")
 
+let scrollback = TerminalBuffer(cols: 4, rows: 2, maxScrollbackRows: 8)
+Array("aaaa\r\nbbbb\r\ncccc".utf8).forEach { byte in
+    scrollback.put(Character(UnicodeScalar(byte)))
+}
+let firstDelta = scrollback.takeDirtySnapshot(scrollbackMode: .delta)
+expect(firstDelta.scrollbackMode == .delta, "delta snapshot should report delta mode")
+expect(firstDelta.scrollbackRows == 1, "first delta snapshot should report total scrollback rows")
+expect(firstDelta.scrollbackDroppedRows == 0, "first delta snapshot should not drop rows")
+expect(String((0..<firstDelta.cols).map { firstDelta.scrollbackCells[$0].character }) == "aaaa", "first delta snapshot should carry first history row")
+
+Array("\r\ndddd".utf8).forEach { byte in
+    scrollback.put(Character(UnicodeScalar(byte)))
+}
+let secondDelta = scrollback.takeDirtySnapshot(scrollbackMode: .delta)
+expect(secondDelta.scrollbackRows == 2, "second delta snapshot should report total scrollback rows")
+expect(secondDelta.scrollbackCells.count == 4, "second delta snapshot should only carry one new row")
+expect(String((0..<secondDelta.cols).map { secondDelta.scrollbackCells[$0].character }) == "bbbb", "second delta snapshot should carry only newly appended history row")
+
 print("corecheck ok")
 SWIFT
 

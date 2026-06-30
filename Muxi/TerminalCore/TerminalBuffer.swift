@@ -8,6 +8,8 @@ final class TerminalBuffer {
     private let maxScrollbackRows: Int
     private var cells: [TerminalCell]
     private var scrollbackCells: [TerminalCell] = []
+    private var pendingScrollbackCells: [TerminalCell] = []
+    private var pendingScrollbackDroppedRows = 0
     private var mainCells: [TerminalCell]?
     private var savedCursor: (row: Int, col: Int)?
     private var dirtyRows = IndexSet()
@@ -268,11 +270,23 @@ final class TerminalBuffer {
         }
     }
 
-    func takeDirtySnapshot() -> TerminalSnapshot {
+    func takeDirtySnapshot(scrollbackMode: ScrollbackSnapshotMode = .full) -> TerminalSnapshot {
         let rowsToCopy = dirtyRows
         let clipboardWrite = pendingClipboardWrite
+        let scrollbackSnapshotCells: [TerminalCell]
+        let scrollbackDroppedRows: Int
+        switch scrollbackMode {
+        case .full:
+            scrollbackSnapshotCells = scrollbackCells
+            scrollbackDroppedRows = 0
+        case .delta:
+            scrollbackSnapshotCells = pendingScrollbackCells
+            scrollbackDroppedRows = pendingScrollbackDroppedRows
+        }
         dirtyRows.removeAll()
         pendingClipboardWrite = nil
+        pendingScrollbackCells.removeAll(keepingCapacity: true)
+        pendingScrollbackDroppedRows = 0
         return TerminalSnapshot(
             cols: cols,
             rows: rows,
@@ -280,8 +294,10 @@ final class TerminalBuffer {
             dirtyRows: rowsToCopy,
             cursorRow: cursorRow,
             cursorCol: cursorCol,
-            scrollbackCells: scrollbackCells,
+            scrollbackCells: scrollbackSnapshotCells,
             scrollbackRows: scrollbackCells.count / cols,
+            scrollbackDroppedRows: scrollbackDroppedRows,
+            scrollbackMode: scrollbackMode,
             usesAlternateScreen: usesAlternateScreen,
             bracketedPasteEnabled: bracketedPasteEnabled,
             focusReportingEnabled: focusReportingEnabled,
@@ -319,9 +335,15 @@ final class TerminalBuffer {
     private func appendScrollbackRow(_ row: ArraySlice<TerminalCell>) {
         guard maxScrollbackRows > 0 else { return }
         scrollbackCells.append(contentsOf: row)
+        pendingScrollbackCells.append(contentsOf: row)
         let overflow = (scrollbackCells.count / cols) - maxScrollbackRows
         if overflow > 0 {
             scrollbackCells.removeFirst(overflow * cols)
+            pendingScrollbackDroppedRows += overflow
+            let maxPendingCells = scrollbackCells.count
+            if pendingScrollbackCells.count > maxPendingCells {
+                pendingScrollbackCells.removeFirst(pendingScrollbackCells.count - maxPendingCells)
+            }
         }
     }
 
@@ -335,6 +357,8 @@ final class TerminalBuffer {
             }
         }
         scrollbackCells = resized
+        pendingScrollbackCells = resized
+        pendingScrollbackDroppedRows = oldRows
     }
 
     private func eraseRow(_ row: Int) {
@@ -375,6 +399,11 @@ final class TerminalBuffer {
     }
 }
 
+enum ScrollbackSnapshotMode: Equatable, Sendable {
+    case full
+    case delta
+}
+
 struct TerminalSnapshot: Sendable {
     var cols: Int
     var rows: Int
@@ -384,6 +413,8 @@ struct TerminalSnapshot: Sendable {
     var cursorCol: Int
     var scrollbackCells: [TerminalCell] = []
     var scrollbackRows = 0
+    var scrollbackDroppedRows = 0
+    var scrollbackMode: ScrollbackSnapshotMode = .full
     var usesAlternateScreen = false
     var bracketedPasteEnabled = false
     var focusReportingEnabled = false

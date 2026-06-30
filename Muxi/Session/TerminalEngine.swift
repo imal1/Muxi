@@ -13,7 +13,7 @@ final class TerminalEngine: @unchecked Sendable {
             defer { TerminalSignposts.end("TerminalEngine.resize", signpost) }
 
             self.buffer.resize(cols: cols, rows: rows)
-            self.deliverSnapshot("TerminalEngine.snapshot.resize", deliver: deliver)
+            self.deliverSnapshot("TerminalEngine.snapshot.resize", scrollbackMode: .full, deliver: deliver)
         }
     }
 
@@ -31,14 +31,14 @@ final class TerminalEngine: @unchecked Sendable {
     func snapshot(deliver: @escaping @Sendable (TerminalSnapshot) -> Void) {
         queue.async { [weak self] in
             guard let self else { return }
-            self.deliverSnapshot("TerminalEngine.snapshot.initial", deliver: deliver)
+            self.deliverSnapshot("TerminalEngine.snapshot.initial", scrollbackMode: .full, deliver: deliver)
         }
     }
 
     private func requestRender(immediate: Bool, deliver: @escaping @Sendable (TerminalSnapshot) -> Void) {
         if immediate {
             renderScheduled = false
-            deliverSnapshot("TerminalEngine.snapshot.immediate", deliver: deliver)
+            deliverSnapshot("TerminalEngine.snapshot.immediate", scrollbackMode: .delta, deliver: deliver)
             return
         }
 
@@ -47,13 +47,17 @@ final class TerminalEngine: @unchecked Sendable {
         queue.asyncAfter(deadline: .now() + .milliseconds(4)) { [weak self] in
             guard let self else { return }
             self.renderScheduled = false
-            self.deliverSnapshot("TerminalEngine.snapshot.deferred", deliver: deliver)
+            self.deliverSnapshot("TerminalEngine.snapshot.deferred", scrollbackMode: .delta, deliver: deliver)
         }
     }
 
-    private func deliverSnapshot(_ name: StaticString, deliver: @escaping @Sendable (TerminalSnapshot) -> Void) {
+    private func deliverSnapshot(
+        _ name: StaticString,
+        scrollbackMode: ScrollbackSnapshotMode,
+        deliver: @escaping @Sendable (TerminalSnapshot) -> Void
+    ) {
         let signpost = TerminalSignposts.begin(name)
-        let snapshot = buffer.takeDirtySnapshot()
+        let snapshot = buffer.takeDirtySnapshot(scrollbackMode: scrollbackMode)
         TerminalSignposts.end(name, signpost)
         deliver(snapshot)
     }

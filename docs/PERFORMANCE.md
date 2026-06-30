@@ -125,7 +125,8 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 
 ## Known Bottlenecks To Measure
 
-- `TerminalBuffer.takeDirtySnapshot()` shares visible `cells` and `scrollbackCells` through Swift copy-on-write; when the UI retains a snapshot, the next buffer mutation can pay the copy cost.
+- `TerminalBuffer.takeDirtySnapshot()` still shares visible `cells` through Swift copy-on-write; when the UI retains a snapshot, the next visible-cell mutation can pay that copy cost.
+- Full scrollback snapshots are still used for initial attach and resize so the UI cache can rebuild safely.
 - `TerminalView.draw(_:)` still converts each visible character into a `String` for drawing.
 - `TerminalEngine.feed(_:deliver:)` uses a fixed 4 ms coalescing delay for larger output.
 - `TerminalView.apply(_:)` can invalidate the full view when the viewport is not at the bottom, selection changes, or no dirty rows are present.
@@ -134,6 +135,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 ## Optimizations Landed
 
 - `TerminalView.draw(_:)` caches `UIColor` lookups and text attribute dictionaries by terminal style, avoiding repeated per-cell color conversion and `[NSAttributedString.Key: Any]` allocation for common styles.
+- Ordinary output snapshots now carry incremental scrollback deltas instead of the full scrollback buffer. `TerminalView` merges those deltas into a local scrollback cache, avoiding full-history copy-on-write pressure during continuous output.
 
 ## Benchmark Scenarios
 
@@ -171,12 +173,12 @@ Environment:
 
 | Scenario | Iterations | Elapsed | Per Iteration | Throughput |
 | --- | ---: | ---: | ---: | ---: |
-| plain_log_output | 20 | 711.491 ms | 35574.569 us | 1054124 bytes/sec |
-| tui_full_repaint | 200 | 125.898 ms | 629.489 us | 3307447 bytes/sec |
-| utf8_mixed_scalars | 40 | 962.241 ms | 24056.028 us | 685899 bytes/sec |
-| csi_osc_mixed_stream | 40 | 30.415 ms | 760.384 us | 10559133 bytes/sec |
-| dirty_snapshot_small_update | 10000 | 11.420 ms | 1.142 us | 10000 snapshots |
-| dirty_snapshot_large_update | 500 | 220.173 ms | 440.347 us | 4728091 bytes/sec, 500 snapshots |
-| scrollback_pressure | 20 | 277.668 ms | 13883.375 us | 1620643 bytes/sec |
-| visible_cow_after_snapshot | 10000 | 125.666 ms | 12.567 us | 557032 bytes/sec, 10000 snapshots |
-| scrollback_cow_after_snapshot | 200 | 239.883 ms | 1199.415 us | 62530 bytes/sec, 1177 retained scrollback rows |
+| plain_log_output | 20 | 636.423 ms | 31821.156 us | 1178461 bytes/sec |
+| tui_full_repaint | 200 | 65.192 ms | 325.959 us | 6387307 bytes/sec |
+| utf8_mixed_scalars | 40 | 744.442 ms | 18611.053 us | 886570 bytes/sec |
+| csi_osc_mixed_stream | 40 | 18.454 ms | 461.359 us | 17402919 bytes/sec |
+| dirty_snapshot_small_update | 10000 | 7.337 ms | 0.734 us | 10000 snapshots |
+| dirty_snapshot_large_update | 500 | 139.630 ms | 279.259 us | 7455433 bytes/sec, 500 snapshots |
+| scrollback_pressure | 20 | 206.679 ms | 10333.973 us | 2177285 bytes/sec |
+| visible_cow_after_snapshot | 10000 | 101.369 ms | 10.137 us | 690549 bytes/sec, 10000 snapshots |
+| scrollback_cow_after_snapshot | 200 | 15.786 ms | 78.929 us | 950224 bytes/sec, 1177 retained scrollback rows |
