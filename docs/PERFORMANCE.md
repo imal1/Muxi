@@ -134,8 +134,22 @@ If the benchmark harness is not available yet, the script should report an actio
 
 ## Baseline Results
 
-No core benchmark baseline has been recorded yet.
+These values are local baselines, not final thresholds. Use them for before-and-after comparison until representative device and workload data exists.
 
-| Date | Machine | Swift | Command | Scenario | Result |
-| --- | --- | --- | --- | --- | --- |
+Environment:
 
+- Date: 2026-06-30
+- Machine: 陈周均的MacBook Air
+- Swift: Apple Swift version 6.4 (swiftlang-6.4.0.23.5 clang-2100.3.23.3)
+- Command: `Scripts/check.sh --bench`
+- Build mode: SwiftPM release benchmark target
+
+| Scenario | Iterations | Elapsed | Per Iteration | Throughput |
+| --- | ---: | ---: | ---: | ---: |
+| plain_log_output | 20 | 940.299 ms | 47014.952 us | 797619 bytes/sec |
+| tui_full_repaint | 200 | 117.407 ms | 587.036 us | 3546633 bytes/sec |
+| utf8_mixed_scalars | 40 | 2350.841 ms | 58771.036 us | 280751 bytes/sec |
+| csi_osc_mixed_stream | 40 | 74.869 ms | 1871.727 us | 4289621 bytes/sec |
+| dirty_snapshot_small_update | 10000 | 25.943 ms | 2.594 us | 10000 snapshots |
+| dirty_snapshot_large_update | 500 | 680.364 ms | 1360.728 us | 1530063 bytes/sec, 500 snapshots |
+| scrollback_pressure | 20 | 635.112 ms | 31755.612 us | 708536 bytes/sec |
