@@ -127,7 +127,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 
 - `TerminalBuffer.takeDirtySnapshot()` still shares visible `cells` through Swift copy-on-write; when the UI retains a snapshot, the next visible-cell mutation can pay that copy cost.
 - Full scrollback snapshots are still used for initial attach and resize so the UI cache can rebuild safely.
-- `TerminalView.draw(_:)` still converts each visible character into a `String` for drawing.
+- `TerminalView.draw(_:)` now coalesces contiguous draw runs, but main-thread render duration still needs device Instruments validation under real SSH output and TUI refresh.
 - `TerminalEngine.feed(_:deliver:)` uses a fixed 4 ms coalescing delay for larger output.
 - `TerminalView.apply(_:)` can invalidate the full view when the viewport is not at the bottom, selection changes, or no dirty rows are present.
 - Current rendering uses CoreGraphics/UIKit drawing; CoreText or Metal should be compared only after the current path is measured.
@@ -138,6 +138,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 - Ordinary output snapshots now carry incremental scrollback deltas instead of the full scrollback buffer. `TerminalView` merges those deltas into a local scrollback cache, avoiding full-history copy-on-write pressure during continuous output.
 - `TerminalBuffer.scrollUp(top:bottom:)` now shifts the visible region with one contiguous range replacement instead of one replacement per row, reducing allocation churn during continuous scroll output.
 - Terminal input now passes owned byte arrays directly through `TerminalView`, `TerminalSession`, and `TerminalTransport`, avoiding the previous `ArraySlice` to `Array` copy in `SSHTransport.write`; fixed special-key sequences are cached after warmup.
+- `TerminalView.draw(_:)` now coalesces same-style foreground text into row runs, fills only non-default or selected background runs, and avoids drawing the extra row that dirty-row invalidation previously included at exact row boundaries.
 
 ## Benchmark Scenarios
 

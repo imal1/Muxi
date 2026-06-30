@@ -221,7 +221,8 @@ final class TerminalView: UIView, UIKeyInput {
         context.fill(rect)
 
         let startRow = max(0, Int(rect.minY / cellSize.height))
-        let endRow = min(snapshot.rows - 1, Int(ceil(rect.maxY / cellSize.height)))
+        let endRow = min(snapshot.rows - 1, Int(rect.maxY.nextDown / cellSize.height))
+        guard startRow <= endRow else { return }
         for row in startRow...endRow where row < snapshot.rows {
             drawRow(row, context: context)
         }
@@ -232,15 +233,85 @@ final class TerminalView: UIView, UIKeyInput {
 
     private func drawRow(_ row: Int, context: CGContext) {
         let y = CGFloat(row) * cellSize.height
-        for col in 0..<snapshot.cols {
-            let cell = cellForVisibleRow(row, col: col)
-            let rect = CGRect(x: CGFloat(col) * cellSize.width, y: y, width: cellSize.width, height: cellSize.height)
-            let selected = isSelected(visibleRow: row, col: col)
-            context.setFillColor(backgroundColor(for: cell, selected: selected).cgColor)
-            context.fill(rect)
-            guard cell.character != " " else { continue }
-            String(cell.character).draw(at: CGPoint(x: rect.minX, y: rect.minY), withAttributes: textAttributes(for: cell, selected: selected))
+        let globalRow = globalRow(forVisibleRow: row)
+        let selection = selectionRange()
+        var col = 0
+        while col < snapshot.cols {
+            let cell = cellForGlobalRow(globalRow, col: col)
+            let selected = isSelected(globalRow: globalRow, col: col, in: selection)
+            let backgroundKey = BackgroundFillKey(color: cell.background, selected: selected)
+            let startCol = col
+            col += 1
+            while col < snapshot.cols {
+                let nextCell = cellForGlobalRow(globalRow, col: col)
+                let nextSelected = isSelected(globalRow: globalRow, col: col, in: selection)
+                let nextKey = BackgroundFillKey(color: nextCell.background, selected: nextSelected)
+                guard nextKey == backgroundKey else { break }
+                col += 1
+            }
+            fillBackground(rowY: y, startCol: startCol, endCol: col, key: backgroundKey, context: context)
         }
+
+        col = 0
+        while col < snapshot.cols {
+            let cell = cellForGlobalRow(globalRow, col: col)
+            guard cell.character != " " else {
+                col += 1
+                continue
+            }
+
+            let selected = isSelected(globalRow: globalRow, col: col, in: selection)
+            let key = textAttributesKey(for: cell, selected: selected)
+            let startCol = col
+            var text = String(cell.character)
+            col += 1
+            while col < snapshot.cols {
+                let nextCell = cellForGlobalRow(globalRow, col: col)
+                guard nextCell.character != " " else { break }
+                let nextSelected = isSelected(globalRow: globalRow, col: col, in: selection)
+                guard textAttributesKey(for: nextCell, selected: nextSelected) == key else { break }
+                text.append(nextCell.character)
+                col += 1
+            }
+
+            text.draw(
+                at: CGPoint(x: CGFloat(startCol) * cellSize.width, y: y),
+                withAttributes: textAttributes(for: key)
+            )
+        }
+    }
+
+    private func fillBackground(rowY: CGFloat, startCol: Int, endCol: Int, key: BackgroundFillKey, context: CGContext) {
+        guard key.selected || key.color != .defaultBackground else { return }
+        let rect = CGRect(
+            x: CGFloat(startCol) * cellSize.width,
+            y: rowY,
+            width: CGFloat(endCol - startCol) * cellSize.width,
+            height: cellSize.height
+        )
+        context.setFillColor(backgroundColor(for: key).cgColor)
+        context.fill(rect)
+    }
+
+    private func backgroundColor(for key: BackgroundFillKey) -> UIColor {
+        key.selected ? TerminalPalette.selection : cachedColor(key.color)
+    }
+
+    private func textAttributesKey(for cell: TerminalCell, selected: Bool) -> TextAttributesKey {
+        TextAttributesKey(foreground: selected ? .defaultForeground : cell.foreground, bold: cell.bold, selected: selected)
+    }
+
+    private func textAttributes(for key: TextAttributesKey) -> [NSAttributedString.Key: Any] {
+        if let cached = textAttributesCache[key] {
+            return cached
+        }
+
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: key.bold ? boldFont : font,
+            .foregroundColor: key.selected ? TerminalPalette.selectedForeground : cachedColor(key.foreground)
+        ]
+        textAttributesCache[key] = attrs
+        return attrs
     }
 
     private func drawCursor(_ context: CGContext) {
@@ -259,24 +330,6 @@ final class TerminalView: UIView, UIKeyInput {
         let size = sample.size(withAttributes: [.font: font])
         cellSize = CGSize(width: ceil(size.width), height: ceil(font.lineHeight + 2))
         textAttributesCache.removeAll(keepingCapacity: true)
-    }
-
-    private func backgroundColor(for cell: TerminalCell, selected: Bool) -> UIColor {
-        selected ? TerminalPalette.selection : cachedColor(cell.background)
-    }
-
-    private func textAttributes(for cell: TerminalCell, selected: Bool) -> [NSAttributedString.Key: Any] {
-        let key = TextAttributesKey(foreground: selected ? .defaultForeground : cell.foreground, bold: cell.bold, selected: selected)
-        if let cached = textAttributesCache[key] {
-            return cached
-        }
-
-        let attrs: [NSAttributedString.Key: Any] = [
-            .font: cell.bold ? boldFont : font,
-            .foregroundColor: selected ? TerminalPalette.selectedForeground : cachedColor(cell.foreground)
-        ]
-        textAttributesCache[key] = attrs
-        return attrs
     }
 
     private func cachedColor(_ color: TerminalColor) -> UIColor {
@@ -388,14 +441,6 @@ final class TerminalView: UIView, UIKeyInput {
         inputSink?(bytes)
     }
 
-    private func cellForVisibleRow(_ row: Int, col: Int) -> TerminalCell {
-        let sourceRow = globalRow(forVisibleRow: row)
-        if sourceRow < cachedScrollbackRows {
-            return historyCell(row: sourceRow, col: col)
-        }
-        return snapshot.cell(row: sourceRow - cachedScrollbackRows, col: col)
-    }
-
     private func globalRow(forVisibleRow row: Int) -> Int {
         cachedScrollbackRows - viewportOffsetRows + row
     }
@@ -406,9 +451,9 @@ final class TerminalView: UIView, UIKeyInput {
         return CellPosition(row: globalRow(forVisibleRow: visibleRow), col: col)
     }
 
-    private func isSelected(visibleRow: Int, col: Int) -> Bool {
-        guard let range = selectionRange() else { return false }
-        let position = CellPosition(row: globalRow(forVisibleRow: visibleRow), col: col)
+    private func isSelected(globalRow: Int, col: Int, in range: CellRange?) -> Bool {
+        guard let range else { return false }
+        let position = CellPosition(row: globalRow, col: col)
         return range.contains(position)
     }
 
@@ -518,6 +563,11 @@ private struct CellRange {
 private struct TextAttributesKey: Hashable {
     var foreground: TerminalColor
     var bold: Bool
+    var selected: Bool
+}
+
+private struct BackgroundFillKey: Hashable {
+    var color: TerminalColor
     var selected: Bool
 }
 
