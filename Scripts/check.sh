@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+
+set -u
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+TMP_DIR=""
+PASSES=0
+SKIPS=0
+FAILURES=0
+
+cleanup() {
+  if [[ -n "${TMP_DIR}" && -d "${TMP_DIR}" ]]; then
+    rm -rf "${TMP_DIR}"
+  fi
+}
+trap cleanup EXIT
+
+section() {
+  printf '\n== %s ==\n' "$1"
+}
+
+pass() {
+  PASSES=$((PASSES + 1))
+  printf 'PASS %s\n' "$1"
+}
+
+skip() {
+  SKIPS=$((SKIPS + 1))
+  printf 'SKIP %s\n' "$1"
+}
+
+fail() {
+  FAILURES=$((FAILURES + 1))
+  printf 'FAIL %s\n' "$1"
+}
+
+run_or_fail() {
+  local label="$1"
+  shift
+  if "$@"; then
+    pass "${label}"
+  else
+    fail "${label}"
+  fi
+}
+
+section "Tooling"
+if command -v swift >/dev/null 2>&1; then
+  swift --version | head -n 1
+  pass "swift available"
+else
+  fail "swift missing"
+fi
+
+if command -v jq >/dev/null 2>&1; then
+  jq --version
+  pass "jq available"
+else
+  skip "jq missing; resource JSON validation skipped"
+fi
+
+if command -v xcodegen >/dev/null 2>&1; then
+  xcodegen --version
+  pass "xcodegen available"
+else
+  skip "xcodegen missing; project generation skipped"
+fi
+
+if xcodebuild -version >/dev/null 2>&1; then
+  xcodebuild -version | head -n 1
+  pass "full Xcode available"
+else
+  skip "full Xcode unavailable; xcodebuild checks skipped"
+fi
+
+if xcrun --sdk iphoneos --show-sdk-path >/dev/null 2>&1; then
+  pass "iPhoneOS SDK available"
+else
+  skip "iPhoneOS SDK unavailable; device SDK checks skipped"
+fi
+
+section "Resources"
+if command -v jq >/dev/null 2>&1; then
+  run_or_fail "asset catalog JSON is valid" \
+    jq empty \
+    "${ROOT_DIR}/Muxi/Resources/Assets.xcassets/Contents.json" \
+    "${ROOT_DIR}/Muxi/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json"
+fi
+
+section "Project"
+if command -v xcodegen >/dev/null 2>&1; then
+  (cd "${ROOT_DIR}" && run_or_fail "xcodegen generate" xcodegen generate)
+fi
+
+if xcodebuild -version >/dev/null 2>&1; then
+  (cd "${ROOT_DIR}" && run_or_fail "xcodebuild project listing" xcodebuild -list -project Muxi.xcodeproj)
+else
+  skip "xcodebuild project listing skipped because full Xcode is unavailable"
+fi
+
+section "TerminalCore"
+if command -v swiftc >/dev/null 2>&1; then
+  TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/muxi-core-check.XXXXXX")"
+  HARNESS="${TMP_DIR}/main.swift"
+  BINARY="${TMP_DIR}/corecheck"
+
+  cat >"${HARNESS}" <<'SWIFT'
+import Foundation
+
+func expect(_ condition: @autoclosure () -> Bool, _ message: String) {
+    if !condition() {
+        fputs("corecheck failed: \(message)\n", stderr)
+        exit(1)
+    }
+}
+
+let parser = VTParser()
+let buffer = TerminalBuffer(cols: 8, rows: 3)
+
+parser.parse(Array("hello".utf8), into: buffer)
+parser.parse([0x1b] + Array("[2;3H".utf8), into: buffer)
+parser.parse(Array("中".utf8), into: buffer)
+parser.parse([0x1b] + Array("[?2004;1004h".utf8), into: buffer)
+
+let snapshot = buffer.takeDirtySnapshot()
+expect(snapshot.cell(row: 0, col: 0).character == "h", "ASCII output should be retained")
+expect(snapshot.cell(row: 1, col: 2).character == "中", "UTF-8 output should land at CSI cursor position")
+expect(snapshot.cursorCol == 4, "wide character should advance cursor by 2")
+expect(snapshot.bracketedPasteEnabled, "bracketed paste mode should be enabled")
+expect(snapshot.focusReportingEnabled, "focus reporting mode should be enabled")
+
+print("corecheck ok")
+SWIFT
+
+  run_or_fail "TerminalCore compiles" \
+    swiftc "${ROOT_DIR}"/Muxi/TerminalCore/*.swift "${HARNESS}" -o "${BINARY}"
+
+  if [[ -x "${BINARY}" ]]; then
+    run_or_fail "TerminalCore behavior harness" "${BINARY}"
+  fi
+else
+  fail "swiftc missing"
+fi
+
+section "Summary"
+printf 'PASS: %d\n' "${PASSES}"
+printf 'SKIP: %d\n' "${SKIPS}"
+printf 'FAIL: %d\n' "${FAILURES}"
+
+if [[ "${FAILURES}" -gt 0 ]]; then
+  exit 1
+fi
