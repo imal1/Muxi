@@ -1,0 +1,23 @@
+.DS_Store
+
+# Xcode local state and generated output
+DerivedData/
+*.xcuserstate
+xcuserdata/
+Muxi.xcodeproj/
+
+# SwiftPM
+.build/
+.swiftpm/
+
+# Code review graph generated data
+.code-review-graph/
+
+# Local worktrees
+.worktrees/
+worktrees/
+
+# Benchmark raw output
+Benchmarks/**/Results/
+Benchmarks/**/*.json
+Benchmarks/**/*.csv

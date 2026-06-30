@@ -1,0 +1,64 @@
+import XCTest
+@testable import Muxi
+
+final class TerminalBufferTests: XCTestCase {
+    func testPutAndScroll() {
+        let buffer = TerminalBuffer(cols: 4, rows: 2)
+
+        Array("abcd\r\nefghij".utf8).forEach { byte in
+            buffer.put(Character(UnicodeScalar(byte)))
+        }
+
+        let snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(snapshot.rows, 2)
+        XCTAssertEqual(rowText(snapshot, 0), "efgh")
+        XCTAssertEqual(rowText(snapshot, 1), "ij  ")
+        XCTAssertEqual(snapshot.cursorRow, 1)
+        XCTAssertEqual(snapshot.cursorCol, 2)
+    }
+
+    func testResizeKeepsVisibleCells() {
+        let buffer = TerminalBuffer(cols: 4, rows: 2)
+        "abcdwxyz".forEach { buffer.put($0) }
+
+        buffer.resize(cols: 3, rows: 2)
+
+        let snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(rowText(snapshot, 0), "abc")
+        XCTAssertEqual(rowText(snapshot, 1), "wxy")
+    }
+
+    func testScrollbackStoresMainScreenRows() {
+        let buffer = TerminalBuffer(cols: 4, rows: 2, maxScrollbackRows: 8)
+        Array("aaaa\r\nbbbb\r\ncccc".utf8).forEach { byte in
+            buffer.put(Character(UnicodeScalar(byte)))
+        }
+
+        let snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(snapshot.scrollbackRows, 1)
+        XCTAssertEqual(historyRowText(snapshot, 0), "aaaa")
+        XCTAssertEqual(rowText(snapshot, 0), "bbbb")
+        XCTAssertEqual(rowText(snapshot, 1), "cccc")
+    }
+
+    func testAlternateScreenDoesNotWriteScrollback() {
+        let buffer = TerminalBuffer(cols: 4, rows: 2, maxScrollbackRows: 8)
+        buffer.useAlternateScreen(true, clear: true)
+        Array("aaaa\r\nbbbb\r\ncccc".utf8).forEach { byte in
+            buffer.put(Character(UnicodeScalar(byte)))
+        }
+
+        let snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(snapshot.scrollbackRows, 0)
+        XCTAssertEqual(rowText(snapshot, 0), "bbbb")
+        XCTAssertEqual(rowText(snapshot, 1), "cccc")
+    }
+
+    private func rowText(_ snapshot: TerminalSnapshot, _ row: Int) -> String {
+        String((0..<snapshot.cols).map { snapshot.cell(row: row, col: $0).character })
+    }
+
+    private func historyRowText(_ snapshot: TerminalSnapshot, _ row: Int) -> String {
+        String((0..<snapshot.cols).map { snapshot.historyCell(row: row, col: $0).character })
+    }
+}

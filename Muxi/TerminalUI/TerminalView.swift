@@ -1,0 +1,455 @@
+import UIKit
+
+final class TerminalView: UIView, UIKeyInput {
+    var inputSink: ((ArraySlice<UInt8>) -> Void)?
+    var resizeSink: ((Int, Int) -> Void)?
+    private var snapshot = TerminalSnapshot(cols: 80, rows: 24, cells: [], dirtyRows: [], cursorRow: 0, cursorCol: 0)
+    private let font = UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+    private lazy var boldFont = UIFont.monospacedSystemFont(ofSize: 14, weight: .semibold)
+    private var cellSize = CGSize(width: 8.4, height: 17)
+    private var lastReportedSize = TerminalWindowSize(cols: 0, rows: 0)
+    private var activeTouch: UITouch?
+    private var viewportOffsetRows = 0
+    private var selectionAnchor: CellPosition?
+    private var selectionFocus: CellPosition?
+    private var isSelecting = false
+    private var focusReported = false
+
+    var visibleColumns: Int { max(1, Int(bounds.width / cellSize.width)) }
+    var visibleRows: Int { max(1, Int(bounds.height / cellSize.height)) }
+    var hasText: Bool { true }
+    override var canBecomeFirstResponder: Bool { true }
+    var keyboardAppearance: UIKeyboardAppearance { .dark }
+    var autocorrectionType: UITextAutocorrectionType {
+        get { .no }
+        set {}
+    }
+    var autocapitalizationType: UITextAutocapitalizationType {
+        get { .none }
+        set {}
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isOpaque = true
+        backgroundColor = TerminalPalette.background
+        contentMode = .redraw
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
+        pan.cancelsTouchesInView = false
+        addGestureRecognizer(pan)
+        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
+        longPress.minimumPressDuration = 0.35
+        addGestureRecognizer(longPress)
+        NotificationCenter.default.addObserver(self, selector: #selector(applicationDidBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(applicationWillResignActive), name: UIApplication.willResignActiveNotification, object: nil)
+        recalculateMetrics()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    func apply(_ snapshot: TerminalSnapshot) {
+        let wasAtBottom = viewportOffsetRows == 0
+        let focusWasEnabled = self.snapshot.focusReportingEnabled
+        self.snapshot = snapshot
+        if let clipboardWrite = snapshot.clipboardWrite {
+            UIPasteboard.general.string = clipboardWrite
+        }
+        if !focusWasEnabled, snapshot.focusReportingEnabled, window != nil {
+            sendFocusIfNeeded(true)
+        } else if focusWasEnabled, !snapshot.focusReportingEnabled {
+            focusReported = false
+        }
+        if snapshot.usesAlternateScreen || snapshot.scrollbackRows == 0 {
+            viewportOffsetRows = 0
+        } else {
+            viewportOffsetRows = min(viewportOffsetRows, snapshot.scrollbackRows)
+        }
+        clampSelectionToSnapshot()
+
+        if !wasAtBottom || viewportOffsetRows > 0 || snapshot.dirtyRows.isEmpty {
+            setNeedsDisplay()
+        } else {
+            for row in snapshot.dirtyRows {
+                let rect = CGRect(x: 0, y: CGFloat(row) * cellSize.height, width: bounds.width, height: cellSize.height)
+                setNeedsDisplay(rect)
+            }
+        }
+    }
+
+    func insertText(_ text: String) {
+        let bytes = Array(text.utf8)
+        inputSink?(bytes[...])
+    }
+
+    func deleteBackward() {
+        inputSink?([0x7f][...])
+    }
+
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(paste(_:)) {
+            return UIPasteboard.general.hasStrings
+        }
+        if action == #selector(copy(_:)) {
+            return selectedText() != nil
+        }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    override func copy(_ sender: Any?) {
+        guard let text = selectedText() else { return }
+        UIPasteboard.general.string = text
+        selectionAnchor = nil
+        selectionFocus = nil
+        isSelecting = false
+        UIMenuController.shared.setMenuVisible(false, animated: true)
+        setNeedsDisplay()
+    }
+
+    override func paste(_ sender: Any?) {
+        guard let text = UIPasteboard.general.string, !text.isEmpty else { return }
+        let bytes = TerminalInputEncoder.bracketedPasteBytes(for: text, enabled: snapshot.bracketedPasteEnabled)
+        inputSink?(bytes[...])
+    }
+
+    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        var handled = false
+        for press in presses {
+            guard let bytes = TerminalInputEncoder.bytes(for: press) else { continue }
+            inputSink?(bytes[...])
+            handled = true
+        }
+        if !handled {
+            super.pressesBegan(presses, with: event)
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        recalculateMetrics()
+        reportResizeIfNeeded()
+        setNeedsDisplay()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        becomeFirstResponder()
+        if window == nil {
+            sendFocusIfNeeded(false)
+        } else {
+            sendFocusIfNeeded(true)
+        }
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard snapshot.mouseTrackingMode != .off,
+              snapshot.sgrMouseEnabled,
+              let touch = touches.first else {
+            super.touchesBegan(touches, with: event)
+            return
+        }
+        activeTouch = touch
+        sendMouse(.press, at: touch.location(in: self))
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard snapshot.sgrMouseEnabled,
+              let touch = activeTouch,
+              touches.contains(where: { $0 === touch }) else {
+            super.touchesMoved(touches, with: event)
+            return
+        }
+
+        switch snapshot.mouseTrackingMode {
+        case .drag:
+            sendMouse(.drag, at: touch.location(in: self))
+        case .any:
+            sendMouse(.move, at: touch.location(in: self))
+        case .normal, .off:
+            break
+        }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard snapshot.sgrMouseEnabled,
+              let touch = activeTouch,
+              touches.contains(where: { $0 === touch }) else {
+            super.touchesEnded(touches, with: event)
+            return
+        }
+        sendMouse(.release, at: touch.location(in: self))
+        activeTouch = nil
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        activeTouch = nil
+        super.touchesCancelled(touches, with: event)
+    }
+
+    override func draw(_ rect: CGRect) {
+        guard let context = UIGraphicsGetCurrentContext(), !snapshot.cells.isEmpty else { return }
+        context.setFillColor(TerminalPalette.background.cgColor)
+        context.fill(rect)
+
+        let startRow = max(0, Int(rect.minY / cellSize.height))
+        let endRow = min(snapshot.rows - 1, Int(ceil(rect.maxY / cellSize.height)))
+        for row in startRow...endRow where row < snapshot.rows {
+            drawRow(row, context: context)
+        }
+        if viewportOffsetRows == 0 {
+            drawCursor(context)
+        }
+    }
+
+    private func drawRow(_ row: Int, context: CGContext) {
+        let y = CGFloat(row) * cellSize.height
+        for col in 0..<snapshot.cols {
+            let cell = cellForVisibleRow(row, col: col)
+            let rect = CGRect(x: CGFloat(col) * cellSize.width, y: y, width: cellSize.width, height: cellSize.height)
+            let selected = isSelected(visibleRow: row, col: col)
+            context.setFillColor((selected ? TerminalPalette.selection : TerminalPalette.uiColor(cell.background)).cgColor)
+            context.fill(rect)
+            guard cell.character != " " else { continue }
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: cell.bold ? boldFont : font,
+                .foregroundColor: selected ? TerminalPalette.selectedForeground : TerminalPalette.uiColor(cell.foreground)
+            ]
+            String(cell.character).draw(at: CGPoint(x: rect.minX, y: rect.minY), withAttributes: attrs)
+        }
+    }
+
+    private func drawCursor(_ context: CGContext) {
+        let rect = CGRect(
+            x: CGFloat(snapshot.cursorCol) * cellSize.width,
+            y: CGFloat(snapshot.cursorRow) * cellSize.height,
+            width: cellSize.width,
+            height: cellSize.height
+        )
+        context.setFillColor(UIColor.white.withAlphaComponent(0.22).cgColor)
+        context.fill(rect)
+    }
+
+    private func recalculateMetrics() {
+        let sample = "M" as NSString
+        let size = sample.size(withAttributes: [.font: font])
+        cellSize = CGSize(width: ceil(size.width), height: ceil(font.lineHeight + 2))
+    }
+
+    private func reportResizeIfNeeded() {
+        let next = TerminalWindowSize(cols: visibleColumns, rows: visibleRows)
+        guard next != lastReportedSize else { return }
+        lastReportedSize = next
+        resizeSink?(next.cols, next.rows)
+    }
+
+    @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) {
+        guard !isSelecting else { return }
+        guard snapshot.mouseTrackingMode == .off,
+              !snapshot.usesAlternateScreen,
+              snapshot.scrollbackRows > 0 else {
+            return
+        }
+
+        let translation = recognizer.translation(in: self)
+        let rowDelta = Int(translation.y / cellSize.height)
+        guard rowDelta != 0 else { return }
+        viewportOffsetRows = min(max(viewportOffsetRows + rowDelta, 0), snapshot.scrollbackRows)
+        recognizer.setTranslation(.zero, in: self)
+        setNeedsDisplay()
+    }
+
+    @objc private func handleLongPress(_ recognizer: UILongPressGestureRecognizer) {
+        guard snapshot.mouseTrackingMode == .off else { return }
+        let point = recognizer.location(in: self)
+        let position = cellPosition(at: point)
+
+        switch recognizer.state {
+        case .began:
+            becomeFirstResponder()
+            isSelecting = true
+            selectionAnchor = position
+            selectionFocus = position
+            setNeedsDisplay()
+        case .changed:
+            guard isSelecting else { return }
+            selectionFocus = position
+            setNeedsDisplay()
+        case .ended, .cancelled, .failed:
+            guard isSelecting else { return }
+            selectionFocus = position
+            showCopyMenu(at: point)
+            setNeedsDisplay()
+        default:
+            break
+        }
+    }
+
+    private func sendMouse(_ action: TerminalInputEncoder.MouseAction, at point: CGPoint) {
+        let col = min(max(Int(point.x / cellSize.width), 0), max(snapshot.cols - 1, 0))
+        let row = min(max(Int(point.y / cellSize.height), 0), max(snapshot.rows - 1, 0))
+        let bytes = TerminalInputEncoder.sgrMouseBytes(action: action, col: col, row: row)
+        inputSink?(bytes[...])
+    }
+
+    private func cellForVisibleRow(_ row: Int, col: Int) -> TerminalCell {
+        let sourceRow = globalRow(forVisibleRow: row)
+        if sourceRow < snapshot.scrollbackRows {
+            return snapshot.historyCell(row: sourceRow, col: col)
+        }
+        return snapshot.cell(row: sourceRow - snapshot.scrollbackRows, col: col)
+    }
+
+    private func globalRow(forVisibleRow row: Int) -> Int {
+        snapshot.scrollbackRows - viewportOffsetRows + row
+    }
+
+    private func cellPosition(at point: CGPoint) -> CellPosition {
+        let col = min(max(Int(point.x / cellSize.width), 0), max(snapshot.cols - 1, 0))
+        let visibleRow = min(max(Int(point.y / cellSize.height), 0), max(snapshot.rows - 1, 0))
+        return CellPosition(row: globalRow(forVisibleRow: visibleRow), col: col)
+    }
+
+    private func isSelected(visibleRow: Int, col: Int) -> Bool {
+        guard let range = selectionRange() else { return false }
+        let position = CellPosition(row: globalRow(forVisibleRow: visibleRow), col: col)
+        return range.contains(position)
+    }
+
+    private func selectionRange() -> CellRange? {
+        guard let anchor = selectionAnchor, let focus = selectionFocus else { return nil }
+        return CellRange(anchor, focus, cols: snapshot.cols)
+    }
+
+    private func selectedText() -> String? {
+        guard let range = selectionRange(), !snapshot.cells.isEmpty else { return nil }
+        var lines: [String] = []
+        for row in range.start.row...range.end.row {
+            var scalars = ""
+            for col in 0..<snapshot.cols where range.contains(CellPosition(row: row, col: col)) {
+                scalars.append(cellForGlobalRow(row, col: col).character)
+            }
+            lines.append(scalars.trimmingTrailingSpaces())
+        }
+        let text = lines.joined(separator: "\n")
+        return text.isEmpty ? nil : text
+    }
+
+    private func cellForGlobalRow(_ row: Int, col: Int) -> TerminalCell {
+        if row < snapshot.scrollbackRows {
+            return snapshot.historyCell(row: row, col: col)
+        }
+        return snapshot.cell(row: row - snapshot.scrollbackRows, col: col)
+    }
+
+    private func showCopyMenu(at point: CGPoint) {
+        guard selectedText() != nil else { return }
+        let rect = CGRect(x: point.x, y: point.y, width: 1, height: 1)
+        let menu = UIMenuController.shared
+        menu.setTargetRect(rect, in: self)
+        menu.setMenuVisible(true, animated: true)
+    }
+
+    private func clampSelectionToSnapshot() {
+        let maxRow = max(snapshot.scrollbackRows + snapshot.rows - 1, 0)
+        let maxCol = max(snapshot.cols - 1, 0)
+        selectionAnchor = selectionAnchor?.clamped(maxRow: maxRow, maxCol: maxCol)
+        selectionFocus = selectionFocus?.clamped(maxRow: maxRow, maxCol: maxCol)
+    }
+
+    @objc private func applicationDidBecomeActive() {
+        sendFocusIfNeeded(true)
+    }
+
+    @objc private func applicationWillResignActive() {
+        sendFocusIfNeeded(false)
+    }
+
+    private func sendFocusIfNeeded(_ focused: Bool) {
+        guard snapshot.focusReportingEnabled, focusReported != focused else { return }
+        let bytes = TerminalInputEncoder.focusBytes(focused: focused)
+        inputSink?(bytes[...])
+        focusReported = focused
+    }
+}
+
+private struct CellPosition: Comparable {
+    var row: Int
+    var col: Int
+
+    static func < (lhs: CellPosition, rhs: CellPosition) -> Bool {
+        lhs.row == rhs.row ? lhs.col < rhs.col : lhs.row < rhs.row
+    }
+
+    func clamped(maxRow: Int, maxCol: Int) -> CellPosition {
+        CellPosition(row: min(max(row, 0), maxRow), col: min(max(col, 0), maxCol))
+    }
+}
+
+private struct CellRange {
+    let start: CellPosition
+    let end: CellPosition
+    let cols: Int
+
+    init(_ a: CellPosition, _ b: CellPosition, cols: Int) {
+        self.start = min(a, b)
+        self.end = max(a, b)
+        self.cols = cols
+    }
+
+    func contains(_ position: CellPosition) -> Bool {
+        guard position.row >= start.row, position.row <= end.row else { return false }
+        if start.row == end.row {
+            return position.col >= start.col && position.col <= end.col
+        }
+        if position.row == start.row {
+            return position.col >= start.col
+        }
+        if position.row == end.row {
+            return position.col <= end.col
+        }
+        return true
+    }
+}
+
+private extension String {
+    func trimmingTrailingSpaces() -> String {
+        var result = self
+        while result.last == " " {
+            result.removeLast()
+        }
+        return result
+    }
+}
+
+private enum TerminalPalette {
+    static let background = UIColor(red: 0.035, green: 0.039, blue: 0.047, alpha: 1)
+    static let foreground = UIColor(red: 0.86, green: 0.89, blue: 0.90, alpha: 1)
+    static let selection = UIColor(red: 0.25, green: 0.48, blue: 0.88, alpha: 0.75)
+    static let selectedForeground = UIColor.white
+    static let ansi: [UIColor] = [
+        UIColor(red: 0.04, green: 0.05, blue: 0.06, alpha: 1),
+        UIColor(red: 0.83, green: 0.27, blue: 0.31, alpha: 1),
+        UIColor(red: 0.36, green: 0.73, blue: 0.43, alpha: 1),
+        UIColor(red: 0.86, green: 0.70, blue: 0.32, alpha: 1),
+        UIColor(red: 0.32, green: 0.58, blue: 0.91, alpha: 1),
+        UIColor(red: 0.75, green: 0.42, blue: 0.82, alpha: 1),
+        UIColor(red: 0.31, green: 0.75, blue: 0.78, alpha: 1),
+        UIColor(red: 0.86, green: 0.89, blue: 0.90, alpha: 1)
+    ]
+
+    static func uiColor(_ color: TerminalColor) -> UIColor {
+        switch color {
+        case .defaultForeground:
+            return foreground
+        case .defaultBackground:
+            return background
+        case .ansi(let index):
+            return ansi[min(max(index, 0), ansi.count - 1)]
+        }
+    }
+}
