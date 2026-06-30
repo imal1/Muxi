@@ -16,8 +16,8 @@ Relevant current code paths:
 
 - Input write path: `TerminalSession.attach(_:)` assigns `TerminalView.inputSink` directly to `TerminalTransport.write`.
 - Output parse path: `TerminalSession.handle(_:)` sends transport bytes into `TerminalEngine.feed`.
-- Engine batching: `TerminalEngine.feed` parses on the engine queue and batches larger output with a 4 ms delay.
-- Snapshot cost target: `TerminalBuffer.takeDirtySnapshot()` copies visible cells and scrollback cells into `TerminalSnapshot`.
+- Engine batching: `TerminalEngine.feed` parses on the engine queue and emits ordinary output through queue-tail coalesced snapshots.
+- Snapshot cost target: `TerminalBuffer.takeDirtySnapshot()` sends full cells for initial/resize snapshots and visible/scrollback deltas for ordinary output snapshots.
 - Renderer target: `TerminalView.apply(_:)` updates snapshot state and `TerminalView.draw(_:)` draws dirty rows.
 
 ## Implementation Slices
@@ -113,7 +113,7 @@ Tasks:
   - result table template
   - known bottleneck section
 - Seed known bottlenecks from current code:
-  - full `cells` and `scrollbackCells` copy in `TerminalBuffer.takeDirtySnapshot()`
+  - previous full `cells` and `scrollbackCells` copies in ordinary `TerminalBuffer.takeDirtySnapshot()` output
   - repeated per-cell attributed string drawing in `TerminalView.draw(_:)`
   - previous fixed 4 ms large-output coalescing policy in `TerminalEngine`
 

@@ -270,9 +270,24 @@ final class TerminalBuffer {
         }
     }
 
-    func takeDirtySnapshot(scrollbackMode: ScrollbackSnapshotMode = .full) -> TerminalSnapshot {
+    func takeDirtySnapshot(
+        cellMode: CellSnapshotMode = .full,
+        scrollbackMode: ScrollbackSnapshotMode = .full
+    ) -> TerminalSnapshot {
         let rowsToCopy = dirtyRows
         let clipboardWrite = pendingClipboardWrite
+        let snapshotCells: [TerminalCell]
+        switch cellMode {
+        case .full:
+            snapshotCells = cells
+        case .delta:
+            var deltaCells: [TerminalCell] = []
+            deltaCells.reserveCapacity(rowsToCopy.count * cols)
+            for row in rowsToCopy {
+                deltaCells.append(contentsOf: cells[(row * cols)..<((row + 1) * cols)])
+            }
+            snapshotCells = deltaCells
+        }
         let scrollbackSnapshotCells: [TerminalCell]
         let scrollbackDroppedRows: Int
         switch scrollbackMode {
@@ -290,10 +305,11 @@ final class TerminalBuffer {
         return TerminalSnapshot(
             cols: cols,
             rows: rows,
-            cells: cells,
+            cells: snapshotCells,
             dirtyRows: rowsToCopy,
             cursorRow: cursorRow,
             cursorCol: cursorCol,
+            cellMode: cellMode,
             scrollbackCells: scrollbackSnapshotCells,
             scrollbackRows: scrollbackCells.count / cols,
             scrollbackDroppedRows: scrollbackDroppedRows,
@@ -409,6 +425,11 @@ enum ScrollbackSnapshotMode: Equatable, Sendable {
     case delta
 }
 
+enum CellSnapshotMode: Equatable, Sendable {
+    case full
+    case delta
+}
+
 struct TerminalSnapshot: Sendable {
     var cols: Int
     var rows: Int
@@ -416,6 +437,7 @@ struct TerminalSnapshot: Sendable {
     var dirtyRows: IndexSet
     var cursorRow: Int
     var cursorCol: Int
+    var cellMode: CellSnapshotMode = .full
     var scrollbackCells: [TerminalCell] = []
     var scrollbackRows = 0
     var scrollbackDroppedRows = 0
@@ -428,7 +450,20 @@ struct TerminalSnapshot: Sendable {
     var clipboardWrite: String?
 
     func cell(row: Int, col: Int) -> TerminalCell {
-        cells[row * cols + col]
+        switch cellMode {
+        case .full:
+            return cells[row * cols + col]
+        case .delta:
+            guard dirtyRows.contains(row) else { return TerminalCell() }
+            var rowOffset = 0
+            for dirtyRow in dirtyRows {
+                if dirtyRow == row {
+                    return cells[(rowOffset * cols) + col]
+                }
+                rowOffset += 1
+            }
+            return TerminalCell()
+        }
     }
 
     func historyCell(row: Int, col: Int) -> TerminalCell {

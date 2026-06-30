@@ -120,7 +120,7 @@ func parseWorkload(bytes: [UInt8], iterations: Int, name: String) -> BenchResult
         let parser = VTParser()
         let buffer = TerminalBuffer(cols: 80, rows: 24)
         parser.parse(bytes, into: buffer)
-        _ = buffer.takeDirtySnapshot()
+        _ = buffer.takeDirtySnapshot(cellMode: .delta, scrollbackMode: .delta)
     }
 }
 
@@ -130,7 +130,7 @@ func snapshotSmallUpdate(iterations: Int) -> BenchResult {
     let bytes = Array("x".utf8)
     return measure("dirty_snapshot_small_update", iterations: iterations, detail: "snapshots=\(iterations)") {
         parser.parse(bytes, into: buffer)
-        _ = buffer.takeDirtySnapshot()
+        _ = buffer.takeDirtySnapshot(cellMode: .delta, scrollbackMode: .delta)
     }
 }
 
@@ -140,7 +140,7 @@ func snapshotLargeUpdate(iterations: Int) -> BenchResult {
         let parser = VTParser()
         let buffer = TerminalBuffer(cols: 80, rows: 24)
         parser.parse(bytes, into: buffer)
-        _ = buffer.takeDirtySnapshot()
+        _ = buffer.takeDirtySnapshot(cellMode: .delta, scrollbackMode: .delta)
     }
 }
 
@@ -150,7 +150,7 @@ func scrollbackPressure(iterations: Int) -> BenchResult {
         let parser = VTParser()
         let buffer = TerminalBuffer(cols: 80, rows: 24, maxScrollbackRows: 5_000)
         parser.parse(bytes, into: buffer)
-        _ = buffer.takeDirtySnapshot()
+        _ = buffer.takeDirtySnapshot(cellMode: .delta, scrollbackMode: .delta)
     }
 }
 
@@ -160,10 +160,10 @@ func visibleCOWAfterSnapshot(iterations: Int) -> BenchResult {
     let fillBytes = makeTUIRepaintBytes(rows: 24, cols: 80)
     let mutationBytes = Array("\u{1b}[1;1HX".utf8)
     parser.parse(fillBytes, into: buffer)
-    var retained = buffer.takeDirtySnapshot(scrollbackMode: .delta)
+    var retained = buffer.takeDirtySnapshot(cellMode: .delta, scrollbackMode: .delta)
 
     return measure("visible_cow_after_snapshot", iterations: iterations, bytesPerIteration: mutationBytes.count, detail: "snapshots=\(iterations)") {
-        retained = buffer.takeDirtySnapshot(scrollbackMode: .delta)
+        retained = buffer.takeDirtySnapshot(cellMode: .delta, scrollbackMode: .delta)
         parser.parse(mutationBytes, into: buffer)
         _ = retained.cursorCol
     }
@@ -175,11 +175,11 @@ func scrollbackCOWAfterSnapshot(iterations: Int) -> BenchResult {
     let preloadBytes = makeLogBytes(lines: 1_200, width: 80)
     let mutationBytes = makeLogBytes(lines: 1, width: 80)
     parser.parse(preloadBytes, into: buffer)
-    var retained = buffer.takeDirtySnapshot(scrollbackMode: .delta)
+    var retained = buffer.takeDirtySnapshot(cellMode: .delta, scrollbackMode: .delta)
     let retainedRows = retained.scrollbackRows
 
     return measure("scrollback_cow_after_snapshot", iterations: iterations, bytesPerIteration: mutationBytes.count, detail: "retained_scrollback_rows=\(retainedRows)") {
-        retained = buffer.takeDirtySnapshot(scrollbackMode: .delta)
+        retained = buffer.takeDirtySnapshot(cellMode: .delta, scrollbackMode: .delta)
         parser.parse(mutationBytes, into: buffer)
         _ = retained.scrollbackRows
     }

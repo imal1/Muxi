@@ -125,7 +125,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 
 ## Known Bottlenecks To Measure
 
-- `TerminalBuffer.takeDirtySnapshot()` still shares visible `cells` through Swift copy-on-write; when the UI retains a snapshot, the next visible-cell mutation can pay that copy cost.
+- Ordinary output snapshots carry visible-cell deltas, but full visible snapshots are still used for initial attach and resize so the UI cache can rebuild safely.
 - Full scrollback snapshots are still used for initial attach and resize so the UI cache can rebuild safely.
 - `TerminalView.draw(_:)` now coalesces contiguous draw runs, but main-thread render duration still needs device Instruments validation under real SSH output and TUI refresh.
 - Large output snapshots are delivered from the engine queue tail without a fixed millisecond delay, but device profiling still needs to confirm main-thread frame stability under sustained output.
@@ -140,6 +140,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 - Terminal input now passes owned byte arrays directly through `TerminalView`, `TerminalSession`, and `TerminalTransport`, avoiding the previous `ArraySlice` to `Array` copy in `SSHTransport.write`; fixed special-key sequences are cached after warmup.
 - `TerminalView.draw(_:)` now coalesces same-style foreground text into row runs, fills only non-default or selected background runs, and avoids drawing the extra row that dirty-row invalidation previously included at exact row boundaries.
 - `TerminalEngine.feed(_:deliver:)` no longer waits on a fixed 4 ms timer for larger output. It schedules one queue-tail coalesced snapshot and cancels stale queued deliveries when an immediate snapshot already carried the dirty rows.
+- Ordinary output snapshots now carry visible-cell deltas for dirty rows. `TerminalView` merges those deltas into a local visible-cell cache, avoiding retained-snapshot copy-on-write pressure on the next buffer mutation.
 
 ## Benchmark Scenarios
 
@@ -171,18 +172,18 @@ Environment:
 
 - Date: 2026-06-30
 - Machine: 陈周均的MacBook Air
-- Swift: Apple Swift version 6.4 (swiftlang-6.4.0.23.5 clang-2100.3.23.3)
+- Swift: Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
 - Command: `Scripts/check.sh --bench`
 - Build mode: SwiftPM release benchmark target
 
 | Scenario | Iterations | Elapsed | Per Iteration | Throughput |
 | --- | ---: | ---: | ---: | ---: |
-| plain_log_output | 20 | 273.895 ms | 13694.744 us | 2738277 bytes/sec |
-| tui_full_repaint | 200 | 45.175 ms | 225.874 us | 9217530 bytes/sec |
-| utf8_mixed_scalars | 40 | 444.322 ms | 11108.056 us | 1485408 bytes/sec |
-| csi_osc_mixed_stream | 40 | 16.984 ms | 424.602 us | 18909470 bytes/sec |
-| dirty_snapshot_small_update | 10000 | 6.636 ms | 0.664 us | 10000 snapshots |
-| dirty_snapshot_large_update | 500 | 125.388 ms | 250.776 us | 8302219 bytes/sec, 500 snapshots |
-| scrollback_pressure | 20 | 183.602 ms | 9180.100 us | 2450954 bytes/sec |
-| visible_cow_after_snapshot | 10000 | 118.133 ms | 11.813 us | 592552 bytes/sec, 10000 snapshots |
-| scrollback_cow_after_snapshot | 200 | 23.613 ms | 118.065 us | 635242 bytes/sec, 1177 retained scrollback rows |
+| plain_log_output | 20 | 294.414 ms | 14720.717 us | 2547430 bytes/sec |
+| tui_full_repaint | 200 | 53.025 ms | 265.125 us | 7852906 bytes/sec |
+| utf8_mixed_scalars | 40 | 493.602 ms | 12340.047 us | 1337110 bytes/sec |
+| csi_osc_mixed_stream | 40 | 18.580 ms | 464.496 us | 17285408 bytes/sec |
+| dirty_snapshot_small_update | 10000 | 12.921 ms | 1.292 us | 10000 snapshots |
+| dirty_snapshot_large_update | 500 | 143.255 ms | 286.510 us | 7266773 bytes/sec, 500 snapshots |
+| scrollback_pressure | 20 | 187.948 ms | 9397.423 us | 2394273 bytes/sec |
+| visible_cow_after_snapshot | 10000 | 11.116 ms | 1.112 us | 6297158 bytes/sec, 10000 snapshots |
+| scrollback_cow_after_snapshot | 200 | 9.819 ms | 49.094 us | 1527676 bytes/sec, 1177 retained scrollback rows |

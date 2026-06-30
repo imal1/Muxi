@@ -174,6 +174,19 @@ expect(snapshot.cursorCol == 4, "wide character should advance cursor by 2")
 expect(snapshot.bracketedPasteEnabled, "bracketed paste mode should be enabled")
 expect(snapshot.focusReportingEnabled, "focus reporting mode should be enabled")
 
+let visibleDeltaBuffer = TerminalBuffer(cols: 4, rows: 2)
+Array("abcd".utf8).forEach { byte in
+    visibleDeltaBuffer.put(Character(UnicodeScalar(byte)))
+}
+_ = visibleDeltaBuffer.takeDirtySnapshot()
+visibleDeltaBuffer.moveCursor(row: 1, col: 2)
+visibleDeltaBuffer.put("Z")
+let visibleDelta = visibleDeltaBuffer.takeDirtySnapshot(cellMode: .delta, scrollbackMode: .delta)
+expect(visibleDelta.cellMode == .delta, "visible delta snapshot should report delta mode")
+expect(visibleDelta.dirtyRows == IndexSet(integer: 1), "visible delta snapshot should report dirty visible rows")
+expect(visibleDelta.cells.count == visibleDelta.cols, "visible delta snapshot should carry only dirty visible row cells")
+expect(visibleDelta.cell(row: 1, col: 2).character == "Z", "visible delta cell lookup should resolve dirty row content")
+
 let scrollback = TerminalBuffer(cols: 4, rows: 2, maxScrollbackRows: 8)
 Array("aaaa\r\nbbbb\r\ncccc".utf8).forEach { byte in
     scrollback.put(Character(UnicodeScalar(byte)))

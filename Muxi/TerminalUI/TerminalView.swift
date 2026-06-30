@@ -9,6 +9,9 @@ final class TerminalView: UIView, UIKeyInput {
     private var cellSize = CGSize(width: 8.4, height: 17)
     private var colorCache: [TerminalColor: UIColor] = [:]
     private var textAttributesCache: [TextAttributesKey: [NSAttributedString.Key: Any]] = [:]
+    private var cachedVisibleCells: [TerminalCell] = []
+    private var cachedVisibleRows = 24
+    private var cachedVisibleCols = 80
     private var cachedScrollbackCells: [TerminalCell] = []
     private var cachedScrollbackRows = 0
     private var cachedScrollbackCols = 80
@@ -64,6 +67,7 @@ final class TerminalView: UIView, UIKeyInput {
 
         let wasAtBottom = viewportOffsetRows == 0
         let focusWasEnabled = self.snapshot.focusReportingEnabled
+        applyVisibleSnapshot(snapshot)
         applyScrollbackSnapshot(snapshot)
         self.snapshot = snapshot
         if let clipboardWrite = snapshot.clipboardWrite {
@@ -216,7 +220,7 @@ final class TerminalView: UIView, UIKeyInput {
         let signpost = TerminalSignposts.begin("TerminalView.draw")
         defer { TerminalSignposts.end("TerminalView.draw", signpost) }
 
-        guard let context = UIGraphicsGetCurrentContext(), !snapshot.cells.isEmpty else { return }
+        guard let context = UIGraphicsGetCurrentContext(), !cachedVisibleCells.isEmpty else { return }
         context.setFillColor(TerminalPalette.background.cgColor)
         context.fill(rect)
 
@@ -349,6 +353,47 @@ final class TerminalView: UIView, UIKeyInput {
         resizeSink?(next.cols, next.rows)
     }
 
+    private func applyVisibleSnapshot(_ snapshot: TerminalSnapshot) {
+        let expectedCells = snapshot.cols * snapshot.rows
+        let cacheMatchesSnapshot = cachedVisibleCols == snapshot.cols &&
+            cachedVisibleRows == snapshot.rows &&
+            cachedVisibleCells.count == expectedCells
+        let deltaContainsCompleteGrid = snapshot.cellMode == .delta && snapshot.cells.count == expectedCells
+
+        if snapshot.cellMode == .full || deltaContainsCompleteGrid {
+            cachedVisibleCells = snapshot.cells
+            cachedVisibleRows = snapshot.rows
+            cachedVisibleCols = snapshot.cols
+            return
+        }
+
+        guard cacheMatchesSnapshot else {
+            cachedVisibleCells = Array(repeating: TerminalCell(), count: expectedCells)
+            cachedVisibleRows = snapshot.rows
+            cachedVisibleCols = snapshot.cols
+            mergeVisibleDelta(snapshot)
+            return
+        }
+
+        mergeVisibleDelta(snapshot)
+    }
+
+    private func mergeVisibleDelta(_ snapshot: TerminalSnapshot) {
+        var sourceRow = 0
+        for row in snapshot.dirtyRows {
+            guard row >= 0, row < snapshot.rows else { continue }
+            let sourceStart = sourceRow * snapshot.cols
+            let sourceEnd = sourceStart + snapshot.cols
+            guard sourceEnd <= snapshot.cells.count else { break }
+            let destinationStart = row * cachedVisibleCols
+            cachedVisibleCells.replaceSubrange(
+                destinationStart..<(destinationStart + cachedVisibleCols),
+                with: snapshot.cells[sourceStart..<sourceEnd]
+            )
+            sourceRow += 1
+        }
+    }
+
     private func applyScrollbackSnapshot(_ snapshot: TerminalSnapshot) {
         guard !snapshot.usesAlternateScreen, snapshot.scrollbackRows > 0 else {
             cachedScrollbackCells.removeAll(keepingCapacity: true)
@@ -463,7 +508,7 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func selectedText() -> String? {
-        guard let range = selectionRange(), !snapshot.cells.isEmpty else { return nil }
+        guard let range = selectionRange(), !cachedVisibleCells.isEmpty else { return nil }
         var lines: [String] = []
         for row in range.start.row...range.end.row {
             var scalars = ""
@@ -480,7 +525,11 @@ final class TerminalView: UIView, UIKeyInput {
         if row < cachedScrollbackRows {
             return historyCell(row: row, col: col)
         }
-        return snapshot.cell(row: row - cachedScrollbackRows, col: col)
+        return visibleCell(row: row - cachedScrollbackRows, col: col)
+    }
+
+    private func visibleCell(row: Int, col: Int) -> TerminalCell {
+        cachedVisibleCells[row * cachedVisibleCols + col]
     }
 
     private func historyCell(row: Int, col: Int) -> TerminalCell {
