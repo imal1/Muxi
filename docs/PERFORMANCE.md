@@ -89,6 +89,9 @@ Current device profiling readiness:
 - `xcrun devicectl list devices` reports no connected iOS devices.
 - `xcrun xctrace list devices` reports this Mac and iOS simulators only.
 - `DEVELOPMENT_TEAM` is empty in `project.yml`, so real-device signing is not configured.
+- `security find-identity -v -p codesigning` reports 0 valid signing identities.
+- `~/Library/MobileDevice/Provisioning Profiles` contains 0 provisioning profiles.
+- `xcodebuild -showBuildSettings` reports `PROVISIONING_PROFILE_REQUIRED = YES` for the app target.
 - `xcrun xctrace list templates` reports `Time Profiler`, `Allocations`, and `Animation Hitches`. Use `Animation Hitches` for the frame-stability capture on this Xcode installation if a `Core Animation` template is not listed.
 - Real-device performance completion remains unverified until a trusted device is connected, signing is configured, the app is run on device, and Instruments traces are recorded.
 
