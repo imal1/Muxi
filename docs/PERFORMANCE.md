@@ -83,6 +83,15 @@ Current local deployability status:
 - `Scripts/check.sh --sim-smoke` passes with `PASS: 14`, `SKIP: 0`, `FAIL: 0`; `simctl launch` returned an app PID on iPhone 17.
 - `Scripts/check.sh --sim-smoke` treats a CoreSimulator hang as an explicit timeout failure.
 
+Current device profiling readiness:
+
+- Date: 2026-07-01
+- `xcrun devicectl list devices` reports no connected iOS devices.
+- `xcrun xctrace list devices` reports this Mac and iOS simulators only.
+- `DEVELOPMENT_TEAM` is empty in `project.yml`, so real-device signing is not configured.
+- `xcrun xctrace list templates` reports `Time Profiler`, `Allocations`, and `Animation Hitches`. Use `Animation Hitches` for the frame-stability capture on this Xcode installation if a `Core Animation` template is not listed.
+- Real-device performance completion remains unverified until a trusted device is connected, signing is configured, the app is run on device, and Instruments traces are recorded.
+
 ## Input Latency
 
 The synchronous input path is:
@@ -150,7 +159,7 @@ Use a real device when judging perceived latency.
    - `cat` or `yes`-style large output
    - `htop`, `vim`, or another full-screen TUI
    - scrollback pan when mouse reporting is off
-4. Record Core Animation while repeating large output and TUI refresh.
+4. Record Animation Hitches, or Core Animation on Xcode installations that list that template, while repeating large output and TUI refresh.
 5. Record Allocations while sending special keys, paste, large output, and alternate screen transitions.
 6. Copy summary observations into the Baseline Results table below.
 
