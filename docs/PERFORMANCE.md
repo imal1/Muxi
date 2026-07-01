@@ -36,6 +36,14 @@ Scripts/check.sh --sim-build
 
 This adds a generic iOS Simulator app build with code signing disabled. A passing simulator build proves the generated Xcode project can compile the app bundle for the installed simulator runtime. It does not replace real device build and profiling evidence.
 
+For the simulator runtime smoke gate, run:
+
+```sh
+Scripts/check.sh --sim-smoke
+```
+
+This builds the simulator app in a temporary DerivedData directory, boots an available iPhone simulator, installs the app, launches `dev.imali.Muxi`, terminates it, and shuts down the simulator if the script booted it. Each `simctl` step has a timeout so a CoreSimulator hang fails explicitly instead of blocking the check indefinitely.
+
 If Xcode reports that the matching iOS platform is not installed, install it from Xcode Settings > Components or run:
 
 ```sh
@@ -60,6 +68,7 @@ Required evidence:
 - `Scripts/check.sh --bench` passes and prints comparable core benchmark numbers.
 - `Scripts/check.sh --app-build` passes on a machine with an eligible iOS destination.
 - `Scripts/check.sh --sim-build` passes on a machine with an eligible iOS Simulator destination.
+- `Scripts/check.sh --sim-smoke` passes on a machine with an eligible iOS Simulator destination.
 - UIKit terminal files typecheck against the iPhoneOS SDK when renderer changes land.
 - Device profiling records `TerminalView.draw`, `TerminalView.apply`, `TerminalEngine.feed`, and `TerminalSession.transportWrite` signposts before claiming frame-stable rendering.
 
@@ -71,7 +80,8 @@ Current local deployability status:
 - `xcodebuild -showdestinations` reports eligible iOS and iOS Simulator destinations.
 - `Scripts/check.sh --app-build` passes with `PASS: 14`, `SKIP: 0`, `FAIL: 0`.
 - `Scripts/check.sh --sim-build` passes with `PASS: 14`, `SKIP: 0`, `FAIL: 0`.
-- Simulator install/launch smoke is not yet an automated gate: the first local `simctl launch` attempt after installing iOS 26.5 booted the simulator but hung in CoreSimulator, so launch automation needs a timeout/retry wrapper before it is trusted.
+- `Scripts/check.sh --sim-smoke` passes with `PASS: 14`, `SKIP: 0`, `FAIL: 0`; `simctl launch` returned an app PID on iPhone 17.
+- `Scripts/check.sh --sim-smoke` treats a CoreSimulator hang as an explicit timeout failure.
 
 ## Input Latency
 

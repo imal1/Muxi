@@ -13,6 +13,7 @@ FAILURES=0
 RUN_BENCH=0
 RUN_APP_BUILD=0
 RUN_SIM_BUILD=0
+RUN_SIM_SMOKE=0
 
 for arg in "$@"; do
   case "${arg}" in
@@ -25,13 +26,16 @@ for arg in "$@"; do
     --sim-build)
       RUN_SIM_BUILD=1
       ;;
+    --sim-smoke)
+      RUN_SIM_SMOKE=1
+      ;;
     -h|--help)
-      printf 'Usage: %s [--bench] [--app-build] [--sim-build]\n' "$0"
+      printf 'Usage: %s [--bench] [--app-build] [--sim-build] [--sim-smoke]\n' "$0"
       exit 0
       ;;
     *)
       printf 'Unknown argument: %s\n' "${arg}" >&2
-      printf 'Usage: %s [--bench] [--app-build] [--sim-build]\n' "$0" >&2
+      printf 'Usage: %s [--bench] [--app-build] [--sim-build] [--sim-smoke]\n' "$0" >&2
       exit 2
       ;;
   esac
@@ -181,6 +185,162 @@ run_xcodebuild_sim_build() {
     skip "xcodebuild simulator app build skipped because this Xcode installation has no eligible iOS Simulator destination"
   else
     fail "xcodebuild simulator app build"
+  fi
+}
+
+run_with_timeout() {
+  local label="$1"
+  local seconds="$2"
+  shift 2
+  local output_file
+  local pid
+  local waited
+  local status
+
+  output_file="$(mktemp "${TMPDIR:-/tmp}/muxi-timeout.XXXXXX")" || return 1
+  ( "$@" ) >"${output_file}" 2>&1 &
+  pid=$!
+
+  waited=0
+  while kill -0 "${pid}" 2>/dev/null; do
+    if [[ "${waited}" -ge "${seconds}" ]]; then
+      kill "${pid}" 2>/dev/null || true
+      sleep 1
+      kill -9 "${pid}" 2>/dev/null || true
+      wait "${pid}" 2>/dev/null || true
+      printf '%s timed out after %s seconds\n' "${label}" "${seconds}"
+      cat "${output_file}"
+      rm -f "${output_file}"
+      return 124
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+
+  wait "${pid}"
+  status=$?
+  cat "${output_file}"
+  rm -f "${output_file}"
+  return "${status}"
+}
+
+find_simulator_id() {
+  local preferred="${MUXI_SIMULATOR_NAME:-iPhone 17}"
+  local output
+  output="$(xcrun simctl list devices available 2>&1)" || return 1
+
+  printf '%s\n' "${output}" | awk -v name="${preferred}" '
+    $0 ~ "^[[:space:]]+" name " \\(" {
+      if (match($0, /\([0-9A-Fa-f-]{36}\)/)) {
+        print substr($0, RSTART + 1, RLENGTH - 2)
+        exit
+      }
+    }'
+}
+
+find_fallback_simulator_id() {
+  local output
+  output="$(xcrun simctl list devices available 2>&1)" || return 1
+
+  printf '%s\n' "${output}" | awk '
+    $0 ~ /^[[:space:]]+iPhone / {
+      if (match($0, /\([0-9A-Fa-f-]{36}\)/)) {
+        print substr($0, RSTART + 1, RLENGTH - 2)
+        exit
+      }
+    }'
+}
+
+is_simulator_booted() {
+  local sim_id="$1"
+  xcrun simctl list devices available 2>/dev/null | grep -Eq "\\(${sim_id}\\) \\(Booted\\)"
+}
+
+run_xcodebuild_sim_smoke() {
+  local sim_id
+  local derived_data_dir
+  local app_path
+  local booted_by_smoke=0
+  local build_output
+  local build_status
+  local smoke_failed=0
+
+  if ! command -v xcrun >/dev/null 2>&1; then
+    skip "xcodebuild simulator smoke skipped because xcrun is unavailable"
+    return
+  fi
+
+  sim_id="$(find_simulator_id)"
+  if [[ -z "${sim_id}" ]]; then
+    sim_id="$(find_fallback_simulator_id)"
+  fi
+  if [[ -z "${sim_id}" ]]; then
+    skip "xcodebuild simulator smoke skipped because no available iPhone simulator was found"
+    return
+  fi
+
+  derived_data_dir="$(mktemp -d "${TMPDIR:-/tmp}/muxi-sim-smoke-derived-data.XXXXXX")" || {
+    fail "xcodebuild simulator smoke could not create a temporary DerivedData directory"
+    return
+  }
+  app_path="${derived_data_dir}/Build/Products/Debug-iphonesimulator/Muxi.app"
+
+  build_output="$(cd "${ROOT_DIR}" && xcodebuild -quiet -project Muxi.xcodeproj -scheme Muxi -destination 'generic/platform=iOS Simulator' -derivedDataPath "${derived_data_dir}" CODE_SIGNING_ALLOWED=NO build 2>&1)"
+  build_status=$?
+  printf '%s\n' "${build_output}"
+  if [[ "${build_status}" -ne 0 ]]; then
+    rm -rf "${derived_data_dir}"
+    if printf '%s\n' "${build_output}" | is_xcode_platform_unavailable; then
+      skip "xcodebuild simulator smoke skipped because this Xcode installation has no eligible iOS Simulator destination"
+    else
+      fail "xcodebuild simulator smoke build"
+    fi
+    return
+  fi
+
+  if [[ ! -d "${app_path}" ]]; then
+    rm -rf "${derived_data_dir}"
+    fail "xcodebuild simulator smoke app bundle missing"
+    return
+  fi
+
+  printf 'Simulator smoke app built at %s\n' "${app_path}"
+  printf 'Using simulator %s\n' "${sim_id}"
+
+  if ! is_simulator_booted "${sim_id}"; then
+    if run_with_timeout "simctl boot" 60 xcrun simctl boot "${sim_id}"; then
+      booted_by_smoke=1
+    elif is_simulator_booted "${sim_id}"; then
+      booted_by_smoke=0
+    else
+      rm -rf "${derived_data_dir}"
+      fail "xcodebuild simulator smoke boot"
+      return
+    fi
+  fi
+
+  if ! run_with_timeout "simctl bootstatus" 180 xcrun simctl bootstatus "${sim_id}" -b; then
+    smoke_failed=1
+    fail "xcodebuild simulator smoke bootstatus"
+  elif ! run_with_timeout "simctl install" 120 xcrun simctl install "${sim_id}" "${app_path}"; then
+    smoke_failed=1
+    fail "xcodebuild simulator smoke install"
+  elif ! run_with_timeout "simctl launch" 60 xcrun simctl launch --terminate-running-process "${sim_id}" dev.imali.Muxi; then
+    smoke_failed=1
+    fail "xcodebuild simulator smoke launch"
+  elif ! run_with_timeout "simctl terminate" 30 xcrun simctl terminate "${sim_id}" dev.imali.Muxi; then
+    smoke_failed=1
+    fail "xcodebuild simulator smoke terminate"
+  fi
+
+  if [[ "${booted_by_smoke}" -eq 1 ]]; then
+    run_with_timeout "simctl shutdown" 60 xcrun simctl shutdown "${sim_id}" || true
+  fi
+
+  rm -rf "${derived_data_dir}"
+
+  if [[ "${smoke_failed}" -eq 0 ]]; then
+    pass "xcodebuild simulator smoke"
   fi
 }
 
@@ -415,6 +575,15 @@ if [[ "${RUN_SIM_BUILD}" -eq 1 ]]; then
     run_xcodebuild_sim_build
   else
     skip "xcodebuild simulator app build skipped because full Xcode is unavailable"
+  fi
+fi
+
+if [[ "${RUN_SIM_SMOKE}" -eq 1 ]]; then
+  section "Simulator Smoke"
+  if xcodebuild -version >/dev/null 2>&1; then
+    run_xcodebuild_sim_smoke
+  else
+    skip "xcodebuild simulator smoke skipped because full Xcode is unavailable"
   fi
 fi
 
