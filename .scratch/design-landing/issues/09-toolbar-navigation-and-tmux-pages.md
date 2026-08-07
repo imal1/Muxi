@@ -10,9 +10,17 @@ Three labelled tabs switch between the pages, and the pages can be swiped.
 
 **Status:** ready-for-agent
 
-- [ ] Arrow keys, Home, End and Page Down are available and produce the correct bytes
-- [ ] The tmux prefix and its common follow-up keys are available on their own page
-- [ ] The prefix key is visually distinguished from ordinary keys
-- [ ] Tabs switch between the three pages and the current page is indicated
-- [ ] Pages can also be changed by swiping
+- [x] Arrow keys, Home, End and Page Down are available and produce the correct bytes
+- [x] The tmux prefix and its common follow-up keys are available on their own page
+- [x] The prefix key is visually distinguished from ordinary keys
+- [x] Tabs switch between the three pages and the current page is indicated
+- [x] Pages can also be changed by swiping
 - [ ] Moving around a file in vim, and creating and switching tmux windows, are demonstrably possible with no hardware keyboard
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+Three pages behind a segmented control and a paged `TabView`; keys reuse `TerminalInputEncoder`, and the tmux prefix is the one prominent key.
+
+- Not ticked: vim movement and tmux window switching against a real shell — same reason as ticket 08.

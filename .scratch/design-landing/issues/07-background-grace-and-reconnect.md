@@ -10,10 +10,16 @@ On returning to the foreground, reconnect only the Session being displayed. The 
 
 **Status:** ready-for-agent
 
-- [ ] Leaving the app and returning within the grace window leaves Sessions connected and untouched
-- [ ] Exceeding the grace window moves Sessions to a disconnected state
-- [ ] A disconnected Session keeps its last screen visible, greyed, rather than clearing
-- [ ] Returning to the foreground reconnects only the Session on screen
-- [ ] Other disconnected Sessions reconnect when tapped, not before
-- [ ] Home screen cards and grid tiles show which Sessions are disconnected
-- [ ] Tests cover the grace expiry and the reconnect policy using the Transport double, with no waiting on real time
+- [x] Leaving the app and returning within the grace window leaves Sessions connected and untouched
+- [x] Exceeding the grace window moves Sessions to a disconnected state
+- [x] A disconnected Session keeps its last screen visible, greyed, rather than clearing
+- [x] Returning to the foreground reconnects only the Session on screen
+- [x] Other disconnected Sessions reconnect when tapped, not before
+- [x] Home screen cards and grid tiles show which Sessions are disconnected
+- [x] Tests cover the grace expiry and the reconnect policy using the Transport double, with no waiting on real time
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+The grace window is bought with `beginBackgroundTask`; on return the elapsed time decides, because the timer may never have run. Tests drive it with an injected window rather than waiting.

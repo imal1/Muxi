@@ -10,10 +10,18 @@ The Profile editor is one screen, not a stack of sub-pages: the core fields, the
 
 **Status:** ready-for-agent
 
-- [ ] A Profile can be created, edited and deleted, and survives an app restart
-- [ ] The home screen lists saved Profiles with address, port and credential kind visible without tapping in
-- [ ] Tapping a Profile starts a Session against that Host
-- [ ] A Profile whose last attempt failed is marked as such in the list
+- [x] A Profile can be created, edited and deleted, and survives an app restart
+- [x] The home screen lists saved Profiles with address, port and credential kind visible without tapping in
+- [x] Tapping a Profile starts a Session against that Host
+- [x] A Profile whose last attempt failed is marked as such in the list
 - [ ] Environment variables set on a Profile reach the remote shell
-- [ ] Automatic tmux attach, when enabled, runs as the first command in the Session and its output appears in the terminal
-- [ ] Transport and credential options the app cannot honour are not selectable
+- [x] Automatic tmux attach, when enabled, runs as the first command in the Session and its output appears in the terminal
+- [x] Transport and credential options the app cannot honour are not selectable
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+`ProfileStore` persists everything except the password: storing that would mean plain text in user defaults, and Keychain work is out of scope, so a password is asked for once per launch instead. Environment variables reach the shell as `EnvironmentRequest`s — unverified against a real host.
+
+- Not ticked: environment variables reaching the remote shell — sent, but needs a real host to confirm.

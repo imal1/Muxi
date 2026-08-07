@@ -14,11 +14,17 @@ Settings that describe capabilities the app does not have yet — anything belon
 
 **Status:** ready-for-agent
 
-- [ ] Settings are grouped as appearance, terminal and keyboard
-- [ ] Switching theme changes the terminal and the app chrome together, immediately
-- [ ] Follow-the-system tracks the device changing between light and dark while the app is running
-- [ ] Changing scrollback depth takes effect and survives a restart
-- [ ] Turning off sticky modifiers changes the toolbar to require holding
-- [ ] Option-as-Meta produces the expected bytes when off and when on
-- [ ] All settings survive an app restart
-- [ ] No setting is shown for a capability the app does not have
+- [x] Settings are grouped as appearance, terminal and keyboard
+- [x] Switching theme changes the terminal and the app chrome together, immediately
+- [x] Follow-the-system tracks the device changing between light and dark while the app is running
+- [x] Changing scrollback depth takes effect and survives a restart
+- [x] Turning off sticky modifiers changes the toolbar to require holding
+- [x] Option-as-Meta produces the expected bytes when off and when on
+- [x] All settings survive an app restart
+- [x] No setting is shown for a capability the app does not have
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+Settings are user defaults read through `@AppStorage`; no settings model object. Follow-the-system leaves the scheme alone rather than writing it back.

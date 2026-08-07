@@ -10,9 +10,15 @@ Theme *switching* is not part of this ticket — that arrives with settings in t
 
 **Status:** ready-for-agent
 
-- [ ] The terminal and the app chrome draw from one shared palette with day and night variants defined
-- [ ] The app launches in the day theme and the forced dark scheme is gone
-- [ ] A remote program setting a colour beyond the original eight renders in that colour
-- [ ] Both a foreground and a background colour set by a remote program render correctly
-- [ ] The view's colour and text attribute caches are cleared when the palette changes, so no stale colour survives a switch
-- [ ] A test covers an extended colour sequence arriving at the buffer with the right value
+- [x] The terminal and the app chrome draw from one shared palette with day and night variants defined
+- [x] The app launches in the day theme and the forced dark scheme is gone
+- [x] A remote program setting a colour beyond the original eight renders in that colour
+- [x] Both a foreground and a background colour set by a remote program render correctly
+- [x] The view's colour and text attribute caches are cleared when the palette changes, so no stale colour survives a switch
+- [x] A test covers an extended colour sequence arriving at the buffer with the right value
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+`TerminalTheme` carries day and night, each with the full 256 — sixteen theme colours then the xterm cube and greys. Setting a theme drops the view's colour and attribute caches.

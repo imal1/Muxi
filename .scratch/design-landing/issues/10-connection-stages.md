@@ -12,10 +12,16 @@ Automatic tmux attach is deliberately not a Stage. It is the first command writt
 
 **Status:** ready-for-agent
 
-- [ ] A Host that refuses a pseudo-terminal or a shell produces a visible error, never a connected Session with a blank screen
-- [ ] The Session reports connected only after the shell is confirmed open
-- [ ] The connecting screen shows Stages appearing one at a time as they complete
-- [ ] Cancelling during establishment returns to the previous screen and tears down the attempt
-- [ ] The Stage list is built from what the Transport reports, with no hardcoded count
-- [ ] tmux attach output appears in the terminal, not as a Stage
-- [ ] A test drives Stages through the Transport double and asserts they are forwarded in order, with connected reported only after the last
+- [x] A Host that refuses a pseudo-terminal or a shell produces a visible error, never a connected Session with a blank screen
+- [x] The Session reports connected only after the shell is confirmed open
+- [x] The connecting screen shows Stages appearing one at a time as they complete
+- [x] Cancelling during establishment returns to the previous screen and tears down the attempt
+- [x] The Stage list is built from what the Transport reports, with no hardcoded count
+- [x] tmux attach output appears in the terminal, not as a Stage
+- [x] A test drives Stages through the Transport double and asserts they are forwarded in order, with connected reported only after the last
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+`SSHTransport` reports TCP established, authentication complete and shell open, and the pseudo-terminal and shell requests are now awaited. tmux attach is written into the shell, not staged.

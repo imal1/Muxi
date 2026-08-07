@@ -12,10 +12,16 @@ A tmux window is not a Session and does not appear here — switching between tm
 
 **Status:** ready-for-agent
 
-- [ ] Several Sessions stay live at once and each keeps its own buffer and scrollback
-- [ ] The home screen shows a card per live Session with the real tail of that Session's output
-- [ ] Cards show the Transport in use and connection duration
-- [ ] Pulling down from the terminal reveals a grid of all Sessions with miniature previews
-- [ ] Switching between Sessions preserves each one's scroll position and screen contents
-- [ ] A new Session can be started from the grid
-- [ ] Closing a Session releases its buffer
+- [x] Several Sessions stay live at once and each keeps its own buffer and scrollback
+- [x] The home screen shows a card per live Session with the real tail of that Session's output
+- [x] Cards show the Transport in use and connection duration
+- [x] Pulling down from the terminal reveals a grid of all Sessions with miniature previews
+- [x] Switching between Sessions preserves each one's scroll position and screen contents
+- [x] A new Session can be started from the grid
+- [x] Closing a Session releases its buffer
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+`SessionStore` owns the sessions; previews are the real tail of each buffer, read without disturbing the dirty set.

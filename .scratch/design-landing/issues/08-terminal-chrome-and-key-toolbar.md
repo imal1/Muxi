@@ -16,12 +16,20 @@ Include the latency indicator in the top bar, built now and rendering a flat unc
 
 **Status:** ready-for-agent
 
-- [ ] The Disconnect button no longer overlaps terminal output; its function lives in the top bar
-- [ ] The top bar stays a single thin strip and shows the Host and current path
-- [ ] Escape, Tab, Control, Alt and common punctuation are available above the keyboard and produce the correct bytes
-- [ ] Control and Alt latch on tap, show a held state, and clear after the next key
-- [ ] Every key is at least 44pt
-- [ ] Showing the toolbar or the keyboard reduces the terminal's height; no output is ever covered
-- [ ] A burst of size changes results in one resize reaching the Transport, while the buffer reflects the final size immediately
-- [ ] The latency indicator renders a flat baseline and never shows a value it does not have
+- [x] The Disconnect button no longer overlaps terminal output; its function lives in the top bar
+- [x] The top bar stays a single thin strip and shows the Host and current path
+- [x] Escape, Tab, Control, Alt and common punctuation are available above the keyboard and produce the correct bytes
+- [x] Control and Alt latch on tap, show a held state, and clear after the next key
+- [x] Every key is at least 44pt
+- [x] Showing the toolbar or the keyboard reduces the terminal's height; no output is ever covered
+- [x] A burst of size changes results in one resize reaching the Transport, while the buffer reflects the final size immediately
+- [x] The latency indicator renders a flat baseline and never shows a value it does not have
 - [ ] Escape and Control-C are demonstrably usable against a real shell
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+Top bar and toolbar are siblings of the terminal in a `VStack`, so the keyboard and the toolbar both take height from it. Resize debounces in `TerminalSession` while the buffer resizes immediately.
+
+- Not ticked: Escape and Control-C against a real shell. No SSH host was reachable from this machine, so this is a manual check.
