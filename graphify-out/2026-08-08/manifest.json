@@ -1,0 +1,367 @@
+{
+  "Benchmarks/CoreBenchmarks/Package.swift": {
+    "mtime": 1782804069.2416718,
+    "ast_hash": "eb2df793c6536f97f478f9b4c8619fe3",
+    "semantic_hash": "eb2df793c6536f97f478f9b4c8619fe3"
+  },
+  "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalBuffer.swift": {
+    "mtime": 1782829814.0295637,
+    "ast_hash": "e06caa63d6516208106dcea64adfc083",
+    "semantic_hash": "e06caa63d6516208106dcea64adfc083"
+  },
+  "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalCell.swift": {
+    "mtime": 1782805265.987987,
+    "ast_hash": "cd9e2b5c7cbf3c5fec795c9a4d36b5cc",
+    "semantic_hash": "cd9e2b5c7cbf3c5fec795c9a4d36b5cc"
+  },
+  "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalModes.swift": {
+    "mtime": 1782756732.833371,
+    "ast_hash": "80117cdb2d2b2ba0b7e02882cdefe91f",
+    "semantic_hash": "80117cdb2d2b2ba0b7e02882cdefe91f"
+  },
+  "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/VTParser.swift": {
+    "mtime": 1782757761.2483969,
+    "ast_hash": "e0fd13a144a43e6eb8d4aaa64310f83a",
+    "semantic_hash": "e0fd13a144a43e6eb8d4aaa64310f83a"
+  },
+  "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/main.swift": {
+    "mtime": 1782828779.5016594,
+    "ast_hash": "ae8e3dd8c1d15e1fa58e767d44d70a4b",
+    "semantic_hash": "ae8e3dd8c1d15e1fa58e767d44d70a4b"
+  },
+  "Muxi/App/ConnectionView.swift": {
+    "mtime": 1782785243.5324771,
+    "ast_hash": "1f3fc55426805a6bffc924bb0768bd9b",
+    "semantic_hash": "1f3fc55426805a6bffc924bb0768bd9b"
+  },
+  "Muxi/App/MuxiApp.swift": {
+    "mtime": 1782785243.531928,
+    "ast_hash": "4cfcc1f2e72ce586a1c552cda37d81de",
+    "semantic_hash": "4cfcc1f2e72ce586a1c552cda37d81de"
+  },
+  "Muxi/Diagnostics/TerminalSignposts.swift": {
+    "mtime": 1782804852.8034077,
+    "ast_hash": "45519118174ce9aff8d9babf0e08dd3e",
+    "semantic_hash": "45519118174ce9aff8d9babf0e08dd3e"
+  },
+  "Muxi/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+    "mtime": 1782755648.3917463,
+    "ast_hash": "e50bb0bf778fc7d22c3cb89463ae5b21",
+    "semantic_hash": "e50bb0bf778fc7d22c3cb89463ae5b21"
+  },
+  "Muxi/Resources/Assets.xcassets/Contents.json": {
+    "mtime": 1782755648.3915257,
+    "ast_hash": "9deb2ada1cc834bbebf8bbad9c8978a1",
+    "semantic_hash": "9deb2ada1cc834bbebf8bbad9c8978a1"
+  },
+  "Muxi/Session/ConnectionProfile.swift": {
+    "mtime": 1782755648.3901365,
+    "ast_hash": "f29fc82cbd052f45d194fc767a9f442a",
+    "semantic_hash": "f29fc82cbd052f45d194fc767a9f442a"
+  },
+  "Muxi/Session/TerminalEngine.swift": {
+    "mtime": 1782828696.9304485,
+    "ast_hash": "4e1892c533f61e18b6bae85883d91ac3",
+    "semantic_hash": "4e1892c533f61e18b6bae85883d91ac3"
+  },
+  "Muxi/Session/TerminalSession.swift": {
+    "mtime": 1782804887.9867294,
+    "ast_hash": "5e8fd4fc0976970ba010e72c8c5cbc66",
+    "semantic_hash": "5e8fd4fc0976970ba010e72c8c5cbc66"
+  },
+  "Muxi/TerminalCore/TerminalBuffer.swift": {
+    "mtime": 1782829814.0295637,
+    "ast_hash": "e06caa63d6516208106dcea64adfc083",
+    "semantic_hash": "e06caa63d6516208106dcea64adfc083"
+  },
+  "Muxi/TerminalCore/TerminalCell.swift": {
+    "mtime": 1782805265.987987,
+    "ast_hash": "cd9e2b5c7cbf3c5fec795c9a4d36b5cc",
+    "semantic_hash": "cd9e2b5c7cbf3c5fec795c9a4d36b5cc"
+  },
+  "Muxi/TerminalCore/TerminalModes.swift": {
+    "mtime": 1782756732.833371,
+    "ast_hash": "80117cdb2d2b2ba0b7e02882cdefe91f",
+    "semantic_hash": "80117cdb2d2b2ba0b7e02882cdefe91f"
+  },
+  "Muxi/TerminalCore/VTParser.swift": {
+    "mtime": 1782757761.2483969,
+    "ast_hash": "e0fd13a144a43e6eb8d4aaa64310f83a",
+    "semantic_hash": "e0fd13a144a43e6eb8d4aaa64310f83a"
+  },
+  "Muxi/TerminalUI/TerminalHostView.swift": {
+    "mtime": 1782755648.3911507,
+    "ast_hash": "9d1f7d035521a09e77e1333e43b796f8",
+    "semantic_hash": "9d1f7d035521a09e77e1333e43b796f8"
+  },
+  "Muxi/TerminalUI/TerminalInputEncoder.swift": {
+    "mtime": 1782807382.5921772,
+    "ast_hash": "1aaf494c1b2b7c49794fe90af1fd9211",
+    "semantic_hash": "1aaf494c1b2b7c49794fe90af1fd9211"
+  },
+  "Muxi/TerminalUI/TerminalView.swift": {
+    "mtime": 1782849254.764979,
+    "ast_hash": "0376b9dd51e07f7e4d6cf29b5fa1e927",
+    "semantic_hash": "0376b9dd51e07f7e4d6cf29b5fa1e927"
+  },
+  "Muxi/Transport/SSHTransport.swift": {
+    "mtime": 1782807328.1981297,
+    "ast_hash": "49ca654b5619615c19a84bbce0cfc7aa",
+    "semantic_hash": "49ca654b5619615c19a84bbce0cfc7aa"
+  },
+  "Muxi/Transport/TerminalTransport.swift": {
+    "mtime": 1782807308.3332448,
+    "ast_hash": "442fd4829a64ac09b55ab0c411730362",
+    "semantic_hash": "442fd4829a64ac09b55ab0c411730362"
+  },
+  "MuxiTests/TerminalBufferTests.swift": {
+    "mtime": 1782806112.5477004,
+    "ast_hash": "46e59e49ab6e08a0caf81c06ed66f41d",
+    "semantic_hash": "46e59e49ab6e08a0caf81c06ed66f41d"
+  },
+  "MuxiTests/TerminalInputEncoderTests.swift": {
+    "mtime": 1782785243.5357747,
+    "ast_hash": "dfe4b49789465993b4e67930469f42c8",
+    "semantic_hash": "dfe4b49789465993b4e67930469f42c8"
+  },
+  "MuxiTests/VTParserTests.swift": {
+    "mtime": 1782785243.5349653,
+    "ast_hash": "a8c39fc72f058488c1700f0919cd5fb3",
+    "semantic_hash": "a8c39fc72f058488c1700f0919cd5fb3"
+  },
+  "Scripts/check.sh": {
+    "mtime": 1782876685.9585457,
+    "ast_hash": "0251a90289e2dcb46e8bb4d850bfdc48",
+    "semantic_hash": "0251a90289e2dcb46e8bb4d850bfdc48"
+  },
+  ".claude/settings.json": {
+    "mtime": 1786090317.252792,
+    "ast_hash": "ba5625fe41a7a27a58b5c24aa021f7d0",
+    "semantic_hash": ""
+  },
+  ".codex/hooks.json": {
+    "mtime": 1786090336.2870052,
+    "ast_hash": "3332a4568d9b339293a5d7cde2cd5f0c",
+    "semantic_hash": ""
+  },
+  "docs/design/project/ios-frame.jsx": {
+    "mtime": 1786073035.0,
+    "ast_hash": "6da939543e70e48b202355746c930d92",
+    "semantic_hash": ""
+  },
+  "docs/design/project/support.js": {
+    "mtime": 1786073035.0,
+    "ast_hash": "951ae391b8ae72ef12e671c2fad23353",
+    "semantic_hash": ""
+  },
+  ".serena/memories/memory_maintenance.md": {
+    "mtime": 1784775439.3242433,
+    "ast_hash": "5a2422d8355cb91f16402415a54e3c66",
+    "semantic_hash": ""
+  },
+  ".serena/project.local.yml": {
+    "mtime": 1784775403.7399504,
+    "ast_hash": "f136e7d47205d9a758913615074760e5",
+    "semantic_hash": ""
+  },
+  ".serena/project.yml": {
+    "mtime": 1784775403.7822168,
+    "ast_hash": "22d86321d450a038984a36ddb35776c1",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1786090336.2866213,
+    "ast_hash": "6a47d64fcc136324ca395065a707ef76",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1786095372.700684,
+    "ast_hash": "5ec231c32dd2b4513bbb955c57f415ed",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1786109117.1859639,
+    "ast_hash": "a2ab0dec746220629019529742fa641b",
+    "semantic_hash": ""
+  },
+  "docs/ARCHITECTURE.md": {
+    "mtime": 1782785243.5369864,
+    "ast_hash": "797ca885673d568cf404b5a39e1d64b4",
+    "semantic_hash": ""
+  },
+  "docs/PERFORMANCE.md": {
+    "mtime": 1782877155.9164472,
+    "ast_hash": "ded2f6ad49c791d7882837b4cf525872",
+    "semantic_hash": ""
+  },
+  "docs/design/README.md": {
+    "mtime": 1786073035.0,
+    "ast_hash": "3c57a8ad810802770cdf0fe9bd06b67d",
+    "semantic_hash": ""
+  },
+  "docs/design/project/Muxi \u7ec8\u7aef.dc.html": {
+    "mtime": 1786073035.0,
+    "ast_hash": "4e1f53d3b48cec2e10a1a151becfd9ba",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-06-30-performance-baseline-implementation-plan.md": {
+    "mtime": 1782828953.0442314,
+    "ast_hash": "44d707da4ff67af9544e0a39559cc883",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-06-30-performance-baseline-design.md": {
+    "mtime": 1782802994.3216825,
+    "ast_hash": "7e3b41185ab4268893896524a027c9f1",
+    "semantic_hash": ""
+  },
+  "project.yml": {
+    "mtime": 1782850711.4733474,
+    "ast_hash": "4f4a797fb031a2c3888455112cc2ff88",
+    "semantic_hash": ""
+  },
+  "docs/design/project/uploads/pasted-1785924741680-0.png": {
+    "mtime": 1786073035.0,
+    "ast_hash": "00e88cbf35518eab37e4b23df581e8a9",
+    "semantic_hash": ""
+  },
+  "docs/design/project/uploads/reference_shot-1785897761654.webp": {
+    "mtime": 1786073035.0,
+    "ast_hash": "7388980ed7bce724728083690bc290b8",
+    "semantic_hash": ""
+  },
+  "docs/design/project/uploads/reference_shot-1785897768743.png": {
+    "mtime": 1786073035.0,
+    "ast_hash": "aa7b2f0c9ab33c9932975aa9f70931bb",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/01-shrink-terminal-cell.md": {
+    "mtime": 1786109424.178736,
+    "ast_hash": "d2bbf8335ece2e61e25638b19d0783d6",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/02-inject-transport.md": {
+    "mtime": 1786109431.3671584,
+    "ast_hash": "58de7136a7770ea924be186b02934b62",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/03-verify-host-keys.md": {
+    "mtime": 1786109437.7991889,
+    "ast_hash": "d8cf9e51cc672a339bd253339a411d10",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/04-paper-theme-and-256-colours.md": {
+    "mtime": 1786109445.2157247,
+    "ast_hash": "fb09deb390358f63e806f898d26f17eb",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/05-persist-profiles-and-host-list.md": {
+    "mtime": 1786109457.3406036,
+    "ast_hash": "a19747046b057e2da905feea3b6746fa",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/06-multiple-sessions-and-grid.md": {
+    "mtime": 1786109465.1063192,
+    "ast_hash": "5c777950f460cb6f94201a4e1c0661cc",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/07-background-grace-and-reconnect.md": {
+    "mtime": 1786109472.92998,
+    "ast_hash": "c8cd27c790a9d5419f5e7732e02aa26c",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/08-terminal-chrome-and-key-toolbar.md": {
+    "mtime": 1786109485.4285126,
+    "ast_hash": "5e36c6c0afeb2e9a2ca02d203e78385d",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/09-toolbar-navigation-and-tmux-pages.md": {
+    "mtime": 1786109496.3559186,
+    "ast_hash": "f182bcbbecbb2b5cc89b6387894c5fa2",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/10-connection-stages.md": {
+    "mtime": 1786109506.356785,
+    "ast_hash": "48194604f7a518b492d80dbbca99649a",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/11-failure-screen.md": {
+    "mtime": 1786109513.4143856,
+    "ast_hash": "51220a873a407b1ee34eb75b7ee35648",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/12-settings-screen.md": {
+    "mtime": 1786109520.126079,
+    "ast_hash": "95d0d1ee2f9aec911c96cb10db1c95d9",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/13-font-and-size-picker.md": {
+    "mtime": 1786109530.6092844,
+    "ast_hash": "d173cd7da95d628e60f70cd0cbfb89fb",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/14-keys-and-known-hosts-screen.md": {
+    "mtime": 1786109537.6957836,
+    "ast_hash": "7fc99df919eddfe6c73db2b50eed7095",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/15-ai-drawer.md": {
+    "mtime": 1786109545.233319,
+    "ast_hash": "9263565c01f9f170724e4523296d2eb0",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/spec.md": {
+    "mtime": 1786109212.9848526,
+    "ast_hash": "ecf1b89c4ae5c635adc7cd6a03109310",
+    "semantic_hash": ""
+  },
+  ".scratch/transport-defects/issues/01-shell-request-wantreply-silent-failure.md": {
+    "mtime": 1786107052.9905393,
+    "ast_hash": "deeff58fb2c3de1108825f920dab7357",
+    "semantic_hash": ""
+  },
+  ".scratch/transport-defects/issues/02-host-keys-accepted-unconditionally.md": {
+    "mtime": 1786107064.8383021,
+    "ast_hash": "23df59d983fd9b640f84ccc29573926f",
+    "semantic_hash": ""
+  },
+  "CONTEXT.md": {
+    "mtime": 1786106973.0381382,
+    "ast_hash": "f2f8c16d12ba6bdaa1de4e5352958a2c",
+    "semantic_hash": ""
+  },
+  "docs/adr/0001-session-boundary-and-liveness.md": {
+    "mtime": 1786109204.905663,
+    "ast_hash": "afa80063b120a89a4194dbb028d20d04",
+    "semantic_hash": ""
+  },
+  "docs/adr/0002-mosh-wraps-ssh.md": {
+    "mtime": 1786107009.507206,
+    "ast_hash": "f6919fe4ca41046297b675fd11a47550",
+    "semantic_hash": ""
+  },
+  "docs/adr/0003-stages-are-reported-not-declared.md": {
+    "mtime": 1786107018.2295299,
+    "ast_hash": "8130f17dbaaf018f8deb6db5dee3b142",
+    "semantic_hash": ""
+  },
+  "docs/adr/0004-toolbar-occupies-layout.md": {
+    "mtime": 1786107051.5952742,
+    "ast_hash": "7b285455beccb25d669e19eed70d3c2b",
+    "semantic_hash": ""
+  },
+  "docs/agents/domain.md": {
+    "mtime": 1786095357.849368,
+    "ast_hash": "c1bc7902e6ef9fa2902968cd97be8d49",
+    "semantic_hash": ""
+  },
+  "docs/agents/issue-tracker.md": {
+    "mtime": 1786095333.7264879,
+    "ast_hash": "8eef3dfb0cab4bf7e9e122ccad837f63",
+    "semantic_hash": ""
+  },
+  "docs/agents/triage-labels.md": {
+    "mtime": 1786095339.2619867,
+    "ast_hash": "2eb049b37be2739a9fa3b4fd34b6bb1c",
+    "semantic_hash": ""
+  }
+}

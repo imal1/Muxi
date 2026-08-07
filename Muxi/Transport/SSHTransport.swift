@@ -9,8 +9,10 @@ final class SSHTransport: TerminalTransport {
     private var group: EventLoopGroup?
     private var rootChannel: Channel?
     private var shellChannel: Channel?
+    private let knownHosts: KnownHostStore
 
-    init() {
+    init(knownHosts: KnownHostStore = .shared) {
+        self.knownHosts = knownHosts
         var continuation: AsyncStream<TransportEvent>.Continuation!
         self.events = AsyncStream { continuation = $0 }
         self.continuation = continuation
@@ -19,6 +21,7 @@ final class SSHTransport: TerminalTransport {
     func connect(_ profile: ConnectionProfile, window: TerminalWindowSize) async throws {
         let group = MultiThreadedEventLoopGroup(numberOfThreads: 1)
         self.group = group
+        let knownHosts = self.knownHosts
 
         let bootstrap = ClientBootstrap(group: group)
             .channelInitializer { channel in
@@ -26,7 +29,11 @@ final class SSHTransport: TerminalTransport {
                     let handler = NIOSSHHandler(
                         role: .client(.init(
                             userAuthDelegate: SimplePasswordDelegate(username: profile.username, password: profile.password),
-                            serverAuthDelegate: AcceptAllHostKeysDelegate()
+                            serverAuthDelegate: KnownHostsAuthenticationDelegate(
+                                host: profile.host,
+                                port: profile.port,
+                                store: knownHosts
+                            )
                         )),
                         allocator: channel.allocator,
                         inboundChildChannelInitializer: nil
@@ -42,6 +49,7 @@ final class SSHTransport: TerminalTransport {
 
         let channel = try await bootstrap.connect(host: profile.host, port: profile.port).get()
         rootChannel = channel
+        continuation.yield(.stage("TCP established"))
         try await openShell(on: channel, profile: profile, window: window)
         continuation.yield(.connected)
     }
@@ -96,12 +104,18 @@ final class SSHTransport: TerminalTransport {
             }
         }
 
+        // The session channel only opens once user authentication has succeeded.
         let child = try await promise.futureResult.get()
         shellChannel = child
+        continuation.yield(.stage("Authentication complete"))
 
-        child.triggerUserOutboundEvent(
+        // A refused pseudo-terminal or shell is fatal to a terminal, so both are
+        // sent expecting a reply and awaited. Environment requests are the one
+        // case where no reply is genuinely fine: servers routinely reject
+        // variables they do not allow and the shell still works.
+        try await request(
             SSHChannelRequestEvent.PseudoTerminalRequest(
-                wantReply: false,
+                wantReply: true,
                 term: profile.term,
                 terminalCharacterWidth: window.cols,
                 terminalRowHeight: window.rows,
@@ -109,7 +123,8 @@ final class SSHTransport: TerminalTransport {
                 terminalPixelHeight: 0,
                 terminalModes: SSHTerminalModes([:])
             ),
-            promise: nil
+            on: child,
+            failure: .pseudoTerminalRefused
         )
 
         for (key, value) in profile.environment {
@@ -119,13 +134,43 @@ final class SSHTransport: TerminalTransport {
             )
         }
 
-        child.triggerUserOutboundEvent(SSHChannelRequestEvent.ShellRequest(wantReply: false), promise: nil)
+        try await request(
+            SSHChannelRequestEvent.ShellRequest(wantReply: true),
+            on: child,
+            failure: .shellRefused
+        )
+        continuation.yield(.stage("Shell open"))
+    }
+
+    private func request(_ event: Any, on channel: Channel, failure: SSHTransportError) async throws {
+        let promise = channel.eventLoop.makePromise(of: Void.self)
+        channel.triggerUserOutboundEvent(event, promise: promise)
+        do {
+            try await promise.futureResult.get()
+        } catch {
+            throw failure
+        }
     }
 }
 
-private final class AcceptAllHostKeysDelegate: NIOSSHClientServerAuthenticationDelegate {
-    func validateHostKey(hostKey: NIOSSHPublicKey, validationCompletePromise: EventLoopPromise<Void>) {
-        validationCompletePromise.succeed(())
+enum SSHTransportError: LocalizedError {
+    case pseudoTerminalRefused
+    case shellRefused
+    case hostKeyChanged(expected: String, actual: String)
+
+    var errorDescription: String? {
+        switch self {
+        case .pseudoTerminalRefused:
+            return "The host refused to allocate a terminal."
+        case .shellRefused:
+            return "The host refused to start a shell."
+        case .hostKeyChanged(let expected, let actual):
+            return """
+            This host's key has changed. It was \(expected) and is now \(actual). \
+            Someone may be answering in its place. Remove the stored key from \
+            Known hosts only if you know why it changed.
+            """
+        }
     }
 }
 
