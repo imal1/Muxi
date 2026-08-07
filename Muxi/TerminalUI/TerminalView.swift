@@ -3,6 +3,12 @@ import UIKit
 final class TerminalView: UIView, UIKeyInput {
     var inputSink: (([UInt8]) -> Void)?
     var resizeSink: ((Int, Int) -> Void)?
+    var titleSink: ((String) -> Void)?
+    var modifiersConsumed: (() -> Void)?
+    var latchedControl = false
+    var latchedAlt = false
+    /// Off means Option composes a character the way the system keyboard does.
+    var optionAsMeta = true
     private var snapshot = TerminalSnapshot(cols: 80, rows: 24, cells: [], dirtyRows: [], cursorRow: 0, cursorCol: 0)
     /// The colour caches below are keyed on cell attributes, which do not include
     /// the theme, so both are dropped whenever the theme changes.
@@ -15,8 +21,30 @@ final class TerminalView: UIView, UIKeyInput {
             setNeedsDisplay()
         }
     }
-    private let font = UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
-    private lazy var boldFont = UIFont.monospacedSystemFont(ofSize: 14, weight: .semibold)
+    /// A disconnected session keeps its last screen, greyed, so the user does not
+    /// lose sight of what they were doing.
+    var isDimmed = false {
+        didSet {
+            guard isDimmed != oldValue else { return }
+            setNeedsDisplay()
+        }
+    }
+    /// Setting either recomputes the cell metrics, which the existing
+    /// metrics-to-columns path then propagates through to the host as a resize.
+    var fontFace = TerminalFontFace.system {
+        didSet {
+            guard fontFace != oldValue else { return }
+            applyFont()
+        }
+    }
+    var fontSize: CGFloat = 14 {
+        didSet {
+            guard fontSize != oldValue else { return }
+            applyFont()
+        }
+    }
+    private var font = TerminalFontFace.system.font(size: 14, bold: false)
+    private var boldFont = TerminalFontFace.system.font(size: 14, bold: true)
     private var cellSize = CGSize(width: 8.4, height: 17)
     private var colorCache: [TerminalColor: UIColor] = [:]
     private var textAttributesCache: [TextAttributesKey: [NSAttributedString.Key: Any]] = [:]
@@ -33,6 +61,7 @@ final class TerminalView: UIView, UIKeyInput {
     private var selectionFocus: CellPosition?
     private var isSelecting = false
     private var focusReported = false
+    private var previousTitle: String?
 
     var visibleColumns: Int { max(1, Int(bounds.width / cellSize.width)) }
     var visibleRows: Int { max(1, Int(bounds.height / cellSize.height)) }
@@ -88,6 +117,10 @@ final class TerminalView: UIView, UIKeyInput {
         if let clipboardWrite = snapshot.clipboardWrite {
             UIPasteboard.general.string = clipboardWrite
         }
+        if let title = snapshot.title, title != previousTitle {
+            previousTitle = title
+            titleSink?(title)
+        }
         if !focusWasEnabled, snapshot.focusReportingEnabled, window != nil {
             sendFocusIfNeeded(true)
         } else if focusWasEnabled, !snapshot.focusReportingEnabled {
@@ -120,8 +153,20 @@ final class TerminalView: UIView, UIKeyInput {
         let signpost = TerminalSignposts.begin("TerminalView.insertText")
         defer { TerminalSignposts.end("TerminalView.insertText", signpost) }
 
-        let bytes = Array(text.utf8)
-        inputSink?(bytes)
+        // A modifier latched in the toolbar composes with the next key, wherever
+        // that key comes from.
+        if let character = text.first, latchedControl || latchedAlt {
+            let bytes = latchedControl
+                ? TerminalInputEncoder.bytes(for: .control(character))
+                : TerminalInputEncoder.bytes(for: .meta(character))
+            modifiersConsumed?()
+            if !bytes.isEmpty {
+                inputSink?(bytes)
+                return
+            }
+        }
+
+        inputSink?(Array(text.utf8))
     }
 
     func deleteBackward() {
@@ -167,7 +212,7 @@ final class TerminalView: UIView, UIKeyInput {
 
         var handled = false
         for press in presses {
-            guard let bytes = TerminalInputEncoder.bytes(for: press) else { continue }
+            guard let bytes = TerminalInputEncoder.bytes(for: press, optionAsMeta: optionAsMeta) else { continue }
             inputSink?(bytes)
             handled = true
         }
@@ -253,8 +298,12 @@ final class TerminalView: UIView, UIKeyInput {
         for row in startRow...endRow where row < snapshot.rows {
             drawRow(row, selection: selection, context: context)
         }
-        if viewportOffsetRows == 0 {
+        if viewportOffsetRows == 0, !isDimmed {
             drawCursor(context)
+        }
+        if isDimmed {
+            context.setFillColor(theme.background.withAlphaComponent(0.55).cgColor)
+            context.fill(rect)
         }
     }
 
@@ -365,6 +414,16 @@ final class TerminalView: UIView, UIKeyInput {
 
     private func rowRect(_ row: Int) -> CGRect {
         CGRect(x: 0, y: CGFloat(row) * cellSize.height, width: bounds.width, height: cellSize.height)
+    }
+
+    private func applyFont() {
+        font = fontFace.font(size: fontSize, bold: false)
+        boldFont = fontFace.font(size: fontSize, bold: true)
+        colorCache.removeAll(keepingCapacity: true)
+        textAttributesCache.removeAll(keepingCapacity: true)
+        recalculateMetrics()
+        reportResizeIfNeeded()
+        setNeedsDisplay()
     }
 
     private func recalculateMetrics() {

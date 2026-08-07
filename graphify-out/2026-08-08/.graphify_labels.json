@@ -51,5 +51,7 @@
   "49": "TerminalColor",
   "50": "TerminalSnapshot",
   "51": "UIPress",
-  "52": "Void"
+  "52": "Void",
+  "53": "AsyncStream",
+  "54": "NIOSSHPublicKey"
 }

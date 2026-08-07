@@ -1,25 +1,116 @@
 import Foundation
 
+enum SessionState: Equatable {
+    case idle
+    case connecting
+    case connected
+    case disconnected
+    case failed(SessionFailure)
+
+    var isLive: Bool { self == .connected }
+
+    var label: String {
+        switch self {
+        case .idle: return "Not connected"
+        case .connecting: return "Connecting"
+        case .connected: return "Connected"
+        case .disconnected: return "Disconnected"
+        case .failed: return "Failed"
+        }
+    }
+}
+
+struct SessionFailure: Equatable {
+    enum Kind {
+        case authentication
+        case hostKeyChanged
+        case terminalRefused
+        case other
+    }
+
+    var kind: Kind
+    var summary: String
+    /// The raw log, which the failure screen keeps folded away.
+    var detail: String
+
+    init(_ error: Error) {
+        detail = String(describing: error)
+        switch error {
+        case SSHTransportError.hostKeyChanged:
+            kind = .hostKeyChanged
+            summary = error.localizedDescription
+        case SSHTransportError.pseudoTerminalRefused, SSHTransportError.shellRefused:
+            kind = .terminalRefused
+            summary = error.localizedDescription
+        default:
+            let described = error.localizedDescription
+            if described.localizedCaseInsensitiveContains("auth") {
+                kind = .authentication
+                summary = "The host refused these credentials. It accepts a password for this account."
+            } else {
+                kind = .other
+                summary = described
+            }
+        }
+    }
+}
+
 @MainActor
-final class TerminalSession: ObservableObject {
-    private let engine = TerminalEngine()
+final class TerminalSession: ObservableObject, Identifiable {
+    let id = UUID()
+
+    private let engine: TerminalEngine
     private let makeTransport: () -> TerminalTransport
+    private let resizeDebounce: Duration
+    /// How long the platform keeps scheduling the app after it leaves the
+    /// foreground. Past this the connections are reclaimed; see ADR-0001.
+    private let backgroundGrace: Duration
     private var transport: TerminalTransport?
     private weak var terminalView: TerminalView?
     private var currentWindow = TerminalWindowSize(cols: 80, rows: 24)
-    private let resizeDebounce: Duration
     private var pendingResize: Task<Void, Never>?
-    @Published private(set) var status = "Disconnected"
+    private var graceExpiry: Task<Void, Never>?
+    private var eventLoop: Task<Void, Never>?
+
+    @Published private(set) var profile: ConnectionProfile
+    @Published private(set) var state = SessionState.idle
     @Published private(set) var stages: [String] = []
+    @Published private(set) var preview: [String] = []
+    @Published private(set) var connectedAt: Date?
+    /// What the remote program set as the window title, shown as the path.
+    @Published private(set) var remoteTitle: String?
+    /// Stays empty until a transport that measures round trips exists. The
+    /// sparkline draws a flat baseline from it rather than inventing values.
+    @Published private(set) var latencySamples: [Double] = []
+    @Published private(set) var lastOutputAt: Date?
+    /// Set by the remote program. Multi-line text written from the AI drawer is
+    /// bracketed when it is on, so the shell does not run each line as it lands.
+    @Published private(set) var bracketedPasteEnabled = false
+
+    /// A shell that has stopped writing is sitting at a prompt. Read when the
+    /// grid refreshes rather than on a timer — being told is worth less than not
+    /// being interrupted.
+    /// ponytail: quiet-output heuristic; a real answer needs the remote shell's
+    /// job state, which nothing here can see.
+    var isAwaitingInput: Bool {
+        guard state == .connected, let lastOutputAt else { return false }
+        return Date().timeIntervalSince(lastOutputAt) > 2
+    }
 
     /// A transport is built per connection rather than held, because a transport
     /// that has been disconnected cannot be reused.
     init(
+        profile: ConnectionProfile,
         makeTransport: @escaping () -> TerminalTransport = { SSHTransport() },
-        resizeDebounce: Duration = .milliseconds(120)
+        scrollbackRows: Int = 5000,
+        resizeDebounce: Duration = .milliseconds(120),
+        backgroundGrace: Duration = .seconds(28)
     ) {
+        self.profile = profile
+        self.engine = TerminalEngine(scrollbackRows: scrollbackRows)
         self.makeTransport = makeTransport
         self.resizeDebounce = resizeDebounce
+        self.backgroundGrace = backgroundGrace
     }
 
     func attach(_ view: TerminalView) {
@@ -32,30 +123,52 @@ final class TerminalSession: ObservableObject {
                 self?.resize(cols: cols, rows: rows)
             }
         }
+        view.titleSink = { [weak self] title in
+            Task { @MainActor in
+                self?.remoteTitle = title
+            }
+        }
+        view.isDimmed = state != .connected && state != .connecting
         resize(cols: view.visibleColumns, rows: view.visibleRows)
         engine.snapshot { [weak self] snapshot in
             Task { @MainActor [weak self] in
-                self?.terminalView?.apply(snapshot)
+                self?.deliver(snapshot)
             }
         }
     }
 
-    func connect(_ profile: ConnectionProfile) async {
-        status = "Connecting"
+    func detach(_ view: TerminalView) {
+        guard terminalView === view else { return }
+        view.inputSink = nil
+        view.resizeSink = nil
+        terminalView = nil
+    }
+
+    func update(password: String) {
+        profile.password = password
+    }
+
+    func connect() async {
+        guard state != .connecting, state != .connected else { return }
+        graceExpiry?.cancel()
+        state = .connecting
         stages = []
         let transport = makeTransport()
         self.transport = transport
 
-        Task {
+        eventLoop?.cancel()
+        eventLoop = Task { [weak self] in
             for await event in transport.events {
-                await handle(event)
+                guard !Task.isCancelled else { return }
+                self?.handle(event)
             }
         }
 
         do {
             try await transport.connect(profile, window: currentWindow)
         } catch {
-            status = "Failed: \(error.localizedDescription)"
+            state = .failed(SessionFailure(error))
+            self.transport = nil
         }
     }
 
@@ -69,9 +182,15 @@ final class TerminalSession: ObservableObject {
     func disconnect() {
         pendingResize?.cancel()
         pendingResize = nil
+        graceExpiry?.cancel()
+        graceExpiry = nil
+        eventLoop?.cancel()
+        eventLoop = nil
         transport?.disconnect()
         transport = nil
-        status = "Disconnected"
+        connectedAt = nil
+        state = .disconnected
+        terminalView?.isDimmed = true
     }
 
     /// The buffer resizes at once so the screen is never stale, while the message
@@ -89,26 +208,77 @@ final class TerminalSession: ObservableObject {
         }
         engine.resize(cols: next.cols, rows: next.rows) { [weak self] snapshot in
             Task { @MainActor [weak self] in
-                self?.terminalView?.apply(snapshot)
+                self?.deliver(snapshot)
             }
         }
+    }
+
+    func refreshPreview() {
+        engine.tail(rows: 4) { [weak self] lines in
+            Task { @MainActor [weak self] in
+                self?.preview = lines
+            }
+        }
+    }
+
+    /// A short trip to another app leaves the session alone. Past the grace
+    /// window the platform has reclaimed the connection anyway, so the session
+    /// moves to disconnected and keeps its last screen.
+    func enterBackground() {
+        guard state == .connected else { return }
+        graceExpiry?.cancel()
+        graceExpiry = Task { [weak self, backgroundGrace] in
+            try? await Task.sleep(for: backgroundGrace)
+            guard !Task.isCancelled else { return }
+            self?.disconnect()
+        }
+    }
+
+    func returnToForeground() {
+        graceExpiry?.cancel()
+        graceExpiry = nil
+    }
+
+    var connectionDuration: TimeInterval? {
+        connectedAt.map { Date().timeIntervalSince($0) }
+    }
+
+    private func deliver(_ snapshot: TerminalSnapshot) {
+        bracketedPasteEnabled = snapshot.bracketedPasteEnabled
+        terminalView?.apply(snapshot)
     }
 
     private func handle(_ event: TransportEvent) {
         switch event {
         case .stage(let name):
             stages.append(name)
-            status = name
         case .connected:
-            status = "Connected"
+            state = .connected
+            connectedAt = Date()
+            terminalView?.isDimmed = false
+            attachTmuxIfNeeded()
         case .data(let bytes):
+            lastOutputAt = Date()
             engine.feed(bytes) { [weak self] snapshot in
                 Task { @MainActor [weak self] in
                     self?.terminalView?.apply(snapshot)
                 }
             }
         case .disconnected(let error):
-            status = error.map { "Disconnected: \($0.localizedDescription)" } ?? "Disconnected"
+            connectedAt = nil
+            terminalView?.isDimmed = true
+            if let error, state == .connecting {
+                state = .failed(SessionFailure(error))
+            } else {
+                state = .disconnected
+            }
         }
+    }
+
+    /// Not a stage: it is the first command written into the shell, and its
+    /// output — including tmux not being installed — belongs in the terminal.
+    private func attachTmuxIfNeeded() {
+        guard profile.attachesTmux else { return }
+        write(Array("tmux attach || tmux new\n".utf8))
     }
 }

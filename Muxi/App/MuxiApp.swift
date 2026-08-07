@@ -4,7 +4,7 @@ import SwiftUI
 struct MuxiApp: App {
     var body: some Scene {
         WindowGroup {
-            ConnectionView()
+            RootView()
         }
     }
 }

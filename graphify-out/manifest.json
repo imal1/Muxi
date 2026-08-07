@@ -30,9 +30,9 @@
     "semantic_hash": "ae8e3dd8c1d15e1fa58e767d44d70a4b"
   },
   "Muxi/App/ConnectionView.swift": {
-    "mtime": 1782785243.5324771,
-    "ast_hash": "1f3fc55426805a6bffc924bb0768bd9b",
-    "semantic_hash": "1f3fc55426805a6bffc924bb0768bd9b"
+    "mtime": 1786122021.7356448,
+    "ast_hash": "2af0e19ad7ed64872a341d6a0550ba2a",
+    "semantic_hash": ""
   },
   "Muxi/App/MuxiApp.swift": {
     "mtime": 1782785243.531928,
@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalHostView.swift": {
-    "mtime": 1782755648.3911507,
-    "ast_hash": "9d1f7d035521a09e77e1333e43b796f8",
-    "semantic_hash": "9d1f7d035521a09e77e1333e43b796f8"
+    "mtime": 1786122008.6146424,
+    "ast_hash": "984fe9a13a02c98e8143bb21de21f3a4",
+    "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalInputEncoder.swift": {
     "mtime": 1782807382.5921772,
@@ -100,8 +100,8 @@
     "semantic_hash": "1aaf494c1b2b7c49794fe90af1fd9211"
   },
   "Muxi/TerminalUI/TerminalView.swift": {
-    "mtime": 1786121302.441332,
-    "ast_hash": "d4cbb4551f0b089dc2478a2288ee7732",
+    "mtime": 1786121999.0742986,
+    "ast_hash": "6c6cf2baf4a348661e24f7575e72639c",
     "semantic_hash": ""
   },
   "Muxi/Transport/SSHTransport.swift": {
@@ -387,6 +387,11 @@
   "MuxiTests/TerminalSessionTests.swift": {
     "mtime": 1786121791.1682613,
     "ast_hash": "f40154e8d22c6a07f08e6a8dfddf65f3",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalUI/TerminalTheme.swift": {
+    "mtime": 1786121952.1594336,
+    "ast_hash": "647b14001443dad8bf5d2686d9c46fbb",
     "semantic_hash": ""
   }
 }

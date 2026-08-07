@@ -28,6 +28,38 @@ struct TerminalTheme: Equatable {
     }
 }
 
+enum AppTheme: String, CaseIterable, Identifiable {
+    case day
+    case night
+    case system
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .day: return "Day"
+        case .night: return "Night"
+        case .system: return "System"
+        }
+    }
+
+    func resolved(for colorScheme: ColorScheme) -> TerminalTheme {
+        switch self {
+        case .day: return .paper
+        case .night: return .night
+        case .system: return colorScheme == .dark ? .night : .paper
+        }
+    }
+
+    func colorScheme(for systemScheme: ColorScheme) -> ColorScheme {
+        switch self {
+        case .day: return .light
+        case .night: return .dark
+        case .system: return systemScheme
+        }
+    }
+}
+
 extension TerminalTheme {
     /// Day. The app launches here: a phone terminal is used outdoors.
     static let paper = TerminalTheme(

@@ -5,9 +5,9 @@ import XCTest
 final class TerminalSessionTests: XCTestCase {
     func testConnectWriteAndDisconnectRunAgainstTheDouble() async {
         let transport = FakeTransport()
-        let session = TerminalSession(makeTransport: { transport }, resizeDebounce: .milliseconds(5))
+        let session = makeSession(transport)
 
-        await session.connect(.test)
+        await session.connect()
         XCTAssertEqual(transport.connectedProfiles.count, 1)
         XCTAssertEqual(transport.connectedProfiles.first?.host, "example.test")
 
@@ -16,53 +16,60 @@ final class TerminalSessionTests: XCTestCase {
 
         session.disconnect()
         XCTAssertEqual(transport.disconnectCount, 1)
-        XCTAssertEqual(session.status, "Disconnected")
+        XCTAssertEqual(session.state, .disconnected)
     }
 
     func testStagesAreForwardedInOrderAndConnectedComesLast() async {
         let transport = FakeTransport()
-        let session = TerminalSession(makeTransport: { transport }, resizeDebounce: .milliseconds(5))
+        let session = makeSession(transport)
 
-        await session.connect(.test)
+        await session.connect()
         transport.emit(.stage("TCP established"))
         transport.emit(.stage("Authentication complete"))
         await settle { session.stages.count == 2 }
         XCTAssertEqual(session.stages, ["TCP established", "Authentication complete"])
-        XCTAssertNotEqual(session.status, "Connected")
+        XCTAssertNotEqual(session.state, .connected)
 
         transport.emit(.stage("Shell open"))
         transport.emit(.connected)
-        await settle { session.status == "Connected" }
+        await settle { session.state == .connected }
         XCTAssertEqual(session.stages, ["TCP established", "Authentication complete", "Shell open"])
+        XCTAssertNotNil(session.connectedAt)
     }
 
     func testEstablishmentFailureSurfacesRatherThanReportingConnected() async {
         let transport = FakeTransport()
         transport.connectError = SSHTransportError.shellRefused
-        let session = TerminalSession(makeTransport: { transport }, resizeDebounce: .milliseconds(5))
+        let session = makeSession(transport)
 
-        await session.connect(.test)
+        await session.connect()
 
-        XCTAssertTrue(session.status.hasPrefix("Failed:"), "got \(session.status)")
-        XCTAssertTrue(session.status.contains("refused to start a shell"), "got \(session.status)")
+        guard case .failed(let failure) = session.state else {
+            return XCTFail("expected a failure, got \(session.state)")
+        }
+        XCTAssertEqual(failure.kind, .terminalRefused)
+        XCTAssertTrue(failure.summary.contains("refused to start a shell"), "got \(failure.summary)")
     }
 
     func testHostKeyChangeReadsDifferentlyFromAnAuthenticationFailure() async {
         let transport = FakeTransport()
         transport.connectError = SSHTransportError.hostKeyChanged(expected: "SHA256:aaa", actual: "SHA256:bbb")
-        let session = TerminalSession(makeTransport: { transport }, resizeDebounce: .milliseconds(5))
+        let session = makeSession(transport)
 
-        await session.connect(.test)
+        await session.connect()
 
-        XCTAssertTrue(session.status.contains("key has changed"), "got \(session.status)")
-        XCTAssertFalse(session.status.localizedCaseInsensitiveContains("password"))
+        guard case .failed(let failure) = session.state else {
+            return XCTFail("expected a failure, got \(session.state)")
+        }
+        XCTAssertEqual(failure.kind, .hostKeyChanged)
+        XCTAssertTrue(failure.summary.contains("key has changed"), "got \(failure.summary)")
     }
 
     func testABurstOfSizeChangesReachesTheTransportOnce() async {
         let transport = FakeTransport()
-        let session = TerminalSession(makeTransport: { transport }, resizeDebounce: .milliseconds(20))
+        let session = makeSession(transport, resizeDebounce: .milliseconds(20))
 
-        await session.connect(.test)
+        await session.connect()
         session.resize(cols: 100, rows: 30)
         session.resize(cols: 90, rows: 28)
         session.resize(cols: 80, rows: 24)
@@ -72,8 +79,97 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertEqual(transport.resizes, [TerminalWindowSize(cols: 80, rows: 24)])
     }
 
-    /// Spins the runloop until the condition holds rather than sleeping for a
-    /// fixed period, so the suite does not trade time for reliability.
+    func testExceedingTheBackgroundGraceDisconnectsAndKeepsTheLastScreen() async {
+        let transport = FakeTransport()
+        let session = makeSession(transport, backgroundGrace: .milliseconds(20))
+
+        await session.connect()
+        transport.emit(.connected)
+        transport.emit(.data(Array("hello".utf8)))
+        await settle { session.state == .connected }
+
+        session.enterBackground()
+        await settle { session.state == .disconnected }
+
+        session.refreshPreview()
+        await settle { session.preview.first == "hello" }
+        XCTAssertEqual(session.preview, ["hello"], "the last screen is kept, not cleared")
+    }
+
+    func testReturningWithinTheGraceWindowLeavesTheSessionAlone() async {
+        let transport = FakeTransport()
+        let session = makeSession(transport, backgroundGrace: .milliseconds(200))
+
+        await session.connect()
+        transport.emit(.connected)
+        await settle { session.state == .connected }
+
+        session.enterBackground()
+        session.returnToForeground()
+        try? await Task.sleep(for: .milliseconds(250))
+
+        XCTAssertEqual(session.state, .connected)
+        XCTAssertEqual(transport.disconnectCount, 0)
+    }
+
+    func testOnlyTheDisplayedSessionReconnectsOnReturn() async {
+        let displayedTransport = FakeTransport()
+        let otherTransport = FakeTransport()
+        let store = SessionStore(makeSession: { profile in
+            let transport = profile.host == "displayed.test" ? displayedTransport : otherTransport
+            return TerminalSession(
+                profile: profile,
+                makeTransport: { transport },
+                backgroundGrace: .milliseconds(10)
+            )
+        })
+
+        let other = store.start(ConnectionProfile.test(host: "other.test"))
+        let displayed = store.start(ConnectionProfile.test(host: "displayed.test"))
+        await other.connect()
+        otherTransport.emit(.connected)
+        await displayed.connect()
+        displayedTransport.emit(.connected)
+        await settle { other.state == .connected && displayed.state == .connected }
+
+        store.enterBackground()
+        await settle { other.state == .disconnected && displayed.state == .disconnected }
+
+        store.returnToForeground()
+        await settle { displayedTransport.connectedProfiles.count == 2 }
+        XCTAssertEqual(other.state, .disconnected, "a session the user cannot see waits to be asked")
+        XCTAssertEqual(otherTransport.connectedProfiles.count, 1)
+    }
+
+    func testTmuxAttachIsWrittenAsTheFirstCommandRatherThanAStage() async {
+        let transport = FakeTransport()
+        var profile = ConnectionProfile.test()
+        profile.attachesTmux = true
+        let session = TerminalSession(profile: profile, makeTransport: { transport })
+
+        await session.connect()
+        transport.emit(.connected)
+        await settle { !transport.writes.isEmpty }
+
+        XCTAssertEqual(transport.writes.first.map { String(decoding: $0, as: UTF8.self) }, "tmux attach || tmux new\n")
+        XCTAssertFalse(session.stages.contains { $0.localizedCaseInsensitiveContains("tmux") })
+    }
+
+    private func makeSession(
+        _ transport: FakeTransport,
+        resizeDebounce: Duration = .milliseconds(5),
+        backgroundGrace: Duration = .seconds(28)
+    ) -> TerminalSession {
+        TerminalSession(
+            profile: .test(),
+            makeTransport: { transport },
+            resizeDebounce: resizeDebounce,
+            backgroundGrace: backgroundGrace
+        )
+    }
+
+    /// Spins until the condition holds rather than sleeping for a fixed period,
+    /// so the suite does not trade time for reliability.
     private func settle(
         _ condition: @escaping () -> Bool,
         file: StaticString = #filePath,
@@ -87,11 +183,8 @@ final class TerminalSessionTests: XCTestCase {
     }
 }
 
-private extension ConnectionProfile {
-    static let test = ConnectionProfile(
-        host: "example.test",
-        port: 22,
-        username: "user",
-        password: "secret"
-    )
+extension ConnectionProfile {
+    static func test(host: String = "example.test") -> ConnectionProfile {
+        ConnectionProfile(host: host, port: 22, username: "user", password: "secret")
+    }
 }

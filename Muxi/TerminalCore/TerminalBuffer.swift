@@ -20,6 +20,9 @@ final class TerminalBuffer {
     private(set) var mouseTrackingMode: MouseTrackingMode = .off
     private(set) var sgrMouseEnabled = false
     private var pendingClipboardWrite: String?
+    /// What the remote program last set as the window title — the terminal top
+    /// bar shows it as the path, rather than guessing one.
+    private(set) var title: String?
     private var scrollTop = 0
     private var scrollBottom: Int
     var currentStyle = TerminalCell()
@@ -256,6 +259,10 @@ final class TerminalBuffer {
         pendingClipboardWrite = text
     }
 
+    func setTitle(_ text: String) {
+        title = text
+    }
+
     func setSGR(_ params: [Int]) {
         let values = params.isEmpty ? [0] : params
         var index = 0
@@ -361,8 +368,33 @@ final class TerminalBuffer {
             focusReportingEnabled: focusReportingEnabled,
             mouseTrackingMode: mouseTrackingMode,
             sgrMouseEnabled: sgrMouseEnabled,
-            clipboardWrite: clipboardWrite
+            clipboardWrite: clipboardWrite,
+            title: title
         )
+    }
+
+    /// The last rows that carry anything, for the session previews on the home
+    /// screen and the grid. Reads only; it does not disturb the dirty set.
+    func tailText(rows limit: Int) -> [String] {
+        guard cols > 0, rows > 0, limit > 0 else { return [] }
+        var lines: [String] = []
+        for row in stride(from: rows - 1, through: 0, by: -1) {
+            var line = ""
+            for col in 0..<cols {
+                line.unicodeScalars.append(cells[index(row: row, col: col)].unicodeScalar)
+            }
+            while line.last == " " {
+                line.removeLast()
+            }
+            if line.isEmpty, lines.isEmpty {
+                continue
+            }
+            lines.append(line)
+            if lines.count == limit {
+                break
+            }
+        }
+        return lines.reversed()
     }
 
     private func lineFeed() {
@@ -489,6 +521,7 @@ struct TerminalSnapshot: Sendable {
     var mouseTrackingMode: MouseTrackingMode = .off
     var sgrMouseEnabled = false
     var clipboardWrite: String?
+    var title: String?
 
     func cell(row: Int, col: Int) -> TerminalCell {
         switch cellMode {

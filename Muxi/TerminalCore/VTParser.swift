@@ -312,12 +312,19 @@ final class VTParser {
     private func finishOSC(_ buffer: TerminalBuffer) {
         defer { resetOSC() }
         guard let commandSeparator = oscBytes.firstIndex(of: UInt8(ascii: ";")),
-              let command = Int(String(decoding: oscBytes[..<commandSeparator], as: UTF8.self)),
-              command == 52 else {
+              let command = Int(String(decoding: oscBytes[..<commandSeparator], as: UTF8.self)) else {
             return
         }
 
         let payloadStart = commandSeparator + 1
+
+        // 0 sets icon name and title, 2 sets the title.
+        if command == 0 || command == 2 {
+            buffer.setTitle(String(decoding: oscBytes[payloadStart...], as: UTF8.self))
+            return
+        }
+
+        guard command == 52 else { return }
         guard payloadStart < oscBytes.count,
               let secondSeparator = oscBytes[payloadStart...].firstIndex(of: UInt8(ascii: ";")) else {
             return
