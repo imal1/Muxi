@@ -51,6 +51,21 @@
   "49": "TerminalColor",
   "50": "TerminalSnapshot",
   "51": "UIPress",
+  "52": "CodingKeys",
   "53": "AsyncStream",
-  "54": "NIOSSHPublicKey"
+  "54": "NIOSSHPublicKey",
+  "55": "TerminalCell",
+  "56": "FailureView",
+  "57": "TerminalColor",
+  "58": "SessionFailure",
+  "59": "HomeView",
+  "60": "ProfileEditorView",
+  "61": "TerminalScreen.swift",
+  "62": "SessionState",
+  "63": "MouseTrackingMode",
+  "64": "AIDrawer",
+  "65": "TerminalCellTests",
+  "66": "ArraySlice",
+  "67": "Bool",
+  "68": "CGFloat"
 }

@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 enum SessionState: Equatable {
     case idle
@@ -8,6 +9,11 @@ enum SessionState: Equatable {
     case failed(SessionFailure)
 
     var isLive: Bool { self == .connected }
+
+    var isFailure: Bool {
+        if case .failed = self { return true }
+        return false
+    }
 
     var label: String {
         switch self {
@@ -64,7 +70,9 @@ final class TerminalSession: ObservableObject, Identifiable {
     private let resizeDebounce: Duration
     /// How long the platform keeps scheduling the app after it leaves the
     /// foreground. Past this the connections are reclaimed; see ADR-0001.
-    private let backgroundGrace: Duration
+    private let backgroundGrace: TimeInterval
+    private var backgroundedAt: Date?
+    private var backgroundTask = UIBackgroundTaskIdentifier.invalid
     private var transport: TerminalTransport?
     private weak var terminalView: TerminalView?
     private var currentWindow = TerminalWindowSize(cols: 80, rows: 24)
@@ -104,7 +112,7 @@ final class TerminalSession: ObservableObject, Identifiable {
         makeTransport: @escaping () -> TerminalTransport = { SSHTransport() },
         scrollbackRows: Int = 5000,
         resizeDebounce: Duration = .milliseconds(120),
-        backgroundGrace: Duration = .seconds(28)
+        backgroundGrace: TimeInterval = 28
     ) {
         self.profile = profile
         self.engine = TerminalEngine(scrollbackRows: scrollbackRows)
@@ -221,26 +229,62 @@ final class TerminalSession: ObservableObject, Identifiable {
         }
     }
 
-    /// A short trip to another app leaves the session alone. Past the grace
-    /// window the platform has reclaimed the connection anyway, so the session
-    /// moves to disconnected and keeps its last screen.
+    /// A short trip to another app leaves the session alone. The grace window is
+    /// bought with a background task, because otherwise the app stops being
+    /// scheduled within seconds and no timer here would fire at all. Past it the
+    /// platform has reclaimed the connection anyway, so the session moves to
+    /// disconnected and keeps its last screen — see ADR-0001.
     func enterBackground() {
         guard state == .connected else { return }
+        backgroundedAt = Date()
         graceExpiry?.cancel()
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Muxi.sessionGrace") { [weak self] in
+            Task { @MainActor in
+                self?.expireGrace()
+            }
+        }
         graceExpiry = Task { [weak self, backgroundGrace] in
-            try? await Task.sleep(for: backgroundGrace)
+            try? await Task.sleep(for: .seconds(backgroundGrace))
             guard !Task.isCancelled else { return }
-            self?.disconnect()
+            self?.expireGrace()
         }
     }
 
+    /// The timer may never have run — the app can be suspended before it fires —
+    /// so how long the trip actually took is what decides.
     func returnToForeground() {
         graceExpiry?.cancel()
         graceExpiry = nil
+        endBackgroundTask()
+        let away = backgroundedAt.map { Date().timeIntervalSince($0) } ?? 0
+        backgroundedAt = nil
+        if away > backgroundGrace, state == .connected {
+            disconnect()
+        }
+    }
+
+    private func expireGrace() {
+        endBackgroundTask()
+        guard state == .connected else { return }
+        disconnect()
+    }
+
+    private func endBackgroundTask() {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
     }
 
     var connectionDuration: TimeInterval? {
         connectedAt.map { Date().timeIntervalSince($0) }
+    }
+
+    var connectionDurationLabel: String? {
+        guard let connectionDuration else { return nil }
+        let seconds = Int(connectionDuration)
+        if seconds < 60 { return "\(seconds)s" }
+        if seconds < 3600 { return "\(seconds / 60)m" }
+        return "\(seconds / 3600)h \((seconds % 3600) / 60)m"
     }
 
     private func deliver(_ snapshot: TerminalSnapshot) {

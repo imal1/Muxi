@@ -4,6 +4,9 @@ import SwiftUI
 /// trusted and compare it against what the machine itself reports.
 struct KnownHostsView: View {
     let theme: TerminalTheme
+    /// Reached from the home screen as a sheet, and from the profile editor as a
+    /// push — which already has a navigation stack of its own.
+    var embedded = false
     var store = KnownHostStore.shared
 
     @Environment(\.dismiss) private var dismiss
@@ -11,7 +14,16 @@ struct KnownHostsView: View {
     @State private var pendingRemoval: KnownHost?
 
     var body: some View {
-        NavigationStack {
+        if embedded {
+            list
+        } else {
+            NavigationStack {
+                list
+            }
+        }
+    }
+
+    private var list: some View {
             List {
                 ForEach(hosts) { host in
                     VStack(alignment: .leading, spacing: 4) {
@@ -39,8 +51,10 @@ struct KnownHostsView: View {
             .navigationTitle("Known hosts")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                if !embedded {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
+                    }
                 }
             }
             .alert(
@@ -59,6 +73,5 @@ struct KnownHostsView: View {
                 Text("The next connection to it will be trusted on sight, as if for the first time.")
             }
             .onAppear { hosts = store.hosts }
-        }
     }
 }

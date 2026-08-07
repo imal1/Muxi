@@ -61,8 +61,8 @@ struct KeyToolbar: View {
     private var modifierPage: some View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
-                key("esc") { send(TerminalInputEncoder.bytes(for: .escape)) }
-                key("tab") { send(TerminalInputEncoder.bytes(for: .tab)) }
+                key("esc") { emit(TerminalInputEncoder.bytes(for: .escape)) }
+                key("tab") { emit(TerminalInputEncoder.bytes(for: .tab)) }
                 modifierKey("ctrl", isOn: $control)
                 modifierKey("alt", isOn: $alt)
                 key("/") { literal("/") }
@@ -83,16 +83,16 @@ struct KeyToolbar: View {
     private var navigationPage: some View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
-                key("←") { send(TerminalInputEncoder.bytes(for: .left)) }
-                key("↓") { send(TerminalInputEncoder.bytes(for: .down)) }
-                key("↑") { send(TerminalInputEncoder.bytes(for: .up)) }
-                key("→") { send(TerminalInputEncoder.bytes(for: .right)) }
+                key("←") { emit(TerminalInputEncoder.bytes(for: .left)) }
+                key("↓") { emit(TerminalInputEncoder.bytes(for: .down)) }
+                key("↑") { emit(TerminalInputEncoder.bytes(for: .up)) }
+                key("→") { emit(TerminalInputEncoder.bytes(for: .right)) }
             }
             HStack(spacing: 4) {
-                key("home") { send(TerminalInputEncoder.bytes(for: .home)) }
-                key("end") { send(TerminalInputEncoder.bytes(for: .end)) }
-                key("pgup") { send(TerminalInputEncoder.bytes(for: .pageUp)) }
-                key("pgdn") { send(TerminalInputEncoder.bytes(for: .pageDown)) }
+                key("home") { emit(TerminalInputEncoder.bytes(for: .home)) }
+                key("end") { emit(TerminalInputEncoder.bytes(for: .end)) }
+                key("pgup") { emit(TerminalInputEncoder.bytes(for: .pageUp)) }
+                key("pgdn") { emit(TerminalInputEncoder.bytes(for: .pageDown)) }
             }
         }
         .padding(.horizontal, 8)
@@ -101,7 +101,7 @@ struct KeyToolbar: View {
     private var tmuxPage: some View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
-                key("prefix", prominent: true) { send(prefixBytes) }
+                key("prefix", prominent: true) { emit(prefixBytes) }
                 key("new") { tmux("c") }
                 key("next") { tmux("n") }
                 key("prev") { tmux("p") }
@@ -124,6 +124,12 @@ struct KeyToolbar: View {
         send(prefixBytes + Array(key.utf8))
     }
 
+    /// A key that already encodes itself. A latched Alt still applies, since
+    /// Escape-prefixing is what Alt means to a terminal.
+    private func emit(_ bytes: [UInt8]) {
+        send(alt ? [0x1b] + bytes : bytes)
+    }
+
     /// Sticky modifiers are resolved to bytes at the moment a key is tapped,
     /// so a chord can be composed with one finger.
     private func literal(_ text: String) {
@@ -144,8 +150,13 @@ struct KeyToolbar: View {
         alt = false
     }
 
+    /// Every key clears a latched modifier, not only the ones that compose with
+    /// it — a latch that survived Escape would fire on something later.
     private func key(_ label: String, prominent: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        Button {
+            action()
+            clearLatchedModifiers()
+        } label: {
             Text(label)
                 .font(.system(size: 14, weight: prominent ? .semibold : .regular, design: .monospaced))
                 .frame(maxWidth: .infinity, minHeight: KeyToolbar.keyHeight)
@@ -158,10 +169,10 @@ struct KeyToolbar: View {
         .buttonStyle(.plain)
     }
 
-    /// Latches on tap when sticky modifiers are on, and requires holding when
-    /// they are off.
+    /// Latches on tap — and unlatches on a second tap — when sticky modifiers are
+    /// on, and requires holding when they are off.
     private func modifierKey(_ label: String, isOn: Binding<Bool>) -> some View {
-        Text(label)
+        let face = Text(label)
             .font(.system(size: 14, weight: .semibold, design: .monospaced))
             .frame(maxWidth: .infinity, minHeight: KeyToolbar.keyHeight)
             .background(
@@ -170,19 +181,23 @@ struct KeyToolbar: View {
             )
             .foregroundStyle(Color(isOn.wrappedValue ? theme.background : theme.foreground))
             .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        if !isOn.wrappedValue {
-                            isOn.wrappedValue = true
-                        }
-                    }
-                    .onEnded { _ in
-                        if !stickyModifiers {
-                            isOn.wrappedValue = false
-                        }
-                    }
-            )
             .accessibilityAddTraits(isOn.wrappedValue ? [.isSelected] : [])
+
+        return Group {
+            if stickyModifiers {
+                Button {
+                    isOn.wrappedValue.toggle()
+                } label: {
+                    face
+                }
+                .buttonStyle(.plain)
+            } else {
+                face.gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { _ in isOn.wrappedValue = true }
+                        .onEnded { _ in isOn.wrappedValue = false }
+                )
+            }
+        }
     }
 }

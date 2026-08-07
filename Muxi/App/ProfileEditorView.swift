@@ -4,13 +4,15 @@ import SwiftUI
 /// tmux and environment.
 struct ProfileEditorView: View {
     @State var profile: ConnectionProfile
+    let theme: TerminalTheme
     let onSave: (ConnectionProfile) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var portText: String
     @State private var environmentPairs: [EnvironmentPair]
 
-    init(profile: ConnectionProfile, onSave: @escaping (ConnectionProfile) -> Void) {
+    init(profile: ConnectionProfile, theme: TerminalTheme, onSave: @escaping (ConnectionProfile) -> Void) {
+        self.theme = theme
         _profile = State(initialValue: profile)
         _portText = State(initialValue: String(profile.port))
         _environmentPairs = State(initialValue: profile.environment
@@ -36,35 +38,19 @@ struct ProfileEditorView: View {
                 }
 
                 Section("Credential") {
-                    Picker("Credential", selection: $profile.credential) {
-                        ForEach(CredentialKind.allCases) { kind in
-                            Text(kind.label).tag(kind)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .onChange(of: profile.credential) { _, kind in
-                        // Nothing the transport cannot use may be chosen.
-                        if !kind.isAvailable {
-                            profile.credential = .password
-                        }
-                    }
+                    // Visible, so the shape of the app is honest, but not
+                    // selectable: the transport cannot use them yet.
+                    OptionRow(options: CredentialKind.allCases, selection: $profile.credential)
                     Text("Private key and agent credentials arrive with Keychain storage.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    NavigationLink("Known hosts") {
+                        KnownHostsView(theme: theme, embedded: true)
+                    }
                 }
 
                 Section("Transport") {
-                    Picker("Transport", selection: $profile.transportKind) {
-                        ForEach(TransportKind.allCases) { kind in
-                            Text(kind.label).tag(kind)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .onChange(of: profile.transportKind) { _, kind in
-                        if !kind.isAvailable {
-                            profile.transportKind = .ssh
-                        }
-                    }
+                    OptionRow(options: TransportKind.allCases, selection: $profile.transportKind)
                 }
 
                 Section("tmux") {
@@ -118,6 +104,42 @@ struct ProfileEditorView: View {
         dismiss()
     }
 }
+
+/// A choice where some options exist but cannot be picked yet. A segmented
+/// picker cannot disable one of its segments, so this is spelt out.
+struct OptionRow<Option: SelectableOption>: View {
+    let options: [Option]
+    @Binding var selection: Option
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(options) { option in
+                Button {
+                    selection = option
+                } label: {
+                    Text(option.label)
+                        .font(.system(size: 13))
+                        .frame(maxWidth: .infinity, minHeight: 30)
+                        .background(
+                            selection == option ? Color.accentColor.opacity(0.18) : Color.secondary.opacity(0.08),
+                            in: RoundedRectangle(cornerRadius: 7)
+                        )
+                }
+                .buttonStyle(.plain)
+                .disabled(!option.isAvailable)
+                .opacity(option.isAvailable ? 1 : 0.4)
+            }
+        }
+    }
+}
+
+protocol SelectableOption: Hashable, Identifiable {
+    var label: String { get }
+    var isAvailable: Bool { get }
+}
+
+extension CredentialKind: SelectableOption {}
+extension TransportKind: SelectableOption {}
 
 private struct EnvironmentPair: Identifiable {
     let id = UUID()

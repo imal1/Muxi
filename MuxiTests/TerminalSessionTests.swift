@@ -81,7 +81,7 @@ final class TerminalSessionTests: XCTestCase {
 
     func testExceedingTheBackgroundGraceDisconnectsAndKeepsTheLastScreen() async {
         let transport = FakeTransport()
-        let session = makeSession(transport, backgroundGrace: .milliseconds(20))
+        let session = makeSession(transport, backgroundGrace: 0.02)
 
         await session.connect()
         transport.emit(.connected)
@@ -98,7 +98,7 @@ final class TerminalSessionTests: XCTestCase {
 
     func testReturningWithinTheGraceWindowLeavesTheSessionAlone() async {
         let transport = FakeTransport()
-        let session = makeSession(transport, backgroundGrace: .milliseconds(200))
+        let session = makeSession(transport, backgroundGrace: 0.2)
 
         await session.connect()
         transport.emit(.connected)
@@ -112,6 +112,23 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertEqual(transport.disconnectCount, 0)
     }
 
+    func testALongTripAwayDisconnectsOnReturnEvenIfNoTimerFired() async {
+        // The app stops being scheduled while backgrounded, so how long the trip
+        // took is what decides — not whether a timer got to run.
+        let transport = FakeTransport()
+        let session = makeSession(transport, backgroundGrace: 0.05)
+
+        await session.connect()
+        transport.emit(.connected)
+        await settle { session.state == .connected }
+
+        session.enterBackground()
+        try? await Task.sleep(for: .milliseconds(80))
+        session.returnToForeground()
+
+        XCTAssertEqual(session.state, .disconnected)
+    }
+
     func testOnlyTheDisplayedSessionReconnectsOnReturn() async {
         let displayedTransport = FakeTransport()
         let otherTransport = FakeTransport()
@@ -120,7 +137,7 @@ final class TerminalSessionTests: XCTestCase {
             return TerminalSession(
                 profile: profile,
                 makeTransport: { transport },
-                backgroundGrace: .milliseconds(10)
+                backgroundGrace: 0.01
             )
         })
 
@@ -158,7 +175,7 @@ final class TerminalSessionTests: XCTestCase {
     private func makeSession(
         _ transport: FakeTransport,
         resizeDebounce: Duration = .milliseconds(5),
-        backgroundGrace: Duration = .seconds(28)
+        backgroundGrace: TimeInterval = 28
     ) -> TerminalSession {
         TerminalSession(
             profile: .test(),

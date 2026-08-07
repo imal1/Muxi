@@ -3,7 +3,12 @@ import SwiftUI
 /// Nothing floats over terminal text: the bar, the toolbar and the drawer are
 /// siblings of the terminal, so it gives up height for them.
 struct TerminalScreen: View {
-    @ObservedObject var session: TerminalSession
+    /// Which session is on screen. Switching from the grid changes this rather
+    /// than pushing another screen.
+    @State private var session: TerminalSession
+    /// Set when a failure sends the user to the profile that needs changing;
+    /// the home screen opens the editor once this screen is gone.
+    @Binding var editRequest: ConnectionProfile?
 
     @EnvironmentObject private var sessions: SessionStore
     @EnvironmentObject private var profiles: ProfileStore
@@ -20,6 +25,11 @@ struct TerminalScreen: View {
     @State private var control = false
     @State private var alt = false
 
+    init(session: TerminalSession, editRequest: Binding<ConnectionProfile?>) {
+        _session = State(initialValue: session)
+        _editRequest = editRequest
+    }
+
     private var theme: TerminalTheme { themeChoice.resolved(for: systemColorScheme) }
 
     var body: some View {
@@ -30,6 +40,15 @@ struct TerminalScreen: View {
                 onBack: { dismiss() },
                 onGrid: { showingGrid = true },
                 onAI: { showingDrawer.toggle() }
+            )
+            // Pulled down from the top of the terminal, as well as tapped.
+            .gesture(
+                DragGesture(minimumDistance: 20)
+                    .onEnded { drag in
+                        if drag.translation.height > 20 {
+                            showingGrid = true
+                        }
+                    }
             )
 
             switch session.state {
@@ -48,15 +67,17 @@ struct TerminalScreen: View {
         }
         .background(Color(theme.background))
         .sheet(isPresented: $showingGrid) {
-            SessionGridView(theme: theme) { session in
+            SessionGridView(theme: theme) { picked in
                 showingGrid = false
-                sessions.displayed = session.id
+                switchTo(picked)
             }
             .environmentObject(sessions)
             .environmentObject(profiles)
         }
-        .task {
-            if session.state == .idle {
+        .task(id: session.id) {
+            // Tapping a disconnected session is the reconnect gesture; nothing
+            // reconnects on its own except the session on screen.
+            if session.state == .idle || session.state == .disconnected {
                 await connect()
             }
         }
@@ -73,6 +94,7 @@ struct TerminalScreen: View {
                 control: $control,
                 alt: $alt
             )
+            .id(session.id)
 
             if session.state == .disconnected {
                 Button("Reconnect") {
@@ -99,6 +121,11 @@ struct TerminalScreen: View {
         }
     }
 
+    private func switchTo(_ picked: TerminalSession) {
+        sessions.displayed = picked.id
+        session = picked
+    }
+
     private func connect() async {
         await session.connect()
         profiles.recordAttempt(session.profile, failed: session.state.isFailure)
@@ -109,6 +136,7 @@ struct TerminalScreen: View {
         case .retry:
             Task { await connect() }
         case .editProfile:
+            editRequest = session.profile
             dismiss()
         case .dismiss:
             dismiss()
@@ -147,7 +175,7 @@ private struct TerminalTopBar: View {
                 .frame(width: 44, height: 14)
 
             Circle()
-                .fill(Color(session.state.isLive ? theme.palette[2] : theme.dimForeground))
+                .fill(Color(session.state.isLive ? theme.ok : theme.dimForeground))
                 .frame(width: 7, height: 7)
                 .accessibilityLabel(session.state.label)
 
@@ -199,12 +227,5 @@ struct LatencySparkline: View {
             }
             .stroke(Color(theme.dimForeground), lineWidth: 1)
         }
-    }
-}
-
-extension SessionState {
-    var isFailure: Bool {
-        if case .failed = self { return true }
-        return false
     }
 }

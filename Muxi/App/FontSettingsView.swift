@@ -64,9 +64,9 @@ private struct FontSample: View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Il1| O0Q oc {} ,.;: `'\u{22}")
             HStack(spacing: 0) {
-                Text("user@host").foregroundStyle(Color(theme.palette[2]))
+                Text("user@host").foregroundStyle(Color(theme.ok))
                 Text(":").foregroundStyle(Color(theme.dimForeground))
-                Text("~/src").foregroundStyle(Color(theme.palette[4]))
+                Text("~/src").foregroundStyle(Color(theme.info))
                 Text("$ ").foregroundStyle(Color(theme.dimForeground))
                 Text("git status")
             }

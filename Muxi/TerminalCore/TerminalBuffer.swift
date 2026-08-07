@@ -79,11 +79,11 @@ final class TerminalBuffer {
             return
         }
         for scalar in scalars {
-            put(scalar)
+            put(scalar: scalar)
         }
     }
 
-    func put(_ scalar: UnicodeScalar) {
+    func put(scalar: UnicodeScalar) {
         switch scalar.value {
         case 0x0a:
             pendingWrap = false

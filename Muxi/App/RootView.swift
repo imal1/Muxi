@@ -14,7 +14,7 @@ struct RootView: View {
             .environmentObject(profiles)
             .environmentObject(sessions)
             .tint(Color(theme.accent))
-            .preferredColorScheme(themeChoice.colorScheme(for: systemColorScheme))
+            .preferredColorScheme(themeChoice.preferredColorScheme)
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .background:

@@ -114,12 +114,7 @@ private struct NewSessionPicker: View {
                 Button {
                     onPick(profile)
                 } label: {
-                    VStack(alignment: .leading) {
-                        Text(profile.title)
-                        Text(profile.subtitle)
-                            .font(.caption)
-                            .foregroundStyle(Color(theme.dimForeground))
-                    }
+                    ProfileRow(profile: profile, theme: theme)
                 }
                 .buttonStyle(.plain)
             }

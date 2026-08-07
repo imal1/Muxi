@@ -15,6 +15,11 @@ struct TerminalTheme: Equatable {
     /// The 256 colours the app advertises through its terminal type.
     var palette: [UIColor]
 
+    /// Named so the chrome does not reach into palette slots by number.
+    var danger: UIColor { palette[1] }
+    var ok: UIColor { palette[2] }
+    var info: UIColor { palette[4] }
+
     func color(_ color: TerminalColor) -> UIColor {
         switch color {
         case .defaultForeground:
@@ -51,11 +56,13 @@ enum AppTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    func colorScheme(for systemScheme: ColorScheme) -> ColorScheme {
+    /// Nil for follow-the-system: forcing the scheme back into the environment
+    /// the theme was read from would make the two chase each other.
+    var preferredColorScheme: ColorScheme? {
         switch self {
         case .day: return .light
         case .night: return .dark
-        case .system: return systemScheme
+        case .system: return nil
         }
     }
 }

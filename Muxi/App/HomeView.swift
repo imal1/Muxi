@@ -13,6 +13,9 @@ struct HomeView: View {
     @State private var showingKnownHosts = false
     @State private var passwordPrompt: ConnectionProfile?
     @State private var typedPassword = ""
+    /// A failure screen can send the user to the profile that needs changing;
+    /// the editor opens once the terminal screen is gone.
+    @State private var editRequest: ConnectionProfile?
 
     var body: some View {
         NavigationStack {
@@ -78,7 +81,7 @@ struct HomeView: View {
                 }
             }
             .sheet(item: $editedProfile) { profile in
-                ProfileEditorView(profile: profile) { edited in
+                ProfileEditorView(profile: profile, theme: theme) { edited in
                     profiles.save(edited)
                 }
             }
@@ -88,8 +91,13 @@ struct HomeView: View {
             .sheet(isPresented: $showingKnownHosts) {
                 KnownHostsView(theme: theme)
             }
-            .fullScreenCover(item: $openSession) { session in
-                TerminalScreen(session: session)
+            .fullScreenCover(item: $openSession) {
+                if let requested = editRequest {
+                    editRequest = nil
+                    editedProfile = requested
+                }
+            } content: { session in
+                TerminalScreen(session: session, editRequest: $editRequest)
                     .environmentObject(sessions)
                     .environmentObject(profiles)
             }
@@ -164,8 +172,8 @@ private struct SessionCard: View {
 
             HStack(spacing: 10) {
                 Label(session.profile.transportKind.label, systemImage: "network")
-                if let duration = session.connectionDuration {
-                    Label(Self.duration(duration), systemImage: "clock")
+                if let duration = session.connectionDurationLabel {
+                    Label(duration, systemImage: "clock")
                 }
             }
             .font(.caption2)
@@ -175,13 +183,6 @@ private struct SessionCard: View {
         .task {
             session.refreshPreview()
         }
-    }
-
-    private static func duration(_ interval: TimeInterval) -> String {
-        let seconds = Int(interval)
-        if seconds < 60 { return "\(seconds)s" }
-        if seconds < 3600 { return "\(seconds / 60)m" }
-        return "\(seconds / 3600)h \((seconds % 3600) / 60)m"
     }
 }
 
@@ -206,28 +207,5 @@ struct SessionPreview: View {
         .padding(6)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(theme.chrome), in: RoundedRectangle(cornerRadius: 6))
-    }
-}
-
-private struct ProfileRow: View {
-    let profile: ConnectionProfile
-    let theme: TerminalTheme
-
-    var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(profile.title)
-                Text(profile.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(Color(theme.dimForeground))
-            }
-            Spacer()
-            if profile.lastAttemptFailed {
-                Label("Failed", systemImage: "exclamationmark.triangle")
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(Color(theme.palette[1]))
-                    .accessibilityLabel("Last attempt failed")
-            }
-        }
     }
 }

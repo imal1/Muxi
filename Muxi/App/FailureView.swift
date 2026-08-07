@@ -21,7 +21,7 @@ struct FailureView: View {
 
             Label(title, systemImage: symbol)
                 .font(.headline)
-                .foregroundStyle(Color(failure.kind == .hostKeyChanged ? theme.palette[1] : theme.foreground))
+                .foregroundStyle(Color(failure.kind == .hostKeyChanged ? theme.danger : theme.foreground))
 
             Text(failure.summary)
                 .font(.system(size: 14))
