@@ -6,18 +6,19 @@ struct ConnectionView: View {
     @State private var username = ""
     @State private var password = ""
     @State private var activeProfile: ConnectionProfile?
+    private let theme = TerminalTheme.paper
 
     var body: some View {
         Group {
             if let activeProfile {
-                TerminalScreen(profile: activeProfile) {
+                TerminalScreen(profile: activeProfile, theme: theme) {
                     self.activeProfile = nil
                 }
             } else {
                 form
             }
         }
-        .preferredColorScheme(.dark)
+        .tint(Color(theme.accent))
     }
 
     private var form: some View {
@@ -54,19 +55,21 @@ struct ConnectionView: View {
 
 private struct TerminalScreen: View {
     let profile: ConnectionProfile
+    let theme: TerminalTheme
     let disconnect: () -> Void
     @StateObject private var session = TerminalSession()
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            TerminalHostView(session: session)
+            TerminalHostView(session: session, theme: theme)
                 .ignoresSafeArea()
 
             Button("Disconnect", action: disconnect)
                 .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color(theme.foreground))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 7)
-                .background(.black.opacity(0.65), in: Capsule())
+                .background(Color(theme.chrome), in: Capsule())
                 .padding(12)
         }
         .task {

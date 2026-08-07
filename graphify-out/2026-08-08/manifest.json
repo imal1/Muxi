@@ -5,14 +5,14 @@
     "semantic_hash": "eb2df793c6536f97f478f9b4c8619fe3"
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalBuffer.swift": {
-    "mtime": 1782829814.0295637,
-    "ast_hash": "e06caa63d6516208106dcea64adfc083",
-    "semantic_hash": "e06caa63d6516208106dcea64adfc083"
+    "mtime": 1786121207.266233,
+    "ast_hash": "bb322fdc6bcaa66bf4492fbf1dcfcee8",
+    "semantic_hash": ""
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalCell.swift": {
-    "mtime": 1782805265.987987,
-    "ast_hash": "cd9e2b5c7cbf3c5fec795c9a4d36b5cc",
-    "semantic_hash": "cd9e2b5c7cbf3c5fec795c9a4d36b5cc"
+    "mtime": 1786121272.7931008,
+    "ast_hash": "3fe04cca8e2b113678a3ee97c05b56e1",
+    "semantic_hash": ""
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalModes.swift": {
     "mtime": 1782756732.833371,
@@ -20,9 +20,9 @@
     "semantic_hash": "80117cdb2d2b2ba0b7e02882cdefe91f"
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/VTParser.swift": {
-    "mtime": 1782757761.2483969,
-    "ast_hash": "e0fd13a144a43e6eb8d4aaa64310f83a",
-    "semantic_hash": "e0fd13a144a43e6eb8d4aaa64310f83a"
+    "mtime": 1786121256.995533,
+    "ast_hash": "d8850c63900dd23f987492edebfdba74",
+    "semantic_hash": ""
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/main.swift": {
     "mtime": 1782828779.5016594,
@@ -70,14 +70,14 @@
     "semantic_hash": "5e8fd4fc0976970ba010e72c8c5cbc66"
   },
   "Muxi/TerminalCore/TerminalBuffer.swift": {
-    "mtime": 1782829814.0295637,
-    "ast_hash": "e06caa63d6516208106dcea64adfc083",
-    "semantic_hash": "e06caa63d6516208106dcea64adfc083"
+    "mtime": 1786121207.266233,
+    "ast_hash": "bb322fdc6bcaa66bf4492fbf1dcfcee8",
+    "semantic_hash": ""
   },
   "Muxi/TerminalCore/TerminalCell.swift": {
-    "mtime": 1782805265.987987,
-    "ast_hash": "cd9e2b5c7cbf3c5fec795c9a4d36b5cc",
-    "semantic_hash": "cd9e2b5c7cbf3c5fec795c9a4d36b5cc"
+    "mtime": 1786121272.7931008,
+    "ast_hash": "3fe04cca8e2b113678a3ee97c05b56e1",
+    "semantic_hash": ""
   },
   "Muxi/TerminalCore/TerminalModes.swift": {
     "mtime": 1782756732.833371,
@@ -85,9 +85,9 @@
     "semantic_hash": "80117cdb2d2b2ba0b7e02882cdefe91f"
   },
   "Muxi/TerminalCore/VTParser.swift": {
-    "mtime": 1782757761.2483969,
-    "ast_hash": "e0fd13a144a43e6eb8d4aaa64310f83a",
-    "semantic_hash": "e0fd13a144a43e6eb8d4aaa64310f83a"
+    "mtime": 1786121256.995533,
+    "ast_hash": "d8850c63900dd23f987492edebfdba74",
+    "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalHostView.swift": {
     "mtime": 1782755648.3911507,
@@ -100,9 +100,9 @@
     "semantic_hash": "1aaf494c1b2b7c49794fe90af1fd9211"
   },
   "Muxi/TerminalUI/TerminalView.swift": {
-    "mtime": 1782849254.764979,
-    "ast_hash": "0376b9dd51e07f7e4d6cf29b5fa1e927",
-    "semantic_hash": "0376b9dd51e07f7e4d6cf29b5fa1e927"
+    "mtime": 1786121302.441332,
+    "ast_hash": "d4cbb4551f0b089dc2478a2288ee7732",
+    "semantic_hash": ""
   },
   "Muxi/Transport/SSHTransport.swift": {
     "mtime": 1782807328.1981297,
@@ -362,6 +362,11 @@
   "docs/agents/triage-labels.md": {
     "mtime": 1786095339.2619867,
     "ast_hash": "2eb049b37be2739a9fa3b4fd34b6bb1c",
+    "semantic_hash": ""
+  },
+  "MuxiTests/TerminalCellTests.swift": {
+    "mtime": 1786121320.0803225,
+    "ast_hash": "d437fd7685bcfc05e3d54f3dd679cbc7",
     "semantic_hash": ""
   }
 }
