@@ -26,10 +26,15 @@ SSHTransport -> VTParser -> TerminalBuffer dirty rows -> TerminalView redraw
 
 ## Environment
 
-This machine currently has Command Line Tools but not full Xcode selected. Install Xcode from the App Store or Apple Developer, then run:
+The active toolchain is Xcode 27.0 beta (build 27A5228h), Swift 6.4, iPhoneOS 27.0 SDK. If `xcodebuild -version` reports that it requires Xcode, the active developer directory is still pointing at Command Line Tools — repoint it:
 
 ```sh
-sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+sudo xcode-select -s /Applications/Xcode-beta.app/Contents/Developer
+```
+
+Then:
+
+```sh
 cd /Users/imali/Projects/Muxi
 xcodegen generate
 open Muxi.xcodeproj
@@ -37,20 +42,29 @@ open Muxi.xcodeproj
 
 Select a development team in Xcode before running on device or simulator.
 
+Both targets pin `SWIFT_VERSION: "5.0"` in `project.yml`, so the Swift 6 compiler builds them in Swift 5 language mode and strict concurrency checking is off. This is deliberate: `TerminalEngine` is `@unchecked Sendable`, `SSHTransport` yields into an `AsyncStream` continuation from NIO event loop threads, and `TerminalSession` is `@MainActor` while the engine and transport it owns are not. Migrating to Swift 6 language mode is its own piece of work and should not be mixed into feature changes.
+
+Building against a beta SDK is fine for development. App Store submission requires a released Xcode.
+
 ## Verification
 
-Verified in the current environment:
+The pure terminal core compiles standalone and its behaviour harness passes:
 
 ```sh
-xcodegen generate
-jq empty Muxi/Resources/Assets.xcassets/Contents.json Muxi/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json
 swiftc Muxi/TerminalCore/*.swift /tmp/MuxiCoreHarness/main.swift -o /tmp/MuxiCoreHarness/corecheck-repo
 /tmp/MuxiCoreHarness/corecheck-repo
 ```
 
-The pure terminal core compiles and the temporary behavior harness passes.
+Note that when compiling several files together, Swift only allows top-level statements in a file named `main.swift`.
 
-Not yet runnable on this machine because full Xcode and the iPhoneOS SDK are missing:
+Project generation and asset sanity:
+
+```sh
+xcodegen generate
+jq empty Muxi/Resources/Assets.xcassets/Contents.json Muxi/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json
+```
+
+With the toolchain above these should now also work, and the unit tests can run under XCTest:
 
 ```sh
 xcodebuild -list -project Muxi.xcodeproj
