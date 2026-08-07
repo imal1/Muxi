@@ -64,6 +64,9 @@ final class TerminalBuffer {
         dirtyRows.insert(integersIn: 0..<rows)
     }
 
+    /// Convenience for callers holding a `Character`; the parser writes scalars
+    /// directly. A multi-scalar grapheme lands one cell per scalar — combining
+    /// mark handling is a separate piece of work.
     func put(_ char: Character) {
         let scalars = Array(char.unicodeScalars)
         if scalars.count == 2, scalars[0].value == 0x0d, scalars[1].value == 0x0a {
@@ -72,20 +75,27 @@ final class TerminalBuffer {
             lineFeed()
             return
         }
-        if char == "\n" {
+        for scalar in scalars {
+            put(scalar)
+        }
+    }
+
+    func put(_ scalar: UnicodeScalar) {
+        switch scalar.value {
+        case 0x0a:
             pendingWrap = false
             lineFeed()
             return
-        }
-        if char == "\r" {
+        case 0x0d:
             pendingWrap = false
             cursorCol = 0
             return
-        }
-        if char == "\u{08}" {
+        case 0x08:
             pendingWrap = false
             cursorCol = max(0, cursorCol - 1)
             return
+        default:
+            break
         }
         guard rows > 0, cols > 0 else { return }
         if pendingWrap {
@@ -93,9 +103,9 @@ final class TerminalBuffer {
             lineFeed()
             pendingWrap = false
         }
-        cells[index(row: cursorRow, col: cursorCol)] = styledCell(char)
+        cells[index(row: cursorRow, col: cursorCol)] = styledCell(scalar)
         dirtyRows.insert(cursorRow)
-        let width = displayWidth(of: char)
+        let width = displayWidth(of: scalar)
         if width == 2, cursorCol + 1 < cols {
             cells[index(row: cursorRow, col: cursorCol + 1)] = TerminalCell()
         }
@@ -248,7 +258,9 @@ final class TerminalBuffer {
 
     func setSGR(_ params: [Int]) {
         let values = params.isEmpty ? [0] : params
-        for value in values {
+        var index = 0
+        while index < values.count {
+            let value = values[index]
             switch value {
             case 0:
                 currentStyle = TerminalCell()
@@ -257,16 +269,46 @@ final class TerminalBuffer {
             case 22:
                 currentStyle.bold = false
             case 30...37:
-                currentStyle.foreground = .ansi(value - 30)
+                currentStyle.foregroundColor = .ansi(value - 30)
             case 40...47:
-                currentStyle.background = .ansi(value - 40)
+                currentStyle.backgroundColor = .ansi(value - 40)
+            case 90...97:
+                currentStyle.foregroundColor = .ansi(value - 90 + 8)
+            case 100...107:
+                currentStyle.backgroundColor = .ansi(value - 100 + 8)
+            case 38, 48:
+                let consumed = applyExtendedColor(values, from: index, isForeground: value == 38)
+                index += consumed
             case 39:
-                currentStyle.foreground = .defaultForeground
+                currentStyle.foregroundColor = .defaultForeground
             case 49:
-                currentStyle.background = .defaultBackground
+                currentStyle.backgroundColor = .defaultBackground
             default:
                 break
             }
+            index += 1
+        }
+    }
+
+    /// Handles `38;5;n` / `48;5;n` and skips over `38;2;r;g;b`, which the
+    /// palette-indexed cell cannot represent. Returns how many parameters past
+    /// the selector were consumed.
+    private func applyExtendedColor(_ values: [Int], from index: Int, isForeground: Bool) -> Int {
+        guard index + 1 < values.count else { return 0 }
+        switch values[index + 1] {
+        case 5:
+            guard index + 2 < values.count else { return 1 }
+            let color = TerminalColor.ansi(values[index + 2])
+            if isForeground {
+                currentStyle.foregroundColor = color
+            } else {
+                currentStyle.backgroundColor = color
+            }
+            return 2
+        case 2:
+            return min(4, values.count - index - 1)
+        default:
+            return 1
         }
     }
 
@@ -388,14 +430,13 @@ final class TerminalBuffer {
         cells.replaceSubrange(start..<(start + cols), with: Array(repeating: TerminalCell(), count: cols))
     }
 
-    private func styledCell(_ char: Character) -> TerminalCell {
+    private func styledCell(_ scalar: UnicodeScalar) -> TerminalCell {
         var cell = currentStyle
-        cell.character = char
+        cell.scalar = scalar.value
         return cell
     }
 
-    private func displayWidth(of char: Character) -> Int {
-        guard let scalar = char.unicodeScalars.first else { return 1 }
+    private func displayWidth(of scalar: UnicodeScalar) -> Int {
         if scalar.value == 0xfffd {
             return 1
         }

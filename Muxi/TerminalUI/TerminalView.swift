@@ -255,13 +255,13 @@ final class TerminalView: UIView, UIKeyInput {
         while col < snapshot.cols {
             let cell = rowCells[rowStartIndex + col]
             let selected = selectedColumns?.contains(col) ?? false
-            let backgroundKey = BackgroundFillKey(color: cell.background, selected: selected)
+            let backgroundKey = BackgroundFillKey(color: cell.backgroundColor, selected: selected)
             let startCol = col
             col += 1
             while col < snapshot.cols {
                 let nextCell = rowCells[rowStartIndex + col]
                 let nextSelected = selectedColumns?.contains(col) ?? false
-                let nextKey = BackgroundFillKey(color: nextCell.background, selected: nextSelected)
+                let nextKey = BackgroundFillKey(color: nextCell.backgroundColor, selected: nextSelected)
                 guard nextKey == backgroundKey else { break }
                 col += 1
             }
@@ -271,7 +271,7 @@ final class TerminalView: UIView, UIKeyInput {
         col = 0
         while col < snapshot.cols {
             let cell = rowCells[rowStartIndex + col]
-            guard cell.character != " " else {
+            guard !cell.isBlank else {
                 col += 1
                 continue
             }
@@ -279,14 +279,15 @@ final class TerminalView: UIView, UIKeyInput {
             let selected = selectedColumns?.contains(col) ?? false
             let key = textAttributesKey(for: cell, selected: selected)
             let startCol = col
-            var text = String(cell.character)
+            var text = ""
+            text.unicodeScalars.append(cell.unicodeScalar)
             col += 1
             while col < snapshot.cols {
                 let nextCell = rowCells[rowStartIndex + col]
-                guard nextCell.character != " " else { break }
+                guard !nextCell.isBlank else { break }
                 let nextSelected = selectedColumns?.contains(col) ?? false
                 guard textAttributesKey(for: nextCell, selected: nextSelected) == key else { break }
-                text.append(nextCell.character)
+                text.unicodeScalars.append(nextCell.unicodeScalar)
                 col += 1
             }
 
@@ -314,7 +315,7 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func textAttributesKey(for cell: TerminalCell, selected: Bool) -> TextAttributesKey {
-        TextAttributesKey(foreground: selected ? .defaultForeground : cell.foreground, bold: cell.bold, selected: selected)
+        TextAttributesKey(foreground: selected ? .defaultForeground : cell.foregroundColor, bold: cell.bold, selected: selected)
     }
 
     private func textAttributes(for key: TextAttributesKey) -> [NSAttributedString.Key: Any] {
@@ -582,7 +583,7 @@ final class TerminalView: UIView, UIKeyInput {
         for row in range.start.row...range.end.row {
             var scalars = ""
             for col in 0..<snapshot.cols where range.contains(CellPosition(row: row, col: col)) {
-                scalars.append(cellForGlobalRow(row, col: col).character)
+                scalars.unicodeScalars.append(cellForGlobalRow(row, col: col).unicodeScalar)
             }
             lines.append(scalars.trimmingTrailingSpaces())
         }

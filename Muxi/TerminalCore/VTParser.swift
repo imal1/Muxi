@@ -52,18 +52,18 @@ final class VTParser {
         case 0x08, 0x0a, 0x0d:
             emitPendingReplacementIfNeeded(buffer)
             resetUTF8()
-            buffer.put(Character(UnicodeScalar(byte)))
+            buffer.put(UnicodeScalar(byte))
         case 0x09:
             emitPendingReplacementIfNeeded(buffer)
             resetUTF8()
             let spaces = 8 - (buffer.cursorCol % 8)
             for _ in 0..<spaces {
-                buffer.put(" ")
+                buffer.put(UnicodeScalar(0x20 as UInt8))
             }
         case 0x20...0x7e:
             emitPendingReplacementIfNeeded(buffer)
             resetUTF8()
-            buffer.put(Character(UnicodeScalar(byte)))
+            buffer.put(UnicodeScalar(byte))
         default:
             consumeUTF8(byte, buffer)
         }
@@ -107,7 +107,7 @@ final class VTParser {
            scalarValue <= 0x10ffff,
            !isSurrogate,
            let scalar = UnicodeScalar(scalarValue) {
-            buffer.put(Character(scalar))
+            buffer.put(scalar)
         } else {
             emitReplacement(buffer)
         }
@@ -121,7 +121,7 @@ final class VTParser {
     }
 
     private func emitReplacement(_ buffer: TerminalBuffer) {
-        buffer.put("�")
+        buffer.put(UnicodeScalar(0xfffd)!)
     }
 
     private func emitPendingReplacementIfNeeded(_ buffer: TerminalBuffer) {
