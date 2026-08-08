@@ -73,16 +73,8 @@
   "71": "TerminalHostView",
   "72": ".disconnect",
   "73": "ConnectionProfile",
-  "74": "ConnectionProfile",
-  "75": "CGFloat",
-  "76": "ConnectionProfile",
-  "77": "ConnectionProfile",
-  "78": "ConnectionProfile",
-  "79": "ConnectionProfile",
-  "80": "ConnectionProfile",
-  "81": "Error",
+  "74": "TerminalSnapshot",
   "82": "TerminalSnapshot",
-  "83": "TerminalColor",
-  "84": "UIColor",
-  "85": "StaticString"
+  "87": "State",
+  "88": "MouseTrackingMode"
 }
