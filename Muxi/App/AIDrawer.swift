@@ -45,6 +45,11 @@ struct AIDrawer: View {
                 TextField("Message", text: $text, axis: .vertical)
                     .lineLimit(1...4)
                     .textFieldStyle(.roundedBorder)
+                    // What is typed here is sent to a shell verbatim. Left to
+                    // itself the keyboard capitalises the command and turns the
+                    // quotes into curly ones, and neither survives the shell.
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
 
                 Button {
                     submit()

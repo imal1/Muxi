@@ -51,18 +51,20 @@ struct TerminalScreen: View {
                     }
             )
 
-            switch session.state {
-            case .connecting, .idle:
-                ConnectingView(session: session, theme: theme) {
-                    session.disconnect()
-                    dismiss()
+            Observing(session: session) {
+                switch session.state {
+                case .connecting, .idle:
+                    ConnectingView(session: session, theme: theme) {
+                        session.disconnect()
+                        dismiss()
+                    }
+                case .failed(let failure):
+                    FailureView(failure: failure, profile: session.profile, theme: theme) { action in
+                        handle(action)
+                    }
+                case .connected, .disconnected:
+                    terminal
                 }
-            case .failed(let failure):
-                FailureView(failure: failure, profile: session.profile, theme: theme) { action in
-                    handle(action)
-                }
-            case .connected, .disconnected:
-                terminal
             }
         }
         .background(Color(theme.background))
@@ -142,6 +144,16 @@ struct TerminalScreen: View {
             dismiss()
         }
     }
+}
+
+/// The session is held in @State above so the grid can swap it, and @State does
+/// not subscribe to an ObservableObject. Anything that reads the session's own
+/// state goes in here, which does.
+private struct Observing<Content: View>: View {
+    @ObservedObject var session: TerminalSession
+    @ViewBuilder var content: () -> Content
+
+    var body: some View { content() }
 }
 
 private struct TerminalTopBar: View {

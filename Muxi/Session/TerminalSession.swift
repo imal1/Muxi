@@ -90,7 +90,10 @@ final class TerminalSession: ObservableObject, Identifiable {
     /// Stays empty until a transport that measures round trips exists. The
     /// sparkline draws a flat baseline from it rather than inventing values.
     @Published private(set) var latencySamples: [Double] = []
-    @Published private(set) var lastOutputAt: Date?
+    /// Not published: it moves with every byte the host writes, and republishing
+    /// at that rate would redraw the whole screen around the terminal. The one
+    /// reader below is asked when the grid refreshes.
+    private(set) var lastOutputAt: Date?
     /// Set by the remote program. Multi-line text written from the AI drawer is
     /// bracketed when it is on, so the shell does not run each line as it lands.
     @Published private(set) var bracketedPasteEnabled = false
@@ -137,7 +140,6 @@ final class TerminalSession: ObservableObject, Identifiable {
             }
         }
         view.isDimmed = state != .connected && state != .connecting
-        resize(cols: view.visibleColumns, rows: view.visibleRows)
         engine.snapshot { [weak self] snapshot in
             Task { @MainActor [weak self] in
                 self?.deliver(snapshot)

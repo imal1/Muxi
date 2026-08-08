@@ -193,16 +193,24 @@ private final class SSHInboundHandler: ChannelInboundHandler {
     }
 }
 
+/// Reports the link ending, however it ends. A host that closes the connection
+/// cleanly raises no error at all, so without the inactive case the screen would
+/// go on claiming to be connected to a shell that is gone.
 private final class TransportErrorHandler: ChannelInboundHandler {
     typealias InboundIn = Any
-    private let onError: (Error) -> Void
+    private let onEnd: (Error?) -> Void
 
-    init(onError: @escaping (Error) -> Void) {
-        self.onError = onError
+    init(onEnd: @escaping (Error?) -> Void) {
+        self.onEnd = onEnd
     }
 
     func errorCaught(context: ChannelHandlerContext, error: Error) {
-        onError(error)
+        onEnd(error)
         context.close(promise: nil)
+    }
+
+    func channelInactive(context: ChannelHandlerContext) {
+        onEnd(nil)
+        context.fireChannelInactive()
     }
 }

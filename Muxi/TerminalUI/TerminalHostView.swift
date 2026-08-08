@@ -16,9 +16,11 @@ struct TerminalHostView: UIViewRepresentable {
         return view
     }
 
+    /// The size is not read here: before the first layout the view has no bounds,
+    /// and a size taken then reflows the buffer to a single column. The view
+    /// reports its own size from layoutSubviews, and again when the font changes.
     func updateUIView(_ uiView: TerminalView, context: Context) {
         apply(settings: uiView)
-        session.resize(cols: uiView.visibleColumns, rows: uiView.visibleRows)
     }
 
     static func dismantleUIView(_ uiView: TerminalView, coordinator: ()) {

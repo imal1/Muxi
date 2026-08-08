@@ -27,6 +27,9 @@ struct HomeView: View {
                                 open(session)
                             } label: {
                                 SessionCard(session: session, theme: theme)
+                                    // Without this the gaps between the labels are
+                                    // dead, and a tap has to find drawn text.
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .swipeActions {
@@ -101,6 +104,9 @@ struct HomeView: View {
                     .environmentObject(sessions)
                     .environmentObject(profiles)
             }
+            .task {
+                sessions.refreshPreviews()
+            }
             .alert("Password", isPresented: passwordPromptBinding) {
                 SecureField("Password", text: $typedPassword)
                 Button("Cancel", role: .cancel) {
@@ -117,9 +123,6 @@ struct HomeView: View {
                 }
             } message: {
                 Text("Passwords are not stored on disk, so they are asked for once per launch.")
-            }
-            .task {
-                sessions.refreshPreviews()
             }
         }
     }

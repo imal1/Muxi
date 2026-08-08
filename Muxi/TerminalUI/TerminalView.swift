@@ -62,6 +62,9 @@ final class TerminalView: UIView, UIKeyInput {
     private var isSelecting = false
     private var focusReported = false
     private var previousTitle: String?
+    /// UIMenuController does nothing from iOS 18 on, which left copy and paste
+    /// unreachable however long the terminal was pressed.
+    private lazy var editMenu = UIEditMenuInteraction(delegate: nil)
 
     var visibleColumns: Int { max(1, Int(bounds.width / cellSize.width)) }
     var visibleRows: Int { max(1, Int(bounds.height / cellSize.height)) }
@@ -90,6 +93,7 @@ final class TerminalView: UIView, UIKeyInput {
         let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
         longPress.minimumPressDuration = 0.35
         addGestureRecognizer(longPress)
+        addInteraction(editMenu)
         NotificationCenter.default.addObserver(self, selector: #selector(applicationDidBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(applicationWillResignActive), name: UIApplication.willResignActiveNotification, object: nil)
         recalculateMetrics()
@@ -193,7 +197,7 @@ final class TerminalView: UIView, UIKeyInput {
         selectionAnchor = nil
         selectionFocus = nil
         isSelecting = false
-        UIMenuController.shared.setMenuVisible(false, animated: true)
+        editMenu.dismissMenu()
         invalidateSelectionChange(from: oldSelection, to: nil)
     }
 
@@ -239,6 +243,12 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // Anything else on screen that takes the keyboard — the toolbar, the
+        // drawer, a sheet — leaves the terminal deaf until it is touched again,
+        // and a terminal nobody can type into is not worth showing.
+        if !isFirstResponder {
+            becomeFirstResponder()
+        }
         guard snapshot.mouseTrackingMode != .off,
               snapshot.sgrMouseEnabled,
               let touch = touches.first else {
@@ -698,12 +708,10 @@ final class TerminalView: UIView, UIKeyInput {
         cachedScrollbackCells[row * cachedScrollbackCols + col]
     }
 
+    /// Presented whether or not anything is selected: with no selection there is
+    /// still Paste, and canPerformAction decides what the menu actually offers.
     private func showCopyMenu(at point: CGPoint) {
-        guard selectedText() != nil else { return }
-        let rect = CGRect(x: point.x, y: point.y, width: 1, height: 1)
-        let menu = UIMenuController.shared
-        menu.setTargetRect(rect, in: self)
-        menu.setMenuVisible(true, animated: true)
+        editMenu.presentEditMenu(with: UIEditMenuConfiguration(identifier: nil, sourcePoint: point))
     }
 
     private func clampSelectionToSnapshot() {

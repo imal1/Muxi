@@ -184,6 +184,100 @@ final class TerminalBuffer {
         eraseLine(mode: 1)
     }
 
+    /// Insert and delete lines inside the scroll region. A full-screen program
+    /// repaints one changed line by shifting the rest rather than rewriting the
+    /// screen, so without these the old text stays where it was.
+    func insertLines(_ count: Int) {
+        guard cursorRow >= scrollTop, cursorRow <= scrollBottom else { return }
+        let moved = min(count, scrollBottom - cursorRow + 1)
+        guard moved > 0 else { return }
+        var row = scrollBottom
+        while row >= cursorRow + moved {
+            copyRow(from: row - moved, to: row)
+            row -= 1
+        }
+        for row in cursorRow..<(cursorRow + moved) {
+            clearRowCells(row)
+        }
+        pendingWrap = false
+        dirtyRows.insert(integersIn: cursorRow...scrollBottom)
+    }
+
+    func deleteLines(_ count: Int) {
+        guard cursorRow >= scrollTop, cursorRow <= scrollBottom else { return }
+        let moved = min(count, scrollBottom - cursorRow + 1)
+        guard moved > 0 else { return }
+        var row = cursorRow
+        while row + moved <= scrollBottom {
+            copyRow(from: row + moved, to: row)
+            row += 1
+        }
+        for row in (scrollBottom - moved + 1)...scrollBottom {
+            clearRowCells(row)
+        }
+        pendingWrap = false
+        dirtyRows.insert(integersIn: cursorRow...scrollBottom)
+    }
+
+    /// The same idea within a line: shift the tail rather than rewrite it.
+    func insertCharacters(_ count: Int) {
+        guard cursorRow < rows else { return }
+        let moved = min(count, cols - cursorCol)
+        guard moved > 0 else { return }
+        let rowStart = cursorRow * cols
+        var col = cols - 1
+        while col >= cursorCol + moved {
+            cells[rowStart + col] = cells[rowStart + col - moved]
+            col -= 1
+        }
+        for col in cursorCol..<(cursorCol + moved) {
+            cells[rowStart + col] = TerminalCell()
+        }
+        pendingWrap = false
+        dirtyRows.insert(cursorRow)
+    }
+
+    func deleteCharacters(_ count: Int) {
+        guard cursorRow < rows else { return }
+        let moved = min(count, cols - cursorCol)
+        guard moved > 0 else { return }
+        let rowStart = cursorRow * cols
+        var col = cursorCol
+        while col + moved < cols {
+            cells[rowStart + col] = cells[rowStart + col + moved]
+            col += 1
+        }
+        for col in (cols - moved)..<cols {
+            cells[rowStart + col] = TerminalCell()
+        }
+        pendingWrap = false
+        dirtyRows.insert(cursorRow)
+    }
+
+    /// Blanks cells in place, leaving everything after them where it is.
+    func eraseCharacters(_ count: Int) {
+        guard cursorRow < rows else { return }
+        let erased = min(count, cols - cursorCol)
+        guard erased > 0 else { return }
+        let rowStart = cursorRow * cols
+        for col in cursorCol..<(cursorCol + erased) {
+            cells[rowStart + col] = TerminalCell()
+        }
+        pendingWrap = false
+        dirtyRows.insert(cursorRow)
+    }
+
+    /// ESC M. Steps up a line, and scrolls the region down when the cursor is
+    /// already at its top — which is how a pager moves backwards.
+    func reverseIndex() {
+        if cursorRow == scrollTop {
+            scrollDown(top: scrollTop, bottom: scrollBottom)
+        } else if cursorRow > 0 {
+            cursorRow -= 1
+        }
+        pendingWrap = false
+    }
+
     func setScrollRegion(top: Int, bottom: Int) {
         let clampedTop = min(max(top, 0), rows - 1)
         let clampedBottom = min(max(bottom, clampedTop), rows - 1)
@@ -421,6 +515,26 @@ final class TerminalBuffer {
         }
         clearRowCells(bottom)
         dirtyRows.insert(integersIn: top...(bottom))
+    }
+
+    private func scrollDown(top: Int, bottom: Int) {
+        guard top <= bottom else { return }
+        var row = bottom
+        while row > top {
+            copyRow(from: row - 1, to: row)
+            row -= 1
+        }
+        clearRowCells(top)
+        dirtyRows.insert(integersIn: top...bottom)
+    }
+
+    private func copyRow(from source: Int, to destination: Int) {
+        let sourceStart = source * cols
+        let destinationStart = destination * cols
+        cells.replaceSubrange(
+            destinationStart..<(destinationStart + cols),
+            with: cells[sourceStart..<(sourceStart + cols)]
+        )
     }
 
     private func appendScrollbackRow(_ row: ArraySlice<TerminalCell>) {

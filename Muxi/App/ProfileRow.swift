@@ -21,5 +21,8 @@ struct ProfileRow: View {
                     .accessibilityLabel("Last attempt failed")
             }
         }
+        // The row is a button wherever it is used, and the gap the spacer leaves
+        // is most of its width. Without this a tap has to land on drawn text.
+        .contentShape(Rectangle())
     }
 }

@@ -144,6 +144,9 @@ final class VTParser {
         case UInt8(ascii: "8"):
             buffer.restoreCursor()
             state = .ground
+        case UInt8(ascii: "M"):
+            buffer.reverseIndex()
+            state = .ground
         case UInt8(ascii: "c"):
             buffer.eraseDisplay()
             buffer.moveCursor(row: 0, col: 0)
@@ -225,6 +228,16 @@ final class VTParser {
             buffer.eraseDisplay(mode: numbers.first ?? 0)
         case UInt8(ascii: "K"):
             buffer.eraseLine(mode: numbers.first ?? 0)
+        case UInt8(ascii: "L"):
+            buffer.insertLines(value(0, default: 1))
+        case UInt8(ascii: "M"):
+            buffer.deleteLines(value(0, default: 1))
+        case UInt8(ascii: "@"):
+            buffer.insertCharacters(value(0, default: 1))
+        case UInt8(ascii: "P"):
+            buffer.deleteCharacters(value(0, default: 1))
+        case UInt8(ascii: "X"):
+            buffer.eraseCharacters(value(0, default: 1))
         case UInt8(ascii: "m"):
             buffer.setSGR(numbers)
         case UInt8(ascii: "r"):
