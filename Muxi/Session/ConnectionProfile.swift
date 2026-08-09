@@ -21,8 +21,10 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         name.isEmpty ? "\(username)@\(host)" : name
     }
 
+    /// The design's host row reads `user@host:port · credential`; without the user
+    /// two profiles onto the same box are indistinguishable.
     var subtitle: String {
-        "\(host):\(port) · \(credential.label)"
+        "\(username)@\(host):\(port) · \(credential.label)"
     }
 
     enum CodingKeys: String, CodingKey {

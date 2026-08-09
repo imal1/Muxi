@@ -468,7 +468,47 @@ final class TerminalBuffer {
     }
 
     /// The last rows that carry anything, for the session previews on the home
-    /// screen and the grid. Reads only; it does not disturb the dirty set.
+    /// screen and the grid, each split into runs of one colour.
+    ///
+    /// The design draws these previews in the session's own ANSI colours rather
+    /// than one flat dim, so the colour has to survive the trip out of the buffer.
+    /// Reads only; it does not disturb the dirty set.
+    func tailRuns(rows limit: Int) -> [PreviewLine] {
+        guard cols > 0, rows > 0, limit > 0 else { return [] }
+        var lines: [PreviewLine] = []
+        for row in stride(from: rows - 1, through: 0, by: -1) {
+            var runs: [PreviewRun] = []
+            for col in 0..<cols {
+                let cell = cells[index(row: row, col: col)]
+                if var last = runs.last, last.color == cell.foregroundColor {
+                    last.text.unicodeScalars.append(cell.unicodeScalar)
+                    runs[runs.count - 1] = last
+                } else {
+                    runs.append(PreviewRun(text: String(cell.unicodeScalar), color: cell.foregroundColor))
+                }
+            }
+            // Trailing blanks are padding, not output, whatever colour they carry.
+            while let last = runs.last, last.text.allSatisfy({ $0 == " " }) {
+                runs.removeLast()
+            }
+            if var last = runs.last {
+                while last.text.last == " " {
+                    last.text.removeLast()
+                }
+                runs[runs.count - 1] = last
+            }
+            if runs.isEmpty, lines.isEmpty {
+                continue
+            }
+            lines.append(PreviewLine(runs: runs))
+            if lines.count == limit {
+                break
+            }
+        }
+        return lines.reversed()
+    }
+
+    /// The same rows without their colour. Kept for callers that only want text.
     func tailText(rows limit: Int) -> [String] {
         guard cols > 0, rows > 0, limit > 0 else { return [] }
         var lines: [String] = []

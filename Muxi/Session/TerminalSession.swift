@@ -83,7 +83,7 @@ final class TerminalSession: ObservableObject, Identifiable {
     @Published private(set) var profile: ConnectionProfile
     @Published private(set) var state = SessionState.idle
     @Published private(set) var stages: [String] = []
-    @Published private(set) var preview: [String] = []
+    @Published private(set) var preview: [PreviewLine] = []
     @Published private(set) var connectedAt: Date?
     /// What the remote program set as the window title, shown as the path.
     @Published private(set) var remoteTitle: String?

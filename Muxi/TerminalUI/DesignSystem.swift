@@ -265,6 +265,104 @@ struct SunkenBlock<Content: View>: View {
     }
 }
 
+// MARK: - Caret
+
+/// `animation:mxCaret 1.1s steps(1)` — full opacity for the first 48% of the cycle,
+/// `.05` for the rest, stepped rather than eased.
+///
+/// The timeline is scoped to the caret so a blinking preview does not redraw the
+/// card around it.
+struct BlinkingCaret: View {
+    let theme: TerminalTheme
+    var width: CGFloat = 6
+    var height: CGFloat = 12
+
+    static let period: TimeInterval = 1.1
+    static let onFraction = 0.48
+
+    /// Twenty ticks a cycle: enough to land on the 48% boundary within a frame.
+    private static let tick = period / 20
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: Self.tick)) { context in
+            Rectangle()
+                .fill(Color(theme.accent))
+                .frame(width: width, height: height)
+                .opacity(Self.opacity(at: context.date))
+        }
+        .accessibilityHidden(true)
+    }
+
+    static func opacity(at date: Date) -> Double {
+        let phase = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period) / period
+        return phase < onFraction ? 1 : 0.05
+    }
+}
+
+// MARK: - Latency bars
+
+/// Latency is bars, never a number — the design draws it that way on the home card
+/// (12 bars in a 13pt box) and in the terminal's top bar (10 bars in a 33.5×12 box),
+/// and gives no numeric readout anywhere.
+///
+/// The design's own heights are a mock. Real samples decide the heights here, and a
+/// sample that stands out against the rest is the bar drawn in `--warn`. With no
+/// samples the bars sit flat on the floor in `--ink3`: no data is a thing to show,
+/// not a thing to invent (ADR-0002).
+struct LatencyBars: View {
+    let samples: [Double]
+    let theme: TerminalTheme
+    var barCount = 12
+    var maxHeight: CGFloat = 13
+    var barWidth: CGFloat = 2
+    var spacing: CGFloat = 1.5
+    /// The design shows one bar of twelve standing well clear of the rest.
+    var spikeFactor: Double = 1.6
+
+    private var floorHeight: CGFloat { 5 }
+
+    /// The most recent `barCount` samples, oldest first.
+    private var window: [Double] { Array(samples.suffix(barCount)) }
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: spacing) {
+            if window.isEmpty {
+                ForEach(0..<barCount, id: \.self) { _ in
+                    bar(height: floorHeight, color: theme.ink3)
+                }
+            } else {
+                let peak = window.max() ?? 0
+                let typical = median(window)
+                ForEach(Array(window.enumerated()), id: \.offset) { _, sample in
+                    bar(
+                        height: height(of: sample, peak: peak),
+                        color: typical > 0 && sample >= typical * spikeFactor ? theme.warn : theme.accent
+                    )
+                }
+            }
+        }
+        .frame(height: maxHeight, alignment: .bottom)
+        .accessibilityHidden(true)
+    }
+
+    private func bar(height: CGFloat, color: UIColor) -> some View {
+        RoundedRectangle(cornerRadius: 1, style: .continuous)
+            .fill(Color(color))
+            .frame(width: barWidth, height: height)
+    }
+
+    private func height(of sample: Double, peak: Double) -> CGFloat {
+        guard peak > 0 else { return floorHeight }
+        return floorHeight + (maxHeight - floorHeight) * CGFloat(min(1, sample / peak))
+    }
+
+    private func median(_ values: [Double]) -> Double {
+        guard !values.isEmpty else { return 0 }
+        let sorted = values.sorted()
+        return sorted[sorted.count / 2]
+    }
+}
+
 // MARK: - Section header
 
 /// `font:600 10.5px/1 ui-monospace; letter-spacing:.14em; text-transform:uppercase;

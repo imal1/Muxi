@@ -17,6 +17,27 @@ final class TerminalBufferTests: XCTestCase {
         XCTAssertEqual(snapshot.cursorCol, 2)
     }
 
+    /// The home screen's session card draws its preview in the session's own ANSI
+    /// colours, so the colour has to survive the trip out of the buffer — and a
+    /// run has to break exactly where the colour does.
+    func testTailRunsSplitOnColourAndDropTrailingBlanks() {
+        let buffer = TerminalBuffer(cols: 8, rows: 1)
+        "ok".forEach { buffer.put($0) }
+        buffer.currentStyle.foregroundColor = .ansi(2)
+        "go".forEach { buffer.put($0) }
+
+        let lines = buffer.tailRuns(rows: 1)
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertEqual(lines[0].text, "okgo", "the trailing blanks are padding, not output")
+        XCTAssertEqual(
+            lines[0].runs,
+            [
+                PreviewRun(text: "ok", color: .defaultForeground),
+                PreviewRun(text: "go", color: .ansi(2))
+            ]
+        )
+    }
+
     func testResizeKeepsVisibleCells() {
         let buffer = TerminalBuffer(cols: 4, rows: 2)
         "abcdwxyz".forEach { buffer.put($0) }

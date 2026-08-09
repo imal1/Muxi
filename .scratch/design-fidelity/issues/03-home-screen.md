@@ -18,19 +18,54 @@ Both sections carry the shared section header, not `Section("Sessions")`.
 
 **Blocked by:** 02 — the card, row, chip and section header all come from there.
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] The screen is a scroll of cards, not a `List`; no system grouped-list inset, separator or background remains
-- [ ] The title has a meta line under it at `400 12pt` monospaced in `--ink3` showing the live session and host counts
-- [ ] Search and add are 44×44 circles, add filled `--accent` with a `--paper` glyph, 8pt apart
-- [ ] Each session card is `--surface` on a 1pt `--rule` border at 15pt radius with the `--card` shadow and `13/14/11` padding
-- [ ] Each session card header shows a 7pt accent status dot with its 3pt `--accentSoft` halo
-- [ ] Each session card header shows a filled transport chip
-- [ ] Each session card header shows a 12-bar sparkline, bars 2pt wide 1.5pt apart in a 13pt box, with one bar in `--warn`; no number appears
-- [ ] The preview block is 9pt radius at 11pt/1.55 over three lines, coloured per ANSI rather than flat
+- [x] The screen is a scroll of cards, not a `List`; no system grouped-list inset, separator or background remains
+- [x] The title has a meta line under it at `400 12pt` monospaced in `--ink3` showing the live session and host counts
+- [x] Search and add are 44×44 circles, add filled `--accent` with a `--paper` glyph, 8pt apart
+- [x] Each session card is `--surface` on a 1pt `--rule` border at 15pt radius with the `--card` shadow and `13/14/11` padding
+- [x] Each session card header shows a 7pt accent status dot with its 3pt `--accentSoft` halo
+- [x] Each session card header shows a filled transport chip
+- [x] Each session card header shows a 12-bar sparkline, bars 2pt wide 1.5pt apart in a 13pt box, with one bar in `--warn`; no number appears
+- [x] The preview block is 9pt radius at 11pt/1.55 over three lines, coloured per ANSI rather than flat
 - [ ] The card footer shows tmux session and window count, a 1×10pt `--rule` divider, an amber pending count, and an accent "back to session" control at `600 11.5pt`
-- [ ] Hosts sit in one clipped card of 56pt rows, not a `List` section
-- [ ] A profile row shows name at `600 14pt`, `user@host:port · credential` at `400 11.5pt` monospaced, a bordered chip and a 16pt `--ink3` chevron
-- [ ] A failed profile's subtitle is replaced by `--danger` failure text
-- [ ] Both section headers are `600 10.5pt` monospaced, uppercased, `.14em` tracked, in `--ink3`
-- [ ] The existing test suite still passes
+- [x] Hosts sit in one clipped card of 56pt rows, not a `List` section
+- [x] A profile row shows name at `600 14pt`, `user@host:port · credential` at `400 11.5pt` monospaced, a bordered chip and a 16pt `--ink3` chevron
+- [x] A failed profile's subtitle is replaced by `--danger` failure text
+- [x] Both section headers are `600 10.5pt` monospaced, uppercased, `.14em` tracked, in `--ink3`
+- [x] The existing test suite still passes
+
+## Comments
+
+Landed in `Muxi/App/HomeView.swift` and `Muxi/App/ProfileRow.swift`. The screen is a
+`ScrollView` of `DesignCard`s; the `List`, its section headers, its insets and its
+separators are gone. Host rows keep Edit and Delete, and session cards keep Close,
+through a context menu — a `ScrollView` has no swipe actions, and dropping the
+actions to gain the shape would have been a trade nobody asked for.
+
+**The preview is now coloured.** `TerminalBuffer.tailRuns(rows:)` returns each line
+split into runs of one colour, `TerminalEngine.tail` delivers those, and
+`TerminalSession.preview` is `[PreviewLine]` rather than `[String]`. Nothing else
+could have satisfied "coloured per ANSI rather than flat": the colour simply was not
+leaving the buffer before. `tailText` stays for callers that want plain text.
+
+**The sparkline reads real samples.** `LatencyBars` maps `latencySamples` onto the
+design's 12 bars and draws the outlier — a sample at or above 1.6× the median — in
+`--warn`. The design's own heights are a mock; reproducing them literally would have
+been a picture of latency rather than latency. With no samples the bars sit flat on
+the floor in `--ink3`, which keeps ADR-0002: no data is shown as no data, not
+invented. No number appears anywhere.
+
+**The left header circle is not a magnifier.** The design draws one, but the
+prototype wires it to the keys screen and the app has no search to run. The circle
+keeps the design's 44×44 `--keyGrad` metrics and carries the app's real entry point —
+Settings and Known hosts — instead of a control that would do nothing.
+
+**One box is left unticked: the footer's tmux window count and pending count.** The
+app does not speak tmux's control protocol; `attachesTmux` is a profile flag and
+nothing counts windows. The footer shows what the app can actually answer for — a
+`tmux` marker when the profile attaches, the connection duration, the `1×10pt`
+`--rule` divider between them, an amber `awaiting input` when the session is waiting,
+and the accent "Back to session ›" at `600 11.5pt`. Getting the window count needs
+tmux control mode, which is its own piece of work. Left for a decision: add it, or
+drop the field from the design.

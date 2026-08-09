@@ -92,8 +92,8 @@ final class TerminalSessionTests: XCTestCase {
         await settle { session.state == .disconnected }
 
         session.refreshPreview()
-        await settle { session.preview.first == "hello" }
-        XCTAssertEqual(session.preview, ["hello"], "the last screen is kept, not cleared")
+        await settle { session.preview.first?.text == "hello" }
+        XCTAssertEqual(session.preview.map(\.text), ["hello"], "the last screen is kept, not cleared")
     }
 
     func testReturningWithinTheGraceWindowLeavesTheSessionAlone() async {
