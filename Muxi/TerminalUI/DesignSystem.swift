@@ -332,11 +332,10 @@ struct LatencyBars: View {
                 }
             } else {
                 let peak = window.max() ?? 0
-                let typical = median(window)
                 ForEach(Array(window.enumerated()), id: \.offset) { _, sample in
                     bar(
                         height: height(of: sample, peak: peak),
-                        color: typical > 0 && sample >= typical * spikeFactor ? theme.warn : theme.accent
+                        color: Self.isSpike(sample, in: window, factor: spikeFactor) ? theme.warn : theme.accent
                     )
                 }
             }
@@ -356,7 +355,15 @@ struct LatencyBars: View {
         return floorHeight + (maxHeight - floorHeight) * CGFloat(min(1, sample / peak))
     }
 
-    private func median(_ values: [Double]) -> Double {
+    /// The bar the design draws in `--warn`: a round trip that stands clear of the
+    /// rest of the window. A steady connection has no spike and no warn bar, which
+    /// is the point — a permanently amber bar would say nothing.
+    static func isSpike(_ sample: Double, in window: [Double], factor: Double = 1.6) -> Bool {
+        let typical = median(window)
+        return typical > 0 && sample >= typical * factor
+    }
+
+    static func median(_ values: [Double]) -> Double {
         guard !values.isEmpty else { return 0 }
         let sorted = values.sorted()
         return sorted[sorted.count / 2]

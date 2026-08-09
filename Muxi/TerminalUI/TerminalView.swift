@@ -62,12 +62,36 @@ final class TerminalView: UIView, UIKeyInput {
     private var isSelecting = false
     private var focusReported = false
     private var previousTitle: String?
+    private var cursorOn = true
+    private var blinkTimer: Timer?
     /// UIMenuController does nothing from iOS 18 on, which left copy and paste
     /// unreachable however long the terminal was pressed.
     private lazy var editMenu = UIEditMenuInteraction(delegate: nil)
 
-    var visibleColumns: Int { max(1, Int(bounds.width / cellSize.width)) }
-    var visibleRows: Int { max(1, Int(bounds.height / cellSize.height)) }
+    /// `padding:9px 10px 12px` on the design's scroll area. Glyphs sat against the
+    /// bezel without it. It has to reach the hit-testing and the size reported to
+    /// the host as well as the drawing, or a tap lands one cell off and the host
+    /// writes into a column that is not on screen.
+    private let contentInset = UIEdgeInsets(top: 9, left: 10, bottom: 12, right: 10)
+
+    var visibleColumns: Int {
+        max(1, Int((bounds.width - contentInset.left - contentInset.right) / cellSize.width))
+    }
+
+    var visibleRows: Int {
+        max(1, Int((bounds.height - contentInset.top - contentInset.bottom) / cellSize.height))
+    }
+
+    private func originX(col: Int) -> CGFloat { contentInset.left + CGFloat(col) * cellSize.width }
+    private func originY(row: Int) -> CGFloat { contentInset.top + CGFloat(row) * cellSize.height }
+
+    private func col(atX x: CGFloat) -> Int {
+        min(max(Int((x - contentInset.left) / cellSize.width), 0), max(snapshot.cols - 1, 0))
+    }
+
+    private func row(atY y: CGFloat) -> Int {
+        min(max(Int((y - contentInset.top) / cellSize.height), 0), max(snapshot.rows - 1, 0))
+    }
     var hasText: Bool { true }
     override var canBecomeFirstResponder: Bool { true }
     var keyboardAppearance: UIKeyboardAppearance {
@@ -105,7 +129,9 @@ final class TerminalView: UIView, UIKeyInput {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+        blinkTimer?.invalidate()
     }
+
 
     func apply(_ snapshot: TerminalSnapshot) {
         let signpost = TerminalSignposts.begin("TerminalView.apply")
@@ -237,8 +263,12 @@ final class TerminalView: UIView, UIKeyInput {
         becomeFirstResponder()
         if window == nil {
             sendFocusIfNeeded(false)
+            // The blink is a timer; it stops rather than ticking behind a screen
+            // nobody is looking at.
+            stopBlinking()
         } else {
             sendFocusIfNeeded(true)
+            startBlinking()
         }
     }
 
@@ -301,8 +331,8 @@ final class TerminalView: UIView, UIKeyInput {
         context.setFillColor(theme.background.cgColor)
         context.fill(rect)
 
-        let startRow = max(0, Int(rect.minY / cellSize.height))
-        let endRow = min(snapshot.rows - 1, Int(rect.maxY.nextDown / cellSize.height))
+        let startRow = max(0, Int((rect.minY - contentInset.top) / cellSize.height))
+        let endRow = min(snapshot.rows - 1, Int((rect.maxY.nextDown - contentInset.top) / cellSize.height))
         guard startRow <= endRow else { return }
         let selection = selectionRange()
         for row in startRow...endRow where row < snapshot.rows {
@@ -318,7 +348,7 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func drawRow(_ row: Int, selection: CellRange?, context: CGContext) {
-        let y = CGFloat(row) * cellSize.height
+        let y = originY(row: row)
         let globalRow = globalRow(forVisibleRow: row)
         guard let rowCells = cachedCellsForGlobalRow(globalRow) else { return }
         let rowStartIndex = rowCells.startIndex
@@ -364,7 +394,7 @@ final class TerminalView: UIView, UIKeyInput {
             }
 
             text.draw(
-                at: CGPoint(x: CGFloat(startCol) * cellSize.width, y: y),
+                at: CGPoint(x: originX(col: startCol), y: y),
                 withAttributes: textAttributes(for: key)
             )
         }
@@ -373,7 +403,7 @@ final class TerminalView: UIView, UIKeyInput {
     private func fillBackground(rowY: CGFloat, startCol: Int, endCol: Int, key: BackgroundFillKey, context: CGContext) {
         guard key.selected || key.color != .defaultBackground else { return }
         let rect = CGRect(
-            x: CGFloat(startCol) * cellSize.width,
+            x: originX(col: startCol),
             y: rowY,
             width: CGFloat(endCol - startCol) * cellSize.width,
             height: cellSize.height
@@ -404,14 +434,49 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func drawCursor(_ context: CGContext) {
-        let rect = CGRect(
-            x: CGFloat(snapshot.cursorCol) * cellSize.width,
-            y: CGFloat(snapshot.cursorRow) * cellSize.height,
-            width: cellSize.width,
+        // It was white at 22% alpha, which on the day theme's #FBFAF5 paper is
+        // white on near-white — the cursor was very nearly invisible.
+        context.setFillColor(theme.accent.withAlphaComponent(cursorOn ? 1 : 0.05).cgColor)
+        context.fill(cursorRect)
+    }
+
+    private var cursorRect: CGRect {
+        CGRect(
+            x: originX(col: snapshot.cursorCol),
+            y: originY(row: snapshot.cursorRow),
+            width: min(Self.cursorWidth, cellSize.width),
             height: cellSize.height
         )
-        context.setFillColor(UIColor.white.withAlphaComponent(0.22).cgColor)
-        context.fill(rect)
+    }
+
+    /// `animation:mxCaret 1.1s steps(1)` — on for the first 48% of the cycle, then
+    /// `.05` for the rest. Stepped, so it is a timer flipping a flag rather than an
+    /// animation interpolating an alpha.
+    private static let cursorWidth: CGFloat = 7
+    private static let blinkPeriod: TimeInterval = 1.1
+    private static let blinkOnFraction = 0.48
+
+    private func startBlinking() {
+        blinkTimer?.invalidate()
+        cursorOn = true
+        scheduleBlink()
+    }
+
+    private func scheduleBlink() {
+        let interval = Self.blinkPeriod * (cursorOn ? Self.blinkOnFraction : 1 - Self.blinkOnFraction)
+        blinkTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.cursorOn.toggle()
+                self.setNeedsDisplay(self.cursorRect)
+                self.scheduleBlink()
+            }
+        }
+    }
+
+    private func stopBlinking() {
+        blinkTimer?.invalidate()
+        blinkTimer = nil
     }
 
     private func setNeedsDisplayForCursorMove(fromRow: Int, fromCol: Int, toRow: Int, toCol: Int) {
@@ -423,7 +488,7 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func rowRect(_ row: Int) -> CGRect {
-        CGRect(x: 0, y: CGFloat(row) * cellSize.height, width: bounds.width, height: cellSize.height)
+        CGRect(x: 0, y: originY(row: row), width: bounds.width, height: cellSize.height)
     }
 
     private func applyFont() {
@@ -436,10 +501,15 @@ final class TerminalView: UIView, UIKeyInput {
         setNeedsDisplay()
     }
 
+    /// The design's line height is 1.42 — 19.9pt at a 14pt font. Deriving it from
+    /// `font.lineHeight` gave about 1.36, which is the font's own leading rather
+    /// than the design's.
+    static let lineHeightRatio: CGFloat = 1.42
+
     private func recalculateMetrics() {
         let sample = "M" as NSString
         let size = sample.size(withAttributes: [.font: font])
-        cellSize = CGSize(width: ceil(size.width), height: ceil(font.lineHeight + 2))
+        cellSize = CGSize(width: ceil(size.width), height: ceil(font.pointSize * Self.lineHeightRatio))
         textAttributesCache.removeAll(keepingCapacity: true)
     }
 
@@ -590,8 +660,8 @@ final class TerminalView: UIView, UIKeyInput {
         let signpost = TerminalSignposts.begin("TerminalView.sendMouse")
         defer { TerminalSignposts.end("TerminalView.sendMouse", signpost) }
 
-        let col = min(max(Int(point.x / cellSize.width), 0), max(snapshot.cols - 1, 0))
-        let row = min(max(Int(point.y / cellSize.height), 0), max(snapshot.rows - 1, 0))
+        let col = col(atX: point.x)
+        let row = row(atY: point.y)
         let bytes = TerminalInputEncoder.sgrMouseBytes(action: action, col: col, row: row)
         inputSink?(bytes)
     }
@@ -601,8 +671,8 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func cellPosition(at point: CGPoint) -> CellPosition {
-        let col = min(max(Int(point.x / cellSize.width), 0), max(snapshot.cols - 1, 0))
-        let visibleRow = min(max(Int(point.y / cellSize.height), 0), max(snapshot.rows - 1, 0))
+        let col = col(atX: point.x)
+        let visibleRow = row(atY: point.y)
         return CellPosition(row: globalRow(forVisibleRow: visibleRow), col: col)
     }
 

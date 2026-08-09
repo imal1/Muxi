@@ -14,13 +14,50 @@ Changing the cell metrics changes the reported window size, so check the resize 
 
 **Blocked by:** 01 — the cursor takes its colour from the theme.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The cursor is a solid 7pt-wide block in the theme accent, visible against the day background
-- [ ] The cursor blinks on a 1.1s cycle, full opacity to 48% then `.05`, stepped rather than eased
-- [ ] Terminal content is inset `9/10/12`, and the inset is reflected in hit-testing and in the size reported to the host
-- [ ] Line height is 1.42 of the font size
-- [ ] The font picker offers the design's four faces, with any that cannot be bundled named in the comments
-- [ ] The default face matches the design's, given what shipped
-- [ ] A burst of size changes still results in one resize reaching the transport
-- [ ] The existing test suite still passes
+- [x] The cursor is a solid 7pt-wide block in the theme accent, visible against the day background
+- [x] The cursor blinks on a 1.1s cycle, full opacity to 48% then `.05`, stepped rather than eased
+- [x] Terminal content is inset `9/10/12`, and the inset is reflected in hit-testing and in the size reported to the host
+- [x] Line height is 1.42 of the font size
+- [x] The font picker offers the design's four faces, with any that cannot be bundled named in the comments
+- [x] The default face matches the design's, given what shipped
+- [x] A burst of size changes still results in one resize reaching the transport
+- [x] The existing test suite still passes
+
+## Comments
+
+Landed in `Muxi/TerminalUI/TerminalView.swift` and
+`Muxi/TerminalUI/TerminalFontFace.swift`.
+
+**The cursor.** It was `UIColor.white.withAlphaComponent(0.22)` — white on the day
+theme's near-white paper, and not blinking at all. It is now a solid 7pt block in
+`theme.accent`, blinking on the design's stepped cycle: a timer flips a flag and
+reschedules itself at `1.1 × 0.48` and `1.1 × 0.52`, because `steps(1)` is a flag
+flipping, not an alpha interpolating. The timer stops when the view leaves the
+window. Verified live against the test host — the cursor is plainly visible on the
+day theme.
+
+**Insets.** `contentInset` is `9/10/12`. It reaches `originX(col:)`/`originY(row:)`
+for drawing, `col(atX:)`/`row(atY:)` for hit-testing and mouse reporting, and
+`visibleColumns`/`visibleRows` for the size reported to the host — the last of which
+matters most: without it the host would write into a column that is not on screen.
+
+**Line height** is now `font.pointSize × 1.42` rather than `font.lineHeight + 2`,
+which was the font's own leading (about 1.36) rather than the design's figure.
+
+**Font faces — two of the design's four cannot ship.** SF Mono is the system
+monospaced face and is present. JetBrains Mono, IBM Plex Mono and Space Mono are
+third-party files that would have to be bundled with the app, and no font files are
+in this repository; fetching and vendoring them is a licensing and asset decision,
+not a rendering one. All four are listed with the design's notes, and
+`TerminalFontFace.isBundled` reports which are actually on the device so the picker
+can disable the rest (ticket 13 draws that). Menlo and Courier New are gone: the
+design does not offer them, and keeping them would have been the silent substitution
+the ticket warns against.
+
+The design's default is JetBrains Mono. Since it did not ship, the default stays SF
+Mono — the only face that is really there.
+
+`testResizesAreDebounced` still passes, so the changed cell metrics have not
+disturbed the resize path.
