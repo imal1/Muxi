@@ -53,3 +53,6 @@ Two notes:
   `#7E5A93`, so night gets its own value.
 
 The status dot is gone from the bar, as the ticket asked; it lives on home cards.
+
+Review follow-up: the top bar's host and path row had picked up a tap gesture opening the
+session grid. The ticket gives one grid affordance — the three bars — so the gesture is gone.
