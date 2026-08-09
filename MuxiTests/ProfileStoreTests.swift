@@ -70,6 +70,23 @@ final class ProfileStoreTests: XCTestCase {
         XCTAssertEqual(store.profiles.first?.lastAttemptFailed, false)
     }
 
+    /// A profile pointing at a key that has been erased can never connect, so it
+    /// falls back to the credential it can still be asked for.
+    func testForgettingAKeyReturnsItsProfilesToAPassword() {
+        let store = ProfileStore(defaults: defaults)
+        let key = UUID()
+        var profile = ConnectionProfile.test()
+        profile.credential = .privateKey
+        profile.keyID = key
+        store.save(profile)
+
+        store.forgetKey(key)
+
+        XCTAssertNil(store.profiles.first?.keyID)
+        XCTAssertEqual(store.profiles.first?.credential, .password)
+        XCTAssertEqual(ProfileStore(defaults: defaults).profiles.first?.credential, .password)
+    }
+
     func testDeletingRemovesTheProfile() {
         let store = ProfileStore(defaults: defaults)
         let profile = ConnectionProfile.test()
@@ -104,6 +121,59 @@ final class ConnectionProfileMatchTests: XCTestCase {
 
     func testSomethingElseDoesNotMatch() {
         XCTAssertFalse(profile.matches("staging"))
+    }
+}
+
+/// The keys the user owns. Each case gets its own Keychain service so a failure
+/// leaves nothing behind for the next one to trip over.
+final class SSHKeyStoreTests: XCTestCase {
+    private var store: SSHKeyStore!
+    private var generated: SSHKey?
+
+    override func setUpWithError() throws {
+        super.setUp()
+        store = SSHKeyStore(service: "SSHKeyStoreTests.\(UUID().uuidString)")
+        do {
+            generated = try store.generate()
+        } catch {
+            throw XCTSkip("this host's Keychain refused the item: \(error.localizedDescription)")
+        }
+    }
+
+    override func tearDown() {
+        store.keys.forEach { store.delete($0) }
+        store = nil
+        generated = nil
+        super.tearDown()
+    }
+
+    func testAGeneratedKeyIsListedAndDescribedTheWayOpenSSHDescribesIt() throws {
+        let key = try XCTUnwrap(store.keys.first)
+        XCTAssertEqual(store.keys.count, 1)
+        XCTAssertEqual(key.name, "id_ed25519")
+        XCTAssertEqual(key.keyType, "ssh-ed25519")
+        XCTAssertTrue(key.fingerprint.hasPrefix("SHA256:"), key.fingerprint)
+        XCTAssertTrue(key.publicKeyLine.hasPrefix("ssh-ed25519 "), key.publicKeyLine)
+    }
+
+    /// The listed fingerprint has to be the fingerprint of the key that will
+    /// actually sign, or it describes nothing.
+    func testTheStoredPrivateKeyMatchesTheListedFingerprint() throws {
+        let key = try XCTUnwrap(store.keys.first)
+        let stored = try XCTUnwrap(store.privateKey(key.id))
+        XCTAssertEqual(KnownHostStore.describe(stored.publicKey).fingerprint, key.fingerprint)
+    }
+
+    func testASecondKeyDoesNotTakeTheFirstOnesName() throws {
+        try store.generate()
+        XCTAssertEqual(store.keys.map(\.name), ["id_ed25519", "id_ed25519_2"])
+    }
+
+    func testDeletingTakesThePrivateHalfWithIt() throws {
+        let key = try XCTUnwrap(store.keys.first)
+        store.delete(key)
+        XCTAssertTrue(store.keys.isEmpty)
+        XCTAssertNil(store.privateKey(key.id))
     }
 }
 

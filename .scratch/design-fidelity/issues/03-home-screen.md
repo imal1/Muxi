@@ -18,7 +18,7 @@ Both sections carry the shared section header, not `Section("Sessions")`.
 
 **Blocked by:** 02 — the card, row, chip and section header all come from there.
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The screen is a scroll of cards, not a `List`; no system grouped-list inset, separator or background remains
 - [x] The title has a meta line under it at `400 12pt` monospaced in `--ink3` showing the live session and host counts
@@ -28,7 +28,7 @@ Both sections carry the shared section header, not `Section("Sessions")`.
 - [x] Each session card header shows a filled transport chip
 - [x] Each session card header shows a 12-bar sparkline, bars 2pt wide 1.5pt apart in a 13pt box, with one bar in `--warn`; no number appears
 - [x] The preview block is 9pt radius at 11pt/1.55 over three lines, coloured per ANSI rather than flat
-- [ ] The card footer shows tmux session and window count, a 1×10pt `--rule` divider, an amber pending count, and an accent "back to session" control at `600 11.5pt`
+- [x] The card footer shows tmux session and window count, a 1×10pt `--rule` divider, an amber pending count, and an accent "back to session" control at `600 11.5pt`
 - [x] Hosts sit in one clipped card of 56pt rows, not a `List` section
 - [x] A profile row shows name at `600 14pt`, `user@host:port · credential` at `400 11.5pt` monospaced, a bordered chip and a 16pt `--ink3` chevron
 - [x] A failed profile's subtitle is replaced by `--danger` failure text
@@ -97,3 +97,36 @@ as a second row in that card, so nothing lost a way in.
 The design is not the loser here — its two circles, their 44×44 `--keyGrad`/`--accent`
 metrics and their 8pt gap are unchanged. Only the destination behind the left one is the
 app's own choice, and it is now the one the glyph promises.
+
+The window count is in. It does not need tmux control mode: the app opens a second SSH
+channel and runs `tmux list-windows -t <session> -F x | wc -l` on it, so the question never
+lands in the user's scrollback. `TerminalTransport` gained `run(_:)` for exactly this, and
+the footer reads `tmux: muxi · 3 windows`. A session tmux has not answered for shows the
+session name alone rather than a fabricated zero — ADR-0002 again.
+
+Two things had to be fixed to get there.
+
+`NIOSSHHandler.createChannel` must be called on the connection's event loop. Once
+authentication has finished it opens the channel there and then, reading the handler's own
+channel to do it, which off the loop is a trap rather than an error — the app died on
+`Trace/BPT trap: 5` inside `createPendingChannelsIfPossible`. Both call sites now go through
+`eventLoop.execute`. The shell channel survived only because it is opened before
+authentication completes, so it takes the queued path.
+
+The count was also being asked for at the wrong moment. A session card's `.task` runs when
+the card appears, which is while the session is still connecting, and it never runs again —
+so the answer was always "not connected". `SessionStore.refreshPreviews()` now asks as well,
+and the home screen's refresh is keyed on the terminal cover, so leaving the terminal
+refreshes the cards the user is looking at.
+
+The design writes the attach command as `tmux -A -s muxi`. No tmux accepts that: `-A` is an
+option of `new-session`, not of tmux itself, and the real host answered `unknown option -- A`.
+The session writes `tmux new -A -s <session>`, the connecting screen shows the same string,
+and the session name is shell-quoted before it reaches a command line — it is the user's own
+text.
+
+The pending count stays out. Nothing in the app knows how many commands are queued; the
+amber slot carries `awaiting input`, which the session can actually answer for.
+
+Verified against a real host: the footer read `tmux: muxi · 3 windows` with the preview
+showing the live tmux status line.

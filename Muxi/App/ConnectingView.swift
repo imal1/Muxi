@@ -83,10 +83,13 @@ struct ConnectingView: View {
         .onAppear { sweeping = true }
     }
 
+    /// The design writes the command as `tmux -A -s muxi`. This says `tmux new -A
+    /// -s`, which is the command the session actually writes — `-A` is an option
+    /// of `new-session`, and the design's form is rejected by tmux itself.
     private var subtitle: String {
         let transport = session.profile.transportKind.label.lowercased()
         guard session.profile.attachesTmux else { return transport }
-        return "\(transport) · tmux -A -s \(session.profile.tmuxSession)"
+        return "\(transport) · tmux new -A -s \(session.profile.tmuxSession)"
     }
 
     /// A 34%-wide accent gradient crossing a 1pt hairline, `mxSweep 1.1s linear

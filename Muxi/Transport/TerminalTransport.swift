@@ -15,6 +15,12 @@ protocol TerminalTransport: AnyObject {
     func write(_ bytes: [UInt8])
     func resize(_ window: TerminalWindowSize)
     func disconnect()
+
+    /// Runs one command on the same connection, out of sight of the terminal, and
+    /// returns what it wrote to stdout. This is how the app asks a question — how
+    /// many tmux windows are open — whose answer belongs on a card rather than in
+    /// the user's scrollback.
+    func run(_ command: String) async throws -> String
 }
 
 struct TerminalWindowSize: Equatable {

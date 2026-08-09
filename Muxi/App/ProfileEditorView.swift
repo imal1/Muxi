@@ -11,6 +11,9 @@ struct ProfileEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var portText: String
     @State private var environmentPairs: [EnvironmentPair]
+    /// Read once: the Keychain is not something to query on every redraw, and the
+    /// keys screen is not reachable from here without leaving this one.
+    @State private var keys: [SSHKey] = SSHKeyStore.shared.keys
 
     init(profile: ConnectionProfile, theme: TerminalTheme, onSave: @escaping (ConnectionProfile) -> Void) {
         self.theme = theme
@@ -50,9 +53,16 @@ struct ProfileEditorView: View {
                         theme: theme,
                         selection: $profile.credential,
                         options: CredentialKind.allCases.map { ($0, $0.label) },
-                        isEnabled: { $0.isAvailable }
+                        // Choosing a key when there is no key to choose would only
+                        // produce a profile that cannot connect.
+                        isEnabled: { $0.isAvailable && ($0 != .privateKey || !keys.isEmpty) }
                     )
                     .padding(.bottom, 9)
+                    .onChange(of: profile.credential) { _ in
+                        if profile.credential == .privateKey, profile.keyID == nil {
+                            profile.keyID = keys.first?.id
+                        }
+                    }
                     keyRow
                         .padding(.bottom, 20)
 
@@ -120,29 +130,43 @@ struct ProfileEditorView: View {
         }
     }
 
-    /// The design shows the selected key with its fingerprint. The app has no key
-    /// material at all — no generation, no import, no Keychain — so the row says
-    /// so rather than showing a key that does not exist.
+    /// The design shows the selected key with its fingerprint. It is a menu when
+    /// there is something to choose between, and a sentence pointing at the keys
+    /// screen when there is not.
     private var keyRow: some View {
         DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)) {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("No key")
-                        .font(Design.mono(13.5, .medium))
-                        .foregroundStyle(Color(theme.ink))
-                    Text("Private key authentication is not implemented")
-                        .font(Design.mono(11))
-                        .foregroundStyle(Color(theme.ink3))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+            Menu {
+                ForEach(keys) { key in
+                    Button(key.name) { profile.keyID = key.id }
                 }
-                Spacer(minLength: 0)
-                Text("›")
-                    .font(Design.text(15))
-                    .foregroundStyle(Color(theme.ink3))
+            } label: {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(selectedKey?.name ?? "No key")
+                            .font(Design.mono(13.5, .medium))
+                            .foregroundStyle(Color(theme.ink))
+                        Text(selectedKey?.fingerprint ?? "Generate one in Keys and credentials")
+                            .font(Design.mono(11))
+                            .foregroundStyle(Color(theme.ink3))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    Spacer(minLength: 0)
+                    Text("›")
+                        .font(Design.text(15))
+                        .foregroundStyle(Color(theme.ink3))
+                }
+                .contentShape(Rectangle())
             }
+            .disabled(keys.isEmpty)
         }
-        .opacity(0.5)
+        // A key that is not being used should not look like a live choice, and
+        // there is nothing to choose from when no key exists.
+        .opacity(profile.credential == .privateKey && !keys.isEmpty ? 1 : 0.5)
+    }
+
+    private var selectedKey: SSHKey? {
+        profile.keyID.flatMap { id in keys.first { $0.id == id } }
     }
 
     private var tmux: some View {

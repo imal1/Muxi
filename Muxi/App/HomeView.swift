@@ -88,6 +88,7 @@ struct HomeView: View {
         }
         .fullScreenCover(isPresented: $showingKnownHosts) {
             KnownHostsView(theme: theme)
+                .environmentObject(profiles)
         }
         .fullScreenCover(item: $openSession) {
             if let requested = editRequest {
@@ -99,8 +100,11 @@ struct HomeView: View {
                 .environmentObject(sessions)
                 .environmentObject(profiles)
         }
-        .task {
-            sessions.refreshPreviews()
+        // Keyed on the terminal being open, so leaving it refreshes the cards the
+        // user is looking at again. A plain `.task` runs once and never notices
+        // that the session it described has since connected.
+        .task(id: openSession?.id) {
+            await sessions.refreshPreviews()
         }
         .alert("Password", isPresented: passwordPromptBinding) {
             SecureField("Password", text: $typedPassword)
@@ -287,7 +291,8 @@ struct HomeView: View {
             launch(profile)
             return
         }
-        guard stored.password.isEmpty else {
+        // A profile that signs with a key has no password to ask for.
+        guard stored.credential == .password, stored.password.isEmpty else {
             launch(stored)
             return
         }
@@ -384,7 +389,10 @@ private struct SessionCard: View {
     private var footer: some View {
         HStack(spacing: 7) {
             if session.profile.attachesTmux {
-                Text("tmux")
+                // The window count is absent until tmux has answered, so the
+                // marker reads as much as is known rather than waiting to be
+                // complete.
+                Text(tmuxLabel)
                     .font(Design.mono(11))
                     .foregroundStyle(Color(theme.ink3))
                 divider
@@ -411,6 +419,11 @@ private struct SessionCard: View {
                 .font(Design.text(11.5, .semibold))
                 .foregroundStyle(Color(theme.accent))
         }
+    }
+
+    private var tmuxLabel: String {
+        guard let windows = session.tmuxWindows else { return "tmux: \(session.profile.tmuxSession)" }
+        return "tmux: \(session.profile.tmuxSession) · \(windows) window\(windows == 1 ? "" : "s")"
     }
 
     private var divider: some View {

@@ -11,6 +11,9 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
     /// restored from disk asks for the password again.
     var password: String
     var credential = CredentialKind.password
+    /// Which of the user's keys signs for this profile. Only the identifier is
+    /// stored; the key itself stays in the Keychain.
+    var keyID: UUID?
     var transportKind = TransportKind.ssh
     var term = "xterm-256color"
     var environment = ["LANG": "en_US.UTF-8"]
@@ -43,7 +46,7 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, host, port, username, credential, transportKind, term, environment, attachesTmux, tmuxSession, lastAttemptFailed
+        case id, name, host, port, username, credential, keyID, transportKind, term, environment, attachesTmux, tmuxSession, lastAttemptFailed
     }
 
     init(
@@ -54,6 +57,7 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         username: String,
         password: String,
         credential: CredentialKind = .password,
+        keyID: UUID? = nil,
         transportKind: TransportKind = .ssh,
         term: String = "xterm-256color",
         environment: [String: String] = ["LANG": "en_US.UTF-8"],
@@ -68,6 +72,7 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         self.username = username
         self.password = password
         self.credential = credential
+        self.keyID = keyID
         self.transportKind = transportKind
         self.term = term
         self.environment = environment
@@ -85,6 +90,7 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         username = try container.decode(String.self, forKey: .username)
         password = ""
         credential = try container.decode(CredentialKind.self, forKey: .credential)
+        keyID = try container.decodeIfPresent(UUID.self, forKey: .keyID)
         transportKind = try container.decode(TransportKind.self, forKey: .transportKind)
         term = try container.decode(String.self, forKey: .term)
         environment = try container.decode([String: String].self, forKey: .environment)
@@ -111,8 +117,9 @@ enum CredentialKind: String, Codable, CaseIterable, Identifiable {
     }
 
     /// The editor shows the others so the shape of the app is honest, but does
-    /// not let them be chosen: the transport cannot use them yet.
-    var isAvailable: Bool { self == .password }
+    /// not let them be chosen: the transport cannot use them yet. An agent needs
+    /// one to forward to, and iOS has none.
+    var isAvailable: Bool { self != .agent }
 }
 
 enum TransportKind: String, Codable, CaseIterable, Identifiable {

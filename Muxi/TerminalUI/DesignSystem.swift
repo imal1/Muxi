@@ -124,10 +124,13 @@ struct DesignChip: View {
     let text: String
     let theme: TerminalTheme
     var style: Style = .filled
+    /// The keys screen's key-type chip is filled but half a point smaller than the
+    /// transport chip. The design draws it that way; nothing else needs it.
+    var fontSize: Double?
 
     var body: some View {
         Text(text)
-            .font(Design.mono(style == .bordered ? 10 : 10.5, .medium))
+            .font(Design.mono(fontSize ?? (style == .bordered ? 10 : 10.5), .medium))
             .foregroundStyle(Color(foreground))
             .padding(.vertical, 4)
             .padding(.horizontal, style == .bordered ? 5 : 6)

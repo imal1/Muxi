@@ -42,7 +42,7 @@ struct SessionGridView: View {
             .environmentObject(profiles)
         }
         .task {
-            sessions.refreshPreviews()
+            await sessions.refreshPreviews()
         }
     }
 

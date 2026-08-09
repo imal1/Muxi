@@ -47,6 +47,18 @@ final class ProfileStore: ObservableObject {
         profiles[index].password = password
     }
 
+    /// A deleted key leaves profiles pointing at nothing. They fall back to a
+    /// password rather than keeping a reference that can never be honoured.
+    func forgetKey(_ id: UUID) {
+        var changed = false
+        for index in profiles.indices where profiles[index].keyID == id {
+            profiles[index].keyID = nil
+            profiles[index].credential = .password
+            changed = true
+        }
+        if changed { persist() }
+    }
+
     private func load() -> [ConnectionProfile] {
         guard let data = defaults.data(forKey: storageKey),
               let decoded = try? JSONDecoder().decode([ConnectionProfile].self, from: data) else {
