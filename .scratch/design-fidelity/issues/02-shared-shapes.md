@@ -20,15 +20,35 @@ These are presentation only. No screen changes in this ticket; the screens adopt
 
 **Blocked by:** 01 — every shape names a token, and half of them do not exist yet.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A card shape exists with `--surface` fill, a 1pt `--rule` border, 15pt radius and the two-layer `--card` shadow, and a 13pt-radius variant
-- [ ] A row shape exists taking its own min-height and padding, with a fixed-width label column option and a `--rule` hairline divider between siblings
-- [ ] A chip exists in filled, bordered and warn variants at the sizes above
-- [ ] Primary and secondary buttons exist at 48pt min-height and 12pt radius with the specified fills
-- [ ] A segmented control exists with the `--sunken` track, 3pt inset, 10pt outer and 8pt inner radius, and an accent-coloured selected label
-- [ ] A sunken code block exists at 11pt radius with `11px 13px` padding and a caller-supplied line height
-- [ ] A section header exists at `600 10.5pt` monospaced with `.14em` tracking, uppercased, in `--ink3`
-- [ ] A screen header row exists at 44pt with the accent back control and centred 15pt semibold title
-- [ ] Every shape reads its colours from the theme, so switching to night changes all of them
-- [ ] The existing test suite still passes
+- [x] A card shape exists with `--surface` fill, a 1pt `--rule` border, 15pt radius and the two-layer `--card` shadow, and a 13pt-radius variant
+- [x] A row shape exists taking its own min-height and padding, with a fixed-width label column option and a `--rule` hairline divider between siblings
+- [x] A chip exists in filled, bordered and warn variants at the sizes above
+- [x] Primary and secondary buttons exist at 48pt min-height and 12pt radius with the specified fills
+- [x] A segmented control exists with the `--sunken` track, 3pt inset, 10pt outer and 8pt inner radius, and an accent-coloured selected label
+- [x] A sunken code block exists at 11pt radius with `11px 13px` padding and a caller-supplied line height
+- [x] A section header exists at `600 10.5pt` monospaced with `.14em` tracking, uppercased, in `--ink3`
+- [x] A screen header row exists at 44pt with the accent back control and centred 15pt semibold title
+- [x] Every shape reads its colours from the theme, so switching to night changes all of them
+- [x] The existing test suite still passes
+
+## Comments
+
+Landed in `Muxi/TerminalUI/DesignSystem.swift`, one file: `DesignCard`, `DesignRow`,
+`DesignChip`, `DesignButtonStyle`, `DesignSegmentedControl`, `SunkenBlock`,
+`SectionHeader`, `ScreenHeader`, plus `DesignHairline` and the `Design` font helpers.
+
+Three notes on the translation:
+
+- The row divider is a `DesignHairline` the caller places between rows, not something
+  a container inserts. SwiftUI has no way to walk an arbitrary `ViewBuilder`'s
+  children without `_VariadicView`, and a private runtime API is not worth hiding one
+  `Rectangle` behind. `DesignCard` clips its content, which is the design's
+  `overflow:hidden`, so a full-bleed hairline stops at the corner radius.
+- CSS `line-height` is a multiple of the font size and SwiftUI's `lineSpacing` is the
+  gap between lines, so `Design.lineSpacing(size:lineHeight:)` converts.
+- `--accentGrad` resolves to `var(--accent)` in both themes (design line 27), so the
+  primary button is a flat accent fill, not a gradient.
+
+Nothing consumes these yet — tickets 03-14 adopt them screen by screen.
