@@ -1,0 +1,30 @@
+# 14 — Add the key inventory the keys screen is missing
+
+**What to build:** The design's keys screen leads with an inventory of the user's own keys and ends with the known hosts. `KnownHostsView` has only the second half, and draws it as a stock `List`.
+
+Design lines 479-507.
+
+**The inventory card, absent entirely.** A row per key: the name `id_ed25519`, a filled chip reading `ed25519` on `--accentSoft` at `border-radius:5px` and `500 10px` monospaced, a host count, the `SHA256:` fingerprint, and a dot followed by its storage and unlock state — "存于 Keychain · Face ID 解锁". A second row shows `legacy_rsa` with a `--warn` chip and rotation advice.
+
+**Two buttons, absent.** 导入 and 生成新密钥, both `min-height:46px; border-radius:12px`.
+
+**The known-hosts list** is a sunken code block at `border-radius:11px; padding:11px 13px; font-size:11px; line-height:1.8`, not a `List`.
+
+This screen describes key material the app does not yet have: there is no key generation, no import, no Keychain storage and no private key authentication — the previous effort recorded all of that as out of scope, and it stays out of scope here. So build the shape and populate what exists, but every control that would need those capabilities is visible and disabled, with the reason recorded in the comments. Do not fabricate a key inventory the app cannot produce; an empty inventory with a line explaining why is the honest version.
+
+Removing a known host must keep its confirmation.
+
+**Blocked by:** 02 — the card, row, chip, button and sunken block come from there.
+
+**Status:** ready-for-agent
+
+- [ ] The screen leads with a key inventory card above the known hosts
+- [ ] A key row shows name, an `--accentSoft` type chip at 5pt radius and `500 10pt` monospaced, host count, `SHA256:` fingerprint, and storage and unlock state
+- [ ] A key needing rotation carries a `--warn` chip and the advice
+- [ ] Import and generate controls are present at 46pt and 12pt radius
+- [ ] Controls the app cannot honour are visible, disabled, and explained in the comments
+- [ ] The inventory is empty rather than fabricated when the app has no key material, with a line saying why
+- [ ] The known-hosts list is a sunken code block at 11pt radius, `11/13` padding, 11pt/1.8 monospaced — not a `List`
+- [ ] The screen uses the shared 44pt header
+- [ ] Removing a known host still requires confirmation
+- [ ] The existing test suite still passes

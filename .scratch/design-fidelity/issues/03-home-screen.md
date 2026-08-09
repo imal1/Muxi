@@ -1,0 +1,36 @@
+# 03 — Rebuild the home screen as the design draws it
+
+**What to build:** The home screen is the first thing a user sees and the furthest from the design. `HomeView` is a `List`; the design is a scroll of free-standing cards. Beyond the container, six elements the design draws are absent.
+
+Design lines 121-199.
+
+**The header.** Title at 27px, and under it a meta line — `font:400 12px/1.3 ui-monospace; color:var(--ink3); padding-top:5px` — reading the live count ("2 个活跃 · 8 台主机"). The app has only `.navigationTitle("Muxi")`. Two 44×44 circular buttons at `border-radius:999px; gap:8px`: search on `--keyGrad`, plus on `--accentGrad` with a `--paper` glyph. The app has bare toolbar symbols.
+
+**The session card** (line 134). A card per the shared shape. Its header carries, left to right: a 7×7 status dot at `border-radius:99px; background:var(--accent); box-shadow:0 0 0 3px var(--accentSoft)`; the host; a filled transport chip reading "mosh"; and, right-aligned, a 12-bar latency sparkline — bars `width:2px; gap:1.5px`, container `height:13px`, bar heights ranging 5-12px, one bar in `--warn` (lines 140-142). The design's notes make the sparkline non-negotiable: latency is never a number.
+
+Below it a preview block at `border-radius:9px; padding:9px 10px; font-size:11px; line-height:1.55`, three lines, each line carrying its own ANSI colour rather than one flat dim, and a 6×12px blinking caret.
+
+Below that a footer: "tmux: muxi · 2 windows", a 1×10px `--rule` divider, an amber `--warn` pending count, and right-aligned "回到会话 ›" at `600 11.5px` in `--accent`.
+
+**The hosts section.** One card with `overflow:hidden` holding the profile rows, not a `List` section. Rows per the shared shape at `min-height:56px`. Each row: name at `600 14px`; subtitle at `400 11.5px` monospaced reading `user@host:port · credential` — the app drops the username; a trailing bordered chip ("tmux"/"mosh"); and a `›` chevron at 16px in `--ink3`. A profile whose last attempt failed **replaces** its subtitle with `--danger` text saying so, rather than keeping the subtitle and adding a warning symbol.
+
+Both sections carry the shared section header, not `Section("Sessions")`.
+
+**Blocked by:** 02 — the card, row, chip and section header all come from there.
+
+**Status:** ready-for-agent
+
+- [ ] The screen is a scroll of cards, not a `List`; no system grouped-list inset, separator or background remains
+- [ ] The title has a meta line under it at `400 12pt` monospaced in `--ink3` showing the live session and host counts
+- [ ] Search and add are 44×44 circles, add filled `--accent` with a `--paper` glyph, 8pt apart
+- [ ] Each session card is `--surface` on a 1pt `--rule` border at 15pt radius with the `--card` shadow and `13/14/11` padding
+- [ ] Each session card header shows a 7pt accent status dot with its 3pt `--accentSoft` halo
+- [ ] Each session card header shows a filled transport chip
+- [ ] Each session card header shows a 12-bar sparkline, bars 2pt wide 1.5pt apart in a 13pt box, with one bar in `--warn`; no number appears
+- [ ] The preview block is 9pt radius at 11pt/1.55 over three lines, coloured per ANSI rather than flat
+- [ ] The card footer shows tmux session and window count, a 1×10pt `--rule` divider, an amber pending count, and an accent "back to session" control at `600 11.5pt`
+- [ ] Hosts sit in one clipped card of 56pt rows, not a `List` section
+- [ ] A profile row shows name at `600 14pt`, `user@host:port · credential` at `400 11.5pt` monospaced, a bordered chip and a 16pt `--ink3` chevron
+- [ ] A failed profile's subtitle is replaced by `--danger` failure text
+- [ ] Both section headers are `600 10.5pt` monospaced, uppercased, `.14em` tracked, in `--ink3`
+- [ ] The existing test suite still passes
