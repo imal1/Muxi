@@ -1,6 +1,6 @@
 # Session reports "connected" even when the Host refuses a PTY or shell
 
-Status: ready-for-agent
+Status: done
 
 ## Problem
 
@@ -21,3 +21,9 @@ Send `ShellRequest` with `wantReply: true` and await the reply before yielding `
 ## Notes
 
 Found while reviewing the design bundle against the codebase; unrelated to that work. This is also the seam that the third establishment Stage hangs off — see `docs/adr/0003-stages-are-reported-not-declared.md`.
+
+## Comments
+
+Fixed in 210509d, 95640b4. The pseudo-terminal and shell requests are sent with `wantReply: true` and awaited before `.connected` is yielded; a refusal surfaces as `SSHTransportError.pseudoTerminalRefused` or `.shellRefused` and reaches the failure screen. Environment requests still go unanswered on purpose.
+
+The shell reply is also the third establishment stage, so ticket 10 hangs off the same seam.

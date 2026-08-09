@@ -4,6 +4,7 @@ final class VTParser {
     private enum State {
         case ground
         case escape
+        case escapeIntermediate
         case csi
         case osc
         case oscEscape
@@ -28,6 +29,8 @@ final class VTParser {
                 consumeGround(byte, buffer)
             case .escape:
                 consumeEscape(byte, buffer)
+            case .escapeIntermediate:
+                consumeEscapeIntermediate(byte)
             case .csi:
                 consumeCSI(byte, buffer)
             case .osc:
@@ -52,18 +55,18 @@ final class VTParser {
         case 0x08, 0x0a, 0x0d:
             emitPendingReplacementIfNeeded(buffer)
             resetUTF8()
-            buffer.put(Character(UnicodeScalar(byte)))
+            buffer.put(scalar: UnicodeScalar(byte))
         case 0x09:
             emitPendingReplacementIfNeeded(buffer)
             resetUTF8()
             let spaces = 8 - (buffer.cursorCol % 8)
             for _ in 0..<spaces {
-                buffer.put(" ")
+                buffer.put(scalar: UnicodeScalar(0x20 as UInt8))
             }
         case 0x20...0x7e:
             emitPendingReplacementIfNeeded(buffer)
             resetUTF8()
-            buffer.put(Character(UnicodeScalar(byte)))
+            buffer.put(scalar: UnicodeScalar(byte))
         default:
             consumeUTF8(byte, buffer)
         }
@@ -107,7 +110,7 @@ final class VTParser {
            scalarValue <= 0x10ffff,
            !isSurrogate,
            let scalar = UnicodeScalar(scalarValue) {
-            buffer.put(Character(scalar))
+            buffer.put(scalar: scalar)
         } else {
             emitReplacement(buffer)
         }
@@ -121,7 +124,7 @@ final class VTParser {
     }
 
     private func emitReplacement(_ buffer: TerminalBuffer) {
-        buffer.put("�")
+        buffer.put(scalar: UnicodeScalar(0xfffd)!)
     }
 
     private func emitPendingReplacementIfNeeded(_ buffer: TerminalBuffer) {
@@ -144,13 +147,27 @@ final class VTParser {
         case UInt8(ascii: "8"):
             buffer.restoreCursor()
             state = .ground
+        case UInt8(ascii: "M"):
+            buffer.reverseIndex()
+            state = .ground
         case UInt8(ascii: "c"):
             buffer.eraseDisplay()
             buffer.moveCursor(row: 0, col: 0)
             state = .ground
+        case 0x20...0x2f:
+            state = .escapeIntermediate
         default:
             state = .ground
         }
+    }
+
+    /// An escape carrying intermediates ends at its final byte, and everything up
+    /// to it belongs to the sequence. Dropping the intermediate alone left the
+    /// final to be printed: tmux redraws with ESC ( B, and a stray B landed on
+    /// screen and scrolled the row it landed on out of place.
+    private func consumeEscapeIntermediate(_ byte: UInt8) {
+        if (0x20...0x2f).contains(byte) { return }
+        state = .ground
     }
 
     private func consumeOSC(_ byte: UInt8, _ buffer: TerminalBuffer) {
@@ -225,6 +242,16 @@ final class VTParser {
             buffer.eraseDisplay(mode: numbers.first ?? 0)
         case UInt8(ascii: "K"):
             buffer.eraseLine(mode: numbers.first ?? 0)
+        case UInt8(ascii: "L"):
+            buffer.insertLines(value(0, default: 1))
+        case UInt8(ascii: "M"):
+            buffer.deleteLines(value(0, default: 1))
+        case UInt8(ascii: "@"):
+            buffer.insertCharacters(value(0, default: 1))
+        case UInt8(ascii: "P"):
+            buffer.deleteCharacters(value(0, default: 1))
+        case UInt8(ascii: "X"):
+            buffer.eraseCharacters(value(0, default: 1))
         case UInt8(ascii: "m"):
             buffer.setSGR(numbers)
         case UInt8(ascii: "r"):
@@ -312,12 +339,19 @@ final class VTParser {
     private func finishOSC(_ buffer: TerminalBuffer) {
         defer { resetOSC() }
         guard let commandSeparator = oscBytes.firstIndex(of: UInt8(ascii: ";")),
-              let command = Int(String(decoding: oscBytes[..<commandSeparator], as: UTF8.self)),
-              command == 52 else {
+              let command = Int(String(decoding: oscBytes[..<commandSeparator], as: UTF8.self)) else {
             return
         }
 
         let payloadStart = commandSeparator + 1
+
+        // 0 sets icon name and title, 2 sets the title.
+        if command == 0 || command == 2 {
+            buffer.setTitle(String(decoding: oscBytes[payloadStart...], as: UTF8.self))
+            return
+        }
+
+        guard command == 52 else { return }
         guard payloadStart < oscBytes.count,
               let secondSeparator = oscBytes[payloadStart...].firstIndex(of: UInt8(ascii: ";")) else {
             return

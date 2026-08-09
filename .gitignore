@@ -18,6 +18,9 @@ Muxi.xcodeproj/
 .worktrees/
 worktrees/
 
+# Local password for a debug build against a test host, read by DEBUG builds only
+.muxi-dev-password
+
 # Benchmark raw output
 Benchmarks/**/Results/
 Benchmarks/**/*.json

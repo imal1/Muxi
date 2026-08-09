@@ -3,9 +3,48 @@ import UIKit
 final class TerminalView: UIView, UIKeyInput {
     var inputSink: (([UInt8]) -> Void)?
     var resizeSink: ((Int, Int) -> Void)?
+    var titleSink: ((String) -> Void)?
+    var modifiersConsumed: (() -> Void)?
+    var latchedControl = false
+    var latchedAlt = false
+    /// Off means Option composes a character the way the system keyboard does.
+    var optionAsMeta = true
     private var snapshot = TerminalSnapshot(cols: 80, rows: 24, cells: [], dirtyRows: [], cursorRow: 0, cursorCol: 0)
-    private let font = UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
-    private lazy var boldFont = UIFont.monospacedSystemFont(ofSize: 14, weight: .semibold)
+    /// The colour caches below are keyed on cell attributes, which do not include
+    /// the theme, so both are dropped whenever the theme changes.
+    var theme = TerminalTheme.paper {
+        didSet {
+            guard theme != oldValue else { return }
+            colorCache.removeAll(keepingCapacity: true)
+            textAttributesCache.removeAll(keepingCapacity: true)
+            backgroundColor = theme.background
+            setNeedsDisplay()
+        }
+    }
+    /// A disconnected session keeps its last screen, greyed, so the user does not
+    /// lose sight of what they were doing.
+    var isDimmed = false {
+        didSet {
+            guard isDimmed != oldValue else { return }
+            setNeedsDisplay()
+        }
+    }
+    /// Setting either recomputes the cell metrics, which the existing
+    /// metrics-to-columns path then propagates through to the host as a resize.
+    var fontFace = TerminalFontFace.system {
+        didSet {
+            guard fontFace != oldValue else { return }
+            applyFont()
+        }
+    }
+    var fontSize: CGFloat = 14 {
+        didSet {
+            guard fontSize != oldValue else { return }
+            applyFont()
+        }
+    }
+    private var font = TerminalFontFace.system.font(size: 14, bold: false)
+    private var boldFont = TerminalFontFace.system.font(size: 14, bold: true)
     private var cellSize = CGSize(width: 8.4, height: 17)
     private var colorCache: [TerminalColor: UIColor] = [:]
     private var textAttributesCache: [TextAttributesKey: [NSAttributedString.Key: Any]] = [:]
@@ -22,12 +61,18 @@ final class TerminalView: UIView, UIKeyInput {
     private var selectionFocus: CellPosition?
     private var isSelecting = false
     private var focusReported = false
+    private var previousTitle: String?
+    /// UIMenuController does nothing from iOS 18 on, which left copy and paste
+    /// unreachable however long the terminal was pressed.
+    private lazy var editMenu = UIEditMenuInteraction(delegate: nil)
 
     var visibleColumns: Int { max(1, Int(bounds.width / cellSize.width)) }
     var visibleRows: Int { max(1, Int(bounds.height / cellSize.height)) }
     var hasText: Bool { true }
     override var canBecomeFirstResponder: Bool { true }
-    var keyboardAppearance: UIKeyboardAppearance { .dark }
+    var keyboardAppearance: UIKeyboardAppearance {
+        theme == .night ? .dark : .light
+    }
     var autocorrectionType: UITextAutocorrectionType {
         get { .no }
         set {}
@@ -40,7 +85,7 @@ final class TerminalView: UIView, UIKeyInput {
     override init(frame: CGRect) {
         super.init(frame: frame)
         isOpaque = true
-        backgroundColor = TerminalPalette.background
+        backgroundColor = theme.background
         contentMode = .redraw
         let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
         pan.cancelsTouchesInView = false
@@ -48,6 +93,7 @@ final class TerminalView: UIView, UIKeyInput {
         let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
         longPress.minimumPressDuration = 0.35
         addGestureRecognizer(longPress)
+        addInteraction(editMenu)
         NotificationCenter.default.addObserver(self, selector: #selector(applicationDidBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(applicationWillResignActive), name: UIApplication.willResignActiveNotification, object: nil)
         recalculateMetrics()
@@ -74,6 +120,10 @@ final class TerminalView: UIView, UIKeyInput {
         self.snapshot = snapshot
         if let clipboardWrite = snapshot.clipboardWrite {
             UIPasteboard.general.string = clipboardWrite
+        }
+        if let title = snapshot.title, title != previousTitle {
+            previousTitle = title
+            titleSink?(title)
         }
         if !focusWasEnabled, snapshot.focusReportingEnabled, window != nil {
             sendFocusIfNeeded(true)
@@ -107,8 +157,20 @@ final class TerminalView: UIView, UIKeyInput {
         let signpost = TerminalSignposts.begin("TerminalView.insertText")
         defer { TerminalSignposts.end("TerminalView.insertText", signpost) }
 
-        let bytes = Array(text.utf8)
-        inputSink?(bytes)
+        // A modifier latched in the toolbar composes with the next key, wherever
+        // that key comes from.
+        if let character = text.first, latchedControl || latchedAlt {
+            let bytes = latchedControl
+                ? TerminalInputEncoder.bytes(for: .control(character))
+                : TerminalInputEncoder.bytes(for: .meta(character))
+            modifiersConsumed?()
+            if !bytes.isEmpty {
+                inputSink?(bytes)
+                return
+            }
+        }
+
+        inputSink?(Array(text.utf8))
     }
 
     func deleteBackward() {
@@ -135,7 +197,7 @@ final class TerminalView: UIView, UIKeyInput {
         selectionAnchor = nil
         selectionFocus = nil
         isSelecting = false
-        UIMenuController.shared.setMenuVisible(false, animated: true)
+        editMenu.dismissMenu()
         invalidateSelectionChange(from: oldSelection, to: nil)
     }
 
@@ -154,7 +216,7 @@ final class TerminalView: UIView, UIKeyInput {
 
         var handled = false
         for press in presses {
-            guard let bytes = TerminalInputEncoder.bytes(for: press) else { continue }
+            guard let bytes = TerminalInputEncoder.bytes(for: press, optionAsMeta: optionAsMeta) else { continue }
             inputSink?(bytes)
             handled = true
         }
@@ -181,6 +243,12 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // Anything else on screen that takes the keyboard — the toolbar, the
+        // drawer, a sheet — leaves the terminal deaf until it is touched again,
+        // and a terminal nobody can type into is not worth showing.
+        if !isFirstResponder {
+            becomeFirstResponder()
+        }
         guard snapshot.mouseTrackingMode != .off,
               snapshot.sgrMouseEnabled,
               let touch = touches.first else {
@@ -230,7 +298,7 @@ final class TerminalView: UIView, UIKeyInput {
         defer { TerminalSignposts.end("TerminalView.draw", signpost) }
 
         guard let context = UIGraphicsGetCurrentContext(), !cachedVisibleCells.isEmpty else { return }
-        context.setFillColor(TerminalPalette.background.cgColor)
+        context.setFillColor(theme.background.cgColor)
         context.fill(rect)
 
         let startRow = max(0, Int(rect.minY / cellSize.height))
@@ -240,8 +308,12 @@ final class TerminalView: UIView, UIKeyInput {
         for row in startRow...endRow where row < snapshot.rows {
             drawRow(row, selection: selection, context: context)
         }
-        if viewportOffsetRows == 0 {
+        if viewportOffsetRows == 0, !isDimmed {
             drawCursor(context)
+        }
+        if isDimmed {
+            context.setFillColor(theme.background.withAlphaComponent(0.55).cgColor)
+            context.fill(rect)
         }
     }
 
@@ -255,13 +327,13 @@ final class TerminalView: UIView, UIKeyInput {
         while col < snapshot.cols {
             let cell = rowCells[rowStartIndex + col]
             let selected = selectedColumns?.contains(col) ?? false
-            let backgroundKey = BackgroundFillKey(color: cell.background, selected: selected)
+            let backgroundKey = BackgroundFillKey(color: cell.backgroundColor, selected: selected)
             let startCol = col
             col += 1
             while col < snapshot.cols {
                 let nextCell = rowCells[rowStartIndex + col]
                 let nextSelected = selectedColumns?.contains(col) ?? false
-                let nextKey = BackgroundFillKey(color: nextCell.background, selected: nextSelected)
+                let nextKey = BackgroundFillKey(color: nextCell.backgroundColor, selected: nextSelected)
                 guard nextKey == backgroundKey else { break }
                 col += 1
             }
@@ -271,7 +343,7 @@ final class TerminalView: UIView, UIKeyInput {
         col = 0
         while col < snapshot.cols {
             let cell = rowCells[rowStartIndex + col]
-            guard cell.character != " " else {
+            guard !cell.isBlank else {
                 col += 1
                 continue
             }
@@ -279,14 +351,15 @@ final class TerminalView: UIView, UIKeyInput {
             let selected = selectedColumns?.contains(col) ?? false
             let key = textAttributesKey(for: cell, selected: selected)
             let startCol = col
-            var text = String(cell.character)
+            var text = ""
+            text.unicodeScalars.append(cell.unicodeScalar)
             col += 1
             while col < snapshot.cols {
                 let nextCell = rowCells[rowStartIndex + col]
-                guard nextCell.character != " " else { break }
+                guard !nextCell.isBlank else { break }
                 let nextSelected = selectedColumns?.contains(col) ?? false
                 guard textAttributesKey(for: nextCell, selected: nextSelected) == key else { break }
-                text.append(nextCell.character)
+                text.unicodeScalars.append(nextCell.unicodeScalar)
                 col += 1
             }
 
@@ -310,11 +383,11 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func backgroundColor(for key: BackgroundFillKey) -> UIColor {
-        key.selected ? TerminalPalette.selection : cachedColor(key.color)
+        key.selected ? theme.selection : cachedColor(key.color)
     }
 
     private func textAttributesKey(for cell: TerminalCell, selected: Bool) -> TextAttributesKey {
-        TextAttributesKey(foreground: selected ? .defaultForeground : cell.foreground, bold: cell.bold, selected: selected)
+        TextAttributesKey(foreground: selected ? .defaultForeground : cell.foregroundColor, bold: cell.bold, selected: selected)
     }
 
     private func textAttributes(for key: TextAttributesKey) -> [NSAttributedString.Key: Any] {
@@ -324,7 +397,7 @@ final class TerminalView: UIView, UIKeyInput {
 
         let attrs: [NSAttributedString.Key: Any] = [
             .font: key.bold ? boldFont : font,
-            .foregroundColor: key.selected ? TerminalPalette.selectedForeground : cachedColor(key.foreground)
+            .foregroundColor: key.selected ? theme.selectedForeground : cachedColor(key.foreground)
         ]
         textAttributesCache[key] = attrs
         return attrs
@@ -353,6 +426,16 @@ final class TerminalView: UIView, UIKeyInput {
         CGRect(x: 0, y: CGFloat(row) * cellSize.height, width: bounds.width, height: cellSize.height)
     }
 
+    private func applyFont() {
+        font = fontFace.font(size: fontSize, bold: false)
+        boldFont = fontFace.font(size: fontSize, bold: true)
+        colorCache.removeAll(keepingCapacity: true)
+        textAttributesCache.removeAll(keepingCapacity: true)
+        recalculateMetrics()
+        reportResizeIfNeeded()
+        setNeedsDisplay()
+    }
+
     private func recalculateMetrics() {
         let sample = "M" as NSString
         let size = sample.size(withAttributes: [.font: font])
@@ -365,7 +448,7 @@ final class TerminalView: UIView, UIKeyInput {
             return cached
         }
 
-        let uiColor = TerminalPalette.uiColor(color)
+        let uiColor = theme.color(color)
         colorCache[color] = uiColor
         return uiColor
     }
@@ -582,7 +665,7 @@ final class TerminalView: UIView, UIKeyInput {
         for row in range.start.row...range.end.row {
             var scalars = ""
             for col in 0..<snapshot.cols where range.contains(CellPosition(row: row, col: col)) {
-                scalars.append(cellForGlobalRow(row, col: col).character)
+                scalars.unicodeScalars.append(cellForGlobalRow(row, col: col).unicodeScalar)
             }
             lines.append(scalars.trimmingTrailingSpaces())
         }
@@ -625,12 +708,10 @@ final class TerminalView: UIView, UIKeyInput {
         cachedScrollbackCells[row * cachedScrollbackCols + col]
     }
 
+    /// Presented whether or not anything is selected: with no selection there is
+    /// still Paste, and canPerformAction decides what the menu actually offers.
     private func showCopyMenu(at point: CGPoint) {
-        guard selectedText() != nil else { return }
-        let rect = CGRect(x: point.x, y: point.y, width: 1, height: 1)
-        let menu = UIMenuController.shared
-        menu.setTargetRect(rect, in: self)
-        menu.setMenuVisible(true, animated: true)
+        editMenu.presentEditMenu(with: UIEditMenuConfiguration(identifier: nil, sourcePoint: point))
     }
 
     private func clampSelectionToSnapshot() {
@@ -716,33 +797,5 @@ private extension String {
             result.removeLast()
         }
         return result
-    }
-}
-
-private enum TerminalPalette {
-    static let background = UIColor(red: 0.035, green: 0.039, blue: 0.047, alpha: 1)
-    static let foreground = UIColor(red: 0.86, green: 0.89, blue: 0.90, alpha: 1)
-    static let selection = UIColor(red: 0.25, green: 0.48, blue: 0.88, alpha: 0.75)
-    static let selectedForeground = UIColor.white
-    static let ansi: [UIColor] = [
-        UIColor(red: 0.04, green: 0.05, blue: 0.06, alpha: 1),
-        UIColor(red: 0.83, green: 0.27, blue: 0.31, alpha: 1),
-        UIColor(red: 0.36, green: 0.73, blue: 0.43, alpha: 1),
-        UIColor(red: 0.86, green: 0.70, blue: 0.32, alpha: 1),
-        UIColor(red: 0.32, green: 0.58, blue: 0.91, alpha: 1),
-        UIColor(red: 0.75, green: 0.42, blue: 0.82, alpha: 1),
-        UIColor(red: 0.31, green: 0.75, blue: 0.78, alpha: 1),
-        UIColor(red: 0.86, green: 0.89, blue: 0.90, alpha: 1)
-    ]
-
-    static func uiColor(_ color: TerminalColor) -> UIColor {
-        switch color {
-        case .defaultForeground:
-            return foreground
-        case .defaultBackground:
-            return background
-        case .ansi(let index):
-            return ansi[min(max(index, 0), ansi.count - 1)]
-        }
     }
 }

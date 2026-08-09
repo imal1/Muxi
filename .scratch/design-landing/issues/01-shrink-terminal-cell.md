@@ -6,10 +6,16 @@ Most of this is deletion. The parser already decodes scalars incrementally and t
 
 **Blocked by:** None — can start immediately.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The cell's memory stride measures 8 bytes, asserted by a test so a later field addition fails loudly rather than quietly tripling per-Session memory
-- [ ] The existing core test files pass unchanged in behaviour — they are the regression net for what must be a behaviour-preserving change
-- [ ] The flags byte carries bold, and reserves bits for dim and for Unconfirmed text
-- [ ] Colour values above the original eight survive a round trip through the buffer without being clamped
-- [ ] No `Character` conversion remains on the parser's path
+- [x] The cell's memory stride measures 8 bytes, asserted by a test so a later field addition fails loudly rather than quietly tripling per-Session memory
+- [x] The existing core test files pass unchanged in behaviour — they are the regression net for what must be a behaviour-preserving change
+- [x] The flags byte carries bold, and reserves bits for dim and for Unconfirmed text
+- [x] Colour values above the original eight survive a round trip through the buffer without being clamped
+- [x] No `Character` conversion remains on the parser's path
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+Cell is a `UInt32` scalar plus three `UInt8` fields; `TerminalCellTests.testCellStrideIsEightBytes` pins the stride. Whether a cell uses the palette or the theme default moved into the flags byte, because all 256 index values belong to the palette.

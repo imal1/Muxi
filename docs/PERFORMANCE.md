@@ -219,6 +219,7 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 - Cursor-only snapshots now invalidate at most the old and new cursor rows instead of falling back to a full-view redraw when no content rows are dirty.
 - Selection changes now invalidate only the visible rows covered by the previous and next selection ranges, instead of redrawing the entire terminal view during drag selection or copy-clear.
 - `TerminalView.draw(_:)` now resolves each visible/history row once and reuses a row-local selected-column range, reducing per-cell cached-row lookup and selection-boundary branching during CoreGraphics drawing.
+- `TerminalCell` shrank from a measured 48 bytes to 8: a `UInt32` scalar plus three `UInt8` fields for foreground, background and flags, with a stride assertion in `TerminalCellTests` to keep it there. Per-session scrollback for 5000 rows at 120 columns falls from about 29 MB to under 5 MB. The parser writes scalars straight into the buffer, so the `Character` conversion — a heap allocation on combining sequences, on the engine queue — is gone; the parse-heavy scenarios below moved most.
 
 ## Benchmark Scenarios
 
@@ -248,11 +249,27 @@ These values are local baselines, not final thresholds. Use them for before-and-
 
 Environment:
 
-- Date: 2026-06-30
+- Date: 2026-08-08
 - Machine: 陈周均的MacBook Air
-- Swift: Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
+- Swift: Apple Swift version 6.4 (swiftlang-6.4.0.27.1 clang-2100.3.27.1)
 - Command: `Scripts/check.sh --bench`
 - Build mode: SwiftPM release benchmark target
+
+After the eight-byte cell. The toolchain also moved from Swift 6.3.3 to 6.4 between the two runs, so these are not a clean single-variable comparison — treat the parse-heavy rows as directional, not attributable in full to the cell change.
+
+| Scenario | Iterations | Elapsed | Per Iteration | Throughput |
+| --- | ---: | ---: | ---: | ---: |
+| plain_log_output | 20 | 55.100 ms | 2754.981 us | 13611708 bytes/sec |
+| tui_full_repaint | 200 | 13.860 ms | 69.300 us | 30043199 bytes/sec |
+| utf8_mixed_scalars | 40 | 33.120 ms | 828.008 us | 19927336 bytes/sec |
+| csi_osc_mixed_stream | 40 | 5.618 ms | 140.443 us | 57169223 bytes/sec |
+| dirty_snapshot_small_update | 10000 | 6.184 ms | 0.618 us | 10000 snapshots |
+| dirty_snapshot_large_update | 500 | 28.972 ms | 57.944 us | 35931141 bytes/sec, 500 snapshots |
+| scrollback_pressure | 20 | 17.453 ms | 872.638 us | 25783902 bytes/sec |
+| visible_cow_after_snapshot | 10000 | 6.226 ms | 0.623 us | 11243024 bytes/sec, 10000 snapshots |
+| scrollback_cow_after_snapshot | 200 | 0.921 ms | 4.607 us | 16280758 bytes/sec, 1177 retained scrollback rows |
+
+Previous baseline, 2026-06-30, Swift 6.3.3, same machine and command:
 
 | Scenario | Iterations | Elapsed | Per Iteration | Throughput |
 | --- | ---: | ---: | ---: | ---: |

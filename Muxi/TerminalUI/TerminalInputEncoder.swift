@@ -181,7 +181,7 @@ enum TerminalInputEncoder {
         focused ? focusInBytes : focusOutBytes
     }
 
-    static func bytes(for press: UIPress) -> [UInt8]? {
+    static func bytes(for press: UIPress, optionAsMeta: Bool = true) -> [UInt8]? {
         guard let key = press.key else { return nil }
 
         if key.modifierFlags.contains(.control),
@@ -192,7 +192,8 @@ enum TerminalInputEncoder {
             }
         }
 
-        if key.modifierFlags.contains(.alternate),
+        if optionAsMeta,
+           key.modifierFlags.contains(.alternate),
            !key.modifierFlags.contains(.command),
            let character = key.charactersIgnoringModifiers.first {
             return bytes(for: .meta(character))

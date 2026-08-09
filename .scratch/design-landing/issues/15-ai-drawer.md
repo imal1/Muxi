@@ -10,12 +10,18 @@ The drawer takes layout space like the toolbar does — the terminal gives up he
 
 **Blocked by:** 08 — the layout occupancy model and the input path both come from that ticket.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A drawer opens from the terminal top bar and closes again, returning the height
-- [ ] Text written in the drawer reaches the shell as if typed
-- [ ] The remote tool's output appears in the terminal unchanged
-- [ ] A few starter prompts are offered and insert into the field
-- [ ] Opening the drawer pushes the terminal up rather than covering it
-- [ ] Multi-line text is handled sensibly, including when bracketed paste is enabled by the remote program
-- [ ] No part of the byte stream is parsed or reinterpreted
+- [x] A drawer opens from the terminal top bar and closes again, returning the height
+- [x] Text written in the drawer reaches the shell as if typed
+- [x] The remote tool's output appears in the terminal unchanged
+- [x] A few starter prompts are offered and insert into the field
+- [x] Opening the drawer pushes the terminal up rather than covering it
+- [x] Multi-line text is handled sensibly, including when bracketed paste is enabled by the remote program
+- [x] No part of the byte stream is parsed or reinterpreted
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+The drawer writes through the same path a key takes, brackets multi-line text when the remote program asked for bracketed paste, and parses nothing.

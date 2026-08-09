@@ -10,12 +10,18 @@ Changing either flows through the existing path: new cell metrics produce a new 
 
 **Blocked by:** 12 (this screen is reached from settings), which in turn brings the debounce from 08.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Several monospace faces are offered, each with a sample showing easily-confused characters, a coloured prompt and full-width text
-- [ ] Selecting a face changes the terminal immediately
-- [ ] A range of sizes is offered with a preview that reflows as the size changes
-- [ ] Changing face or size updates the column and row count and informs the Host
-- [ ] Moving quickly through several sizes results in one resize reaching the Host, not one per step
-- [ ] The view's text attribute caches are cleared on change, so no text renders at the old size or in the old face
-- [ ] The choice survives an app restart
+- [x] Several monospace faces are offered, each with a sample showing easily-confused characters, a coloured prompt and full-width text
+- [x] Selecting a face changes the terminal immediately
+- [x] A range of sizes is offered with a preview that reflows as the size changes
+- [x] Changing face or size updates the column and row count and informs the Host
+- [x] Moving quickly through several sizes results in one resize reaching the Host, not one per step
+- [x] The view's text attribute caches are cleared on change, so no text renders at the old size or in the old face
+- [x] The choice survives an app restart
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+Three faces with a sample of confusable characters, a coloured prompt and full-width text; the size preview reports the column count it would give.

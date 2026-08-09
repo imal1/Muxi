@@ -1,6 +1,6 @@
 # Every Host key is accepted without verification
 
-Status: ready-for-human
+Status: done
 
 ## Problem
 
@@ -25,3 +25,11 @@ Keychain storage and private key authentication are separate, larger pieces of w
 ## Notes
 
 Found while reviewing the design bundle against the codebase; pre-dates that work. Marked `ready-for-human` because it is a security boundary and the trust-on-first-use prompt wording is a product decision.
+
+## Comments
+
+Fixed in 210509d, 95640b4. `KnownHostStore` records the host key fingerprint on first connection, keyed by host and port, and refuses a changed key with `SSHTransportError.hostKeyChanged` — wording that reads nothing like a wrong password. `KnownHostsView` shows what has been trusted; removing an entry, behind a confirmation, is the only route back.
+
+Two decisions were taken without asking, both matching ticket 03: first use is recorded silently rather than behind a prompt, and the changed-key screen offers no way to continue anyway.
+
+Still open, and still not this issue: `ConnectionProfile.password` is a plain `String`. It is now kept out of persistence entirely — a profile restored from disk asks for the password again — but Keychain storage and private key authentication remain separate work. Until they land, the editor shows private key and agent credentials as disabled.

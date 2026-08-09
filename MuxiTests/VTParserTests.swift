@@ -16,6 +16,94 @@ final class VTParserTests: XCTestCase {
         XCTAssertEqual(snapshot.cell(row: 0, col: 2).character, " ")
     }
 
+    /// The editing sequences a full-screen program repaints with. Without them
+    /// the old line stayed on screen underneath the new one.
+    func testDeleteAndInsertLinesShiftTheRestOfTheScreen() {
+        let parser = VTParser()
+        let buffer = TerminalBuffer(cols: 4, rows: 4)
+
+        parser.parse(Array("aaa\r\nbbb\r\nccc\r\nddd".utf8), into: buffer)
+        parser.parse([0x1b] + Array("[2;1H".utf8) + [0x1b] + Array("[M".utf8), into: buffer)
+
+        var snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(snapshot.cell(row: 1, col: 0).character, "c")
+        XCTAssertEqual(snapshot.cell(row: 2, col: 0).character, "d")
+        XCTAssertEqual(snapshot.cell(row: 3, col: 0).character, " ")
+
+        parser.parse([0x1b] + Array("[2;1H".utf8) + [0x1b] + Array("[L".utf8), into: buffer)
+        snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(snapshot.cell(row: 1, col: 0).character, " ")
+        XCTAssertEqual(snapshot.cell(row: 2, col: 0).character, "c")
+        XCTAssertEqual(snapshot.cell(row: 3, col: 0).character, "d")
+    }
+
+    func testDeleteInsertAndEraseCharactersWithinALine() {
+        let parser = VTParser()
+        let buffer = TerminalBuffer(cols: 6, rows: 1)
+
+        parser.parse(Array("abcdef".utf8), into: buffer)
+        parser.parse([0x1b] + Array("[1;2H".utf8) + [0x1b] + Array("[2P".utf8), into: buffer)
+
+        var snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(rowText(snapshot, cols: 6), "adef  ")
+
+        parser.parse([0x1b] + Array("[1;2H".utf8) + [0x1b] + Array("[2@".utf8), into: buffer)
+        snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(rowText(snapshot, cols: 6), "a  def")
+
+        parser.parse([0x1b] + Array("[1;4H".utf8) + [0x1b] + Array("[2X".utf8), into: buffer)
+        snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(rowText(snapshot, cols: 6), "a    f")
+    }
+
+    func testReverseIndexScrollsDownAtTheTopOfTheRegion() {
+        let parser = VTParser()
+        let buffer = TerminalBuffer(cols: 4, rows: 3)
+
+        parser.parse(Array("aaa\r\nbbb\r\nccc".utf8), into: buffer)
+        parser.parse([0x1b] + Array("[1;1H".utf8) + [0x1b] + Array("M".utf8), into: buffer)
+
+        let snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(snapshot.cell(row: 0, col: 0).character, " ")
+        XCTAssertEqual(snapshot.cell(row: 1, col: 0).character, "a")
+        XCTAssertEqual(snapshot.cell(row: 2, col: 0).character, "b")
+    }
+
+    /// What a full-screen editor does from start to finish. After it leaves, the
+    /// shell has to be able to write to the screen again.
+    func testShellKeepsWritingAfterAFullScreenProgramExits() {
+        let parser = VTParser()
+        let buffer = TerminalBuffer(cols: 8, rows: 4)
+
+        parser.parse(Array("$ vi\r\n".utf8), into: buffer)
+        parser.parse([0x1b] + Array("[?1049h".utf8), into: buffer)
+        parser.parse([0x1b] + Array("[1;4r".utf8), into: buffer)
+        parser.parse([0x1b] + Array("[2J".utf8) + Array("file".utf8), into: buffer)
+        parser.parse([0x1b] + Array("[?1049l".utf8), into: buffer)
+        parser.parse(Array("\r\nafter".utf8), into: buffer)
+
+        let snapshot = buffer.takeDirtySnapshot()
+        let screen = (0..<snapshot.rows).map { rowText(snapshot, $0) }.joined(separator: "|")
+        XCTAssertTrue(screen.contains("after"), screen)
+    }
+
+    /// tmux picks a character set on every redraw. The final byte belongs to the
+    /// escape, and printing it put a stray B on screen once a minute.
+    func testEscapeWithIntermediatesPrintsNothing() {
+        let parser = VTParser()
+        let buffer = TerminalBuffer(cols: 8, rows: 2)
+
+        parser.parse([0x1b] + Array("(B".utf8), into: buffer)
+        parser.parse(Array("ok".utf8), into: buffer)
+
+        let snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(rowText(snapshot, 0), "ok      ")
+    }
+
+    private func rowText(_ snapshot: TerminalSnapshot, cols: Int) -> String {
+        String((0..<cols).map { snapshot.cell(row: 0, col: $0).character })
+    }
+
     func testCSITrailingEmptyParameterUsesDefault() {
         let parser = VTParser()
         let buffer = TerminalBuffer(cols: 8, rows: 3)

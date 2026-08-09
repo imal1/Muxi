@@ -8,10 +8,16 @@ Credential management — importing and generating keys — is out of scope; it 
 
 **Blocked by:** 03 — there are no fingerprints to display until they are recorded.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Every trusted Host is listed with its fingerprint and key type
-- [ ] Fingerprints are shown in full enough form to be compared against what a machine reports
-- [ ] An entry can be removed, and doing so returns that Host to first-use state
-- [ ] Removal requires confirmation
-- [ ] The screen is reachable from both the home screen and the Profile editor
+- [x] Every trusted Host is listed with its fingerprint and key type
+- [x] Fingerprints are shown in full enough form to be compared against what a machine reports
+- [x] An entry can be removed, and doing so returns that Host to first-use state
+- [x] Removal requires confirmation
+- [x] The screen is reachable from both the home screen and the Profile editor
+
+## Comments
+
+Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
+
+Reachable from the home screen and from the profile editor; removal is behind a confirmation and is the only route back after a key change.

@@ -1,8 +1,75 @@
+/// One screen cell, laid out to fit in eight bytes so that several sessions can
+/// keep a full scrollback resident at once. `TerminalCellTests` pins the stride.
+///
+/// The colour fields are palette indices; whether a cell uses the palette or the
+/// theme's default colour is carried in `flags`, because all 256 index values are
+/// spoken for by the 256-colour palette the app advertises through its term type.
 struct TerminalCell: Equatable, Sendable {
-    var character: Character = " "
-    var foreground: TerminalColor = .defaultForeground
-    var background: TerminalColor = .defaultBackground
-    var bold = false
+    var scalar: UInt32 = 0x20
+    var foreground: UInt8 = 0
+    var background: UInt8 = 0
+    var flags: TerminalCellFlags = [.defaultForeground, .defaultBackground]
+
+    var unicodeScalar: UnicodeScalar {
+        UnicodeScalar(scalar) ?? " "
+    }
+
+    var character: Character {
+        Character(unicodeScalar)
+    }
+
+    var isBlank: Bool {
+        scalar == 0x20
+    }
+
+    var bold: Bool {
+        get { flags.contains(.bold) }
+        set { if newValue { flags.insert(.bold) } else { flags.remove(.bold) } }
+    }
+
+    var foregroundColor: TerminalColor {
+        get { flags.contains(.defaultForeground) ? .defaultForeground : .ansi(Int(foreground)) }
+        set {
+            switch newValue {
+            case .ansi(let index):
+                foreground = UInt8(clamping: index)
+                flags.remove(.defaultForeground)
+            default:
+                foreground = 0
+                flags.insert(.defaultForeground)
+            }
+        }
+    }
+
+    var backgroundColor: TerminalColor {
+        get { flags.contains(.defaultBackground) ? .defaultBackground : .ansi(Int(background)) }
+        set {
+            switch newValue {
+            case .ansi(let index):
+                background = UInt8(clamping: index)
+                flags.remove(.defaultBackground)
+            default:
+                background = 0
+                flags.insert(.defaultBackground)
+            }
+        }
+    }
+}
+
+struct TerminalCellFlags: OptionSet, Hashable, Sendable {
+    let rawValue: UInt8
+
+    init(rawValue: UInt8) {
+        self.rawValue = rawValue
+    }
+
+    static let bold = TerminalCellFlags(rawValue: 1 << 0)
+    /// Reserved: faint text.
+    static let dim = TerminalCellFlags(rawValue: 1 << 1)
+    /// Reserved: text Mosh has predicted but the server has not confirmed.
+    static let unconfirmed = TerminalCellFlags(rawValue: 1 << 2)
+    static let defaultForeground = TerminalCellFlags(rawValue: 1 << 3)
+    static let defaultBackground = TerminalCellFlags(rawValue: 1 << 4)
 }
 
 enum TerminalColor: Hashable, Sendable {
