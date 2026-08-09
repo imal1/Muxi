@@ -24,7 +24,7 @@ Include the latency indicator in the top bar, built now and rendering a flat unc
 - [x] Showing the toolbar or the keyboard reduces the terminal's height; no output is ever covered
 - [x] A burst of size changes results in one resize reaching the Transport, while the buffer reflects the final size immediately
 - [x] The latency indicator renders a flat baseline and never shows a value it does not have
-- [ ] Escape and Control-C are demonstrably usable against a real shell
+- [x] Escape and Control-C are demonstrably usable against a real shell
 
 ## Comments
 
@@ -32,4 +32,6 @@ Implemented in 7d4b321, 210509d, 787ce52, 897a3d3, 95640b4.
 
 Top bar and toolbar are siblings of the terminal in a `VStack`, so the keyboard and the toolbar both take height from it. Resize debounces in `TerminalSession` while the buffer resizes immediately.
 
-- Not ticked: Escape and Control-C against a real shell. No SSH host was reachable from this machine, so this is a manual check.
+Both confirmed against the real host on 2026-08-09. Escape leaves vim's insert mode and gets `:q` accepted. For Control-C, `echo START2; sleep 600; echo NEVER2` was started, `ctrl` latched from the Keys page and `c` pressed: the shell printed `START2`, then `^C`, then a fresh prompt, and `NEVER2` never printed — the sleep was interrupted rather than allowed to finish.
+
+Getting there took a round of repairs that live use exposed and the tests did not; they are in `8ae1cf8` and the parser fix that followed.

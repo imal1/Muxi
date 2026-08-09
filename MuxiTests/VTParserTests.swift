@@ -87,6 +87,19 @@ final class VTParserTests: XCTestCase {
         XCTAssertTrue(screen.contains("after"), screen)
     }
 
+    /// tmux picks a character set on every redraw. The final byte belongs to the
+    /// escape, and printing it put a stray B on screen once a minute.
+    func testEscapeWithIntermediatesPrintsNothing() {
+        let parser = VTParser()
+        let buffer = TerminalBuffer(cols: 8, rows: 2)
+
+        parser.parse([0x1b] + Array("(B".utf8), into: buffer)
+        parser.parse(Array("ok".utf8), into: buffer)
+
+        let snapshot = buffer.takeDirtySnapshot()
+        XCTAssertEqual(rowText(snapshot, 0), "ok      ")
+    }
+
     private func rowText(_ snapshot: TerminalSnapshot, cols: Int) -> String {
         String((0..<cols).map { snapshot.cell(row: 0, col: $0).character })
     }

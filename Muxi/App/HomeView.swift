@@ -139,10 +139,17 @@ struct HomeView: View {
             launch(profile)
             return
         }
-        if stored.password.isEmpty {
-            passwordPrompt = stored
-        } else {
+        guard stored.password.isEmpty else {
             launch(stored)
+            return
+        }
+        if let development = DevelopmentPassword.value {
+            var profile = stored
+            profile.password = development
+            profiles.rememberPassword(development, for: profile)
+            launch(profile)
+        } else {
+            passwordPrompt = stored
         }
     }
 
@@ -153,6 +160,29 @@ struct HomeView: View {
     private func open(_ session: TerminalSession) {
         sessions.displayed = session.id
         openSession = session
+    }
+}
+
+/// A debug build run against a test host asks for the same password on every
+/// launch, which is most of the cost of trying a change. A file beside the
+/// sources, ignored by git and read by no release build, answers for it.
+///
+/// Nothing else in the app keeps a password on disk, and this one is in the
+/// clear. It is for a throwaway test host and nothing else.
+private enum DevelopmentPassword {
+    static var value: String? {
+#if DEBUG
+        let repository = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let file = repository.appendingPathComponent(".muxi-dev-password")
+        guard let contents = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+        let password = contents.trimmingCharacters(in: .whitespacesAndNewlines)
+        return password.isEmpty ? nil : password
+#else
+        nil
+#endif
     }
 }
 

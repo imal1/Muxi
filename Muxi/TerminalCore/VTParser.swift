@@ -4,6 +4,7 @@ final class VTParser {
     private enum State {
         case ground
         case escape
+        case escapeIntermediate
         case csi
         case osc
         case oscEscape
@@ -28,6 +29,8 @@ final class VTParser {
                 consumeGround(byte, buffer)
             case .escape:
                 consumeEscape(byte, buffer)
+            case .escapeIntermediate:
+                consumeEscapeIntermediate(byte)
             case .csi:
                 consumeCSI(byte, buffer)
             case .osc:
@@ -151,9 +154,20 @@ final class VTParser {
             buffer.eraseDisplay()
             buffer.moveCursor(row: 0, col: 0)
             state = .ground
+        case 0x20...0x2f:
+            state = .escapeIntermediate
         default:
             state = .ground
         }
+    }
+
+    /// An escape carrying intermediates ends at its final byte, and everything up
+    /// to it belongs to the sequence. Dropping the intermediate alone left the
+    /// final to be printed: tmux redraws with ESC ( B, and a stray B landed on
+    /// screen and scrolled the row it landed on out of place.
+    private func consumeEscapeIntermediate(_ byte: UInt8) {
+        if (0x20...0x2f).contains(byte) { return }
+        state = .ground
     }
 
     private func consumeOSC(_ byte: UInt8, _ buffer: TerminalBuffer) {
