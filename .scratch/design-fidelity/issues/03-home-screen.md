@@ -69,3 +69,17 @@ nothing counts windows. The footer shows what the app can actually answer for �
 and the accent "Back to session ›" at `600 11.5pt`. Getting the window count needs
 tmux control mode, which is its own piece of work. Left for a decision: add it, or
 drop the field from the design.
+
+Follow-up on the header's left circle. It was built as a gear opening a menu of Settings and
+Known hosts, on the reasoning that the app has no search to run. That was a deviation the
+design does not license: the design's circle is a magnifier whose `onClick` is `goKeys`
+(line 124), and the prototype's own notes for the home screen say nothing about search at
+all — the magnifier looks like prototype wiring, since the keys screen has no other way in.
+
+It is a magnifier again, opening Keys and credentials, with `Keys and credentials` as its
+accessibility label so the glyph's disagreement with its destination — the design's own
+disagreement — does not reach VoiceOver.
+
+Settings needed a door of its own, since the design's home screen has none: the prototype
+reaches that screen from its jump panel outside the phone frame. It is one 50pt row under an
+`App` section header at the foot of the scroll, in the shapes the rest of the screen uses.

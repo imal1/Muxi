@@ -53,6 +53,12 @@ struct HomeView: View {
                         .padding(.bottom, 9)
 
                     hosts
+                        .padding(.bottom, 20)
+
+                    SectionHeader(title: "App", theme: theme)
+                        .padding(.bottom, 9)
+
+                    settingsRow
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 24)
@@ -122,20 +128,20 @@ struct HomeView: View {
             Spacer(minLength: 0)
 
             HStack(spacing: 8) {
-                // The design's left circle is a magnifier the prototype wires to
-                // the keys screen. The app has no search to run, so the circle
-                // carries what the app does have behind it.
-                Menu {
-                    Button("Settings") { showingSettings = true }
-                    Button("Known hosts") { showingKnownHosts = true }
+                // A magnifier that opens the keys screen, which is what the design
+                // draws and where its own button goes. The glyph and the
+                // destination disagree in the design too; the label is what
+                // VoiceOver reads, so the label is the honest one.
+                Button {
+                    showingKnownHosts = true
                 } label: {
-                    Image(systemName: "gearshape")
+                    Image(systemName: "magnifyingglass")
                         .font(.system(size: 19, weight: .medium))
                         .foregroundStyle(Color(theme.ink2))
                         .frame(width: 44, height: 44)
                         .background(Color(theme.keyGrad), in: Circle())
                 }
-                .accessibilityLabel("Settings")
+                .accessibilityLabel("Keys and credentials")
 
                 Button {
                     editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
@@ -189,6 +195,29 @@ struct HomeView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// The design's home screen has no way into settings — the prototype reaches
+    /// that screen from its own jump panel, outside the phone. One row at the foot
+    /// of the scroll, in the shapes the rest of the screen already uses.
+    private var settingsRow: some View {
+        DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets()) {
+            Button {
+                showingSettings = true
+            } label: {
+                DesignRow(theme: theme, minHeight: 50, spacing: 10) {
+                    Text("Settings")
+                        .font(Design.text(13.5))
+                        .foregroundStyle(Color(theme.ink))
+                    Spacer(minLength: 0)
+                    Text("›")
+                        .font(Design.text(15))
+                        .foregroundStyle(Color(theme.ink3))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 
