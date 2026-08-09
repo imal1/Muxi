@@ -230,78 +230,78 @@
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/01-shrink-terminal-cell.md": {
-    "mtime": 1786124110.0527422,
-    "ast_hash": "6214319e6c6911fda166678fef3ccc0d",
+    "mtime": 1786285295.4400146,
+    "ast_hash": "f79be571fc4d7add96e20936a15e2077",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/02-inject-transport.md": {
-    "mtime": 1786124110.0531416,
-    "ast_hash": "9254f17e1631c0b5f354f6e2238ba265",
+    "mtime": 1786285295.4404306,
+    "ast_hash": "627c6cb504fb5d3bd6e80b09a2039cb9",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/03-verify-host-keys.md": {
-    "mtime": 1786124110.0534368,
-    "ast_hash": "0efa9a5f13c7628b857ad9817f01c0d7",
+    "mtime": 1786285295.440877,
+    "ast_hash": "6edb7953ec0c11f136163d56fa9898f3",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/04-paper-theme-and-256-colours.md": {
-    "mtime": 1786124110.0537372,
-    "ast_hash": "c025205307847e26baaa10822562aadd",
+    "mtime": 1786285295.441291,
+    "ast_hash": "f155b18f26b9ba9129a5d3da0001ee1f",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/05-persist-profiles-and-host-list.md": {
-    "mtime": 1786284508.405649,
-    "ast_hash": "17849c46f2dd77730ffa13e744a97921",
+    "mtime": 1786285295.4417572,
+    "ast_hash": "e699adc91853231c8a4dcab3f68fe3ba",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/06-multiple-sessions-and-grid.md": {
-    "mtime": 1786124110.054762,
-    "ast_hash": "3d763ac15be48c02b59a2733e8505f85",
+    "mtime": 1786285295.4421926,
+    "ast_hash": "1fb7f35b5f63ab2df7a3b92fb32dceda",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/07-background-grace-and-reconnect.md": {
-    "mtime": 1786124110.0560129,
-    "ast_hash": "befc27ea6b189eaf76c8bd2748a79d79",
+    "mtime": 1786285295.4426024,
+    "ast_hash": "11d67ac0ea87c3518c1c03f836b4a8d5",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/08-terminal-chrome-and-key-toolbar.md": {
-    "mtime": 1786284570.2864368,
-    "ast_hash": "66825f1680157359eceb2b37f96ef903",
+    "mtime": 1786285295.4431102,
+    "ast_hash": "7f2f7a53b3aedc8e2ec3ea1f21b7cafc",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/09-toolbar-navigation-and-tmux-pages.md": {
-    "mtime": 1786284626.9201512,
-    "ast_hash": "5f3cde565b273a59cf0bb53fe202e597",
+    "mtime": 1786285295.443497,
+    "ast_hash": "36d0cf2a0bf86834041c1e2f0b292f87",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/10-connection-stages.md": {
-    "mtime": 1786124110.0575995,
-    "ast_hash": "12706f6580c8a273ae4edb23fc4bc03b",
+    "mtime": 1786285295.4438424,
+    "ast_hash": "dc8b1a14290aa1210ed80cd4b05712ff",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/11-failure-screen.md": {
-    "mtime": 1786124110.0580628,
-    "ast_hash": "a46fe7380e1a1294585b5595cbd1b484",
+    "mtime": 1786285295.4444165,
+    "ast_hash": "844a76644455ca21cfdbfa73e27d5dbe",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/12-settings-screen.md": {
-    "mtime": 1786124110.0585926,
-    "ast_hash": "3657bd8b27429b0d1c8efe9474e73976",
+    "mtime": 1786285295.44491,
+    "ast_hash": "0f52c89b5cf9f48277bb1c787e73f9dc",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/13-font-and-size-picker.md": {
-    "mtime": 1786124110.0589087,
-    "ast_hash": "f4d5bb526c854de4880f729673915e31",
+    "mtime": 1786285295.4453309,
+    "ast_hash": "f24dbb987fda6b1ef7f6dfd8c192e466",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/14-keys-and-known-hosts-screen.md": {
-    "mtime": 1786124110.0591013,
-    "ast_hash": "ec12fb0fbf056bd4dee92afd95c074b5",
+    "mtime": 1786285295.445658,
+    "ast_hash": "631a3c89293ded0f6b6c1ae3c47b2fb7",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/15-ai-drawer.md": {
-    "mtime": 1786124110.0592978,
-    "ast_hash": "f34e3a5d5b9002df484868e53b14e724",
+    "mtime": 1786285295.4460244,
+    "ast_hash": "bd2aeabe8ed13fe927085566738ab86a",
     "semantic_hash": ""
   },
   ".scratch/design-landing/spec.md": {
@@ -310,13 +310,13 @@
     "semantic_hash": ""
   },
   ".scratch/transport-defects/issues/01-shell-request-wantreply-silent-failure.md": {
-    "mtime": 1786124124.1337237,
-    "ast_hash": "0d7084b2226e6b987bf4127ca44b845a",
+    "mtime": 1786285295.4525335,
+    "ast_hash": "d30d88ad264617f1d84dd41b78934c97",
     "semantic_hash": ""
   },
   ".scratch/transport-defects/issues/02-host-keys-accepted-unconditionally.md": {
-    "mtime": 1786124124.1341174,
-    "ast_hash": "4803aa3d090dba7053becd3390a9c37f",
+    "mtime": 1786285295.4529476,
+    "ast_hash": "e05051317722176782c1aca3fcc83851",
     "semantic_hash": ""
   },
   "CONTEXT.md": {
@@ -355,8 +355,8 @@
     "semantic_hash": ""
   },
   "docs/agents/triage-labels.md": {
-    "mtime": 1786095339.2619867,
-    "ast_hash": "2eb049b37be2739a9fa3b4fd34b6bb1c",
+    "mtime": 1786285288.1871943,
+    "ast_hash": "35560abfeeef4f422b680e648c2016ef",
     "semantic_hash": ""
   },
   "MuxiTests/TerminalCellTests.swift": {
