@@ -80,5 +80,20 @@
   "78": "11-failure-screen.md",
   "79": "12-settings-screen.md",
   "80": "13-font-picker.md",
-  "81": "14-keys-screen.md"
+  "81": "14-keys-screen.md",
+  "82": "TerminalSession",
+  "83": "FakeTransport",
+  "84": "CellPosition",
+  "85": "TextAttributesKey",
+  "86": ".sendMouse",
+  "87": ".put",
+  "88": "SessionStore",
+  "89": ".init",
+  "90": "SessionPreview",
+  "91": "TerminalFontFace",
+  "92": "TerminalHostView",
+  "93": "Task",
+  "94": "Bool",
+  "95": "FontSettingsView",
+  "96": ".appendScrollbackRow"
 }

@@ -50,8 +50,8 @@
     "semantic_hash": "9deb2ada1cc834bbebf8bbad9c8978a1"
   },
   "Muxi/Session/ConnectionProfile.swift": {
-    "mtime": 1786291426.9983494,
-    "ast_hash": "3544588ab63af65978aa0b7d045a9966",
+    "mtime": 1786302088.2609038,
+    "ast_hash": "826c522df991a3837a2a6648d613edf0",
     "semantic_hash": ""
   },
   "Muxi/Session/TerminalEngine.swift": {
@@ -100,8 +100,8 @@
     "semantic_hash": ""
   },
   "Muxi/Transport/SSHTransport.swift": {
-    "mtime": 1786285571.1324594,
-    "ast_hash": "a9daf9b8ed49240a8f2b18af73fc569c",
+    "mtime": 1786302486.4601235,
+    "ast_hash": "02b090fec594e3c09888982a112b7c6a",
     "semantic_hash": ""
   },
   "Muxi/Transport/TerminalTransport.swift": {
@@ -395,8 +395,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/ConnectingView.swift": {
-    "mtime": 1786299981.730594,
-    "ast_hash": "ed18ee7d30c875875710b1d81c223c06",
+    "mtime": 1786302331.9866145,
+    "ast_hash": "635f54c58fe313bed0afa4b677f1b6e1",
     "semantic_hash": ""
   },
   "Muxi/App/FailureView.swift": {
@@ -410,8 +410,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/HomeView.swift": {
-    "mtime": 1786300028.3434827,
-    "ast_hash": "64c1aaafb738fee4528fecbeb78a31c7",
+    "mtime": 1786302280.5308206,
+    "ast_hash": "ab530c971f31e8768a0dd39d2679885f",
     "semantic_hash": ""
   },
   "Muxi/App/KeyToolbar.swift": {
@@ -470,8 +470,8 @@
     "semantic_hash": ""
   },
   "MuxiTests/ProfileStoreTests.swift": {
-    "mtime": 1786285571.1343038,
-    "ast_hash": "e8ad41cd85f4ce6783fbb18d5ddb5bb9",
+    "mtime": 1786302494.5926962,
+    "ast_hash": "f480acaf6834aed3f087818ffbed763a",
     "semantic_hash": ""
   },
   "Muxi/App/ProfileRow.swift": {
@@ -490,8 +490,8 @@
     "semantic_hash": ""
   },
   ".scratch/design-fidelity/issues/03-home-screen.md": {
-    "mtime": 1786290473.8463736,
-    "ast_hash": "43c7bbe68465dda6f06c213cd75fc203",
+    "mtime": 1786302570.8428245,
+    "ast_hash": "4adf09117bff539dcd8d0bf094c167cd",
     "semantic_hash": ""
   },
   ".scratch/design-fidelity/issues/04-terminal-chrome.md": {
@@ -525,8 +525,8 @@
     "semantic_hash": ""
   },
   ".scratch/design-fidelity/issues/10-connecting-screen.md": {
-    "mtime": 1786300158.435733,
-    "ast_hash": "97723b262948721f3fd4378ca823b9a0",
+    "mtime": 1786302555.0922396,
+    "ast_hash": "206556ca7b40736276fce90a8f02fe9b",
     "semantic_hash": ""
   },
   ".scratch/design-fidelity/issues/11-failure-screen.md": {
