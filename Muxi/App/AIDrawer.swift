@@ -61,10 +61,10 @@ struct AIDrawer: View {
             }
         }
         .padding(10)
-        .background(Color(theme.chrome))
+        .background(Color(theme.paper))
         .overlay(alignment: .top) {
             Rectangle()
-                .fill(Color(theme.chromeBorder))
+                .fill(Color(theme.rule))
                 .frame(height: 1)
         }
     }

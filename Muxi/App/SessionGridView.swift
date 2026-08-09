@@ -40,7 +40,7 @@ struct SessionGridView: View {
                             Text("New session").font(.caption)
                         }
                         .frame(maxWidth: .infinity, minHeight: 120)
-                        .background(Color(theme.chrome), in: RoundedRectangle(cornerRadius: 10))
+                        .background(Color(theme.surface), in: RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(.plain)
                 }
@@ -94,7 +94,7 @@ private struct SessionTile: View {
         }
         .padding(8)
         .frame(minHeight: 120, alignment: .top)
-        .background(Color(theme.chrome), in: RoundedRectangle(cornerRadius: 10))
+        .background(Color(theme.surface), in: RoundedRectangle(cornerRadius: 10))
         .task {
             session.refreshPreview()
         }

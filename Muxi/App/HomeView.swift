@@ -239,6 +239,6 @@ struct SessionPreview: View {
         .foregroundStyle(Color(theme.dimForeground))
         .padding(6)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(theme.chrome), in: RoundedRectangle(cornerRadius: 6))
+        .background(Color(theme.sunken), in: RoundedRectangle(cornerRadius: 6))
     }
 }

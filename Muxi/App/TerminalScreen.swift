@@ -104,7 +104,7 @@ struct TerminalScreen: View {
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity)
-                .background(Color(theme.chrome))
+                .background(Color(theme.paper))
             }
 
             if showingDrawer {
@@ -202,10 +202,10 @@ private struct TerminalTopBar: View {
         .font(.system(size: 14))
         .padding(.horizontal, 12)
         .frame(height: 38)
-        .background(Color(theme.chrome))
+        .background(Color(theme.paper))
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color(theme.chromeBorder))
+                .fill(Color(theme.rule))
                 .frame(height: 1)
         }
     }

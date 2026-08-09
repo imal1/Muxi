@@ -50,10 +50,10 @@ struct KeyToolbar: View {
             .frame(height: Self.keyHeight * 2 + 8)
         }
         .padding(.vertical, 6)
-        .background(Color(theme.chrome))
+        .background(Color(theme.barGrad))
         .overlay(alignment: .top) {
             Rectangle()
-                .fill(Color(theme.chromeBorder))
+                .fill(Color(theme.rule))
                 .frame(height: 1)
         }
     }
