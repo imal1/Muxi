@@ -81,3 +81,43 @@ final class ProfileStoreTests: XCTestCase {
         XCTAssertTrue(ProfileStore(defaults: defaults).profiles.isEmpty)
     }
 }
+
+/// The home screen's search. Lives here rather than in its own file because it is
+/// the same type under test.
+final class ConnectionProfileMatchTests: XCTestCase {
+    private var profile: ConnectionProfile {
+        var profile = ConnectionProfile(host: "build.example.test", port: 2222, username: "deploy", password: "")
+        profile.name = "Build box"
+        return profile
+    }
+
+    func testABlankQueryIsNotAFilter() {
+        XCTAssertTrue(profile.matches(""))
+        XCTAssertTrue(profile.matches("   "))
+    }
+
+    func testEveryVisiblePartOfTheRowIsSearchable() {
+        for needle in ["build box", "EXAMPLE", "deploy", "deploy@build.example.test", "2222"] {
+            XCTAssertTrue(profile.matches(needle), "\(needle) should match")
+        }
+    }
+
+    func testSomethingElseDoesNotMatch() {
+        XCTAssertFalse(profile.matches("staging"))
+    }
+}
+
+/// Which branch the transport takes decides whether the connecting screen shows a
+/// `DNS` stage at all, so the branch is the thing worth pinning down.
+final class SSHTransportResolutionTests: XCTestCase {
+    func testAnAddressResolvesToNothing() async throws {
+        let resolved = try await SSHTransport.resolve(host: "127.0.0.1", port: 22)
+        XCTAssertNil(resolved, "an address literal has no name to resolve")
+    }
+
+    func testANameResolves() async throws {
+        // `localhost` is in `/etc/hosts`, so this reaches no network.
+        let resolved = try await SSHTransport.resolve(host: "localhost", port: 22)
+        XCTAssertEqual(resolved?.port, 22)
+    }
+}

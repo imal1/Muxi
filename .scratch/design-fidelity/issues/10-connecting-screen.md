@@ -16,7 +16,7 @@ The stages themselves are reported rather than declared (ADR-0003) and that stay
 
 **Blocked by:** 01 — the sweep and the marks are accent-coloured.
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] A `‹` cancel control sits top-left in `--accent` in a 44pt row
 - [x] The target reads `user@host` at `500 20pt/1.3` monospaced
@@ -24,7 +24,7 @@ The stages themselves are reported rather than declared (ADR-0003) and that stay
 - [x] A 1pt `--rule` hairline sits `26/22` above and below the stages
 - [x] An accent gradient 34% of the hairline's width sweeps across it on a 1.1s linear loop
 - [x] Each stage row is a 16pt mark, a `400 13.5pt` monospaced name and a right-aligned note
-- [ ] The notes read `DNS`, `SYN`, `KEX`, `UP`
+- [x] The notes read `DNS`, `SYN`, `KEX`, `UP`
 - [x] Stage rows are 14pt apart
 - [x] Stages still appear only as the transport reports them
 - [x] The existing test suite still passes
@@ -48,3 +48,15 @@ would earn the note.
 Review follow-up: the notes were keyed by row position, which ADR-0003 rejects — a stage the
 transport adds or reorders would have taken its neighbour's label. They are now keyed by the
 stage string itself, so an unrecognised stage draws no note rather than a wrong one.
+
+The notes box is now ticked. `NOTES.connecting` (design line 681) says the four stages settle
+one by one, so the design does mean four, and the way to earn the fourth was to make name
+resolution something the transport can report. `SSHTransport.connect` now resolves the host
+itself — `SocketAddress(ipAddress:)` first, and only when that fails a `getaddrinfo` off the
+cooperative pool — yields `Name resolved`, then connects to the address it already has. A
+host given as an address resolves nothing and yields no stage, which is why the note column
+being keyed rather than positional mattered.
+
+The cost is that the connection no longer gets NIO's happy-eyeballs racing between the A and
+AAAA answers: it takes the first address `getaddrinfo` returns. Worth revisiting if a
+dual-stack host ever connects slowly.

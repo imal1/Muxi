@@ -47,11 +47,37 @@ final class SSHTransport: TerminalTransport {
             .channelOption(ChannelOptions.socket(SocketOptionLevel(SOL_SOCKET), SO_REUSEADDR), value: 1)
             .channelOption(ChannelOptions.socket(SocketOptionLevel(IPPROTO_TCP), TCP_NODELAY), value: 1)
 
-        let channel = try await bootstrap.connect(host: profile.host, port: profile.port).get()
+        let channel: Channel
+        if let address = try await Self.resolve(host: profile.host, port: profile.port) {
+            continuation.yield(.stage("Name resolved"))
+            channel = try await bootstrap.connect(to: address).get()
+        } else {
+            channel = try await bootstrap.connect(host: profile.host, port: profile.port).get()
+        }
         rootChannel = channel
         continuation.yield(.stage("TCP established"))
         try await openShell(on: channel, profile: profile, window: window)
         continuation.yield(.connected)
+    }
+
+    /// Nil when the host is already an address and there is nothing to resolve.
+    ///
+    /// The connecting screen shows name resolution as its own stage, which means
+    /// somebody has to be able to see it finish; `ClientBootstrap.connect(host:)`
+    /// resolves privately. The cost of doing it here is that the connection loses
+    /// NIO's happy-eyeballs racing between the A and AAAA answers — it takes the
+    /// first address `getaddrinfo` returns and connects to that one.
+    static func resolve(host: String, port: Int) async throws -> SocketAddress? {
+        if (try? SocketAddress(ipAddress: host, port: port)) != nil { return nil }
+        return try await withCheckedThrowingContinuation { continuation in
+            // `makeAddressResolvingHost` is a blocking `getaddrinfo`, so it must
+            // not run on the cooperative pool.
+            DispatchQueue.global().async {
+                continuation.resume(with: Result {
+                    try SocketAddress.makeAddressResolvingHost(host, port: port)
+                })
+            }
+        }
     }
 
     func write(_ bytes: [UInt8]) {

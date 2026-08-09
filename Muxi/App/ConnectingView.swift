@@ -11,9 +11,11 @@ struct ConnectingView: View {
 
     /// The design's right-hand note column, keyed by the stage it labels rather
     /// than by position: a stage the transport grows or reorders then loses its
-    /// note instead of borrowing its neighbour's (ADR-0003). The app has no
-    /// separately observable name resolution, so the design's `DNS` labels nothing.
+    /// note instead of borrowing its neighbour's (ADR-0003). A host given as an
+    /// address resolves nothing, so `DNS` is one of the stages that does not
+    /// always appear — which is why the column is keyed rather than positional.
     private static let notes = [
+        "Name resolved": "DNS",
         "TCP established": "SYN",
         "Authentication complete": "KEX",
         "Shell open": "UP"

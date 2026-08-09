@@ -15,6 +15,9 @@ struct HomeView: View {
     @State private var openSession: TerminalSession?
     @State private var showingSettings = false
     @State private var showingKnownHosts = false
+    @State private var searching = false
+    @State private var query = ""
+    @FocusState private var searchFocused: Bool
     @State private var passwordPrompt: ConnectionProfile?
     @State private var typedPassword = ""
     /// A failure screen can send the user to the profile that needs changing;
@@ -25,14 +28,18 @@ struct HomeView: View {
         VStack(spacing: 0) {
             header
 
+            if searching {
+                searchField
+            }
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !sessions.sessions.isEmpty {
+                    if !shownSessions.isEmpty {
                         SectionHeader(title: "Active", theme: theme)
                             .padding(.top, 6)
                             .padding(.bottom, 9)
 
-                        ForEach(sessions.sessions) { session in
+                        ForEach(shownSessions) { session in
                             Button {
                                 open(session)
                             } label: {
@@ -55,10 +62,14 @@ struct HomeView: View {
                     hosts
                         .padding(.bottom, 20)
 
-                    SectionHeader(title: "App", theme: theme)
-                        .padding(.bottom, 9)
+                    // Searching narrows the two lists that hold what was searched
+                    // for; the app's own doors are not results, so they go away.
+                    if !searching {
+                        SectionHeader(title: "App", theme: theme)
+                            .padding(.bottom, 9)
 
-                    settingsRow
+                        appCard
+                    }
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 24)
@@ -128,20 +139,24 @@ struct HomeView: View {
             Spacer(minLength: 0)
 
             HStack(spacing: 8) {
-                // A magnifier that opens the keys screen, which is what the design
-                // draws and where its own button goes. The glyph and the
-                // destination disagree in the design too; the label is what
-                // VoiceOver reads, so the label is the honest one.
+                // The design draws a magnifier here and wires it to its keys
+                // screen, which a magnifier does not mean anywhere else. It
+                // searches; the keys screen keeps its own row further down.
                 Button {
-                    showingKnownHosts = true
+                    searching.toggle()
+                    if searching {
+                        searchFocused = true
+                    } else {
+                        query = ""
+                    }
                 } label: {
-                    Image(systemName: "magnifyingglass")
+                    Image(systemName: searching ? "xmark" : "magnifyingglass")
                         .font(.system(size: 19, weight: .medium))
-                        .foregroundStyle(Color(theme.ink2))
+                        .foregroundStyle(Color(searching ? theme.ink : theme.ink2))
                         .frame(width: 44, height: 44)
                         .background(Color(theme.keyGrad), in: Circle())
                 }
-                .accessibilityLabel("Keys and credentials")
+                .accessibilityLabel(searching ? "Close search" : "Search")
 
                 Button {
                     editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
@@ -166,20 +181,52 @@ struct HomeView: View {
         return "\(live) active · \(hosts) host\(hosts == 1 ? "" : "s")"
     }
 
+    // MARK: Search
+
+    /// One field over both lists. A session is its profile, so the same match
+    /// finds a live shell and the host it was dialled from.
+    private var searchField: some View {
+        SunkenBlock(theme: theme, fontSize: 13.5) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Color(theme.ink3))
+                TextField("Search sessions and hosts", text: $query)
+                    .focused($searchFocused)
+                    .foregroundStyle(Color(theme.ink))
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.bottom, 12)
+    }
+
+    private var shownSessions: [TerminalSession] {
+        guard searching else { return sessions.sessions }
+        return sessions.sessions.filter { $0.profile.matches(query) }
+    }
+
+    private var shownProfiles: [ConnectionProfile] {
+        guard searching else { return profiles.profiles }
+        return profiles.profiles.filter { $0.matches(query) }
+    }
+
     // MARK: Hosts
 
     private var hosts: some View {
         DesignCard(theme: theme, padding: EdgeInsets()) {
             VStack(spacing: 0) {
-                if profiles.profiles.isEmpty {
+                if shownProfiles.isEmpty {
                     DesignRow(theme: theme, minHeight: 56, padding: EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)) {
-                        Text("No hosts yet.")
+                        Text(searching ? "No host matches." : "No hosts yet.")
                             .font(Design.text(14))
                             .foregroundStyle(Color(theme.ink3))
                     }
                 }
 
-                ForEach(Array(profiles.profiles.enumerated()), id: \.element.id) { index, profile in
+                ForEach(Array(shownProfiles.enumerated()), id: \.element.id) { index, profile in
                     if index > 0 {
                         DesignHairline(theme: theme)
                     }
@@ -198,27 +245,34 @@ struct HomeView: View {
         }
     }
 
-    /// The design's home screen has no way into settings — the prototype reaches
-    /// that screen from its own jump panel, outside the phone. One row at the foot
-    /// of the scroll, in the shapes the rest of the screen already uses.
-    private var settingsRow: some View {
+    /// The design's home screen has no way into settings or the keys screen — the
+    /// prototype reaches both from its own jump panel, outside the phone, and its
+    /// magnifier searches here. Two rows at the foot of the scroll, in the shapes
+    /// the rest of the screen already uses.
+    private var appCard: some View {
         DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets()) {
-            Button {
-                showingSettings = true
-            } label: {
-                DesignRow(theme: theme, minHeight: 50, spacing: 10) {
-                    Text("Settings")
-                        .font(Design.text(13.5))
-                        .foregroundStyle(Color(theme.ink))
-                    Spacer(minLength: 0)
-                    Text("›")
-                        .font(Design.text(15))
-                        .foregroundStyle(Color(theme.ink3))
-                }
-                .contentShape(Rectangle())
+            VStack(spacing: 0) {
+                appRow("Keys and credentials") { showingKnownHosts = true }
+                DesignHairline(theme: theme)
+                appRow("Settings") { showingSettings = true }
             }
-            .buttonStyle(.plain)
         }
+    }
+
+    private func appRow(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            DesignRow(theme: theme, minHeight: 50, spacing: 10) {
+                Text(title)
+                    .font(Design.text(13.5))
+                    .foregroundStyle(Color(theme.ink))
+                Spacer(minLength: 0)
+                Text("›")
+                    .font(Design.text(15))
+                    .foregroundStyle(Color(theme.ink3))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var passwordPromptBinding: Binding<Bool> {

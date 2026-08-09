@@ -30,6 +30,18 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         "\(username)@\(host):\(port) · \(credential.label)"
     }
 
+    /// What the home screen's search matches on. A profile is found by anything
+    /// that identifies it on screen — its name, its host, its user, or the
+    /// `user@host` the title falls back to — so what the user types is whatever
+    /// they were looking at. Blank matches everything: an empty field is not a
+    /// filter.
+    func matches(_ query: String) -> Bool {
+        let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !needle.isEmpty else { return true }
+        return [name, host, username, "\(username)@\(host)", String(port)]
+            .contains { $0.lowercased().contains(needle) }
+    }
+
     enum CodingKeys: String, CodingKey {
         case id, name, host, port, username, credential, transportKind, term, environment, attachesTmux, tmuxSession, lastAttemptFailed
     }

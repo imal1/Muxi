@@ -83,3 +83,17 @@ disagreement — does not reach VoiceOver.
 Settings needed a door of its own, since the design's home screen has none: the prototype
 reaches that screen from its jump panel outside the phone frame. It is one 50pt row under an
 `App` section header at the foot of the scroll, in the shapes the rest of the screen uses.
+
+Second follow-up: the magnifier now searches. A magnifier that opens a keys screen is
+prototype wiring, and honouring the wiring meant a glyph that lies about what it does on
+every other screen a user has ever seen. It toggles a search field — the shared `SunkenBlock`
+under the header — and becomes an `✕` while open; the field filters both the Active list and
+the Hosts card through one `ConnectionProfile.matches(_:)`, which reads the name, host, user,
+`user@host` and port, so what is typed is whatever was on screen. A session is its profile,
+so one predicate serves both lists. Closing the field clears the query, and while searching
+the `App` section is hidden: it holds doors, not results. The keys screen keeps its entrance
+as a second row in that card, so nothing lost a way in.
+
+The design is not the loser here — its two circles, their 44×44 `--keyGrad`/`--accent`
+metrics and their 8pt gap are unchanged. Only the destination behind the left one is the
+app's own choice, and it is now the one the glyph promises.
