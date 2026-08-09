@@ -8,7 +8,7 @@ Three labelled tabs switch between the pages, and the pages can be swiped.
 
 **Blocked by:** 08 — the toolbar, its layout behaviour and its key encoding path all come from that ticket.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Arrow keys, Home, End and Page Down are available and produce the correct bytes
 - [x] The tmux prefix and its common follow-up keys are available on their own page

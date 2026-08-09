@@ -6,7 +6,7 @@ Most of this is deletion. The parser already decodes scalars incrementally and t
 
 **Blocked by:** None — can start immediately.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The cell's memory stride measures 8 bytes, asserted by a test so a later field addition fails loudly rather than quietly tripling per-Session memory
 - [x] The existing core test files pass unchanged in behaviour — they are the regression net for what must be a behaviour-preserving change

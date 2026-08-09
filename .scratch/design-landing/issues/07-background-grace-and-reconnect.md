@@ -8,7 +8,7 @@ On returning to the foreground, reconnect only the Session being displayed. The 
 
 **Blocked by:** 02 (this behaviour is only testable through an injected Transport), 06 (there must be several Sessions for the policy to be meaningful).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Leaving the app and returning within the grace window leaves Sessions connected and untouched
 - [x] Exceeding the grace window moves Sessions to a disconnected state

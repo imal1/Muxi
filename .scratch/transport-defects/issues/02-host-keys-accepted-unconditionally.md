@@ -1,6 +1,6 @@
 # Every Host key is accepted without verification
 
-Status: ready-for-human
+Status: done
 
 ## Problem
 

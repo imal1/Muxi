@@ -10,7 +10,7 @@ The drawer takes layout space like the toolbar does — the terminal gives up he
 
 **Blocked by:** 08 — the layout occupancy model and the input path both come from that ticket.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] A drawer opens from the terminal top bar and closes again, returning the height
 - [x] Text written in the drawer reaches the shell as if typed

@@ -9,8 +9,11 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 | `ready-for-agent`          | `ready-for-agent`    | Fully specified, ready for an AFK agent  |
 | `ready-for-human`          | `ready-for-human`    | Requires human implementation            |
 | `wontfix`                  | `wontfix`            | Will not be actioned                     |
+| —                          | `done`               | Landed and verified; see `## Comments`   |
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
+
+`done` has no counterpart in mattpocock/skills, which leaves closed issues to the host tracker. A markdown file has no closed state of its own, so it is recorded here: set `Status: done` once every acceptance box is ticked and the `## Comments` section records where the work landed.
 
 Because this repo uses a local-markdown tracker, these strings appear as the `Status:` line at the top of each issue file under `.scratch/`.
 

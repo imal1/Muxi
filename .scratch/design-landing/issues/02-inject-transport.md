@@ -8,7 +8,7 @@ Add the Stage event case to the Transport event type in this ticket so that late
 
 **Blocked by:** None — can start immediately.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] A Session accepts its Transport from outside rather than constructing one
 - [x] The app behaves exactly as before — connecting, typing, resizing and disconnecting are unchanged

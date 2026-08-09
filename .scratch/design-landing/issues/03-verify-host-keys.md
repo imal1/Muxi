@@ -8,7 +8,7 @@ The Profile editor must not offer credential types the Transport cannot actually
 
 **Blocked by:** None — can start immediately.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Connecting to a Host for the first time records its key fingerprint
 - [x] Reconnecting to a Host whose key is unchanged proceeds without prompting

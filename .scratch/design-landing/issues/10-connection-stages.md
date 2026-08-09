@@ -10,7 +10,7 @@ Automatic tmux attach is deliberately not a Stage. It is the first command writt
 
 **Blocked by:** 02 (the Stage event and the injected Transport), 05 (a Profile is needed to start an establishment from).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] A Host that refuses a pseudo-terminal or a shell produces a visible error, never a connected Session with a blank screen
 - [x] The Session reports connected only after the shell is confirmed open

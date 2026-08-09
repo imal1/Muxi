@@ -8,7 +8,7 @@ Credential management — importing and generating keys — is out of scope; it 
 
 **Blocked by:** 03 — there are no fingerprints to display until they are recorded.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Every trusted Host is listed with its fingerprint and key type
 - [x] Fingerprints are shown in full enough form to be compared against what a machine reports

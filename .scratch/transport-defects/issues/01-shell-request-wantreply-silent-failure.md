@@ -1,6 +1,6 @@
 # Session reports "connected" even when the Host refuses a PTY or shell
 
-Status: ready-for-agent
+Status: done
 
 ## Problem
 

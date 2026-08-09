@@ -10,7 +10,7 @@ Changing either flows through the existing path: new cell metrics produce a new 
 
 **Blocked by:** 12 (this screen is reached from settings), which in turn brings the debounce from 08.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Several monospace faces are offered, each with a sample showing easily-confused characters, a coloured prompt and full-width text
 - [x] Selecting a face changes the terminal immediately

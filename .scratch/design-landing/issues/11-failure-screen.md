@@ -8,7 +8,7 @@ The raw log of the failure is available but folded away: there when it is wanted
 
 **Blocked by:** 03 (the changed-key failure is one of the cases this screen renders), 10 (establishment failures need to surface as distinguishable errors first).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] An authentication failure names what the Host refused and what it will accept
 - [x] The main action leads to the part of the Profile that needs changing

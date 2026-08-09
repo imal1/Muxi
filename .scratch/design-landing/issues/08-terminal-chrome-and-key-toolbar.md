@@ -14,7 +14,7 @@ Include the latency indicator in the top bar, built now and rendering a flat unc
 
 **Blocked by:** 04 — the chrome and the terminal must be drawing from the shared palette before there is chrome to draw.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The Disconnect button no longer overlaps terminal output; its function lives in the top bar
 - [x] The top bar stays a single thin strip and shows the Host and current path

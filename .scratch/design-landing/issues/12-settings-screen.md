@@ -12,7 +12,7 @@ Settings that describe capabilities the app does not have yet — anything belon
 
 **Blocked by:** 04 (the shared palette is what a theme switch switches), 08 (the keyboard settings govern the toolbar's behaviour).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Settings are grouped as appearance, terminal and keyboard
 - [x] Switching theme changes the terminal and the app chrome together, immediately

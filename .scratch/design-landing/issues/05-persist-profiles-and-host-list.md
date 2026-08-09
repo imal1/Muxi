@@ -8,7 +8,7 @@ The Profile editor is one screen, not a stack of sub-pages: the core fields, the
 
 **Blocked by:** None — can start immediately.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] A Profile can be created, edited and deleted, and survives an app restart
 - [x] The home screen lists saved Profiles with address, port and credential kind visible without tapping in

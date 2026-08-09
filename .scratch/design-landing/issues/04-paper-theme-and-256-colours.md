@@ -8,7 +8,7 @@ Theme *switching* is not part of this ticket — that arrives with settings in t
 
 **Blocked by:** 01 — the cell's colour fields must be wide enough to hold the value before there is any point parsing or rendering it.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The terminal and the app chrome draw from one shared palette with day and night variants defined
 - [x] The app launches in the day theme and the forced dark scheme is gone

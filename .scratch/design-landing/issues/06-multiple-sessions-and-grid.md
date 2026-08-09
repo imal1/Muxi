@@ -10,7 +10,7 @@ A tmux window is not a Session and does not appear here — switching between tm
 
 **Blocked by:** 01 (per-Session memory must be small enough for several to be resident), 02 (Session behaviour needs to be testable without a network), 05 (Sessions are started from Profiles).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Several Sessions stay live at once and each keeps its own buffer and scrollback
 - [x] The home screen shows a card per live Session with the real tail of that Session's output
