@@ -47,3 +47,10 @@ Six rows are visible and disabled, each with its reason in the source:
 - **Default command** — the drawer types what is in its field; it launches nothing of its
   own, so the value reads `none` rather than the design's `claude`.
 - **Recognise diffs and tool calls** — nothing parses the byte stream, by design.
+
+Review follow-up: the ticket's prose says thirteen rows and the screen ships eleven. Every row
+the ticket names by name is present; the design's other two are a second colour-scheme entry
+and a font-weight row, neither of which has anything behind it. The `Renderer` value was
+committed as `CoreText` and is now `CoreGraphics` — `docs/ARCHITECTURE.md` and
+`docs/PERFORMANCE.md` both say the terminal draws with CoreGraphics into a `UIView`, so the
+row was showing a fact the app does not have.

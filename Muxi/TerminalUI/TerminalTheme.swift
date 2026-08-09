@@ -67,10 +67,6 @@ struct TerminalTheme: Equatable {
     var selection: UIColor { sel }
     var selectedForeground: UIColor { ink }
 
-    /// Named so the chrome does not reach into palette slots by number.
-    var ok: UIColor { palette[2] }
-    var info: UIColor { palette[4] }
-
     func color(_ color: TerminalColor) -> UIColor {
         switch color {
         case .defaultForeground:

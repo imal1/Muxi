@@ -202,8 +202,6 @@ private struct TerminalTopBar: View {
                 }
                 Spacer(minLength: 0)
             }
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onGrid)
 
             LatencyBars(samples: session.latencySamples, theme: theme, barCount: 10, maxHeight: 12)
 

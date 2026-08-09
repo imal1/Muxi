@@ -27,7 +27,7 @@ struct ProfileEditorView: View {
     var body: some View {
         VStack(spacing: 0) {
             ScreenHeader(
-                title: profile.host.isEmpty ? "New connection" : profile.title,
+                title: profile.host.isEmpty ? "New host" : profile.title,
                 backTitle: "Sessions",
                 theme: theme,
                 back: { dismiss() }
@@ -227,7 +227,10 @@ struct ProfileEditorView: View {
 
     private var actions: some View {
         HStack(spacing: 9) {
-            Button("Save and connect") { save() }
+            // "Save and connect" in the design. The editor saves and closes; the
+            // home screen is what starts a session, so the label says only what
+            // the button does.
+            Button("Save") { save() }
                 .buttonStyle(DesignButtonStyle(kind: .primary, theme: theme))
                 .disabled(!canSave)
                 .opacity(canSave ? 1 : 0.4)
@@ -271,14 +274,6 @@ struct ProfileEditorView: View {
         dismiss()
     }
 }
-
-protocol SelectableOption: Hashable, Identifiable {
-    var label: String { get }
-    var isAvailable: Bool { get }
-}
-
-extension CredentialKind: SelectableOption {}
-extension TransportKind: SelectableOption {}
 
 private struct EnvironmentPair: Identifiable {
     let id = UUID()

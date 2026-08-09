@@ -146,7 +146,7 @@ struct HomeView: View {
                         .frame(width: 44, height: 44)
                         .background(Color(theme.accent), in: Circle())
                 }
-                .accessibilityLabel("New connection")
+                .accessibilityLabel("New host")
             }
         }
         .padding(.top, 2)

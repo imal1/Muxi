@@ -508,29 +508,6 @@ final class TerminalBuffer {
         return lines.reversed()
     }
 
-    /// The same rows without their colour. Kept for callers that only want text.
-    func tailText(rows limit: Int) -> [String] {
-        guard cols > 0, rows > 0, limit > 0 else { return [] }
-        var lines: [String] = []
-        for row in stride(from: rows - 1, through: 0, by: -1) {
-            var line = ""
-            for col in 0..<cols {
-                line.unicodeScalars.append(cells[index(row: row, col: col)].unicodeScalar)
-            }
-            while line.last == " " {
-                line.removeLast()
-            }
-            if line.isEmpty, lines.isEmpty {
-                continue
-            }
-            lines.append(line)
-            if lines.count == limit {
-                break
-            }
-        }
-        return lines.reversed()
-    }
-
     private func lineFeed() {
         cursorRow += 1
         if cursorRow > scrollBottom {

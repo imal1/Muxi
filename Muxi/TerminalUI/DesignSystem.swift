@@ -427,7 +427,10 @@ struct ScreenHeader<Trailing: View>: View {
                 .foregroundStyle(Color(theme.ink))
                 .frame(maxWidth: .infinity)
 
-            trailing
+            // The stack, not the content: an `EmptyView` trailing slot takes no
+            // space at all, and the title needs the design's 44pt counterweight
+            // whether or not a screen puts a control there.
+            ZStack { trailing }
                 .frame(minWidth: 44, minHeight: 44)
         }
         .padding(.horizontal, 12)

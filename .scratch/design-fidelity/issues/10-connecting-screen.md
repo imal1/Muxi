@@ -44,3 +44,7 @@ never reported separately, so a `DNS` row would either be permanently unlit or l
 guess. Stages still appear only as the transport reports them (ADR-0003), so inventing the
 fourth was not an option; adding a real resolution stage to the transport is the change that
 would earn the note.
+
+Review follow-up: the notes were keyed by row position, which ADR-0003 rejects — a stage the
+transport adds or reorders would have taken its neighbour's label. They are now keyed by the
+stage string itself, so an unrecognised stage draws no note rather than a wrong one.

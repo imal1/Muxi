@@ -9,10 +9,15 @@ struct ConnectingView: View {
 
     @State private var sweeping = false
 
-    /// The design's right-hand note column. The app's transport reports three
-    /// stages, in this order; it has no separately observable name resolution, so
-    /// the design's `DNS` has nothing to label.
-    private static let notes = ["SYN", "KEX", "UP"]
+    /// The design's right-hand note column, keyed by the stage it labels rather
+    /// than by position: a stage the transport grows or reorders then loses its
+    /// note instead of borrowing its neighbour's (ADR-0003). The app has no
+    /// separately observable name resolution, so the design's `DNS` labels nothing.
+    private static let notes = [
+        "TCP established": "SYN",
+        "Authentication complete": "KEX",
+        "Shell open": "UP"
+    ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -50,7 +55,7 @@ struct ConnectingView: View {
                 .padding(.bottom, 22)
 
             VStack(spacing: 14) {
-                ForEach(Array(session.stages.enumerated()), id: \.offset) { index, stage in
+                ForEach(Array(session.stages.enumerated()), id: \.offset) { _, stage in
                     HStack(spacing: 11) {
                         Text("✓")
                             .font(Design.mono(12))
@@ -60,7 +65,7 @@ struct ConnectingView: View {
                             .font(Design.mono(13.5))
                             .foregroundStyle(Color(theme.ink))
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(index < Self.notes.count ? Self.notes[index] : "")
+                        Text(Self.notes[stage] ?? "")
                             .font(Design.mono(11))
                             .foregroundStyle(Color(theme.ink3))
                     }

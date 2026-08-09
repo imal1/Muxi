@@ -16,7 +16,7 @@ Removing a known host must keep its confirmation.
 
 **Blocked by:** 02 — the card, row, chip, button and sunken block come from there.
 
-**Status:** done
+**Status:** ready-for-human
 
 - [x] The screen leads with a key inventory card above the known hosts
 - [ ] A key row shows name, an `--accentSoft` type chip at 5pt radius and `500 10pt` monospaced, host count, `SHA256:` fingerprint, and storage and unlock state
@@ -40,3 +40,6 @@ The two key-row boxes are unticked, as the ticket's own instruction requires. Th
 key generation, no import, no Keychain storage and no private key authentication, so there is
 no key material to list; the inventory card says so instead of inventing an `id_ed25519`.
 Import and Generate a key are drawn at the design's metrics and disabled for the same reason.
+
+Status moved from `done` to `ready-for-human` on review: two boxes are unticked, so the
+decision — build key material, or drop the inventory from the design — belongs to a human.

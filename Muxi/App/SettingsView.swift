@@ -81,9 +81,9 @@ struct SettingsView: View {
 
     private var terminal: some View {
         card {
-            // The terminal draws with CoreText and nothing else; there is no
-            // alternative renderer to pick.
-            valueRow("Renderer", value: "CoreText", leadsOn: true).disabledRow()
+            // The terminal draws with CoreGraphics into a UIView and nothing else;
+            // there is no alternative renderer to pick.
+            valueRow("Renderer", value: "CoreGraphics", leadsOn: true).disabledRow()
             DesignHairline(theme: theme)
             Menu {
                 ForEach(SettingsDefault.scrollbackChoices, id: \.self) { rows in

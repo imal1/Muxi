@@ -65,3 +65,8 @@ profiles already on disk still load. It is a real editable value rather than a
 decoration, though nothing consumes it yet — the transport does not attach tmux.
 
 Mosh, private key and agent remain unselectable through `isAvailable`.
+
+Review follow-up: the primary action was labelled "Save and connect" but only saves and
+dismisses — the home screen is what starts a session. Renamed to "Save". The header title for
+a blank profile now reads "New host" rather than "New connection", which `CONTEXT.md` lists
+under _Avoid_.
