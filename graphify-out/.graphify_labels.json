@@ -72,5 +72,13 @@
   "70": "Binding",
   "71": "ConnectionProfile",
   "72": "TerminalSnapshot",
-  "73": "ConnectionProfile"
+  "73": "ConnectionProfile",
+  "74": "07-ai-drawer.md",
+  "75": "08-profile-editor.md",
+  "76": "09-session-grid.md",
+  "77": "10-connecting-screen.md",
+  "78": "11-failure-screen.md",
+  "79": "12-settings-screen.md",
+  "80": "13-font-picker.md",
+  "81": "14-keys-screen.md"
 }

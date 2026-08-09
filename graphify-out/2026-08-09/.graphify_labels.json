@@ -65,6 +65,12 @@
   "63": "MouseTrackingMode",
   "64": "AIDrawer",
   "65": "TerminalCellTests",
+  "66": "SessionStore",
+  "67": "TerminalWindowSize",
   "68": "CGFloat",
+  "69": "ConnectingView",
+  "70": "Binding",
+  "71": "ConnectionProfile",
+  "72": "TerminalSnapshot",
   "73": "ConnectionProfile"
 }
