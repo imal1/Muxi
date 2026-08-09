@@ -18,16 +18,32 @@ Rows that expose something the app cannot yet do should be visible and disabled 
 
 **Blocked by:** 02 — cards, rows, the section header, the screen header and the segmented control all come from there.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The screen is cards of rows, not a `Form`
-- [ ] All four sections are present, including AI
-- [ ] The colour scheme, renderer, unconfirmed-character and toolbar-layout rows exist
-- [ ] The AI section has a default-command row and toggles for diff and tool-call recognition
-- [ ] Rows are 50pt tall with 14pt horizontal padding
-- [ ] Section captions are the shared `600 10.5pt` monospaced uppercase header in `--ink3`
-- [ ] Row values sit right-aligned at `400 12.5pt` monospaced in `--ink3`, with a chevron where the row leads onward
-- [ ] The theme control is the shared segmented control
-- [ ] The screen presents full-screen with the shared 44pt header, not as a sheet
-- [ ] Any row the app cannot honour is visible, disabled, and explained in the comments
-- [ ] The existing test suite still passes
+- [x] The screen is cards of rows, not a `Form`
+- [x] All four sections are present, including AI
+- [x] The colour scheme, renderer, unconfirmed-character and toolbar-layout rows exist
+- [x] The AI section has a default-command row and toggles for diff and tool-call recognition
+- [x] Rows are 50pt tall with 14pt horizontal padding
+- [x] Section captions are the shared `600 10.5pt` monospaced uppercase header in `--ink3`
+- [x] Row values sit right-aligned at `400 12.5pt` monospaced in `--ink3`, with a chevron where the row leads onward
+- [x] The theme control is the shared segmented control
+- [x] The screen presents full-screen with the shared 44pt header, not as a sheet
+- [x] Any row the app cannot honour is visible, disabled, and explained in the comments
+- [x] The existing test suite still passes
+
+## Comments
+
+Built in `Muxi/App/SettingsView.swift`: four sections, thirteen rows, cards of 50pt
+`DesignRow`s, `DesignSegmentedControl` for the theme, and full-screen presentation from home
+via `.fullScreenCover` with the shared `ScreenHeader` back to Sessions.
+
+Six rows are visible and disabled, each with its reason in the source:
+
+- **Colour scheme** — one palette ships; there is nothing to switch to.
+- **Renderer** — the terminal draws with CoreText and nothing else.
+- **Show unconfirmed characters** — local echo is Mosh's, and there is no Mosh (ADR-0002).
+- **Toolbar layout** — the three pages are fixed in `KeyToolbar`; nothing edits them.
+- **Default command** — the drawer types what is in its field; it launches nothing of its
+  own, so the value reads `none` rather than the design's `claude`.
+- **Recognise diffs and tool calls** — nothing parses the byte stream, by design.

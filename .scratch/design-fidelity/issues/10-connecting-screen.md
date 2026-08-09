@@ -16,15 +16,31 @@ The stages themselves are reported rather than declared (ADR-0003) and that stay
 
 **Blocked by:** 01 — the sweep and the marks are accent-coloured.
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] A `‹` cancel control sits top-left in `--accent` in a 44pt row
-- [ ] The target reads `user@host` at `500 20pt/1.3` monospaced
-- [ ] A subtitle under it names transport and tmux command at `400 12.5pt/1.5` in `--ink3`
-- [ ] A 1pt `--rule` hairline sits `26/22` above and below the stages
-- [ ] An accent gradient 34% of the hairline's width sweeps across it on a 1.1s linear loop
-- [ ] Each stage row is a 16pt mark, a `400 13.5pt` monospaced name and a right-aligned note
+- [x] A `‹` cancel control sits top-left in `--accent` in a 44pt row
+- [x] The target reads `user@host` at `500 20pt/1.3` monospaced
+- [x] A subtitle under it names transport and tmux command at `400 12.5pt/1.5` in `--ink3`
+- [x] A 1pt `--rule` hairline sits `26/22` above and below the stages
+- [x] An accent gradient 34% of the hairline's width sweeps across it on a 1.1s linear loop
+- [x] Each stage row is a 16pt mark, a `400 13.5pt` monospaced name and a right-aligned note
 - [ ] The notes read `DNS`, `SYN`, `KEX`, `UP`
-- [ ] Stage rows are 14pt apart
-- [ ] Stages still appear only as the transport reports them
-- [ ] The existing test suite still passes
+- [x] Stage rows are 14pt apart
+- [x] Stages still appear only as the transport reports them
+- [x] The existing test suite still passes
+
+## Comments
+
+Built in `Muxi/App/ConnectingView.swift`: a `‹Cancel` row in `--accent`, the target at
+`500 20pt/1.3` monospaced, a subtitle naming the transport and `tmux -A -s <session>`, the
+1pt hairline with a 34%-wide accent gradient sweeping across it on a 1.1s linear loop, and
+stage rows 14pt apart, each a 16pt mark, a `400 13.5pt` monospaced name and a right-aligned
+note.
+
+The notes box is unticked. The design gives four — `DNS`, `SYN`, `KEX`, `UP` — but the
+transport reports three stages ("TCP established", "Authentication complete", "Shell open"),
+so the notes are `SYN`, `KEX`, `UP`. Name resolution happens inside the connect call and is
+never reported separately, so a `DNS` row would either be permanently unlit or lit on a
+guess. Stages still appear only as the transport reports them (ADR-0003), so inventing the
+fourth was not an option; adding a real resolution stage to the transport is the change that
+would earn the note.

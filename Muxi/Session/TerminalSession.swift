@@ -36,7 +36,7 @@ struct SessionFailure: Equatable {
 
     var kind: Kind
     var summary: String
-    /// The raw log, which the failure screen keeps folded away.
+    /// The raw log. The failure screen shows it without asking.
     var detail: String
 
     init(_ error: Error) {

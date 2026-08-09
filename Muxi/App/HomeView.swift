@@ -64,10 +64,12 @@ struct HomeView: View {
                 profiles.save(edited)
             }
         }
-        .sheet(isPresented: $showingSettings) {
+        // Full-screen, not sheets: the design reaches both with a back control to
+        // Sessions rather than a card that slides up.
+        .fullScreenCover(isPresented: $showingSettings) {
             SettingsView(theme: theme)
         }
-        .sheet(isPresented: $showingKnownHosts) {
+        .fullScreenCover(isPresented: $showingKnownHosts) {
             KnownHostsView(theme: theme)
         }
         .fullScreenCover(item: $openSession) {

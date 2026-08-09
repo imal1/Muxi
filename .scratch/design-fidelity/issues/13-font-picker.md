@@ -14,14 +14,26 @@ The faces on offer depend on what ticket 05 manages to bundle; this ticket prese
 
 **Blocked by:** 05 — the set of faces to present is decided there. 02 — the card, row and chip shapes come from there.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Face rows carry a 16pt radio dot with a 1.5pt border and an 8pt fill when selected
-- [ ] Each face row carries the design's note in `--ink3`
-- [ ] Size is chosen from five chips over `[12, 13, 14, 16, 18]`, not a slider
-- [ ] Chips are `9pt` vertical padding at 8pt radius with a 1pt border and a `500 12pt` monospaced label, equal width
-- [ ] The preview is a terminal block on `--termbg` at 12pt radius
-- [ ] The preview shows four rows of coloured output, not repeated characters
-- [ ] The preview redraws in the chosen face and size
-- [ ] The screen is cards, not a `Form`, with the shared 44pt header
-- [ ] The existing test suite still passes
+- [x] Face rows carry a 16pt radio dot with a 1.5pt border and an 8pt fill when selected
+- [x] Each face row carries the design's note in `--ink3`
+- [x] Size is chosen from five chips over `[12, 13, 14, 16, 18]`, not a slider
+- [x] Chips are `9pt` vertical padding at 8pt radius with a 1pt border and a `500 12pt` monospaced label, equal width
+- [x] The preview is a terminal block on `--termbg` at 12pt radius
+- [x] The preview shows four rows of coloured output, not repeated characters
+- [x] The preview redraws in the chosen face and size
+- [x] The screen is cards, not a `Form`, with the shared 44pt header
+- [x] The existing test suite still passes
+
+## Comments
+
+Built in `Muxi/App/FontSettingsView.swift`: radio face cards with a 16pt dot (1.5pt border,
+8pt fill when selected), five size chips over `[12, 13, 14, 16, 18]` (`Settings.swift`'s
+`fontSizeChoices` replaced the old range), and a live htop-style preview on `--termbg` in the
+chosen face and size, with a blinking caret on the last line.
+
+Only SF Mono is selectable. Ticket 05 bundled no font files, so JetBrains Mono, IBM Plex Mono
+and Space Mono are drawn but disabled, and their note column reads `not bundled` instead of
+the design's descriptions. They fall back to SF Mono metrics in their sample blocks, which is
+what selecting them would have silently produced.

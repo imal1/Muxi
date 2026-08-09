@@ -16,15 +16,27 @@ Removing a known host must keep its confirmation.
 
 **Blocked by:** 02 — the card, row, chip, button and sunken block come from there.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The screen leads with a key inventory card above the known hosts
+- [x] The screen leads with a key inventory card above the known hosts
 - [ ] A key row shows name, an `--accentSoft` type chip at 5pt radius and `500 10pt` monospaced, host count, `SHA256:` fingerprint, and storage and unlock state
 - [ ] A key needing rotation carries a `--warn` chip and the advice
-- [ ] Import and generate controls are present at 46pt and 12pt radius
-- [ ] Controls the app cannot honour are visible, disabled, and explained in the comments
-- [ ] The inventory is empty rather than fabricated when the app has no key material, with a line saying why
-- [ ] The known-hosts list is a sunken code block at 11pt radius, `11/13` padding, 11pt/1.8 monospaced — not a `List`
-- [ ] The screen uses the shared 44pt header
-- [ ] Removing a known host still requires confirmation
-- [ ] The existing test suite still passes
+- [x] Import and generate controls are present at 46pt and 12pt radius
+- [x] Controls the app cannot honour are visible, disabled, and explained in the comments
+- [x] The inventory is empty rather than fabricated when the app has no key material, with a line saying why
+- [x] The known-hosts list is a sunken code block at 11pt radius, `11/13` padding, 11pt/1.8 monospaced — not a `List`
+- [x] The screen uses the shared 44pt header
+- [x] Removing a known host still requires confirmation
+- [x] The existing test suite still passes
+
+## Comments
+
+Built in `Muxi/App/KnownHostsView.swift`: the shared `ScreenHeader`, an inventory card, the
+two 46pt actions, and the known hosts as a `SunkenBlock` at 11pt radius, `11/13` padding and
+`11pt/1.8` monospaced — the `List` and the `embedded` parameter are gone. Removing a host
+still goes through its confirmation alert.
+
+The two key-row boxes are unticked, as the ticket's own instruction requires. The app has no
+key generation, no import, no Keychain storage and no private key authentication, so there is
+no key material to list; the inventory card says so instead of inventing an `id_ed25519`.
+Import and Generate a key are drawn at the design's metrics and disabled for the same reason.
