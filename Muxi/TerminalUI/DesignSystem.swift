@@ -207,6 +207,10 @@ struct DesignSegmentedControl<Value: Hashable>: View {
     let options: [(value: Value, label: String)]
     /// The transport picker is monospaced; the auth picker is not.
     var monospaced = false
+    /// Some options exist so the shape of the app is honest but cannot be picked —
+    /// Mosh, private keys, agent credentials. A `Picker` cannot disable one of its
+    /// segments, which is why the app was not using one.
+    var isEnabled: (Value) -> Bool = { _ in true }
 
     var body: some View {
         HStack(spacing: 3) {
@@ -230,6 +234,8 @@ struct DesignSegmentedControl<Value: Hashable>: View {
                         )
                 }
                 .buttonStyle(.plain)
+                .disabled(!isEnabled(option.value))
+                .opacity(isEnabled(option.value) ? 1 : 0.4)
                 .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
             }
         }

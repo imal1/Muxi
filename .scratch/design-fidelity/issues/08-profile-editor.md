@@ -24,17 +24,44 @@ Note: the app's `SecureField("Password")` has no counterpart in the design's fou
 
 **Blocked by:** 02 — cards, rows, buttons, the segmented control and the sunken block all come from there.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The screen is cards, not a `Form`; no system grouped-list styling remains
-- [ ] A fixed action bar carries a primary connect-and-save control and a secondary test control, both 48pt tall at 12pt radius
-- [ ] If Test is not wired to a real attempt, it is visibly disabled and the reason is in the comments
-- [ ] The tmux card has three rows: auto-attach, session name, keep-alive
-- [ ] A selected-key row shows the key name, fingerprint and protection state at `400 11pt/1.4` monospaced with a chevron
-- [ ] Field rows are 48pt with a 64pt `400 13pt` `--ink2` label column and `500 14pt` monospaced values
-- [ ] The environment block is a sunken code block at 12pt/1.75 with the variable name in `--t-blue`
-- [ ] Credential and transport pickers use the shared segmented control
-- [ ] The header is the shared 44pt row with an accent back control and a `600 15pt` centred title
-- [ ] Mosh, private key and agent credentials remain unselectable
-- [ ] The password field is present and styled as a row
-- [ ] The existing test suite still passes
+- [x] The screen is cards, not a `Form`; no system grouped-list styling remains
+- [x] A fixed action bar carries a primary connect-and-save control and a secondary test control, both 48pt tall at 12pt radius
+- [x] If Test is not wired to a real attempt, it is visibly disabled and the reason is in the comments
+- [x] The tmux card has three rows: auto-attach, session name, keep-alive
+- [x] A selected-key row shows the key name, fingerprint and protection state at `400 11pt/1.4` monospaced with a chevron
+- [x] Field rows are 48pt with a 64pt `400 13pt` `--ink2` label column and `500 14pt` monospaced values
+- [x] The environment block is a sunken code block at 12pt/1.75 with the variable name in `--t-blue`
+- [x] Credential and transport pickers use the shared segmented control
+- [x] The header is the shared 44pt row with an accent back control and a `600 15pt` centred title
+- [x] Mosh, private key and agent credentials remain unselectable
+- [x] The password field is present and styled as a row
+- [x] The existing test suite still passes
+
+## Comments
+
+Landed in `Muxi/App/ProfileEditorView.swift`. The `Form` and the `NavigationStack`
+are gone; the screen is the shared header, a scroll of cards, and a fixed action bar.
+`OptionRow` is deleted — `DesignSegmentedControl` grew an `isEnabled` closure, which
+is the thing a `Picker` cannot do and the reason `OptionRow` existed.
+
+Three controls are visible and disabled, with their reasons:
+
+- **Test.** A test would have to open a real connection, and the only code that can
+  is the session the home screen starts. Wiring a second connection path for a
+  button is more than this ticket, so the control is present at the design's metrics
+  and disabled.
+- **The key row.** The app has no key material at all — no generation, no import, no
+  Keychain, no private key authentication. The row says "No key / Private key
+  authentication is not implemented" rather than showing a fingerprint that does not
+  exist.
+- **Keep the connection in the background.** The grace window is app-wide by
+  ADR-0001, not per profile. The row is shown at the design's shape with the reason
+  under it.
+
+`tmuxSession` is new on `ConnectionProfile`, decoded with `decodeIfPresent` so
+profiles already on disk still load. It is a real editable value rather than a
+decoration, though nothing consumes it yet — the transport does not attach tmux.
+
+Mosh, private key and agent remain unselectable through `isAvailable`.

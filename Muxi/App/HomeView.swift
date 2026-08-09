@@ -340,7 +340,16 @@ private struct SessionCard: View {
 struct SessionPreview: View {
     let lines: [PreviewLine]
     let theme: TerminalTheme
+    /// The home card is `11px/1.55` on `--sunken`; the grid tile is `8.5px/1.5` on
+    /// `--termbg`. Same block, different metrics.
     var lineLimit = 3
+    var fontSize: CGFloat = 11
+    var lineHeight: CGFloat = 1.55
+    var background: UIColor?
+    var cornerRadius: CGFloat = 9
+    var verticalPadding: CGFloat = 9
+    var horizontalPadding: CGFloat = 10
+    var showsCaret = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -350,21 +359,24 @@ struct SessionPreview: View {
                     Text(attributed(line))
                         .lineLimit(1)
                         .truncationMode(.tail)
-                    if index == shown.count - 1 {
+                    if showsCaret, index == shown.count - 1 {
                         BlinkingCaret(theme: theme)
                             .padding(.leading, 2)
                             .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
                     }
                     Spacer(minLength: 0)
                 }
-                .frame(height: 11 * 1.55)
+                .frame(height: fontSize * lineHeight)
             }
         }
-        .font(Design.mono(11))
+        .font(Design.mono(fontSize))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 9)
-        .padding(.horizontal, 10)
-        .background(Color(theme.sunken), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .padding(.vertical, verticalPadding)
+        .padding(.horizontal, horizontalPadding)
+        .background(
+            Color(background ?? theme.sunken),
+            in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        )
     }
 
     private func attributed(_ line: PreviewLine) -> AttributedString {

@@ -15,6 +15,9 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
     var term = "xterm-256color"
     var environment = ["LANG": "en_US.UTF-8"]
     var attachesTmux = false
+    /// The tmux session to attach to. Editable now so the editor's tmux card is
+    /// bound to something real rather than a decoration.
+    var tmuxSession = "muxi"
     var lastAttemptFailed = false
 
     var title: String {
@@ -28,7 +31,7 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, host, port, username, credential, transportKind, term, environment, attachesTmux, lastAttemptFailed
+        case id, name, host, port, username, credential, transportKind, term, environment, attachesTmux, tmuxSession, lastAttemptFailed
     }
 
     init(
@@ -43,6 +46,7 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         term: String = "xterm-256color",
         environment: [String: String] = ["LANG": "en_US.UTF-8"],
         attachesTmux: Bool = false,
+        tmuxSession: String = "muxi",
         lastAttemptFailed: Bool = false
     ) {
         self.id = id
@@ -56,6 +60,7 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         self.term = term
         self.environment = environment
         self.attachesTmux = attachesTmux
+        self.tmuxSession = tmuxSession
         self.lastAttemptFailed = lastAttemptFailed
     }
 
@@ -72,6 +77,8 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         term = try container.decode(String.self, forKey: .term)
         environment = try container.decode([String: String].self, forKey: .environment)
         attachesTmux = try container.decode(Bool.self, forKey: .attachesTmux)
+        // Added after profiles were already on disk, so absence is not a failure.
+        tmuxSession = try container.decodeIfPresent(String.self, forKey: .tmuxSession) ?? "muxi"
         lastAttemptFailed = try container.decode(Bool.self, forKey: .lastAttemptFailed)
     }
 }
