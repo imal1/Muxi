@@ -20,8 +20,8 @@
     "semantic_hash": "80117cdb2d2b2ba0b7e02882cdefe91f"
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/VTParser.swift": {
-    "mtime": 1786206220.450815,
-    "ast_hash": "98f6c9fe6288eea95f66e94e382c26fa",
+    "mtime": 1786245310.660237,
+    "ast_hash": "4b7bec9e347fdc4b8ed60d4b9de15905",
     "semantic_hash": ""
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/main.swift": {
@@ -80,8 +80,8 @@
     "semantic_hash": "80117cdb2d2b2ba0b7e02882cdefe91f"
   },
   "Muxi/TerminalCore/VTParser.swift": {
-    "mtime": 1786206220.450815,
-    "ast_hash": "98f6c9fe6288eea95f66e94e382c26fa",
+    "mtime": 1786245310.660237,
+    "ast_hash": "4b7bec9e347fdc4b8ed60d4b9de15905",
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalHostView.swift": {
@@ -120,8 +120,8 @@
     "semantic_hash": "dfe4b49789465993b4e67930469f42c8"
   },
   "MuxiTests/VTParserTests.swift": {
-    "mtime": 1786207768.7520094,
-    "ast_hash": "9eeffd26d223082334ac488b69fb0e7c",
+    "mtime": 1786245318.0733008,
+    "ast_hash": "c62455cafff53c97e0034832f0b56a30",
     "semantic_hash": ""
   },
   "Scripts/check.sh": {
@@ -250,8 +250,8 @@
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/05-persist-profiles-and-host-list.md": {
-    "mtime": 1786124110.0541272,
-    "ast_hash": "35108137ede694b7a4cdd777a9b654f3",
+    "mtime": 1786284508.405649,
+    "ast_hash": "17849c46f2dd77730ffa13e744a97921",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/06-multiple-sessions-and-grid.md": {
@@ -265,13 +265,13 @@
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/08-terminal-chrome-and-key-toolbar.md": {
-    "mtime": 1786124110.0566058,
-    "ast_hash": "4af316abd234d0ed59a4e16d1c642680",
+    "mtime": 1786284570.2864368,
+    "ast_hash": "66825f1680157359eceb2b37f96ef903",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/09-toolbar-navigation-and-tmux-pages.md": {
-    "mtime": 1786124110.0570698,
-    "ast_hash": "5028e39719d070ba8c757b128ed0b483",
+    "mtime": 1786284626.9201512,
+    "ast_hash": "5f3cde565b273a59cf0bb53fe202e597",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/10-connection-stages.md": {
@@ -410,8 +410,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/HomeView.swift": {
-    "mtime": 1786201994.2402947,
-    "ast_hash": "4b5450136e75e63fb8b4707ba3a8f93b",
+    "mtime": 1786252832.1934986,
+    "ast_hash": "97f5c8fef811fb342c9c8f5597ad61cc",
     "semantic_hash": ""
   },
   "Muxi/App/KeyToolbar.swift": {
