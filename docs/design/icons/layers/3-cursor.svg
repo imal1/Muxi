@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The cursor block, from `docs/design/project/App 图标.dc.html`:
+       `width:13%; height:33%; border-radius:14%;
+       background:linear-gradient(180deg,#A0DEB4,#61A476)`, sitting 6% to the right
+       of the chevron.
+
+       13% of 1024 is 133.1, 33% is 337.9, and 14% of the width is 18.6. The gap
+       puts its left edge at 309.1 + 211.2 + 61.4 = 581.7.
+
+       The inner white line and the drop shadow the design draws in CSS are left
+       out: the system adds both under a glass layer. -->
+  <defs>
+    <linearGradient id="cursor" x1="0" y1="343.04" x2="0" y2="680.96"
+                    gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A0DEB4"/>
+      <stop offset="1" stop-color="#61A476"/>
+    </linearGradient>
+  </defs>
+  <rect x="581.7" y="343.04" width="133.12" height="337.92" rx="18.64"
+        fill="url(#cursor)"/>
+</svg>
