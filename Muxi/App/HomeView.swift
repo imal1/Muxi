@@ -60,15 +60,11 @@ struct HomeView: View {
                         .padding(.bottom, 9)
 
                     hosts
-                        .padding(.bottom, 20)
 
                     // Searching narrows the two lists that hold what was searched
                     // for; the app's own doors are not results, so they go away.
                     if !searching {
-                        SectionHeader(title: "App", theme: theme)
-                            .padding(.bottom, 9)
-
-                        appCard
+                        appButtons
                     }
                 }
                 .padding(.horizontal, 18)
@@ -249,31 +245,40 @@ struct HomeView: View {
         }
     }
 
-    /// The design's home screen has no way into settings or the keys screen — the
-    /// prototype reaches both from its own jump panel, outside the phone, and its
-    /// magnifier searches here. Two rows at the foot of the scroll, in the shapes
-    /// the rest of the screen already uses.
-    private var appCard: some View {
-        DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets()) {
-            VStack(spacing: 0) {
-                appRow("Keys and credentials") { showingKnownHosts = true }
-                DesignHairline(theme: theme)
-                appRow("Settings") { showingSettings = true }
-            }
+    /// `display:flex; gap:8px; padding:22px 0 4px` at the foot of the scroll, under
+    /// the hosts card and with no section header of its own.
+    private var appButtons: some View {
+        HStack(spacing: 8) {
+            appButton("Settings", icon: "gearshape") { showingSettings = true }
+            appButton("Keys", icon: "key") { showingKnownHosts = true }
         }
+        .padding(.top, 22)
+        .padding(.bottom, 4)
     }
 
-    private func appRow(_ title: String, action: @escaping () -> Void) -> some View {
+    /// `flex:1; min-height:46px; padding:0 12px; border:1px solid var(--rule);
+    /// background:var(--surface); border-radius:12px`, a 16pt icon in `--ink2` and a
+    /// 13pt medium label in `--ink`. No card shadow: the design gives these a border
+    /// and nothing else.
+    private func appButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            DesignRow(theme: theme, minHeight: 50, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(Color(theme.ink2))
                 Text(title)
-                    .font(Design.text(13.5))
+                    .font(Design.text(13, .medium))
                     .foregroundStyle(Color(theme.ink))
                 Spacer(minLength: 0)
-                Text("›")
-                    .font(Design.text(15))
-                    .foregroundStyle(Color(theme.ink3))
             }
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(Color(theme.surface))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color(theme.rule), lineWidth: 1)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

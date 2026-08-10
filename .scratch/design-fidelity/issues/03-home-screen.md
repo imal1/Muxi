@@ -130,3 +130,20 @@ amber slot carries `awaiting input`, which the session can actually answer for.
 
 Verified against a real host: the footer read `tmux: muxi · 3 windows` with the preview
 showing the live tmux status line.
+
+---
+
+The design was updated after this ticket closed. Its home screen now ends with a two-up
+button row under the hosts card — `设置` and `密钥`, each `flex:1`, `min-height:46px`,
+`padding:0 12px`, `border:1px solid var(--rule)`, `background:var(--surface)`,
+`border-radius:12px`, a 16px icon in `--ink2` and a 13px medium label in `--ink`, with
+`gap:8px` and the row itself at `padding:22px 0 4px`. No section header.
+
+That replaces what this ticket invented: an `App` section header over a card of two stacked
+full-width rows. `appButtons` in `Muxi/App/HomeView.swift` is the design's shape now, and the
+hosts card's own bottom padding is gone because the row supplies the gap. The buttons still
+disappear while searching — they are doors, not results.
+
+The update also settles the header magnifier for good. The keys screen now has an entrance of
+its own on the home screen, so nothing is lost by the magnifier searching rather than opening
+it, which is what the second follow-up above already decided.
