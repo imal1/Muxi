@@ -13,8 +13,9 @@ final class FakeTransport: TerminalTransport {
     private(set) var disconnectCount = 0
     var connectError: Error?
     private(set) var commands: [String] = []
-    /// What a `run` returns. Nil is a host that answered nothing, which is the
-    /// case the tmux window count has to survive.
+    /// What a `run` returns. Nil is a host that refuses the command — the case
+    /// the tmux window count has to survive. A host that ran the command and
+    /// printed nothing is `""`, which is a different thing and also survivable.
     var commandOutput: String?
 
     init() {
