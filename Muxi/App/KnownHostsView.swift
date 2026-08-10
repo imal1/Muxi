@@ -1,77 +1,229 @@
 import SwiftUI
+import UIKit
 
-/// Trust on first use is only worth something if the user can see what was
-/// trusted and compare it against what the machine itself reports.
+/// Keys and credentials. Trust on first use is only worth something if the user can
+/// see what was trusted and compare it against what the machine itself reports, so
+/// the known hosts are the half of this screen that carries real data.
 struct KnownHostsView: View {
     let theme: TerminalTheme
-    /// Reached from the home screen as a sheet, and from the profile editor as a
-    /// push — which already has a navigation stack of its own.
-    var embedded = false
     var store = KnownHostStore.shared
+    var keyStore = SSHKeyStore.shared
 
+    @EnvironmentObject private var profiles: ProfileStore
     @Environment(\.dismiss) private var dismiss
     @State private var hosts: [KnownHost] = []
+    @State private var keys: [SSHKey] = []
     @State private var pendingRemoval: KnownHost?
+    @State private var pendingKeyRemoval: SSHKey?
+    @State private var failure: String?
 
     var body: some View {
-        if embedded {
-            list
-        } else {
-            NavigationStack {
-                list
+        VStack(spacing: 0) {
+            ScreenHeader(title: "Keys and credentials", backTitle: "Sessions", theme: theme, back: { dismiss() })
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    inventory
+                        .padding(.bottom, 14)
+
+                    actions
+                        .padding(.bottom, 20)
+
+                    SectionHeader(title: "Known hosts", theme: theme)
+                        .padding(.bottom, 9)
+
+                    knownHosts
+                }
+                .padding(.horizontal, 18)
+                .padding(.bottom, 24)
+            }
+        }
+        .background(Color(theme.paper))
+        .alert(
+            "Remove this host?",
+            isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } })
+        ) {
+            Button("Cancel", role: .cancel) { pendingRemoval = nil }
+            Button("Remove", role: .destructive) {
+                if let pendingRemoval {
+                    store.forget(pendingRemoval)
+                }
+                pendingRemoval = nil
+                hosts = store.hosts
+            }
+        } message: {
+            Text("The next connection to it will be trusted on sight, as if for the first time.")
+        }
+        .alert(
+            "Delete this key?",
+            isPresented: Binding(get: { pendingKeyRemoval != nil }, set: { if !$0 { pendingKeyRemoval = nil } })
+        ) {
+            Button("Cancel", role: .cancel) { pendingKeyRemoval = nil }
+            Button("Delete", role: .destructive) {
+                if let pendingKeyRemoval {
+                    keyStore.delete(pendingKeyRemoval)
+                    profiles.forgetKey(pendingKeyRemoval.id)
+                }
+                pendingKeyRemoval = nil
+                keys = keyStore.keys
+            }
+        } message: {
+            Text("The private half is erased from this device and cannot be recovered. Hosts holding its public half will no longer let it in.")
+        }
+        .alert("Could not generate a key", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+            Button("OK", role: .cancel) { failure = nil }
+        } message: {
+            Text(failure ?? "")
+        }
+        .onAppear {
+            hosts = store.hosts
+            keys = keyStore.keys
+        }
+    }
+
+    /// The design leads with the user's own keys, one row each, divided by a
+    /// hairline. With none stored the card says so in the same shape rather than
+    /// vanishing.
+    private var inventory: some View {
+        DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets()) {
+            VStack(alignment: .leading, spacing: 0) {
+                if keys.isEmpty {
+                    empty
+                }
+
+                ForEach(Array(keys.enumerated()), id: \.element.id) { index, key in
+                    if index > 0 {
+                        DesignHairline(theme: theme)
+                    }
+                    keyRow(key)
+                }
             }
         }
     }
 
-    private var list: some View {
-            List {
-                ForEach(hosts) { host in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(host.host):\(host.port)")
-                        Text(host.keyType)
-                            .font(.caption)
-                            .foregroundStyle(Color(theme.dimForeground))
-                        Text(host.fingerprint)
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundStyle(Color(theme.dimForeground))
-                            .textSelection(.enabled)
-                    }
-                    .swipeActions {
-                        Button("Remove", role: .destructive) {
-                            pendingRemoval = host
-                        }
-                    }
-                }
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text("No keys")
+                .font(Design.mono(14, .medium))
+                .foregroundStyle(Color(theme.ink))
+            Text("Generate one below and Muxi will sign with it instead of a password. The private half stays in this device's Keychain.")
+                .font(Design.text(11.5))
+                .lineSpacing(Design.lineSpacing(size: 11.5, lineHeight: 1.5))
+                .foregroundStyle(Color(theme.ink3))
+        }
+        .padding(EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14))
+    }
 
+    private func keyRow(_ key: SSHKey) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Text(key.name)
+                    .font(Design.mono(14, .medium))
+                    .foregroundStyle(Color(theme.ink))
+                DesignChip(text: "ed25519", theme: theme, fontSize: 10)
+                Spacer(minLength: 0)
+                Text(hostCount(key))
+                    .font(Design.mono(11))
+                    .foregroundStyle(Color(theme.ink3))
+            }
+
+            Text(key.fingerprint)
+                .font(Design.mono(11.5))
+                .lineSpacing(Design.lineSpacing(size: 11.5, lineHeight: 1.5))
+                .foregroundStyle(Color(theme.ink3))
+                .textSelection(.enabled)
+                .padding(.top, 5)
+
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(Color(theme.accent))
+                    .frame(width: 5, height: 5)
+                // The design says "Face ID unlock". The Keychain item is guarded by
+                // the device passcode, not by a biometric prompt of its own, so the
+                // line says what is true of it.
+                Text("Stored in Keychain · this device only")
+                    .font(Design.text(11))
+                    .foregroundStyle(Color(theme.ink2))
+            }
+            .padding(.top, 7)
+        }
+        .padding(EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14))
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button("Copy public key") {
+                UIPasteboard.general.string = key.publicKeyLine
+            }
+            Button("Delete", role: .destructive) { pendingKeyRemoval = key }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(key.name), ed25519, \(hostCount(key)), \(key.fingerprint)")
+    }
+
+    /// A key is only worth anything to a host that has its public half, and the
+    /// app cannot install it. Copying the `authorized_keys` line is the one step
+    /// it can take, so it rides on the row's context menu — the design draws no
+    /// control for it, and the menu is where this app's row actions already live.
+    private func hostCount(_ key: SSHKey) -> String {
+        let count = profiles.profiles.filter { $0.keyID == key.id }.count
+        return count == 1 ? "1 host" : "\(count) hosts"
+    }
+
+    private var actions: some View {
+        HStack(spacing: 8) {
+            // Import needs an OpenSSH private-key parser, which nothing here has.
+            Button("Import") {}
+                .buttonStyle(DesignButtonStyle(kind: .secondary, theme: theme, minHeight: 46))
+                .disabled(true)
+                .opacity(0.5)
+            Button("Generate a key") {
+                do {
+                    try keyStore.generate()
+                    keys = keyStore.keys
+                } catch {
+                    failure = error.localizedDescription
+                }
+            }
+            .buttonStyle(DesignButtonStyle(kind: .primary, theme: theme, minHeight: 46))
+        }
+    }
+
+    private var knownHosts: some View {
+        SunkenBlock(theme: theme, fontSize: 11, lineHeight: 1.8) {
+            VStack(alignment: .leading, spacing: 0) {
                 if hosts.isEmpty {
                     Text("No hosts trusted yet.")
-                        .foregroundStyle(Color(theme.dimForeground))
+                        .foregroundStyle(Color(theme.ink3))
                 }
-            }
-            .navigationTitle("Known hosts")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if !embedded {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { dismiss() }
+
+                ForEach(hosts) { host in
+                    HStack(alignment: .top, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            HStack(spacing: 6) {
+                                Text("\(host.host):\(host.port)")
+                                    .foregroundStyle(Color(theme.ink3))
+                                Text(host.keyType)
+                                    .foregroundStyle(Color(theme.ink2))
+                            }
+                            Text(host.fingerprint)
+                                .foregroundStyle(Color(theme.ink2))
+                                .textSelection(.enabled)
+                        }
+
+                        Spacer(minLength: 0)
+
+                        Button {
+                            pendingRemoval = host
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 10))
+                                .foregroundStyle(Color(theme.ink3))
+                                .padding(4)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Remove \(host.host)")
                     }
                 }
             }
-            .alert(
-                "Remove this host?",
-                isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } })
-            ) {
-                Button("Cancel", role: .cancel) { pendingRemoval = nil }
-                Button("Remove", role: .destructive) {
-                    if let pendingRemoval {
-                        store.forget(pendingRemoval)
-                    }
-                    pendingRemoval = nil
-                    hosts = store.hosts
-                }
-            } message: {
-                Text("The next connection to it will be trusted on sight, as if for the first time.")
-            }
-            .onAppear { hosts = store.hosts }
+        }
     }
 }

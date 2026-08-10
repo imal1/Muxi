@@ -19,5 +19,6 @@ enum SettingsDefault {
     static let stickyModifiers = true
     static let optionAsMeta = true
     static let scrollbackChoices = [1000, 5000, 10_000, 50_000]
-    static let fontSizeRange = 10.0...24.0
+    /// The five the design offers, not a slider's eleven.
+    static let fontSizeChoices = [12, 13, 14, 16, 18]
 }

@@ -37,6 +37,7 @@ struct TerminalScreen: View {
             TerminalTopBar(
                 session: session,
                 theme: theme,
+                drawerOpen: showingDrawer,
                 onBack: { dismiss() },
                 onGrid: { showingGrid = true },
                 onAI: { showingDrawer.toggle() }
@@ -68,13 +69,21 @@ struct TerminalScreen: View {
             }
         }
         .background(Color(theme.background))
-        .sheet(isPresented: $showingGrid) {
-            SessionGridView(theme: theme) { picked in
-                showingGrid = false
-                switchTo(picked)
+        // An overlay, not a sheet: the terminal you are switching away from stays
+        // visible behind it, which is what makes a tile recognisable.
+        .overlay {
+            if showingGrid {
+                SessionGridView(
+                    theme: theme,
+                    onSelect: { picked in
+                        showingGrid = false
+                        switchTo(picked)
+                    },
+                    onDone: { showingGrid = false }
+                )
+                .environmentObject(sessions)
+                .environmentObject(profiles)
             }
-            .environmentObject(sessions)
-            .environmentObject(profiles)
         }
         .task(id: session.id) {
             // Tapping a disconnected session is the reconnect gesture; nothing
@@ -104,7 +113,7 @@ struct TerminalScreen: View {
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity)
-                .background(Color(theme.chrome))
+                .background(Color(theme.paper))
             }
 
             if showingDrawer {
@@ -159,85 +168,74 @@ private struct Observing<Content: View>: View {
 private struct TerminalTopBar: View {
     @ObservedObject var session: TerminalSession
     let theme: TerminalTheme
+    /// The AI control is the only one in the bar with an active state.
+    let drawerOpen: Bool
     let onBack: () -> Void
     let onGrid: () -> Void
     let onAI: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 9) {
             Button(action: onBack) {
-                Image(systemName: "chevron.left")
+                Text("‹")
+                    .font(Design.text(21))
+                    .foregroundStyle(Color(theme.ink2))
+                    .frame(width: 40, height: 38)
+                    .padding(.bottom, 3)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Back")
 
-            VStack(alignment: .leading, spacing: 0) {
+            // Host and path share a baseline; stacking them made the bar read as
+            // two rows of chrome above the terminal.
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(session.profile.title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(Design.mono(13, .medium))
+                    .foregroundStyle(Color(theme.ink))
                     .lineLimit(1)
                 if let path = session.remoteTitle {
                     Text(path)
-                        .font(.system(size: 10, design: .monospaced))
-                        .foregroundStyle(Color(theme.dimForeground))
+                        .font(Design.mono(11))
+                        .foregroundStyle(Color(theme.ink3))
                         .lineLimit(1)
+                        .truncationMode(.tail)
                 }
+                Spacer(minLength: 0)
             }
 
-            Spacer()
-
-            LatencySparkline(samples: session.latencySamples, theme: theme)
-                .frame(width: 44, height: 14)
-
-            Circle()
-                .fill(Color(session.state.isLive ? theme.ok : theme.dimForeground))
-                .frame(width: 7, height: 7)
-                .accessibilityLabel(session.state.label)
+            LatencyBars(samples: session.latencySamples, theme: theme, barCount: 10, maxHeight: 12)
 
             Button(action: onAI) {
-                Image(systemName: "sparkles")
+                Text("AI")
+                    .font(Design.mono(11, .semibold))
+                    .tracking(11 * 0.06)
+                    .foregroundStyle(Color(drawerOpen ? theme.color(.ansi(5)) : theme.ink3))
+                    .frame(height: 38)
+                    .padding(.horizontal, 8)
             }
+            .buttonStyle(.plain)
 
             Button(action: onGrid) {
-                Image(systemName: "square.grid.2x2")
-            }
-        }
-        .font(.system(size: 14))
-        .padding(.horizontal, 12)
-        .frame(height: 38)
-        .background(Color(theme.chrome))
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(Color(theme.chromeBorder))
-                .frame(height: 1)
-        }
-    }
-}
-
-/// Chrome, not terminal drawing. It renders a flat uncoloured baseline from an
-/// empty sample array and never invents a value; real data arrives with Mosh.
-struct LatencySparkline: View {
-    let samples: [Double]
-    let theme: TerminalTheme
-
-    var body: some View {
-        GeometryReader { geometry in
-            Path { path in
-                let height = geometry.size.height
-                let width = geometry.size.width
-                guard samples.count > 1, let peak = samples.max(), peak > 0 else {
-                    path.move(to: CGPoint(x: 0, y: height / 2))
-                    path.addLine(to: CGPoint(x: width, y: height / 2))
-                    return
-                }
-                let step = width / CGFloat(samples.count - 1)
-                for (index, sample) in samples.enumerated() {
-                    let point = CGPoint(x: CGFloat(index) * step, y: height - CGFloat(sample / peak) * height)
-                    if index == 0 {
-                        path.move(to: point)
-                    } else {
-                        path.addLine(to: point)
+                VStack(spacing: 3) {
+                    ForEach(0..<3, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: 1, style: .continuous)
+                            .fill(Color(theme.ink2))
+                            .frame(width: 14, height: 1.5)
                     }
                 }
+                .frame(width: 34, height: 38)
             }
-            .stroke(Color(theme.dimForeground), lineWidth: 1)
+            .buttonStyle(.plain)
+            .accessibilityLabel("Sessions")
+        }
+        .padding(.leading, 4)
+        .padding(.trailing, 6)
+        .frame(height: 38)
+        .background(Color(theme.paper))
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(Color(theme.rule))
+                .frame(height: 1)
         }
     }
 }

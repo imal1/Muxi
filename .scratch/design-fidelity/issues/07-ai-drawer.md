@@ -16,15 +16,30 @@ Keep the field's existing autocapitalisation and smart-quote suppression; a shel
 
 **Blocked by:** 02 — the chip and sunken shapes come from there.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A 26×3pt `--rule2` handle at 2pt radius sits above the content
-- [ ] The label is `600 11pt` monospaced with `.08em` tracking, 9pt above the chips
-- [ ] Chips are bordered not filled: 1pt `--rule`, 8pt radius, `8/10` padding, `400 11.5pt` monospaced in `--ink2`, 7pt apart
-- [ ] Chip labels are short, matching the design's rather than full sentences
-- [ ] The input is 42pt minimum height on `--sunken` with a 1pt `--rule` border, 12pt radius, 12pt horizontal padding and a 12.5pt font
-- [ ] Send is a 42×42 rounded square at 13pt radius filled `--accent` with a white 16pt arrow
-- [ ] Drawer padding is `9/12/12` and its top border is `--rule2`
-- [ ] The drawer enters over 0.22s ease-out from opacity 0 and 5pt below rest
-- [ ] The field still suppresses autocapitalisation and smart quotes
-- [ ] The existing test suite still passes
+- [x] A 26×3pt `--rule2` handle at 2pt radius sits above the content
+- [x] The label is `600 11pt` monospaced with `.08em` tracking, 9pt above the chips
+- [x] Chips are bordered not filled: 1pt `--rule`, 8pt radius, `8/10` padding, `400 11.5pt` monospaced in `--ink2`, 7pt apart
+- [x] Chip labels are short, matching the design's rather than full sentences
+- [x] The input is 42pt minimum height on `--sunken` with a 1pt `--rule` border, 12pt radius, 12pt horizontal padding and a 12.5pt font
+- [x] Send is a 42×42 rounded square at 13pt radius filled `--accent` with a white 16pt arrow
+- [x] Drawer padding is `9/12/12` and its top border is `--rule2`
+- [x] The drawer enters over 0.22s ease-out from opacity 0 and 5pt below rest
+- [x] The field still suppresses autocapitalisation and smart quotes
+- [x] The existing test suite still passes
+
+## Comments
+
+Landed in `Muxi/App/AIDrawer.swift`. Handle, tracked monospace label, bordered chips,
+sunken 42pt input at 12pt radius and the 42×42 accent send square are all in place,
+and the drawer rises 5pt over 0.22s ease-out on appear.
+
+The label is the design's line in English: "CLAUDE · OUTPUT STAYS IN THE TERMINAL".
+The chips are the design's short labels rather than the app's former sentences —
+"explain error", "write a test", "/resume".
+
+`.textInputAutocapitalization(.never)` and `.autocorrectionDisabled()` survive the
+rewrite: both were live-use repairs, and a shell needs them.
+
+Verified on the simulator against the real host.

@@ -11,22 +11,42 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
     /// restored from disk asks for the password again.
     var password: String
     var credential = CredentialKind.password
+    /// Which of the user's keys signs for this profile. Only the identifier is
+    /// stored; the key itself stays in the Keychain.
+    var keyID: UUID?
     var transportKind = TransportKind.ssh
     var term = "xterm-256color"
     var environment = ["LANG": "en_US.UTF-8"]
     var attachesTmux = false
+    /// The tmux session to attach to. Editable now so the editor's tmux card is
+    /// bound to something real rather than a decoration.
+    var tmuxSession = "muxi"
     var lastAttemptFailed = false
 
     var title: String {
         name.isEmpty ? "\(username)@\(host)" : name
     }
 
+    /// The design's host row reads `user@host:port · credential`; without the user
+    /// two profiles onto the same box are indistinguishable.
     var subtitle: String {
-        "\(host):\(port) · \(credential.label)"
+        "\(username)@\(host):\(port) · \(credential.label)"
+    }
+
+    /// What the home screen's search matches on. A profile is found by anything
+    /// that identifies it on screen — its name, its host, its user, or the
+    /// `user@host` the title falls back to — so what the user types is whatever
+    /// they were looking at. Blank matches everything: an empty field is not a
+    /// filter.
+    func matches(_ query: String) -> Bool {
+        let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !needle.isEmpty else { return true }
+        return [name, host, username, "\(username)@\(host)", String(port)]
+            .contains { $0.lowercased().contains(needle) }
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, host, port, username, credential, transportKind, term, environment, attachesTmux, lastAttemptFailed
+        case id, name, host, port, username, credential, keyID, transportKind, term, environment, attachesTmux, tmuxSession, lastAttemptFailed
     }
 
     init(
@@ -37,10 +57,12 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         username: String,
         password: String,
         credential: CredentialKind = .password,
+        keyID: UUID? = nil,
         transportKind: TransportKind = .ssh,
         term: String = "xterm-256color",
         environment: [String: String] = ["LANG": "en_US.UTF-8"],
         attachesTmux: Bool = false,
+        tmuxSession: String = "muxi",
         lastAttemptFailed: Bool = false
     ) {
         self.id = id
@@ -50,10 +72,12 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         self.username = username
         self.password = password
         self.credential = credential
+        self.keyID = keyID
         self.transportKind = transportKind
         self.term = term
         self.environment = environment
         self.attachesTmux = attachesTmux
+        self.tmuxSession = tmuxSession
         self.lastAttemptFailed = lastAttemptFailed
     }
 
@@ -66,10 +90,13 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
         username = try container.decode(String.self, forKey: .username)
         password = ""
         credential = try container.decode(CredentialKind.self, forKey: .credential)
+        keyID = try container.decodeIfPresent(UUID.self, forKey: .keyID)
         transportKind = try container.decode(TransportKind.self, forKey: .transportKind)
         term = try container.decode(String.self, forKey: .term)
         environment = try container.decode([String: String].self, forKey: .environment)
         attachesTmux = try container.decode(Bool.self, forKey: .attachesTmux)
+        // Added after profiles were already on disk, so absence is not a failure.
+        tmuxSession = try container.decodeIfPresent(String.self, forKey: .tmuxSession) ?? "muxi"
         lastAttemptFailed = try container.decode(Bool.self, forKey: .lastAttemptFailed)
     }
 }
@@ -90,8 +117,9 @@ enum CredentialKind: String, Codable, CaseIterable, Identifiable {
     }
 
     /// The editor shows the others so the shape of the app is honest, but does
-    /// not let them be chosen: the transport cannot use them yet.
-    var isAvailable: Bool { self == .password }
+    /// not let them be chosen: the transport cannot use them yet. An agent needs
+    /// one to forward to, and iOS has none.
+    var isAvailable: Bool { self != .agent }
 }
 
 enum TransportKind: String, Codable, CaseIterable, Identifiable {

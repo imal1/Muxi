@@ -12,6 +12,11 @@ final class FakeTransport: TerminalTransport {
     private(set) var resizes: [TerminalWindowSize] = []
     private(set) var disconnectCount = 0
     var connectError: Error?
+    private(set) var commands: [String] = []
+    /// What a `run` returns. Nil is a host that refuses the command — the case
+    /// the tmux window count has to survive. A host that ran the command and
+    /// printed nothing is `""`, which is a different thing and also survivable.
+    var commandOutput: String?
 
     init() {
         var continuation: AsyncStream<TransportEvent>.Continuation!
@@ -37,6 +42,12 @@ final class FakeTransport: TerminalTransport {
     func disconnect() {
         disconnectCount += 1
         continuation.yield(.disconnected(nil))
+    }
+
+    func run(_ command: String) async throws -> String {
+        commands.append(command)
+        guard let commandOutput else { throw SSHTransportError.execRefused }
+        return commandOutput
     }
 
     func emit(_ event: TransportEvent) {

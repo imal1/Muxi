@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Types into the shell for the user. Nothing parses the byte stream: what the
-/// remote tool writes comes back to the terminal untouched.
+/// remote tool writes comes back to the terminal untouched — which is what the
+/// design's own label says out loud.
 struct AIDrawer: View {
     let theme: TerminalTheme
     let bracketedPaste: Bool
@@ -9,63 +10,105 @@ struct AIDrawer: View {
     let onClose: () -> Void
 
     @State private var text = ""
+    @State private var risen = false
 
+    /// Short, the way the design writes them. A chip is a starting point, not a
+    /// sentence to read.
     private static let starters = [
-        "explain the last command's error",
-        "write a shell command that ",
-        "summarise this file: "
+        "explain error",
+        "write a test",
+        "/resume"
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Ask")
-                    .font(.caption.weight(.semibold))
-                Spacer()
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(Color(theme.rule2))
+                    .frame(width: 26, height: 3)
+
+                Text("CLAUDE · OUTPUT STAYS IN THE TERMINAL")
+                    .font(Design.mono(11, .semibold))
+                    .tracking(11 * 0.08)
+                    .foregroundStyle(Color(theme.ink3))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                Spacer(minLength: 0)
+
                 Button("Close", action: onClose)
-                    .font(.caption)
+                    .font(Design.text(13))
+                    .foregroundStyle(Color(theme.ink3))
+                    .padding(4)
             }
+            .padding(.bottom, 9)
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
+                HStack(spacing: 7) {
                     ForEach(Self.starters, id: \.self) { starter in
                         Button(starter) {
                             text = starter
                         }
-                        .font(.caption)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 5)
-                        .background(Color(theme.background), in: Capsule())
+                        .font(Design.mono(11.5))
+                        .foregroundStyle(Color(theme.ink2))
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 10)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .strokeBorder(Color(theme.rule), lineWidth: 1)
+                        )
                         .buttonStyle(.plain)
                     }
                 }
             }
+            .padding(.bottom, 9)
 
             HStack(alignment: .bottom, spacing: 8) {
                 TextField("Message", text: $text, axis: .vertical)
+                    .font(Design.text(12.5))
                     .lineLimit(1...4)
-                    .textFieldStyle(.roundedBorder)
                     // What is typed here is sent to a shell verbatim. Left to
                     // itself the keyboard capitalises the command and turns the
                     // quotes into curly ones, and neither survives the shell.
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 42)
+                    .background(Color(theme.sunken), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Color(theme.rule), lineWidth: 1)
+                    )
 
                 Button {
                     submit()
                 } label: {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(.title2)
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 16))
+                        .foregroundStyle(.white)
+                        .frame(width: 42, height: 42)
+                        .background(Color(theme.accent), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 }
+                .buttonStyle(.plain)
                 .disabled(text.isEmpty)
+                .opacity(text.isEmpty ? 0.5 : 1)
+                .accessibilityLabel("Send")
             }
         }
-        .padding(10)
-        .background(Color(theme.chrome))
+        .padding(.top, 9)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
+        .background(Color(theme.paper))
         .overlay(alignment: .top) {
             Rectangle()
-                .fill(Color(theme.chromeBorder))
+                .fill(Color(theme.rule2))
                 .frame(height: 1)
+        }
+        // `animation:mxRise .22s ease-out` — opacity 0 and 5pt below rest.
+        .opacity(risen ? 1 : 0)
+        .offset(y: risen ? 0 : 5)
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.22)) { risen = true }
         }
     }
 

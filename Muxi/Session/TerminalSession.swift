@@ -36,7 +36,7 @@ struct SessionFailure: Equatable {
 
     var kind: Kind
     var summary: String
-    /// The raw log, which the failure screen keeps folded away.
+    /// The raw log. The failure screen shows it without asking.
     var detail: String
 
     init(_ error: Error) {
@@ -83,13 +83,15 @@ final class TerminalSession: ObservableObject, Identifiable {
     @Published private(set) var profile: ConnectionProfile
     @Published private(set) var state = SessionState.idle
     @Published private(set) var stages: [String] = []
-    @Published private(set) var preview: [String] = []
+    @Published private(set) var preview: [PreviewLine] = []
     @Published private(set) var connectedAt: Date?
     /// What the remote program set as the window title, shown as the path.
     @Published private(set) var remoteTitle: String?
     /// Stays empty until a transport that measures round trips exists. The
     /// sparkline draws a flat baseline from it rather than inventing values.
     @Published private(set) var latencySamples: [Double] = []
+    /// How many windows the attached tmux session holds, once it has been asked.
+    @Published private(set) var tmuxWindows: Int?
     /// Not published: it moves with every byte the host writes, and republishing
     /// at that rate would redraw the whole screen around the terminal. The one
     /// reader below is asked when the grid refreshes.
@@ -199,6 +201,7 @@ final class TerminalSession: ObservableObject, Identifiable {
         transport?.disconnect()
         transport = nil
         connectedAt = nil
+        tmuxWindows = nil
         state = .disconnected
         terminalView?.isDimmed = true
     }
@@ -312,6 +315,7 @@ final class TerminalSession: ObservableObject, Identifiable {
             }
         case .disconnected(let error):
             connectedAt = nil
+            tmuxWindows = nil
             terminalView?.isDimmed = true
             if let error, state == .connecting {
                 state = .failed(SessionFailure(error))
@@ -323,8 +327,33 @@ final class TerminalSession: ObservableObject, Identifiable {
 
     /// Not a stage: it is the first command written into the shell, and its
     /// output — including tmux not being installed — belongs in the terminal.
+    ///
+    /// `new -A -s` honours the profile's session: attach to it if it is there,
+    /// create it if it is not. Attaching to whatever happened to be running last
+    /// would ignore the name the user typed. The design writes this as
+    /// `tmux -A -s`, which no tmux accepts — `-A` is an option of `new-session`,
+    /// not of tmux itself, and a real host answers `unknown option -- A`.
     private func attachTmuxIfNeeded() {
         guard profile.attachesTmux else { return }
-        write(Array("tmux attach || tmux new\n".utf8))
+        write(Array("tmux new -A -s \(Self.shellQuoted(profile.tmuxSession))\n".utf8))
+    }
+
+    /// The design's card footer counts tmux windows, and tmux is the only thing
+    /// that knows. It is asked over a channel of its own so the question never
+    /// lands in the user's scrollback. A session that is not up yet answers
+    /// nothing, and nothing is left as nothing rather than shown as zero.
+    func refreshTmuxWindows() async {
+        guard profile.attachesTmux, state == .connected, let transport else { return }
+        let output = try? await transport.run(
+            "tmux list-windows -t \(Self.shellQuoted(profile.tmuxSession)) -F x | wc -l"
+        )
+        let count = output.flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        tmuxWindows = (count ?? 0) > 0 ? count : nil
+    }
+
+    /// The session name is the user's text and it is being pasted into a command
+    /// line, so it is quoted rather than trusted.
+    static func shellQuoted(_ value: String) -> String {
+        "'\(value.replacingOccurrences(of: "'", with: "'\\''"))'"
     }
 }

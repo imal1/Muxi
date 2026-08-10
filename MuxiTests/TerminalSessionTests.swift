@@ -92,8 +92,8 @@ final class TerminalSessionTests: XCTestCase {
         await settle { session.state == .disconnected }
 
         session.refreshPreview()
-        await settle { session.preview.first == "hello" }
-        XCTAssertEqual(session.preview, ["hello"], "the last screen is kept, not cleared")
+        await settle { session.preview.first?.text == "hello" }
+        XCTAssertEqual(session.preview.map(\.text), ["hello"], "the last screen is kept, not cleared")
     }
 
     func testReturningWithinTheGraceWindowLeavesTheSessionAlone() async {
@@ -168,8 +168,94 @@ final class TerminalSessionTests: XCTestCase {
         transport.emit(.connected)
         await settle { !transport.writes.isEmpty }
 
-        XCTAssertEqual(transport.writes.first.map { String(decoding: $0, as: UTF8.self) }, "tmux attach || tmux new\n")
+        XCTAssertEqual(transport.writes.first.map { String(decoding: $0, as: UTF8.self) }, "tmux new -A -s 'muxi'\n")
         XCTAssertFalse(session.stages.contains { $0.localizedCaseInsensitiveContains("tmux") })
+    }
+
+    /// The attach command and the window count both paste the profile's session
+    /// name into a shell, and that name is the user's own text.
+    func testTheTmuxSessionNameIsQuotedBeforeItReachesAShell() async {
+        let transport = FakeTransport()
+        var profile = ConnectionProfile.test()
+        profile.attachesTmux = true
+        profile.tmuxSession = "a'; rm -rf ~; echo '"
+        let session = TerminalSession(profile: profile, makeTransport: { transport })
+
+        await session.connect()
+        transport.emit(.connected)
+        await settle { !transport.writes.isEmpty }
+
+        let written = transport.writes.first.map { String(decoding: $0, as: UTF8.self) }
+        XCTAssertEqual(written, "tmux new -A -s 'a'\\''; rm -rf ~; echo '\\'''\n")
+    }
+
+    func testTheWindowCountIsReadFromTmux() async {
+        let transport = FakeTransport()
+        transport.commandOutput = "      3\n"
+        var profile = ConnectionProfile.test()
+        profile.attachesTmux = true
+        let session = TerminalSession(profile: profile, makeTransport: { transport })
+
+        await session.connect()
+        transport.emit(.connected)
+        await settle { session.state == .connected }
+        await session.refreshTmuxWindows()
+
+        XCTAssertEqual(session.tmuxWindows, 3)
+        XCTAssertEqual(transport.commands.last, "tmux list-windows -t 'muxi' -F x | wc -l")
+    }
+
+    /// `wc -l` counts nothing when the session is not up, and nothing is not zero
+    /// windows — the footer has to be able to say it does not know yet.
+    func testAnUnansweredWindowCountStaysUnknown() async {
+        let transport = FakeTransport()
+        transport.commandOutput = "0\n"
+        var profile = ConnectionProfile.test()
+        profile.attachesTmux = true
+        let session = TerminalSession(profile: profile, makeTransport: { transport })
+
+        await session.connect()
+        transport.emit(.connected)
+        await settle { session.state == .connected }
+        await session.refreshTmuxWindows()
+
+        XCTAssertNil(session.tmuxWindows)
+    }
+
+    /// The count has to be asked for after the session connects. A card appears
+    /// while its session is still connecting, so the store's refresh — which runs
+    /// again whenever the list comes back into view — is what has to do the asking.
+    func testRefreshingTheListAsksEveryConnectedSession() async {
+        let transport = FakeTransport()
+        transport.commandOutput = "2\n"
+        var profile = ConnectionProfile.test()
+        profile.attachesTmux = true
+        let store = SessionStore(makeSession: { TerminalSession(profile: $0, makeTransport: { transport }) })
+        let session = store.start(profile)
+
+        await store.refreshPreviews()
+        XCTAssertNil(session.tmuxWindows, "nothing to count before the session is up")
+
+        await session.connect()
+        transport.emit(.connected)
+        await settle { session.state == .connected }
+        await store.refreshPreviews()
+
+        XCTAssertEqual(session.tmuxWindows, 2)
+    }
+
+    func testAProfileThatDoesNotAttachTmuxIsNeverAsked() async {
+        let transport = FakeTransport()
+        transport.commandOutput = "2\n"
+        let session = TerminalSession(profile: .test(), makeTransport: { transport })
+
+        await session.connect()
+        transport.emit(.connected)
+        await settle { session.state == .connected }
+        await session.refreshTmuxWindows()
+
+        XCTAssertTrue(transport.commands.isEmpty)
+        XCTAssertNil(session.tmuxWindows)
     }
 
     private func makeSession(

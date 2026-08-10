@@ -468,22 +468,39 @@ final class TerminalBuffer {
     }
 
     /// The last rows that carry anything, for the session previews on the home
-    /// screen and the grid. Reads only; it does not disturb the dirty set.
-    func tailText(rows limit: Int) -> [String] {
+    /// screen and the grid, each split into runs of one colour.
+    ///
+    /// The design draws these previews in the session's own ANSI colours rather
+    /// than one flat dim, so the colour has to survive the trip out of the buffer.
+    /// Reads only; it does not disturb the dirty set.
+    func tailRuns(rows limit: Int) -> [PreviewLine] {
         guard cols > 0, rows > 0, limit > 0 else { return [] }
-        var lines: [String] = []
+        var lines: [PreviewLine] = []
         for row in stride(from: rows - 1, through: 0, by: -1) {
-            var line = ""
+            var runs: [PreviewRun] = []
             for col in 0..<cols {
-                line.unicodeScalars.append(cells[index(row: row, col: col)].unicodeScalar)
+                let cell = cells[index(row: row, col: col)]
+                if var last = runs.last, last.color == cell.foregroundColor {
+                    last.text.unicodeScalars.append(cell.unicodeScalar)
+                    runs[runs.count - 1] = last
+                } else {
+                    runs.append(PreviewRun(text: String(cell.unicodeScalar), color: cell.foregroundColor))
+                }
             }
-            while line.last == " " {
-                line.removeLast()
+            // Trailing blanks are padding, not output, whatever colour they carry.
+            while let last = runs.last, last.text.allSatisfy({ $0 == " " }) {
+                runs.removeLast()
             }
-            if line.isEmpty, lines.isEmpty {
+            if var last = runs.last {
+                while last.text.last == " " {
+                    last.text.removeLast()
+                }
+                runs[runs.count - 1] = last
+            }
+            if runs.isEmpty, lines.isEmpty {
                 continue
             }
-            lines.append(line)
+            lines.append(PreviewLine(runs: runs))
             if lines.count == limit {
                 break
             }

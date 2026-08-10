@@ -1,24 +1,71 @@
 import SwiftUI
 import UIKit
 
+/// A shadow layer, expressed the way SwiftUI's `.shadow` wants it. CSS spread has
+/// no SwiftUI equivalent, so the design's `-12px` spread on the outer card layer is
+/// folded into a smaller radius rather than carried.
+struct ThemeShadow: Equatable {
+    var color: UIColor
+    var radius: CGFloat
+    var x: CGFloat
+    var y: CGFloat
+}
+
 /// One palette for both halves of the screen. The terminal drawing path and the
 /// SwiftUI chrome read the same values, so they cannot drift apart.
+///
+/// The property names are the design's own token names (`docs/design/project/Muxi
+/// 终端.dc.html`, lines 13-46) so a value can be checked against the source without
+/// a translation step.
 struct TerminalTheme: Equatable {
-    var background: UIColor
-    var foreground: UIColor
-    var dimForeground: UIColor
-    var selection: UIColor
-    var selectedForeground: UIColor
-    var chrome: UIColor
-    var chromeBorder: UIColor
+    /// Behind everything, where a screen is narrower than the window.
+    var desk: UIColor
+    /// Bars and drawers.
+    var paper: UIColor
+    /// Cards.
+    var surface: UIColor
+    /// Wells: code blocks, segmented-control tracks.
+    var sunken: UIColor
+    /// The terminal itself.
+    var termbg: UIColor
+
+    /// Hairlines. `rule2` is the heavier of the two.
+    var rule: UIColor
+    var rule2: UIColor
+
+    /// Text, in descending prominence.
+    var ink: UIColor
+    var ink2: UIColor
+    var ink3: UIColor
+
     var accent: UIColor
+    /// Accent at card-fill strength, for chips and tints.
+    var accentSoft: UIColor
+    var warn: UIColor
+    var danger: UIColor
+    /// Locally echoed but unconfirmed characters. No consumer until Mosh lands
+    /// (ADR-0002); defined so the theme is whole.
+    var predict: UIColor
+    var sel: UIColor
+
+    /// Keys: their fill, the toolbar behind them, and the pressed state.
+    var keybg: UIColor
+    var keyGrad: UIColor
+    var keyPress: UIColor
+    var barGrad: UIColor
+
+    var cardShadow: [ThemeShadow]
+    var keyShadow: ThemeShadow
+
     /// The 256 colours the app advertises through its terminal type.
     var palette: [UIColor]
 
-    /// Named so the chrome does not reach into palette slots by number.
-    var danger: UIColor { palette[1] }
-    var ok: UIColor { palette[2] }
-    var info: UIColor { palette[4] }
+    /// The terminal drawing path's vocabulary, mapped onto the design's tokens.
+    var background: UIColor { termbg }
+    var foreground: UIColor { ink }
+    var dimForeground: UIColor { ink3 }
+    var selection: UIColor { sel }
+    var selectedForeground: UIColor { ink }
 
     func color(_ color: TerminalColor) -> UIColor {
         switch color {
@@ -70,68 +117,111 @@ enum AppTheme: String, CaseIterable, Identifiable {
 extension TerminalTheme {
     /// Day. The app launches here: a phone terminal is used outdoors.
     static let paper = TerminalTheme(
-        background: UIColor(red: 0.98, green: 0.97, blue: 0.94, alpha: 1),
-        foreground: UIColor(red: 0.18, green: 0.18, blue: 0.17, alpha: 1),
-        dimForeground: UIColor(red: 0.45, green: 0.44, blue: 0.42, alpha: 1),
-        selection: UIColor(red: 0.25, green: 0.48, blue: 0.88, alpha: 0.30),
-        selectedForeground: UIColor(red: 0.10, green: 0.10, blue: 0.10, alpha: 1),
-        chrome: UIColor(red: 0.95, green: 0.94, blue: 0.90, alpha: 1),
-        chromeBorder: UIColor(red: 0.85, green: 0.83, blue: 0.78, alpha: 1),
-        accent: UIColor(red: 0.20, green: 0.42, blue: 0.78, alpha: 1),
-        palette: makePalette(base: [
-            UIColor(red: 0.20, green: 0.20, blue: 0.20, alpha: 1),
-            UIColor(red: 0.68, green: 0.14, blue: 0.14, alpha: 1),
-            UIColor(red: 0.16, green: 0.46, blue: 0.20, alpha: 1),
-            UIColor(red: 0.60, green: 0.44, blue: 0.05, alpha: 1),
-            UIColor(red: 0.13, green: 0.35, blue: 0.72, alpha: 1),
-            UIColor(red: 0.51, green: 0.20, blue: 0.62, alpha: 1),
-            UIColor(red: 0.09, green: 0.45, blue: 0.48, alpha: 1),
-            UIColor(red: 0.42, green: 0.42, blue: 0.40, alpha: 1),
-            UIColor(red: 0.40, green: 0.40, blue: 0.38, alpha: 1),
-            UIColor(red: 0.80, green: 0.24, blue: 0.22, alpha: 1),
-            UIColor(red: 0.24, green: 0.58, blue: 0.28, alpha: 1),
-            UIColor(red: 0.72, green: 0.55, blue: 0.10, alpha: 1),
-            UIColor(red: 0.22, green: 0.47, blue: 0.85, alpha: 1),
-            UIColor(red: 0.62, green: 0.30, blue: 0.73, alpha: 1),
-            UIColor(red: 0.14, green: 0.56, blue: 0.60, alpha: 1),
-            UIColor(red: 0.15, green: 0.15, blue: 0.14, alpha: 1)
-        ])
+        desk: hex(0xE7E3DA),
+        paper: hex(0xF7F5EF),
+        surface: hex(0xFDFCF8),
+        sunken: hex(0xF1EEE6),
+        termbg: hex(0xFBFAF5),
+        rule: hex(0x26221C, 0.10),
+        rule2: hex(0x26221C, 0.18),
+        ink: hex(0x24221E),
+        ink2: hex(0x6B665C),
+        ink3: hex(0x9A948A),
+        accent: hex(0x3E7A55),
+        accentSoft: hex(0x3E7A55, 0.10),
+        warn: hex(0xA8792B),
+        danger: hex(0xA8503C),
+        predict: hex(0xB3ADA2),
+        sel: hex(0x3E7A55, 0.16),
+        keybg: hex(0xFFFFFF),
+        keyGrad: hex(0xEAE6DC),
+        keyPress: hex(0xDFDACE),
+        barGrad: hex(0xF1EEE6),
+        cardShadow: [
+            ThemeShadow(color: hex(0x26221C, 0.05), radius: 1, x: 0, y: 1),
+            ThemeShadow(color: hex(0x26221C, 0.12), radius: 10, x: 0, y: 8)
+        ],
+        keyShadow: ThemeShadow(color: hex(0x26221C, 0.10), radius: 0, x: 0, y: 1),
+        palette: makePalette(
+            black: hex(0x24221E),
+            green: hex(0x3E7A55),
+            blue: hex(0x3A6E9E),
+            yellow: hex(0x96712A),
+            red: hex(0xA8503C),
+            magenta: hex(0x7E5A93),
+            cyan: hex(0x2E7B7E),
+            dim: hex(0x8E8880),
+            white: hex(0x24221E)
+        )
     )
 
     /// Night.
     static let night = TerminalTheme(
-        background: UIColor(red: 0.035, green: 0.039, blue: 0.047, alpha: 1),
-        foreground: UIColor(red: 0.86, green: 0.89, blue: 0.90, alpha: 1),
-        dimForeground: UIColor(red: 0.55, green: 0.58, blue: 0.60, alpha: 1),
-        selection: UIColor(red: 0.25, green: 0.48, blue: 0.88, alpha: 0.75),
-        selectedForeground: .white,
-        chrome: UIColor(red: 0.08, green: 0.09, blue: 0.10, alpha: 1),
-        chromeBorder: UIColor(red: 0.16, green: 0.17, blue: 0.19, alpha: 1),
-        accent: UIColor(red: 0.36, green: 0.62, blue: 0.95, alpha: 1),
-        palette: makePalette(base: [
-            UIColor(red: 0.04, green: 0.05, blue: 0.06, alpha: 1),
-            UIColor(red: 0.83, green: 0.27, blue: 0.31, alpha: 1),
-            UIColor(red: 0.36, green: 0.73, blue: 0.43, alpha: 1),
-            UIColor(red: 0.86, green: 0.70, blue: 0.32, alpha: 1),
-            UIColor(red: 0.32, green: 0.58, blue: 0.91, alpha: 1),
-            UIColor(red: 0.75, green: 0.42, blue: 0.82, alpha: 1),
-            UIColor(red: 0.31, green: 0.75, blue: 0.78, alpha: 1),
-            UIColor(red: 0.86, green: 0.89, blue: 0.90, alpha: 1),
-            UIColor(red: 0.35, green: 0.37, blue: 0.40, alpha: 1),
-            UIColor(red: 0.93, green: 0.42, blue: 0.44, alpha: 1),
-            UIColor(red: 0.50, green: 0.86, blue: 0.56, alpha: 1),
-            UIColor(red: 0.95, green: 0.82, blue: 0.45, alpha: 1),
-            UIColor(red: 0.47, green: 0.71, blue: 0.98, alpha: 1),
-            UIColor(red: 0.86, green: 0.57, blue: 0.92, alpha: 1),
-            UIColor(red: 0.45, green: 0.87, blue: 0.89, alpha: 1),
-            UIColor(red: 1, green: 1, blue: 1, alpha: 1)
-        ])
+        desk: hex(0x0B0A09),
+        paper: hex(0x171612),
+        surface: hex(0x1E1D18),
+        sunken: hex(0x131210),
+        termbg: hex(0x141310),
+        rule: hex(0xF0EBDE, 0.10),
+        rule2: hex(0xF0EBDE, 0.20),
+        ink: hex(0xEDE8DC),
+        ink2: hex(0xA5A093),
+        ink3: hex(0x6E6A60),
+        accent: hex(0x7FBF92),
+        accentSoft: hex(0x7FBF92, 0.13),
+        warn: hex(0xD9AC63),
+        danger: hex(0xD98A72),
+        predict: hex(0x5E5A52),
+        sel: hex(0x7FBF92, 0.18),
+        keybg: hex(0x2A2924),
+        keyGrad: hex(0x2B2A24),
+        keyPress: hex(0x35342C),
+        barGrad: hex(0x131210),
+        cardShadow: [ThemeShadow(color: hex(0x000000, 0.4), radius: 1, x: 0, y: 1)],
+        keyShadow: ThemeShadow(color: hex(0x000000, 0.35), radius: 0, x: 0, y: 1),
+        palette: makePalette(
+            black: hex(0x131210),
+            green: hex(0x7FBF92),
+            blue: hex(0x7FA8D4),
+            yellow: hex(0xD9BE72),
+            red: hex(0xD98A72),
+            magenta: hex(0xB294C6),
+            cyan: hex(0x6FC0C4),
+            dim: hex(0x8A857C),
+            white: hex(0xEDE8DC)
+        )
     )
+
+    static func hex(_ value: UInt32, _ alpha: CGFloat = 1) -> UIColor {
+        UIColor(
+            red: CGFloat((value >> 16) & 0xFF) / 255,
+            green: CGFloat((value >> 8) & 0xFF) / 255,
+            blue: CGFloat(value & 0xFF) / 255,
+            alpha: alpha
+        )
+    }
 
     /// The sixteen theme colours, then the xterm 6×6×6 cube and its greys, which
     /// are fixed values and therefore the same in both themes.
-    private static func makePalette(base: [UIColor]) -> [UIColor] {
-        var colors = base
+    ///
+    /// The design gives one muted set rather than a normal and a bright one, so the
+    /// bright half repeats it. Inventing brighter variants would put colours on
+    /// screen the design never chose.
+    private static func makePalette(
+        black: UIColor,
+        green: UIColor,
+        blue: UIColor,
+        yellow: UIColor,
+        red: UIColor,
+        magenta: UIColor,
+        cyan: UIColor,
+        dim: UIColor,
+        white: UIColor
+    ) -> [UIColor] {
+        var colors: [UIColor] = [
+            black, red, green, yellow, blue, magenta, cyan, white,
+            dim, red, green, yellow, blue, magenta, cyan, white
+        ]
         colors.reserveCapacity(256)
         let levels: [CGFloat] = [0, 95, 135, 175, 215, 255]
         for red in levels {

@@ -77,3 +77,17 @@ enum TerminalColor: Hashable, Sendable {
     case defaultBackground
     case ansi(Int)
 }
+
+/// A stretch of preview text that is all one colour.
+struct PreviewRun: Equatable, Sendable {
+    var text: String
+    var color: TerminalColor
+}
+
+/// One line of a session preview. The home screen and the grid draw these in the
+/// session's own colours, so the runs travel rather than a flat string.
+struct PreviewLine: Equatable, Sendable {
+    var runs: [PreviewRun]
+
+    var text: String { runs.map(\.text).joined() }
+}

@@ -2,6 +2,10 @@ import SwiftUI
 
 /// The keys a phone keyboard does not have. It occupies layout — the terminal
 /// gives up height for it — rather than floating over output.
+///
+/// One row of seven keys per page under a row of three pills. Two rows under a
+/// segmented picker cost `44×2 + 8` plus the picker, which is most of a phone's
+/// remaining height once the software keyboard is up.
 struct KeyToolbar: View {
     let theme: TerminalTheme
     let stickyModifiers: Bool
@@ -12,8 +16,11 @@ struct KeyToolbar: View {
     @Binding var alt: Bool
 
     @State private var page = Page.modifiers
+    /// `barSafePad` in the design: 26pt with the keyboard down, 2pt with it up.
+    @State private var keyboardVisible = false
 
     private static let keyHeight: CGFloat = 44
+    private static let keySpacing: CGFloat = 5
 
     enum Page: String, CaseIterable, Identifiable {
         case modifiers
@@ -22,98 +29,117 @@ struct KeyToolbar: View {
 
         var id: String { rawValue }
 
+        /// The design's pills are set in uppercase monospace.
         var label: String {
             switch self {
-            case .modifiers: return "Keys"
-            case .navigation: return "Move"
-            case .tmux: return "tmux"
+            case .modifiers: return "MOD"
+            case .navigation: return "NAV"
+            case .tmux: return "TMUX"
+            }
+        }
+
+        /// The row's flex weights, summed. Keys are not uniform: `ctrl` and `alt`
+        /// are wider than a bare `esc`, and a label like `d detach` wider still.
+        var totalWeight: CGFloat {
+            switch self {
+            case .modifiers: return 1 + 1 + 1.3 + 1.3 + 1 + 1 + 1
+            case .navigation: return 1 + 1 + 1 + 1 + 1.5 + 1.5 + 1.5
+            case .tmux: return 1.6 + 1 + 1 + 1 + 1 + 1.4 + 1.4
             }
         }
     }
 
     var body: some View {
-        VStack(spacing: 6) {
-            Picker("Page", selection: $page) {
-                ForEach(Page.allCases) { page in
-                    Text(page.label).tag(page)
+        VStack(spacing: 0) {
+            GeometryReader { geometry in
+                let gaps = Self.keySpacing * 6
+                let unit = max(1, (geometry.size.width - gaps) / page.totalWeight)
+                HStack(spacing: Self.keySpacing) {
+                    switch page {
+                    case .modifiers: modifierRow(unit: unit)
+                    case .navigation: navigationRow(unit: unit)
+                    case .tmux: tmuxRow(unit: unit)
+                    }
                 }
             }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 8)
+            .frame(height: Self.keyHeight)
+            .padding(.horizontal, 7)
+            .padding(.top, 7)
+            .padding(.bottom, 3)
 
-            TabView(selection: $page) {
-                modifierPage.tag(Page.modifiers)
-                navigationPage.tag(Page.navigation)
-                tmuxPage.tag(Page.tmux)
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: Self.keyHeight * 2 + 8)
+            pills
         }
-        .padding(.vertical, 6)
-        .background(Color(theme.chrome))
+        .padding(.bottom, keyboardVisible ? 2 : 26)
+        .background(Color(theme.barGrad))
         .overlay(alignment: .top) {
             Rectangle()
-                .fill(Color(theme.chromeBorder))
+                .fill(Color(theme.rule))
                 .frame(height: 1)
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardVisible = false
+        }
     }
 
-    private var modifierPage: some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 4) {
-                key("esc") { emit(TerminalInputEncoder.bytes(for: .escape)) }
-                key("tab") { emit(TerminalInputEncoder.bytes(for: .tab)) }
-                modifierKey("ctrl", isOn: $control)
-                modifierKey("alt", isOn: $alt)
-                key("/") { literal("/") }
-                key("-") { literal("-") }
-            }
-            HStack(spacing: 4) {
-                key("|") { literal("|") }
-                key("~") { literal("~") }
-                key(":") { literal(":") }
-                key("$") { literal("$") }
-                key("*") { literal("*") }
-                key("\u{22}") { literal("\u{22}") }
+    private var pills: some View {
+        HStack(spacing: 5) {
+            ForEach(Page.allCases) { candidate in
+                let selected = candidate == page
+                Button {
+                    page = candidate
+                } label: {
+                    Text(candidate.label)
+                        .font(Design.mono(9.5, .semibold))
+                        .tracking(9.5 * 0.1)
+                        .foregroundStyle(Color(selected ? theme.accent : theme.ink3))
+                        .padding(.vertical, 5)
+                        .padding(.horizontal, 9)
+                        .background(Color(selected ? theme.accentSoft : .clear), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.top, 6)
+        .padding(.bottom, 8)
     }
 
-    private var navigationPage: some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 4) {
-                key("←") { emit(TerminalInputEncoder.bytes(for: .left)) }
-                key("↓") { emit(TerminalInputEncoder.bytes(for: .down)) }
-                key("↑") { emit(TerminalInputEncoder.bytes(for: .up)) }
-                key("→") { emit(TerminalInputEncoder.bytes(for: .right)) }
-            }
-            HStack(spacing: 4) {
-                key("home") { emit(TerminalInputEncoder.bytes(for: .home)) }
-                key("end") { emit(TerminalInputEncoder.bytes(for: .end)) }
-                key("pgup") { emit(TerminalInputEncoder.bytes(for: .pageUp)) }
-                key("pgdn") { emit(TerminalInputEncoder.bytes(for: .pageDown)) }
-            }
-        }
-        .padding(.horizontal, 8)
+    // MARK: Pages
+
+    @ViewBuilder
+    private func modifierRow(unit: CGFloat) -> some View {
+        key("esc", width: unit) { emit(TerminalInputEncoder.bytes(for: .escape)) }
+        key("⇥", width: unit) { emit(TerminalInputEncoder.bytes(for: .tab)) }
+        modifierKey("ctrl", width: unit * 1.3, isOn: $control)
+        modifierKey("alt", width: unit * 1.3, isOn: $alt)
+        key("/", width: unit, fontSize: 13) { literal("/") }
+        key("-", width: unit, fontSize: 13) { literal("-") }
+        key("|", width: unit, fontSize: 13) { literal("|") }
     }
 
-    private var tmuxPage: some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 4) {
-                key("prefix", prominent: true) { emit(prefixBytes) }
-                key("new") { tmux("c") }
-                key("next") { tmux("n") }
-                key("prev") { tmux("p") }
-            }
-            HStack(spacing: 4) {
-                key("split |") { tmux("%") }
-                key("split —") { tmux("\u{22}") }
-                key("copy") { tmux("[") }
-                key("detach") { tmux("d") }
-            }
-        }
-        .padding(.horizontal, 8)
+    @ViewBuilder
+    private func navigationRow(unit: CGFloat) -> some View {
+        key("←", width: unit, fontSize: 15, monospaced: false) { emit(TerminalInputEncoder.bytes(for: .left)) }
+        key("↓", width: unit, fontSize: 15, monospaced: false) { emit(TerminalInputEncoder.bytes(for: .down)) }
+        key("↑", width: unit, fontSize: 15, monospaced: false) { emit(TerminalInputEncoder.bytes(for: .up)) }
+        key("→", width: unit, fontSize: 15, monospaced: false) { emit(TerminalInputEncoder.bytes(for: .right)) }
+        key("home", width: unit * 1.5, fontSize: 11) { emit(TerminalInputEncoder.bytes(for: .home)) }
+        key("end", width: unit * 1.5, fontSize: 11) { emit(TerminalInputEncoder.bytes(for: .end)) }
+        key("pgdn", width: unit * 1.5, fontSize: 11) { emit(TerminalInputEncoder.bytes(for: .pageDown)) }
+    }
+
+    @ViewBuilder
+    private func tmuxRow(unit: CGFloat) -> some View {
+        key("^b prefix", width: unit * 1.6, fontSize: 11.5, prominent: true) { emit(prefixBytes) }
+        key("c", width: unit, fontSize: 12) { tmux("c") }
+        key("n", width: unit, fontSize: 12) { tmux("n") }
+        key("%", width: unit, fontSize: 12) { tmux("%") }
+        key("\u{22}", width: unit, fontSize: 12) { tmux("\u{22}") }
+        key("[ copy", width: unit * 1.4, fontSize: 11) { tmux("[") }
+        key("d detach", width: unit * 1.4, fontSize: 11) { tmux("d") }
     }
 
     private var prefixBytes: [UInt8] {
@@ -152,52 +178,92 @@ struct KeyToolbar: View {
 
     /// Every key clears a latched modifier, not only the ones that compose with
     /// it — a latch that survived Escape would fire on something later.
-    private func key(_ label: String, prominent: Bool = false, action: @escaping () -> Void) -> some View {
+    private func key(
+        _ label: String,
+        width: CGFloat,
+        fontSize: CGFloat = 12.5,
+        monospaced: Bool = true,
+        prominent: Bool = false,
+        action: @escaping () -> Void
+    ) -> some View {
         Button {
             action()
             clearLatchedModifiers()
         } label: {
             Text(label)
-                .font(.system(size: 14, weight: prominent ? .semibold : .regular, design: .monospaced))
-                .frame(maxWidth: .infinity, minHeight: KeyToolbar.keyHeight)
-                .background(
-                    Color(prominent ? theme.accent : theme.background),
-                    in: RoundedRectangle(cornerRadius: 8)
-                )
-                .foregroundStyle(Color(prominent ? theme.background : theme.foreground))
+                .font(monospaced
+                    ? Design.mono(fontSize, prominent ? .semibold : .medium)
+                    : Design.text(fontSize))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(
+            KeyButtonStyle(
+                theme: theme,
+                fill: prominent ? theme.accent : theme.keyGrad,
+                foreground: prominent ? theme.paper : theme.ink
+            )
+        )
+        .frame(width: width)
     }
 
     /// Latches on tap — and unlatches on a second tap — when sticky modifiers are
     /// on, and requires holding when they are off.
-    private func modifierKey(_ label: String, isOn: Binding<Bool>) -> some View {
-        let face = Text(label)
-            .font(.system(size: 14, weight: .semibold, design: .monospaced))
-            .frame(maxWidth: .infinity, minHeight: KeyToolbar.keyHeight)
-            .background(
-                Color(isOn.wrappedValue ? theme.accent : theme.background),
-                in: RoundedRectangle(cornerRadius: 8)
-            )
-            .foregroundStyle(Color(isOn.wrappedValue ? theme.background : theme.foreground))
-            .contentShape(Rectangle())
-            .accessibilityAddTraits(isOn.wrappedValue ? [.isSelected] : [])
+    private func modifierKey(_ label: String, width: CGFloat, isOn: Binding<Bool>) -> some View {
+        let title = Text(label)
+            .font(Design.mono(12.5, .medium))
 
         return Group {
             if stickyModifiers {
-                Button {
-                    isOn.wrappedValue.toggle()
-                } label: {
-                    face
-                }
-                .buttonStyle(.plain)
+                Button { isOn.wrappedValue.toggle() } label: { title }
+                    .buttonStyle(style(on: isOn.wrappedValue))
             } else {
-                face.gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { _ in isOn.wrappedValue = true }
-                        .onEnded { _ in isOn.wrappedValue = false }
-                )
+                title
+                    .frame(maxWidth: .infinity, minHeight: Self.keyHeight)
+                    .background(
+                        Color(isOn.wrappedValue ? theme.accent : theme.keyGrad),
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
+                    .foregroundStyle(Color(isOn.wrappedValue ? theme.paper : theme.ink))
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { _ in isOn.wrappedValue = true }
+                            .onEnded { _ in isOn.wrappedValue = false }
+                    )
             }
         }
+        .accessibilityAddTraits(isOn.wrappedValue ? [.isSelected] : [])
+        .frame(width: width)
+    }
+
+    private func style(on: Bool) -> KeyButtonStyle {
+        KeyButtonStyle(
+            theme: theme,
+            cornerRadius: 10,
+            fill: on ? theme.accent : theme.keyGrad,
+            foreground: on ? theme.paper : theme.ink
+        )
+    }
+}
+
+/// `background:var(--keyGrad)` with `transition:background .08s ease` and
+/// `style-active="background:var(--keyPress)"`. Keys were filling with the terminal
+/// background before, which against the bar left them all but invisible.
+private struct KeyButtonStyle: ButtonStyle {
+    let theme: TerminalTheme
+    var cornerRadius: CGFloat = 11
+    let fill: UIColor
+    let foreground: UIColor
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(
+                Color(configuration.isPressed ? theme.keyPress : fill),
+                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            )
+            .foregroundStyle(Color(foreground))
+            .animation(.easeInOut(duration: 0.08), value: configuration.isPressed)
     }
 }

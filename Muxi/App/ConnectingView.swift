@@ -1,40 +1,117 @@
 import SwiftUI
 
 /// Stages settle one at a time. The list is built from what the transport
-/// reports — nothing declares how many there will be.
+/// reports — nothing declares how many there will be (ADR-0003).
 struct ConnectingView: View {
     @ObservedObject var session: TerminalSession
     let theme: TerminalTheme
     let onCancel: () -> Void
 
-    @State private var sweep = false
+    @State private var sweeping = false
+
+    /// The design's right-hand note column, keyed by the stage it labels rather
+    /// than by position: a stage the transport grows or reorders then loses its
+    /// note instead of borrowing its neighbour's (ADR-0003). A host given as an
+    /// address resolves nothing, so `DNS` is one of the stages that does not
+    /// always appear — which is why the column is keyed rather than positional.
+    private static let notes = [
+        "Name resolved": "DNS",
+        "TCP established": "SYN",
+        "Authentication complete": "KEX",
+        "Shell open": "UP"
+    ]
 
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
-
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(Array(session.stages.enumerated()), id: \.offset) { _, stage in
-                    Label(stage, systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(Color(theme.foreground))
+        VStack(alignment: .leading, spacing: 0) {
+            Button(action: onCancel) {
+                HStack(spacing: 3) {
+                    Text("‹")
+                        .font(Design.text(19))
+                        .padding(.bottom, 2)
+                    Text("Cancel")
+                        .font(Design.text(14))
                 }
-
-                Label("Working", systemImage: "circle.dotted")
-                    .foregroundStyle(Color(theme.dimForeground))
-                    .opacity(sweep ? 0.35 : 1)
-                    .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: sweep)
+                .foregroundStyle(Color(theme.accent))
+                .frame(minHeight: 44)
             }
-            .font(.system(size: 14))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 32)
+            .buttonStyle(.plain)
+            .padding(.bottom, 10)
 
             Spacer()
 
-            Button("Cancel", role: .cancel, action: onCancel)
-                .padding(.bottom, 32)
+            Text("\(session.profile.username)@\(session.profile.host)")
+                .font(Design.mono(20, .medium))
+                .tracking(-20 * 0.01)
+                .foregroundStyle(Color(theme.ink))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+            Text(subtitle)
+                .font(Design.mono(12.5))
+                .lineSpacing(Design.lineSpacing(size: 12.5, lineHeight: 1.5))
+                .foregroundStyle(Color(theme.ink3))
+                .padding(.top, 5)
+
+            sweep
+                .padding(.top, 26)
+                .padding(.bottom, 22)
+
+            VStack(spacing: 14) {
+                ForEach(Array(session.stages.enumerated()), id: \.offset) { _, stage in
+                    HStack(spacing: 11) {
+                        Text("✓")
+                            .font(Design.mono(12))
+                            .foregroundStyle(Color(theme.ink3))
+                            .frame(width: 16)
+                        Text(stage)
+                            .font(Design.mono(13.5))
+                            .foregroundStyle(Color(theme.ink))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(Self.notes[stage] ?? "")
+                            .font(Design.mono(11))
+                            .foregroundStyle(Color(theme.ink3))
+                    }
+                }
+            }
+
+            Spacer()
+            Spacer().frame(height: 80)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(theme.background))
-        .onAppear { sweep = true }
+        .padding(.horizontal, 26)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(Color(theme.paper))
+        .onAppear { sweeping = true }
+    }
+
+    /// The design writes the command as `tmux -A -s muxi`. This says `tmux new -A
+    /// -s`, which is the command the session actually writes — `-A` is an option
+    /// of `new-session`, and the design's form is rejected by tmux itself.
+    private var subtitle: String {
+        let transport = session.profile.transportKind.label.lowercased()
+        guard session.profile.attachesTmux else { return transport }
+        return "\(transport) · tmux new -A -s \(session.profile.tmuxSession)"
+    }
+
+    /// A 34%-wide accent gradient crossing a 1pt hairline, `mxSweep 1.1s linear
+    /// infinite`. Neither a spinner nor a progress bar: nothing here knows how far
+    /// along the connection is.
+    private var sweep: some View {
+        GeometryReader { geometry in
+            let width = geometry.size.width
+            Rectangle()
+                .fill(Color(theme.rule))
+                .overlay(alignment: .leading) {
+                    LinearGradient(
+                        colors: [.clear, Color(theme.accent), .clear],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                    .frame(width: width * 0.34)
+                    .offset(x: sweeping ? width : -width * 0.34)
+                    .animation(.linear(duration: 1.1).repeatForever(autoreverses: false), value: sweeping)
+                }
+                .clipped()
+        }
+        .frame(height: 1)
     }
 }

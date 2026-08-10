@@ -16,12 +16,23 @@ The host-key-changed case must keep reading as a security event rather than a wr
 
 **Blocked by:** 02 — the buttons and the sunken block come from there.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The mark is a 34×34 `--sunken` tile at 11pt radius with a `--danger` exclamation
-- [ ] The title is `600 19pt/1.35` and the body `400 13pt/1.65` in `--ink2`
-- [ ] The log is visible without interaction — no disclosure group
-- [ ] The log is a sunken code block at 11pt radius, `11.5pt/1.7` monospaced, with the failing line in `--danger`
-- [ ] Both actions are full-width 48pt controls at 12pt radius, primary filled `--accent` with a `--paper` label, secondary filled `--keyGrad` with an `--ink` label
-- [ ] A changed host key still reads as a security event and still offers no way to continue
-- [ ] The existing test suite still passes
+- [x] The mark is a 34×34 `--sunken` tile at 11pt radius with a `--danger` exclamation
+- [x] The title is `600 19pt/1.35` and the body `400 13pt/1.65` in `--ink2`
+- [x] The log is visible without interaction — no disclosure group
+- [x] The log is a sunken code block at 11pt radius, `11.5pt/1.7` monospaced, with the failing line in `--danger`
+- [x] Both actions are full-width 48pt controls at 12pt radius, primary filled `--accent` with a `--paper` label, secondary filled `--keyGrad` with an `--ink` label
+- [x] A changed host key still reads as a security event and still offers no way to continue
+- [x] The existing test suite still passes
+
+## Comments
+
+Built in `Muxi/App/FailureView.swift`. The `DisclosureGroup` and its `showingLog` state are
+gone: the log is a `SunkenBlock` at 11pt radius, `11.5pt/1.7` monospaced, with its last line
+in `--danger`, visible without a tap. The mark is a 34×34 `--sunken` tile carrying a
+`--danger` `!`. Both actions are full-width 48pt `DesignButtonStyle` controls.
+
+The host-key-changed case keeps its own copy — the fingerprint that was expected, the one
+that was offered, and the instruction to remove the host from Keys and credentials before
+connecting again — and still offers no way to continue past it.

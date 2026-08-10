@@ -20,18 +20,43 @@ Keep the encoding path and the latching behaviour as they are — both were demo
 
 **Blocked by:** 02 — the pill row is the shared segmented control's sibling and both need the tokens.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Each page is one row of keys, and the toolbar is 44pt plus the pill row rather than two key rows
-- [ ] Keys sit 5pt apart with `7/7/3` padding
-- [ ] `ctrl` and `alt` are 1.3×, `home`/`end`/`pgdn` 1.5×, the tmux prefix 1.6× and copy 1.4× the width of a default key
-- [ ] Keys fill `--keyGrad` and are visibly distinct from the `--barGrad` bar
-- [ ] Key radius is 11pt, 10pt on `ctrl` and `alt`
-- [ ] Key labels are `500 12.5pt` monospaced
-- [ ] A pressed key fills `--keyPress` over 0.08s
-- [ ] Every key remains at least 44pt tall
-- [ ] The three key sets match the design's, including the omission of pgup
-- [ ] The page control is three pills at `600 9.5pt` monospaced with `.1em` tracking, 99pt radius, `5/9` padding, active on `--accentSoft` in `--accent`
-- [ ] Bottom padding is 26pt with the keyboard down and 2pt with it up
-- [ ] Keys still produce the same bytes and `ctrl`/`alt` still latch and clear
-- [ ] The existing test suite still passes
+- [x] Each page is one row of keys, and the toolbar is 44pt plus the pill row rather than two key rows
+- [x] Keys sit 5pt apart with `7/7/3` padding
+- [x] `ctrl` and `alt` are 1.3×, `home`/`end`/`pgdn` 1.5×, the tmux prefix 1.6× and copy 1.4× the width of a default key
+- [x] Keys fill `--keyGrad` and are visibly distinct from the `--barGrad` bar
+- [x] Key radius is 11pt, 10pt on `ctrl` and `alt`
+- [x] Key labels are `500 12.5pt` monospaced
+- [x] A pressed key fills `--keyPress` over 0.08s
+- [x] Every key remains at least 44pt tall
+- [x] The three key sets match the design's, including the omission of pgup
+- [x] The page control is three pills at `600 9.5pt` monospaced with `.1em` tracking, 99pt radius, `5/9` padding, active on `--accentSoft` in `--accent`
+- [x] Bottom padding is 26pt with the keyboard down and 2pt with it up
+- [x] Keys still produce the same bytes and `ctrl`/`alt` still latch and clear
+- [x] The existing test suite still passes
+
+## Comments
+
+Landed in `Muxi/App/KeyToolbar.swift`. The `TabView` and the segmented `Picker` are
+gone; one row of seven keys sits under three pills, and the whole bar is 44pt plus
+the pill row rather than 96pt plus a picker.
+
+The design's flex weights have no SwiftUI equivalent, so a `GeometryReader` divides
+the row: `unit = (width - 6 × 5) / page.totalWeight`, and each key takes
+`unit × weight`. The weights are the design's — 1.3 for `ctrl` and `alt`, 1.5 for
+`home`/`end`/`pgdn`, 1.6 for the tmux prefix, 1.4 for copy and detach.
+
+Keys filled `theme.background` before, which against the bar left them all but
+invisible; they now fill `--keyGrad` and press to `--keyPress` over 0.08s through
+`KeyButtonStyle`.
+
+**Keys the design does not have are gone**, which the ticket asked for explicitly:
+`pgup` from NAV, `~ : $ * "` from MOD, and `p` (tmux previous-window) from TMUX. The
+first two are reachable from the software keyboard; `p` is not, so a user who wants
+the previous window now types the prefix key and then `p` on the keyboard. If that
+turns out to matter in use, the design's seven-key row is what would have to give.
+
+The encoding path, the latching and the double-prefix behaviour are untouched;
+`literal`, `emit`, `tmux` and `clearLatchedModifiers` are the same code as before.
+Verified live against the test host.

@@ -39,10 +39,10 @@ final class TerminalEngine: @unchecked Sendable {
         }
     }
 
-    func tail(rows: Int, deliver: @escaping @Sendable ([String]) -> Void) {
+    func tail(rows: Int, deliver: @escaping @Sendable ([PreviewLine]) -> Void) {
         queue.async { [weak self] in
             guard let self else { return }
-            deliver(self.buffer.tailText(rows: rows))
+            deliver(self.buffer.tailRuns(rows: rows))
         }
     }
 

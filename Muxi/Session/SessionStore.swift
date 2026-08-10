@@ -41,9 +41,14 @@ final class SessionStore: ObservableObject {
         }
     }
 
-    func refreshPreviews() {
+    /// Called when the list of sessions comes back into view. The window count is
+    /// asked for here rather than when a card first appears, because a card
+    /// appears while its session is still connecting and tmux has nothing to say
+    /// until it is up.
+    func refreshPreviews() async {
         for session in sessions {
             session.refreshPreview()
+            await session.refreshTmuxWindows()
         }
     }
 

@@ -1,0 +1,128 @@
+import UIKit
+import XCTest
+@testable import Muxi
+
+/// The palette is the one file every screen draws from, and its values are copied
+/// by hand out of `docs/design/project/Muxi 终端.dc.html` (lines 13-46). A typo in a
+/// hex is invisible on screen and wrong everywhere, so the tokens are checked
+/// against the design's own numbers.
+final class TerminalThemeTests: XCTestCase {
+    private func assertHex(
+        _ color: UIColor,
+        _ expected: UInt32,
+        alpha expectedAlpha: CGFloat = 1,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        XCTAssertTrue(color.getRed(&red, green: &green, blue: &blue, alpha: &alpha), file: file, line: line)
+        let actual = UInt32(round(red * 255)) << 16 | UInt32(round(green * 255)) << 8 | UInt32(round(blue * 255))
+        XCTAssertEqual(
+            String(format: "%06X", actual),
+            String(format: "%06X", expected),
+            file: file,
+            line: line
+        )
+        XCTAssertEqual(alpha, expectedAlpha, accuracy: 0.005, file: file, line: line)
+    }
+
+    func testDayTokensMatchTheDesign() {
+        let theme = TerminalTheme.paper
+        assertHex(theme.desk, 0xE7E3DA)
+        assertHex(theme.paper, 0xF7F5EF)
+        assertHex(theme.surface, 0xFDFCF8)
+        assertHex(theme.sunken, 0xF1EEE6)
+        assertHex(theme.termbg, 0xFBFAF5)
+        assertHex(theme.rule, 0x26221C, alpha: 0.10)
+        assertHex(theme.rule2, 0x26221C, alpha: 0.18)
+        assertHex(theme.ink, 0x24221E)
+        assertHex(theme.ink2, 0x6B665C)
+        assertHex(theme.ink3, 0x9A948A)
+        assertHex(theme.accent, 0x3E7A55)
+        assertHex(theme.accentSoft, 0x3E7A55, alpha: 0.10)
+        assertHex(theme.warn, 0xA8792B)
+        assertHex(theme.danger, 0xA8503C)
+        assertHex(theme.predict, 0xB3ADA2)
+        assertHex(theme.sel, 0x3E7A55, alpha: 0.16)
+        assertHex(theme.keybg, 0xFFFFFF)
+        assertHex(theme.keyGrad, 0xEAE6DC)
+        assertHex(theme.keyPress, 0xDFDACE)
+        assertHex(theme.barGrad, 0xF1EEE6)
+    }
+
+    func testNightTokensMatchTheDesign() {
+        let theme = TerminalTheme.night
+        assertHex(theme.desk, 0x0B0A09)
+        assertHex(theme.paper, 0x171612)
+        assertHex(theme.surface, 0x1E1D18)
+        assertHex(theme.sunken, 0x131210)
+        assertHex(theme.termbg, 0x141310)
+        assertHex(theme.rule, 0xF0EBDE, alpha: 0.10)
+        assertHex(theme.rule2, 0xF0EBDE, alpha: 0.20)
+        assertHex(theme.ink, 0xEDE8DC)
+        assertHex(theme.ink2, 0xA5A093)
+        assertHex(theme.ink3, 0x6E6A60)
+        assertHex(theme.accent, 0x7FBF92)
+        assertHex(theme.accentSoft, 0x7FBF92, alpha: 0.13)
+        assertHex(theme.warn, 0xD9AC63)
+        assertHex(theme.danger, 0xD98A72)
+        assertHex(theme.predict, 0x5E5A52)
+        assertHex(theme.sel, 0x7FBF92, alpha: 0.18)
+        assertHex(theme.keybg, 0x2A2924)
+        assertHex(theme.keyGrad, 0x2B2A24)
+        assertHex(theme.keyPress, 0x35342C)
+        assertHex(theme.barGrad, 0x131210)
+    }
+
+    /// The three chrome greys were one value before this landed, which is why the
+    /// bar, the toolbar and the terminal were indistinguishable.
+    func testChromeGreysAreThreeSeparateValues() {
+        for theme in [TerminalTheme.paper, TerminalTheme.night] {
+            XCTAssertNotEqual(theme.paper, theme.barGrad)
+            XCTAssertNotEqual(theme.barGrad, theme.termbg)
+            XCTAssertNotEqual(theme.paper, theme.termbg)
+        }
+    }
+
+    func testAnsiSlotsCarryTheDesignsMutedSet() {
+        let day = TerminalTheme.paper
+        assertHex(day.color(.ansi(1)), 0xA8503C)
+        assertHex(day.color(.ansi(2)), 0x3E7A55)
+        assertHex(day.color(.ansi(3)), 0x96712A)
+        assertHex(day.color(.ansi(4)), 0x3A6E9E)
+        assertHex(day.color(.ansi(5)), 0x7E5A93)
+        assertHex(day.color(.ansi(6)), 0x2E7B7E)
+        assertHex(day.color(.ansi(8)), 0x8E8880)
+
+        let night = TerminalTheme.night
+        assertHex(night.color(.ansi(1)), 0xD98A72)
+        assertHex(night.color(.ansi(2)), 0x7FBF92)
+        assertHex(night.color(.ansi(3)), 0xD9BE72)
+        assertHex(night.color(.ansi(4)), 0x7FA8D4)
+        assertHex(night.color(.ansi(5)), 0xB294C6)
+        assertHex(night.color(.ansi(6)), 0x6FC0C4)
+        assertHex(night.color(.ansi(8)), 0x8A857C)
+    }
+
+    /// The xterm cube and greys sit above the sixteen theme slots and are fixed
+    /// values, so their indices must not have shifted.
+    func testPaletteKeepsItsXtermTail() {
+        let theme = TerminalTheme.paper
+        XCTAssertEqual(theme.palette.count, 256)
+        assertHex(theme.color(.ansi(16)), 0x000000)
+        assertHex(theme.color(.ansi(231)), 0xFFFFFF)
+    }
+
+    func testShadowsCarryTheDesignsLayers() {
+        XCTAssertEqual(TerminalTheme.paper.cardShadow.count, 2)
+        assertHex(TerminalTheme.paper.cardShadow[0].color, 0x26221C, alpha: 0.05)
+        assertHex(TerminalTheme.paper.cardShadow[1].color, 0x26221C, alpha: 0.12)
+        XCTAssertEqual(TerminalTheme.night.cardShadow.count, 1)
+        assertHex(TerminalTheme.night.cardShadow[0].color, 0x000000, alpha: 0.4)
+
+        assertHex(TerminalTheme.paper.keyShadow.color, 0x26221C, alpha: 0.10)
+        assertHex(TerminalTheme.night.keyShadow.color, 0x000000, alpha: 0.35)
+        XCTAssertEqual(TerminalTheme.paper.keyShadow.radius, 0)
+        XCTAssertEqual(TerminalTheme.paper.keyShadow.y, 1)
+    }
+}

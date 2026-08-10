@@ -39,15 +39,40 @@ Note what the app collapses today: top bar, toolbar and drawer all use one `chro
 
 **Blocked by:** None — start here.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Day accent is `#3E7A55` and night accent is `#7FBF92`; no blue remains in either theme's accent
-- [ ] Day terminal background is `#FBFAF5` on `#24221E`; night is `#141310` on `#EDE8DC`
-- [ ] The three chrome greys are separate values: `--paper`, `--barGrad`, `--termbg` in both themes
-- [ ] `--surface`, `--sunken`, `--rule`, `--rule2`, `--ink2`, `--ink3`, `--accentSoft`, `--warn`, `--predict`, `--sel`, `--keyGrad`, `--keyPress`, `--keybg` all exist on the theme in both variants
-- [ ] Selection is `rgba(62,122,85,.16)` day and `rgba(127,191,146,.18)` night — green, not blue, and at the design's alpha
-- [ ] `danger` is `#A8503C` day and `#D98A72` night, not the ANSI red
-- [ ] `dimForeground` is `#9A948A` day and `#6E6A60` night
-- [ ] The ANSI palette's green, blue, yellow, red, magenta, cyan and dim slots carry the seven `--t-*` values for the active theme
-- [ ] The `--card` and `--keyshadow` shadows are available to callers as offset, radius and colour, both themes
-- [ ] The existing test suite still passes
+- [x] Day accent is `#3E7A55` and night accent is `#7FBF92`; no blue remains in either theme's accent
+- [x] Day terminal background is `#FBFAF5` on `#24221E`; night is `#141310` on `#EDE8DC`
+- [x] The three chrome greys are separate values: `--paper`, `--barGrad`, `--termbg` in both themes
+- [x] `--surface`, `--sunken`, `--rule`, `--rule2`, `--ink2`, `--ink3`, `--accentSoft`, `--warn`, `--predict`, `--sel`, `--keyGrad`, `--keyPress`, `--keybg` all exist on the theme in both variants
+- [x] Selection is `rgba(62,122,85,.16)` day and `rgba(127,191,146,.18)` night — green, not blue, and at the design's alpha
+- [x] `danger` is `#A8503C` day and `#D98A72` night, not the ANSI red
+- [x] `dimForeground` is `#9A948A` day and `#6E6A60` night
+- [x] The ANSI palette's green, blue, yellow, red, magenta, cyan and dim slots carry the seven `--t-*` values for the active theme
+- [x] The `--card` and `--keyshadow` shadows are available to callers as offset, radius and colour, both themes
+- [x] The existing test suite still passes
+
+## Comments
+
+Landed in `Muxi/TerminalUI/TerminalTheme.swift`. The theme's properties now carry
+the design's own token names, so a value can be checked against lines 13-46 of the
+design file without a translation step. `background`, `foreground`, `dimForeground`,
+`selection` and `selectedForeground` survive as computed aliases onto `termbg`,
+`ink`, `ink3` and `sel`, because the terminal drawing path speaks that vocabulary
+and rewriting it would have been churn for nothing.
+
+`chrome` and `chromeBorder` are gone. Their five call sites each had to choose which
+of the three greys they meant: the top bar and the AI drawer take `paper`, the key
+toolbar takes `barGrad`, the session grid's cards take `surface`, and the home
+screen's chip takes `sunken`. Borders take `rule`.
+
+Two departures from the design, both forced:
+
+- CSS `box-shadow` spread has no SwiftUI equivalent. The day card's outer layer is
+  `0 8px 20px -12px`; the `-12px` spread is folded into a smaller blur radius.
+- The design gives one muted ANSI set, not a normal and a bright one, so the bright
+  half of the palette repeats it. Inventing brighter variants would put colours on
+  screen the design never chose.
+
+`MuxiTests/TerminalThemeTests.swift` checks all forty tokens, the ANSI slots, the
+xterm tail's indices and both shadow stacks against the design's hexes.
