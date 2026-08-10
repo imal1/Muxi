@@ -39,16 +39,6 @@
     "ast_hash": "45519118174ce9aff8d9babf0e08dd3e",
     "semantic_hash": "45519118174ce9aff8d9babf0e08dd3e"
   },
-  "Muxi/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json": {
-    "mtime": 1786374708.8050838,
-    "ast_hash": "29a9ad092c4aa4b22e3ee8ee232f2812",
-    "semantic_hash": ""
-  },
-  "Muxi/Resources/Assets.xcassets/Contents.json": {
-    "mtime": 1782755648.3915257,
-    "ast_hash": "9deb2ada1cc834bbebf8bbad9c8978a1",
-    "semantic_hash": "9deb2ada1cc834bbebf8bbad9c8978a1"
-  },
   "Muxi/Session/ConnectionProfile.swift": {
     "mtime": 1786305542.1701913,
     "ast_hash": "1f7d98b7b6afda9aebf9b32e206aa617",
@@ -210,8 +200,8 @@
     "semantic_hash": ""
   },
   "project.yml": {
-    "mtime": 1786374717.5318136,
-    "ast_hash": "71f72c56d1f892d18f58ddeb3ae9906d",
+    "mtime": 1786381988.1789947,
+    "ast_hash": "468a71730da87884aac95f5f365d7c05",
     "semantic_hash": ""
   },
   ".scratch/design-landing/issues/01-shrink-terminal-cell.md": {
@@ -395,8 +385,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/HomeView.swift": {
-    "mtime": 1786374700.4070375,
-    "ast_hash": "b40fcae9ec578385b0cd61b7b434c239",
+    "mtime": 1786382012.2260149,
+    "ast_hash": "190c04a865a62a13f4b47954f7112bfe",
     "semantic_hash": ""
   },
   "Muxi/App/KeyToolbar.swift": {
@@ -562,21 +552,6 @@
   "docs/design/project/App \u56fe\u6807.dc.html": {
     "mtime": 1786373895.0,
     "ast_hash": "a95ad2956cf1cc48c0268c21e1927615",
-    "semantic_hash": ""
-  },
-  "Muxi/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024-dark.png": {
-    "mtime": 1786374708.8010042,
-    "ast_hash": "2811ec1328dfe56e8ffee2e619721740",
-    "semantic_hash": ""
-  },
-  "Muxi/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024-tinted.png": {
-    "mtime": 1786374708.8020055,
-    "ast_hash": "7c8f31a7f1fdacaaf0dfdc6c3bd3fe4b",
-    "semantic_hash": ""
-  },
-  "Muxi/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png": {
-    "mtime": 1786374708.7995157,
-    "ast_hash": "7b4dc88ad4d89cf0be1660c045d442f8",
     "semantic_hash": ""
   },
   "docs/design/icons/AppIcon-1024-dark.png": {
@@ -782,6 +757,51 @@
   "docs/design/project/screenshots/icons2.png": {
     "mtime": 1786373895.0,
     "ast_hash": "836ff7268dc3ff18e55ab2a3ba7dcf5a",
+    "semantic_hash": ""
+  },
+  "Muxi/Resources/AppIcon.icon/icon.json": {
+    "mtime": 1786383719.908339,
+    "ast_hash": "0ac883e26f49edf961b69b9bea6721e5",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalUI/DesignIcon.swift": {
+    "mtime": 1786381677.3276012,
+    "ast_hash": "0506266107915a210a00636d3dba2ee9",
+    "semantic_hash": ""
+  },
+  "MuxiTests/DesignIconTests.swift": {
+    "mtime": 1786381713.1399043,
+    "ast_hash": "a780157ede083cc8e8a0051e015e868c",
+    "semantic_hash": ""
+  },
+  "Muxi/Resources/AppIcon.icon/Assets/1-background 3.svg": {
+    "mtime": 1786383719.908342,
+    "ast_hash": "bab44d77d68731f7ab277b0de43d4841",
+    "semantic_hash": ""
+  },
+  "Muxi/Resources/AppIcon.icon/Assets/2-chevron 2.svg": {
+    "mtime": 1786383719.908344,
+    "ast_hash": "8328ead52b31f5cb22b26f9cf3522ec6",
+    "semantic_hash": ""
+  },
+  "Muxi/Resources/AppIcon.icon/Assets/3-cursor 2.svg": {
+    "mtime": 1786383719.908346,
+    "ast_hash": "09f9cc4a81fa66c22a69ec24104b2ff7",
+    "semantic_hash": ""
+  },
+  "docs/design/icons/layers/1-background.svg": {
+    "mtime": 1786382305.476752,
+    "ast_hash": "bab44d77d68731f7ab277b0de43d4841",
+    "semantic_hash": ""
+  },
+  "docs/design/icons/layers/2-chevron.svg": {
+    "mtime": 1786382311.1840968,
+    "ast_hash": "8328ead52b31f5cb22b26f9cf3522ec6",
+    "semantic_hash": ""
+  },
+  "docs/design/icons/layers/3-cursor.svg": {
+    "mtime": 1786382315.5022497,
+    "ast_hash": "09f9cc4a81fa66c22a69ec24104b2ff7",
     "semantic_hash": ""
   }
 }

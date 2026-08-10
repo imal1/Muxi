@@ -1,16 +1,16 @@
-# Graph Report - Muxi  (2026-08-10)
+# Graph Report - Muxi  (2026-08-11)
 
 ## Corpus Check
-- 108 files · ~230,432 words
+- 109 files · ~166,417 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1230 nodes · 2501 edges · 91 communities (54 shown, 37 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 202 edges (avg confidence: 0.79)
+- 1265 nodes · 2611 edges · 106 communities (66 shown, 40 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 224 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `811da47c`
+- Built from commit: `d0dc21fa`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -101,22 +101,37 @@
 - CellPosition
 - TextAttributesKey
 - .sendMouse
+- CodingKeys
+- .begin
 - .init
+- Equatable
+- TerminalFontFace
 - TerminalHostView
+- .put
+- TerminalCell
 - FontSettingsView
+- LatencyBars
 - AIDrawer
+- AppTheme
+- XCTestCase
+- TerminalCellTests
+- TerminalCellFlags
+- .run
+- .takeDirtySnapshot
+- CellSnapshotMode
+- ScrollbackSnapshotMode
 
 ## God Nodes (most connected - your core abstractions)
-1. `TerminalView` - 91 edges
-2. `String` - 91 edges
+1. `String` - 95 edges
+2. `TerminalView` - 91 edges
 3. `TerminalBuffer` - 77 edges
 4. `TerminalSession` - 62 edges
 5. `VTParser` - 46 edges
-6. `TerminalTheme` - 45 edges
+6. `TerminalTheme` - 46 edges
 7. `FakeTransport` - 32 edges
 8. `ProfileStore` - 25 edges
 9. `SSHKeyStore` - 22 edges
-10. `KnownHostStore` - 20 edges
+10. `SwiftUI` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `parseWorkload()` --calls--> `TerminalBuffer`  [INFERRED]
@@ -133,10 +148,10 @@
 ## Import Cycles
 - None detected.
 
-## Communities (91 total, 37 thin omitted)
+## Communities (106 total, 40 thin omitted)
 
 ### Community 0 - "TerminalView"
-Cohesion: 0.14
+Cohesion: 0.12
 Nodes (11): TerminalSnapshot, TimeInterval, UInt8, Void, TerminalView, Timer, UIKeyboardAppearance, UIKeyInput (+3 more)
 
 ### Community 1 - "TerminalBuffer"
@@ -148,8 +163,8 @@ Cohesion: 0.23
 Nodes (8): Channel, EventLoopGroup, SSHTransport, credentialUnsupported, Any, AsyncStream, ConnectionProfile, NIOSSHClientUserAuthenticationDelegate
 
 ### Community 3 - "Key"
-Cohesion: 0.06
-Nodes (28): Key, control, deleteForward, down, end, enter, escape, function (+20 more)
+Cohesion: 0.07
+Nodes (27): Key, control, deleteForward, down, end, enter, escape, function (+19 more)
 
 ### Community 4 - "VTParser"
 Cohesion: 0.05
@@ -164,15 +179,15 @@ Cohesion: 0.27
 Nodes (18): acquire_xcodegen_lock(), fail(), is_simulator_booted(), is_xcode_platform_unavailable(), pass(), release_xcodegen_lock(), run_in_root_or_fail(), run_or_fail() (+10 more)
 
 ### Community 7 - "String"
-Cohesion: 0.05
-Nodes (47): CaseIterable, Codable, CodingKey, ColorScheme, Decoder, Identifiable, Page, modifiers (+39 more)
+Cohesion: 0.15
+Nodes (19): CaseIterable, Codable, Decoder, Identifiable, Page, modifiers, navigation, tmux (+11 more)
 
 ### Community 8 - "support.js"
 Cohesion: 0.07
 Nodes (52): boot(), cdnScriptFor(), collectProps(), compileAttr(), compileTemplate(), contentKey(), createComponentFactory(), createExternalModules() (+44 more)
 
 ### Community 9 - "SSHTransport.swift"
-Cohesion: 0.19
+Cohesion: 0.18
 Nodes (4): SSHKeyStore, ProfileStoreTests, SSHKeyStoreTests, UserDefaults
 
 ### Community 11 - ".validateHostKey"
@@ -180,16 +195,16 @@ Cohesion: 0.08
 Nodes (25): Assistance, Assistance, Establishing a Session, Existing seam: terminal core, Further Notes, Hosts, Profiles and credentials, Implementation Decisions, Landing the Muxi interface design (+17 more)
 
 ### Community 12 - "State"
-Cohesion: 0.16
-Nodes (11): ButtonStyle, DesignButtonStyle, Kind, primary, secondary, LatencyBars, Bool, Configuration (+3 more)
+Cohesion: 0.14
+Nodes (11): ButtonStyle, AppButtonStyle, DevelopmentPassword, SessionCard, Configuration, DesignButtonStyle, Kind, primary (+3 more)
 
 ### Community 13 - "SSHTransport"
-Cohesion: 0.48
-Nodes (5): EnvironmentPair, ProfileEditorView, Bool, ConnectionProfile, Void
+Cohesion: 0.09
+Nodes (21): CGPoint, Character, DesignIcon, Element, circle, path, Glyph, keys (+13 more)
 
 ### Community 14 - "TerminalSession"
-Cohesion: 0.10
-Nodes (13): App, ConnectingView, Void, MuxiApp, ProfileRow, ConnectionProfile, RootView, SettingsDefault (+5 more)
+Cohesion: 0.08
+Nodes (16): App, AIDrawer, Bool, UInt8, Void, ConnectingView, Void, MuxiApp (+8 more)
 
 ### Community 15 - "TerminalTheme"
 Cohesion: 0.16
@@ -208,8 +223,8 @@ Cohesion: 0.33
 Nodes (5): Agent skills, Domain docs, graphify, Issue tracker, Triage labels
 
 ### Community 26 - "String"
-Cohesion: 0.17
-Nodes (7): CryptoKit, Foundation, NIOCore, NIOPosix, NIOSSH, os, Security
+Cohesion: 0.21
+Nodes (6): CryptoKit, Foundation, NIOCore, NIOPosix, NIOSSH, Security
 
 ### Community 27 - "State"
 Cohesion: 0.33
@@ -224,20 +239,20 @@ Cohesion: 0.33
 Nodes (5): Comments, Every Host key is accepted without verification, Fix, Notes, Problem
 
 ### Community 45 - ".connect"
-Cohesion: 0.29
-Nodes (7): SSHTransportError, execRefused, hostKeyChanged, keyMissing, notConnected, pseudoTerminalRefused, shellRefused
+Cohesion: 0.18
+Nodes (11): LocalizedError, SSHKeyStoreError, keychain, SSHTransportError, execRefused, hostKeyChanged, keyMissing, notConnected (+3 more)
 
 ### Community 46 - "Muxi"
 Cohesion: 0.11
 Nodes (16): Input, Latency Budget, Muxi Architecture, Non-Goals, Parser And Buffer, Performance Model, Rendering, Scrollback (+8 more)
 
 ### Community 47 - "MuxiApp"
-Cohesion: 0.40
+Cohesion: 0.33
 Nodes (3): Int, SSHTransportResolutionTests, SocketAddress
 
 ### Community 48 - "TerminalCell"
-Cohesion: 0.21
-Nodes (9): KeyButtonStyle, KeyToolbar, Binding, Bool, CGFloat, Configuration, UIColor, UInt8 (+1 more)
+Cohesion: 0.25
+Nodes (8): KeyButtonStyle, KeyToolbar, Binding, Bool, CGFloat, UIColor, UInt8, Void
 
 ### Community 49 - "TerminalColor"
 Cohesion: 0.13
@@ -252,64 +267,64 @@ Cohesion: 0.29
 Nodes (6): Acceptance criteria are numeric, Implementation Decisions, Landing the visual design the interface was built from, Problem Statement, Solution, Source of truth
 
 ### Community 52 - "TerminalFontFace"
-Cohesion: 0.14
-Nodes (8): swiftVersionSummary(), LocalizedError, DevelopmentPassword, SessionCard, String, SSHKeyStoreError, keychain, OSStatus
+Cohesion: 0.28
+Nodes (19): BenchResult, makeControlMixedBytes(), makeLogBytes(), makeTUIRepaintBytes(), makeUTF8Bytes(), measure(), parseWorkload(), printResult() (+11 more)
 
 ### Community 53 - "SSHKey"
-Cohesion: 0.23
-Nodes (6): Curve25519, Data, KnownHostsView, SSHKey, Date, UUID
+Cohesion: 0.18
+Nodes (7): Curve25519, Data, KnownHostsView, String, SSHKey, Date, UUID
 
 ### Community 54 - "NIOSSHPublicKey"
-Cohesion: 0.09
-Nodes (27): BenchResult, makeControlMixedBytes(), makeLogBytes(), makeTUIRepaintBytes(), makeUTF8Bytes(), measure(), parseWorkload(), printResult() (+19 more)
+Cohesion: 0.28
+Nodes (6): Bool, Int, TerminalBuffer, UInt32, UInt8, VTParser
 
 ### Community 55 - "ProfileStore"
-Cohesion: 0.26
-Nodes (6): ProfileStore, Bool, ConnectionProfile, IndexSet, UserDefaults, UUID
+Cohesion: 0.17
+Nodes (10): HomeView, Binding, Bool, ConnectionProfile, ProfileStore, Bool, ConnectionProfile, IndexSet (+2 more)
 
 ### Community 56 - "FailureView"
-Cohesion: 0.05
-Nodes (27): MouseTrackingMode, CellSnapshotMode, delta, full, ScrollbackSnapshotMode, delta, full, ArraySlice (+19 more)
+Cohesion: 0.14
+Nodes (5): IndexSet, Int, PreviewLine, TerminalCell, TerminalSnapshot
 
 ### Community 57 - "HomeView"
-Cohesion: 0.31
-Nodes (5): HomeView, Binding, Bool, ConnectionProfile, Void
+Cohesion: 0.11
+Nodes (6): MouseTrackingMode, Bool, TerminalBuffer, Int, TerminalSnapshot, VTParserTests
 
 ### Community 58 - "SessionFailure"
-Cohesion: 0.09
-Nodes (21): Action, dismiss, editProfile, retry, FailureView, ConnectionProfile, Void, Kind (+13 more)
+Cohesion: 0.14
+Nodes (14): Kind, authentication, hostKeyChanged, other, terminalRefused, SessionFailure, SessionState, connected (+6 more)
 
 ### Community 59 - "HomeView"
 Cohesion: 0.14
 Nodes (22): BlinkingCaret, DesignChip, DesignHairline, DesignSegmentedControl, ScreenHeader, SectionHeader, Style, bordered (+14 more)
 
 ### Community 60 - "ProfileEditorView"
-Cohesion: 0.25
-Nodes (7): State, csi, escape, escapeIntermediate, ground, osc, oscEscape
+Cohesion: 0.10
+Nodes (19): Action, dismiss, editProfile, retry, FailureView, ConnectionProfile, Void, EnvironmentPair (+11 more)
 
 ### Community 61 - "TerminalScreen.swift"
 Cohesion: 0.19
-Nodes (14): EdgeInsets, Font, FontSample, Binding, SettingsView, Binding, Bool, Content (+6 more)
+Nodes (10): Color, Font, Void, Binding, Binding, Bool, Design, DesignRow (+2 more)
 
 ### Community 62 - "SessionState"
 Cohesion: 0.33
 Nodes (5): Before exploring, read these, Domain Docs, File structure, Flag ADR conflicts, Use the glossary's vocabulary
 
 ### Community 63 - "MouseTrackingMode"
-Cohesion: 0.06
-Nodes (37): Equatable, StaticString, TerminalSignposts, Bool, CellSnapshotMode, Int, ScrollbackSnapshotMode, StaticString (+29 more)
+Cohesion: 0.23
+Nodes (9): Bool, CellSnapshotMode, Int, ScrollbackSnapshotMode, StaticString, TerminalBuffer, UInt8, TerminalEngine (+1 more)
 
 ### Community 64 - "AIDrawer"
-Cohesion: 0.20
-Nodes (9): ChannelHandlerContext, ChannelInboundHandler, CollectedOutput, SSHInboundHandler, Error, UInt8, Void, TransportErrorHandler (+1 more)
+Cohesion: 0.27
+Nodes (7): ChannelHandlerContext, ChannelInboundHandler, SSHInboundHandler, Error, Void, TransportErrorHandler, NIOAny
 
 ### Community 65 - "TerminalCellTests"
 Cohesion: 0.33
 Nodes (5): Conventions, Issue tracker: Local Markdown, Wayfinding operations, When a skill says "fetch the relevant ticket", When a skill says "publish to the issue tracker"
 
 ### Community 66 - "SessionStore"
-Cohesion: 0.19
-Nodes (7): CGContext, CGRect, ClosedRange, ArraySlice, CGFloat, Int, TerminalCell
+Cohesion: 0.18
+Nodes (7): CGContext, ClosedRange, ArraySlice, CGFloat, CGRect, Int, TerminalCell
 
 ### Community 82 - "TerminalSession"
 Cohesion: 0.33
@@ -320,52 +335,100 @@ Cohesion: 0.29
 Nodes (6): PrivateKeyAuthenticationDelegate, EventLoopPromise, NIOSSHAvailableUserAuthenticationMethods, NIOSSHClientUserAuthenticationDelegate, NIOSSHPrivateKey, NIOSSHUserAuthenticationOffer
 
 ### Community 84 - "CellPosition"
-Cohesion: 0.27
-Nodes (6): Comparable, CellPosition, CellRange, Any, Bool, Selector
+Cohesion: 0.20
+Nodes (7): Comparable, CellPosition, CellRange, Any, Bool, IndexSet, Selector
 
 ### Community 85 - "TextAttributesKey"
-Cohesion: 0.21
-Nodes (6): Hashable, BackgroundFillKey, TerminalColor, UIColor, TextAttributesKey, NSAttributedString
+Cohesion: 0.22
+Nodes (5): BackgroundFillKey, TerminalColor, UIColor, TextAttributesKey, NSAttributedString
 
 ### Community 86 - ".sendMouse"
-Cohesion: 0.28
-Nodes (4): CGPoint, Set, UIEvent, UITouch
+Cohesion: 0.54
+Nodes (3): Set, UIEvent, UITouch
+
+### Community 87 - "CodingKeys"
+Cohesion: 0.13
+Nodes (15): CodingKey, CodingKeys, attachesTmux, credential, environment, host, id, keyID (+7 more)
+
+### Community 88 - ".begin"
+Cohesion: 0.23
+Nodes (6): StaticString, TerminalSignposts, UIPress, os, OSSignpostID, UIPressesEvent
 
 ### Community 89 - ".init"
+Cohesion: 0.38
+Nodes (3): NSCoder, UILongPressGestureRecognizer, UIPanGestureRecognizer
+
+### Community 90 - "Equatable"
 Cohesion: 0.27
-Nodes (4): IndexSet, NSCoder, UILongPressGestureRecognizer, UIPanGestureRecognizer
+Nodes (8): Equatable, Int, PreviewLine, PreviewRun, TerminalColor, ansi, defaultBackground, defaultForeground
+
+### Community 91 - "TerminalFontFace"
+Cohesion: 0.22
+Nodes (8): Bool, CGFloat, TerminalFontFace, ibmPlexMono, jetBrainsMono, spaceMono, system, UIFont
 
 ### Community 92 - "TerminalHostView"
 Cohesion: 0.31
 Nodes (4): Bool, Context, TerminalHostView, UIViewRepresentable
 
+### Community 94 - "TerminalCell"
+Cohesion: 0.29
+Nodes (6): Bool, TerminalColor, UInt32, UnicodeScalar, TerminalCellFlags, TerminalCell
+
 ### Community 95 - "FontSettingsView"
-Cohesion: 0.47
-Nodes (3): FontSettingsView, AttributedString, UIColor
+Cohesion: 0.16
+Nodes (12): EdgeInsets, FontSample, FontSettingsView, AttributedString, UIColor, Configuration, SettingsView, Content (+4 more)
+
+### Community 96 - "LatencyBars"
+Cohesion: 0.48
+Nodes (3): LatencyBars, Date, Double
 
 ### Community 97 - "AIDrawer"
+Cohesion: 0.33
+Nodes (5): MouseTrackingMode, any, drag, normal, off
+
+### Community 98 - "AppTheme"
 Cohesion: 0.40
-Nodes (4): AIDrawer, Bool, UInt8, Void
+Nodes (5): ColorScheme, AppTheme, day, night, system
+
+### Community 99 - "XCTestCase"
+Cohesion: 0.33
+Nodes (3): ConnectionProfileMatchTests, ConnectionProfile, XCTestCase
+
+### Community 101 - "TerminalCellFlags"
+Cohesion: 0.50
+Nodes (4): Hashable, UInt8, OptionSet, TerminalCellFlags
+
+### Community 103 - ".takeDirtySnapshot"
+Cohesion: 0.50
+Nodes (3): CellSnapshotMode, ScrollbackSnapshotMode, TerminalSnapshot
+
+### Community 104 - "CellSnapshotMode"
+Cohesion: 0.67
+Nodes (3): CellSnapshotMode, delta, full
+
+### Community 105 - "ScrollbackSnapshotMode"
+Cohesion: 0.67
+Nodes (3): ScrollbackSnapshotMode, delta, full
 
 ## Knowledge Gaps
-- **249 isolated node(s):** `PackageDescription`, `full`, `delta`, `full`, `delta` (+244 more)
+- **253 isolated node(s):** `PackageDescription`, `full`, `delta`, `full`, `delta` (+248 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **37 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **40 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `String` connect `TerminalFontFace` to `TerminalView`, `Key`, `VTParser`, `String`, `SSHTransport.swift`, `SSHTransport`, `TerminalSession`, `TerminalTheme`, `.connect`, `MuxiApp`, `TerminalCell`, `SSHKey`, `NIOSSHPublicKey`, `ProfileStore`, `FailureView`, `HomeView`, `SessionFailure`, `HomeView`, `TerminalScreen.swift`, `MouseTrackingMode`, `AIDrawer`, `SessionStore`, `PrivateKeyAuthenticationDelegate`, `CellPosition`, `FontSettingsView`?**
-  _High betweenness centrality (0.318) - this node is a cross-community bridge._
-- **Why does `TerminalView` connect `TerminalView` to `SessionStore`, `VTParser`, `String`, `CellPosition`, `TerminalFontFace`, `TextAttributesKey`, `.sendMouse`, `.init`, `TerminalHostView`, `MouseTrackingMode`?**
-  _High betweenness centrality (0.116) - this node is a cross-community bridge._
-- **Why does `TerminalBuffer` connect `FailureView` to `TerminalFontFace`, `NIOSSHPublicKey`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `String` (e.g. with `.handle()` and `.drawRow()`) actually correct?**
-  _`String` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `String` connect `SSHKey` to `TerminalView`, `Key`, `VTParser`, `String`, `SSHTransport.swift`, `State`, `SSHTransport`, `TerminalSession`, `TerminalTheme`, `.connect`, `MuxiApp`, `TerminalCell`, `TerminalFontFace`, `ProfileStore`, `FailureView`, `HomeView`, `SessionFailure`, `HomeView`, `ProfileEditorView`, `TerminalScreen.swift`, `SessionStore`, `PrivateKeyAuthenticationDelegate`, `CellPosition`, `CodingKeys`, `.begin`, `Equatable`, `TerminalFontFace`, `FontSettingsView`, `AppTheme`, `.run`?**
+  _High betweenness centrality (0.290) - this node is a cross-community bridge._
+- **Why does `TerminalView` connect `TerminalView` to `SessionStore`, `VTParser`, `CellPosition`, `SSHKey`, `TextAttributesKey`, `.sendMouse`, `.begin`, `.init`, `TerminalFontFace`, `TerminalHostView`?**
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+- **Why does `TerminalTheme` connect `HomeView` to `LatencyBars`, `AppTheme`, `SessionStore`, `VTParser`, `VTParserTests`, `State`, `TerminalSession`, `TerminalCell`, `SSHKey`, `ProfileStore`, `Equatable`, `State`, `ProfileEditorView`, `TerminalScreen.swift`, `FontSettingsView`?**
+  _High betweenness centrality (0.076) - this node is a cross-community bridge._
+- **Are the 4 inferred relationships involving `String` (e.g. with `.handle()` and `.number()`) actually correct?**
+  _`String` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 30 inferred relationships involving `TerminalBuffer` (e.g. with `parseWorkload()` and `scrollbackCOWAfterSnapshot()`) actually correct?**
   _`TerminalBuffer` has 30 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 25 inferred relationships involving `VTParser` (e.g. with `parseWorkload()` and `scrollbackCOWAfterSnapshot()`) actually correct?**
   _`VTParser` has 25 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PackageDescription`, `full`, `delta` to the rest of the system?**
-  _249 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _253 weakly-connected nodes found - possible documentation gaps or missing edges._
