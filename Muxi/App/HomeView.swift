@@ -249,8 +249,8 @@ struct HomeView: View {
     /// the hosts card and with no section header of its own.
     private var appButtons: some View {
         HStack(spacing: 8) {
-            appButton("Settings", icon: "gearshape") { showingSettings = true }
-            appButton("Keys", icon: "key") { showingKnownHosts = true }
+            appButton("Settings", glyph: .settings) { showingSettings = true }
+            appButton("Keys", glyph: .keys) { showingKnownHosts = true }
         }
         .padding(.top, 22)
         .padding(.bottom, 4)
@@ -260,28 +260,21 @@ struct HomeView: View {
     /// background:var(--surface); border-radius:12px`, a 16pt icon in `--ink2` and a
     /// 13pt medium label in `--ink`. No card shadow: the design gives these a border
     /// and nothing else.
-    private func appButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+    private func appButton(
+        _ title: String,
+        glyph: DesignIcon.Glyph,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundStyle(Color(theme.ink2))
+                DesignIcon(glyph: glyph, color: Color(theme.ink2))
                 Text(title)
                     .font(Design.text(13, .medium))
                     .foregroundStyle(Color(theme.ink))
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 46)
-            .background(Color(theme.surface))
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(Color(theme.rule), lineWidth: 1)
-            )
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AppButtonStyle(theme: theme))
     }
 
     private var passwordPromptBinding: Binding<Bool> {
@@ -341,6 +334,27 @@ private enum DevelopmentPassword {
 #else
         nil
 #endif
+    }
+}
+
+/// `min-height:46px; padding:0 12px; border:1px solid var(--rule); border-radius:12px`
+/// on `--surface`, and the design's `style-hover` takes it to `--sunken` — which is
+/// what a press is on a screen with no pointer to hover with.
+private struct AppButtonStyle: ButtonStyle {
+    let theme: TerminalTheme
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(Color(configuration.isPressed ? theme.sunken : theme.surface))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color(theme.rule), lineWidth: 1)
+            )
+            .contentShape(Rectangle())
+            .animation(.easeInOut(duration: 0.08), value: configuration.isPressed)
     }
 }
 
