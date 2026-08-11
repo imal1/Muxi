@@ -287,6 +287,10 @@ struct RunbookEditorView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets()) {
                         DesignRow(theme: theme, label: "Name") {
+                            // Both placeholders are examples of what goes in the
+                            // field, and what goes in these two is a command and
+                            // the name of one. They stay as they are in either
+                            // language, the way the steps below them do.
                             TextField("Attach tmux", text: $draft.name)
                                 .font(Design.mono(14, .medium))
                                 .foregroundStyle(Color(theme.ink))
