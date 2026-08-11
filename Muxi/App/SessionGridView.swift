@@ -13,6 +13,7 @@ struct SessionGridView: View {
 
     @EnvironmentObject private var sessions: SessionStore
     @EnvironmentObject private var profiles: ProfileStore
+    @Environment(\.languageMetrics) private var metrics
     @State private var startingNew = false
     @State private var risen = false
 
@@ -55,7 +56,7 @@ struct SessionGridView: View {
                     .foregroundStyle(Color(theme.ink3))
                 Spacer(minLength: 0)
                 Button("Done", action: onDone)
-                    .font(Design.text(12.5, .medium))
+                    .font(Design.text(metrics.segment, .medium))
                     .foregroundStyle(Color(theme.accent))
                     .padding(6)
             }
@@ -84,10 +85,10 @@ struct SessionGridView: View {
                     startingNew = true
                 } label: {
                     VStack(spacing: 5) {
-                        Text("+")
+                        Text(verbatim: "+")
                             .font(.system(size: 22, weight: .light))
                         Text("New session")
-                            .font(Design.text(11, .medium))
+                            .font(Design.text(metrics.sub, .medium))
                     }
                     .foregroundStyle(Color(theme.ink3))
                     .frame(maxWidth: .infinity, minHeight: 98)
@@ -122,9 +123,9 @@ private struct SessionTile: View {
                 Circle()
                     .fill(Color(session.state == .disconnected ? theme.ink3 : theme.accent))
                     .frame(width: 5, height: 5)
-                    .accessibilityLabel(session.state.label)
+                    .accessibilityLabel(Text(localized: session.state.label))
 
-                Text(session.profile.title)
+                Text(verbatim: session.profile.title)
                     .font(Design.mono(11.5, .medium))
                     .foregroundStyle(Color(theme.ink))
                     .lineLimit(1)
@@ -134,7 +135,7 @@ private struct SessionTile: View {
 
                 if session.isAwaitingInput {
                     // Marked here rather than interrupting with a notification.
-                    Text("1")
+                    Text(verbatim: "1")
                         .font(Design.mono(10))
                         .foregroundStyle(Color(theme.warn))
                         .accessibilityLabel("Waiting for input")

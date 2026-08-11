@@ -17,6 +17,7 @@ struct HomeView: View {
 
     @EnvironmentObject private var profiles: ProfileStore
     @EnvironmentObject private var sessions: SessionStore
+    @Environment(\.languageMetrics) private var metrics
     @State private var searching = false
     @State private var query = ""
     @FocusState private var searchFocused: Bool
@@ -96,10 +97,10 @@ struct HomeView: View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Sessions")
-                    .font(Design.text(27, .semibold))
-                    .tracking(-27 * 0.015)
+                    .font(Design.text(metrics.title, .semibold))
+                    .tracking(-metrics.title * 0.015)
                     .foregroundStyle(Color(theme.ink))
-                Text(meta)
+                meta
                     .font(Design.mono(12))
                     .foregroundStyle(Color(theme.ink3))
                     .padding(.top, 5)
@@ -125,7 +126,7 @@ struct HomeView: View {
                         .frame(width: 44, height: 44)
                         .background(Color(theme.keyGrad), in: Circle())
                 }
-                .accessibilityLabel(searching ? "Close search" : "Search")
+                .accessibilityLabel(Text(localized: searching ? "Close search" : "Search"))
 
                 Button {
                     editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
@@ -144,10 +145,15 @@ struct HomeView: View {
         .padding(.bottom, 12)
     }
 
-    private var meta: String {
+    /// A `Text` rather than a `String`, so the counts go through the catalogue and
+    /// the locale the root injected. The singular is its own key: English needs
+    /// "1 host" where Chinese does not care.
+    private var meta: Text {
         let live = sessions.sessions.filter { $0.state.isLive }.count
         let hosts = profiles.profiles.count
-        return "\(live) active · \(hosts) host\(hosts == 1 ? "" : "s")"
+        return hosts == 1
+            ? Text("\(live) active · 1 host")
+            : Text("\(live) active · \(hosts) hosts")
     }
 
     // MARK: Search
@@ -155,7 +161,7 @@ struct HomeView: View {
     /// One field over both lists. A session is its profile, so the same match
     /// finds a live shell and the host it was dialled from.
     private var searchField: some View {
-        SunkenBlock(theme: theme, fontSize: 13.5) {
+        SunkenBlock(theme: theme, fontSize: metrics.row) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 13, weight: .medium))
@@ -189,8 +195,8 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 if shownProfiles.isEmpty {
                     DesignRow(theme: theme, minHeight: 56, padding: EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)) {
-                        Text(searching ? "No host matches." : "No hosts yet.")
-                            .font(Design.text(14))
+                        Text(localized: searching ? "No host matches." : "No hosts yet.")
+                            .font(Design.text(metrics.body))
                             .foregroundStyle(Color(theme.ink3))
                     }
                 }
@@ -239,8 +245,8 @@ struct HomeView: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 DesignIcon(glyph: glyph, color: Color(theme.ink2))
-                Text(title)
-                    .font(Design.text(13, .medium))
+                Text(localized: title)
+                    .font(Design.text(metrics.label, .medium))
                     .foregroundStyle(Color(theme.ink))
                 Spacer(minLength: 0)
             }
@@ -332,6 +338,8 @@ private struct SessionCard: View {
     @ObservedObject var session: TerminalSession
     let theme: TerminalTheme
 
+    @Environment(\.languageMetrics) private var metrics
+
     var body: some View {
         DesignCard(theme: theme) {
             VStack(alignment: .leading, spacing: 0) {
@@ -345,11 +353,11 @@ private struct SessionCard: View {
                                 .strokeBorder(Color(theme.accentSoft), lineWidth: 3)
                                 .frame(width: 13, height: 13)
                         )
-                        .accessibilityLabel(session.state.label)
+                        .accessibilityLabel(Text(localized: session.state.label))
 
-                    Text(session.profile.title)
-                        .font(Design.text(15, .semibold))
-                        .tracking(-15 * 0.01)
+                    Text(verbatim: session.profile.title)
+                        .font(Design.text(metrics.card, .semibold))
+                        .tracking(-metrics.card * 0.01)
                         .foregroundStyle(Color(theme.ink))
                         .lineLimit(1)
 
@@ -381,14 +389,16 @@ private struct SessionCard: View {
                 // The window count is absent until tmux has answered, so the
                 // marker reads as much as is known rather than waiting to be
                 // complete.
-                Text(tmuxLabel)
+                tmuxLabel
                     .font(Design.mono(11))
                     .foregroundStyle(Color(theme.ink3))
                 divider
             }
 
             if let duration = session.connectionDurationLabel {
-                Text(duration)
+                // A duration is digits and a unit letter, the same in either
+                // language.
+                Text(verbatim: duration)
                     .font(Design.mono(11))
                     .foregroundStyle(Color(theme.ink3))
             }
@@ -405,14 +415,17 @@ private struct SessionCard: View {
             Spacer(minLength: 8)
 
             Text("Back to session ›")
-                .font(Design.text(11.5, .semibold))
+                .font(Design.text(metrics.sub, .semibold))
                 .foregroundStyle(Color(theme.accent))
         }
     }
 
-    private var tmuxLabel: String {
-        guard let windows = session.tmuxWindows else { return "tmux: \(session.profile.tmuxSession)" }
-        return "tmux: \(session.profile.tmuxSession) · \(windows) window\(windows == 1 ? "" : "s")"
+    private var tmuxLabel: Text {
+        let name = session.profile.tmuxSession
+        guard let windows = session.tmuxWindows else { return Text(verbatim: "tmux: \(name)") }
+        return windows == 1
+            ? Text("tmux: \(name) · 1 window")
+            : Text("tmux: \(name) · \(windows) windows")
     }
 
     private var divider: some View {

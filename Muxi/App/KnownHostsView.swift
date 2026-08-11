@@ -12,6 +12,8 @@ struct KnownHostsView: View {
 
     @EnvironmentObject private var profiles: ProfileStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.languageMetrics) private var metrics
+    @Environment(\.locale) private var locale
     @State private var hosts: [KnownHost] = []
     @State private var keys: [SSHKey] = []
     @State private var pendingRemoval: KnownHost?
@@ -77,7 +79,7 @@ struct KnownHostsView: View {
         .alert("Could not add the key", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) { failure = nil }
         } message: {
-            Text(failure ?? "")
+            Text(verbatim: failure ?? "")
         }
         // Half of a rotation is the app's, and the app says so rather than
         // leaving the user to find out that the key it made reaches nothing.
@@ -131,8 +133,8 @@ struct KnownHostsView: View {
                 .font(Design.mono(14, .medium))
                 .foregroundStyle(Color(theme.ink))
             Text("Generate one below and Muxi will sign with it instead of a password. The private half stays in this device's Keychain.")
-                .font(Design.text(11.5))
-                .lineSpacing(Design.lineSpacing(size: 11.5, lineHeight: 1.5))
+                .font(Design.text(metrics.caption))
+                .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
                 .foregroundStyle(Color(theme.ink3))
         }
         .padding(EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14))
@@ -141,17 +143,18 @@ struct KnownHostsView: View {
     private func keyRow(_ key: SSHKey) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Text(key.name)
+                // A key's name, its type and its fingerprint are the host's words.
+                Text(verbatim: key.name)
                     .font(Design.mono(14, .medium))
                     .foregroundStyle(Color(theme.ink))
                 DesignChip(text: shortType(key), theme: theme, fontSize: 10)
                 Spacer(minLength: 0)
-                Text(hostCount(key))
+                Text(verbatim: hostCount(key))
                     .font(Design.mono(11))
                     .foregroundStyle(Color(theme.ink3))
             }
 
-            Text(key.fingerprint)
+            Text(verbatim: key.fingerprint)
                 .font(Design.mono(11.5))
                 .lineSpacing(Design.lineSpacing(size: 11.5, lineHeight: 1.5))
                 .foregroundStyle(Color(theme.ink3))
@@ -166,7 +169,7 @@ struct KnownHostsView: View {
                 // the device passcode, not by a biometric prompt of its own, so the
                 // line says what is true of it.
                 Text("Stored in Keychain · this device only")
-                    .font(Design.text(11))
+                    .font(Design.text(metrics.sub))
                     .foregroundStyle(Color(theme.ink2))
             }
             .padding(.top, 7)
@@ -180,7 +183,7 @@ struct KnownHostsView: View {
             Button("Delete", role: .destructive) { pendingKeyRemoval = key }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(key.name), \(shortType(key)), \(hostCount(key)), \(key.fingerprint)")
+        .accessibilityLabel(Text(verbatim: "\(key.name), \(shortType(key)), \(hostCount(key)), \(key.fingerprint)"))
     }
 
     /// `ssh-ed25519` is how the wire names it and how the row above the
@@ -195,7 +198,11 @@ struct KnownHostsView: View {
     /// control for it, and the menu is where this app's row actions already live.
     private func hostCount(_ key: SSHKey) -> String {
         let count = profiles.profiles.filter { $0.keyID == key.id }.count
-        return count == 1 ? "1 host" : "\(count) hosts"
+        // The singular is its own key: English needs "1 host" where Chinese does
+        // not care.
+        return count == 1
+            ? String(localized: "1 host", in: locale)
+            : String(localized: "\(count) hosts", in: locale)
     }
 
     private var actions: some View {
@@ -242,12 +249,14 @@ struct KnownHostsView: View {
                     HStack(alignment: .top, spacing: 6) {
                         VStack(alignment: .leading, spacing: 0) {
                             HStack(spacing: 6) {
-                                Text("\(host.host):\(host.port)")
+                                // Address, key type and fingerprint are the host's
+                                // own and read the same in either language.
+                                Text(verbatim: "\(host.host):\(host.port)")
                                     .foregroundStyle(Color(theme.ink3))
-                                Text(host.keyType)
+                                Text(verbatim: host.keyType)
                                     .foregroundStyle(Color(theme.ink2))
                             }
-                            Text(host.fingerprint)
+                            Text(verbatim: host.fingerprint)
                                 .foregroundStyle(Color(theme.ink2))
                                 .textSelection(.enabled)
                         }

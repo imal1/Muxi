@@ -56,4 +56,13 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 
     var locale: Locale { Locale(identifier: rawValue) }
+
+    /// For the two places that are not views and still put words in front of the
+    /// user: the Face ID prompts. Neither can read the environment the root
+    /// injects, and a catalogue lookup on its own follows the device rather than
+    /// the app.
+    static var stored: AppLanguage {
+        UserDefaults.standard.string(forKey: SettingsKey.language)
+            .flatMap(AppLanguage.init(rawValue:)) ?? SettingsDefault.language
+    }
 }

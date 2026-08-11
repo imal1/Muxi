@@ -9,6 +9,7 @@ struct ProfileEditorView: View {
     let onSave: (ConnectionProfile) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.languageMetrics) private var metrics
     @State private var portText: String
     @State private var environmentPairs: [EnvironmentPair]
     /// Read once: the Keychain is not something to query on every redraw, and the
@@ -36,7 +37,7 @@ struct ProfileEditorView: View {
                 back: { dismiss() }
             ) {
                 Button("Save") { save() }
-                    .font(Design.text(14, .semibold))
+                    .font(Design.text(metrics.button2, .semibold))
                     .foregroundStyle(Color(theme.accent))
                     .disabled(!canSave)
                     .opacity(canSave ? 1 : 0.4)
@@ -142,17 +143,17 @@ struct ProfileEditorView: View {
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(selectedKey?.name ?? "No key")
+                        keyName
                             .font(Design.mono(13.5, .medium))
                             .foregroundStyle(Color(theme.ink))
-                        Text(selectedKey?.fingerprint ?? "Generate one in Keys and credentials")
+                        keyDetail
                             .font(Design.mono(11))
                             .foregroundStyle(Color(theme.ink3))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
                     Spacer(minLength: 0)
-                    Text("›")
+                    Text(verbatim: "›")
                         .font(Design.text(15))
                         .foregroundStyle(Color(theme.ink3))
                 }
@@ -169,12 +170,22 @@ struct ProfileEditorView: View {
         profile.keyID.flatMap { id in keys.first { $0.id == id } }
     }
 
+    /// A key's own name and its fingerprint are the host's words; the two
+    /// stand-ins for a missing key are this app's.
+    private var keyName: Text {
+        selectedKey.map { Text(verbatim: $0.name) } ?? Text("No key")
+    }
+
+    private var keyDetail: Text {
+        selectedKey.map { Text(verbatim: $0.fingerprint) } ?? Text("Generate one in Keys and credentials")
+    }
+
     private var tmux: some View {
         DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets()) {
             VStack(spacing: 0) {
                 DesignRow(theme: theme, minHeight: 50, spacing: 12) {
                     Text("Attach tmux automatically")
-                        .font(Design.text(13.5))
+                        .font(Design.text(metrics.label))
                         .foregroundStyle(Color(theme.ink))
                     Spacer(minLength: 0)
                     Toggle("", isOn: $profile.attachesTmux)
@@ -193,10 +204,10 @@ struct ProfileEditorView: View {
                 DesignRow(theme: theme, minHeight: 50, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Keep the connection in the background")
-                            .font(Design.text(13.5))
+                            .font(Design.text(metrics.label))
                             .foregroundStyle(Color(theme.ink))
                         Text("Set for every session, not per host — see ADR-0001")
-                            .font(Design.text(11))
+                            .font(Design.text(metrics.sub))
                             .foregroundStyle(Color(theme.ink3))
                     }
                     Spacer(minLength: 0)
@@ -220,7 +231,7 @@ struct ProfileEditorView: View {
                             .fixedSize()
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                        Text("=")
+                        Text(verbatim: "=")
                             .foregroundStyle(Color(theme.ink2))
                         TextField("value", text: $pair.value)
                             .foregroundStyle(Color(theme.ink2))
@@ -277,10 +288,10 @@ struct ProfileEditorView: View {
         }
     }
 
-    private func note(_ text: String) -> some View {
+    private func note(_ text: LocalizedStringKey) -> some View {
         Text(text)
-            .font(Design.text(11.5))
-            .lineSpacing(Design.lineSpacing(size: 11.5, lineHeight: 1.6))
+            .font(Design.text(metrics.caption))
+            .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
             .foregroundStyle(Color(theme.ink3))
             .padding(.horizontal, 2)
     }

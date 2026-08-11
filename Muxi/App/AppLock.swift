@@ -49,9 +49,13 @@ final class AppLock: ObservableObject {
         isChecking = true
         defer { isChecking = false }
         do {
-            let passed = try await context.evaluatePolicy(policy, localizedReason: String(localized: "Unlock Muxi"))
+            let locale = AppLanguage.stored.locale
+            let passed = try await context.evaluatePolicy(
+                policy,
+                localizedReason: String(localized: "Unlock Muxi", in: locale)
+            )
             isLocked = !passed
-            failure = passed ? nil : String(localized: "The check did not pass.")
+            failure = passed ? nil : String(localized: "The check did not pass.", in: locale)
         } catch {
             failure = error.localizedDescription
         }

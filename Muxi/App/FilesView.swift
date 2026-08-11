@@ -44,10 +44,10 @@ struct FilesView: View {
             // a tab root, and the other roots wear a 27pt title.
             VStack(alignment: .leading, spacing: 0) {
                 Text("Files")
-                    .font(Design.text(27, .semibold))
-                    .tracking(-27 * 0.015)
+                    .font(Design.text(metrics.title, .semibold))
+                    .tracking(-metrics.title * 0.015)
                     .foregroundStyle(Color(theme.ink))
-                Text("\(profiles.profiles.count) host\(profiles.profiles.count == 1 ? "" : "s") · sftp")
+                hostCount
                     .font(Design.mono(12))
                     .foregroundStyle(Color(theme.ink3))
                     .padding(.top, 5)
@@ -87,6 +87,13 @@ struct FilesView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(theme.paper))
+    }
+
+    /// The singular is its own key: English needs "1 host" where Chinese does not
+    /// care, and the count is not always a number the sentence can carry.
+    private var hostCount: Text {
+        let count = profiles.profiles.count
+        return count == 1 ? Text("1 host · sftp") : Text("\(count) hosts · sftp")
     }
 
     private var empty: some View {
@@ -157,11 +164,11 @@ struct FileListView: View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: profile.title)
-                    .font(Design.text(27, .semibold))
-                    .tracking(-27 * 0.015)
+                    .font(Design.text(metrics.title, .semibold))
+                    .tracking(-metrics.title * 0.015)
                     .foregroundStyle(Color(theme.ink))
                     .lineLimit(1)
-                Text(verbatim: "\(profile.subtitle) · sftp")
+                Text(verbatim: "\(profile.endpoint) · sftp")
                     .font(Design.mono(12))
                     .foregroundStyle(Color(theme.ink3))
                     .lineLimit(1)
@@ -335,6 +342,10 @@ struct FileRow: View {
     let entry: SFTPEntry
     let theme: TerminalTheme
 
+    // A catalogue lookup outside a `Text` reads the device's language unless it
+    // is told otherwise, and the app's language is the one the root injected.
+    @Environment(\.locale) private var locale
+
     var body: some View {
         DesignRow(
             theme: theme,
@@ -387,7 +398,9 @@ struct FileRow: View {
         let time = entry.modified.formatted(date: .abbreviated, time: .shortened)
         if entry.isDirectory { return time }
         let size = entry.size.formatted(.byteCount(style: .file))
-        return isOwnerOnly ? "\(size) · \(String(localized: "owner only")) · \(time)" : "\(size) · \(time)"
+        return isOwnerOnly
+            ? "\(size) · \(String(localized: "owner only", in: locale)) · \(time)"
+            : "\(size) · \(time)"
     }
 }
 
@@ -399,6 +412,9 @@ struct TransferCard: View {
     @ObservedObject var transfer: FileTransfer
     let theme: TerminalTheme
     let cancel: () -> Void
+
+    @Environment(\.languageMetrics) private var metrics
+    @Environment(\.locale) private var locale
 
     var body: some View {
         DesignCard(theme: theme) {
@@ -435,8 +451,12 @@ struct TransferCard: View {
                         .foregroundStyle(Color(theme.ink3))
                         .lineLimit(1)
                     Spacer(minLength: 0)
-                    Button(transfer.state == .finished ? "Done" : "Cancel", action: cancel)
-                        .font(Design.text(11.5, .semibold))
+                    // A ternary of two literals is a `String`, and `Text(_:)` takes
+                    // a `String` verbatim. The label has to be built as a key.
+                    Button(action: cancel) {
+                        Text(localized: transfer.state == .finished ? "Done" : "Cancel")
+                    }
+                    .font(Design.text(metrics.caption, .semibold))
                         .foregroundStyle(Color(theme.accent))
                 }
                 .padding(.top, 8)
@@ -447,11 +467,11 @@ struct TransferCard: View {
     private var status: String {
         switch transfer.state {
         case .finished:
-            return String(localized: "Saved to Downloads")
+            return String(localized: "Saved to Downloads", in: locale)
         case .interrupted(let reason):
             return reason
         case .running:
-            guard let speed = transfer.speed else { return String(localized: "Starting…") }
+            guard let speed = transfer.speed else { return String(localized: "Starting…", in: locale) }
             let rate = Int64(speed).formatted(.byteCount(style: .file))
             guard let remaining = transfer.remaining else { return "\(rate)/s" }
             return "\(rate)/s · \(Duration.seconds(remaining).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow)))"

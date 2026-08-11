@@ -111,6 +111,19 @@ extension Text {
     }
 }
 
+extension String {
+    /// A catalogue lookup in a language the caller names, for the places that
+    /// hand a finished `String` to something that is not a `Text`.
+    ///
+    /// The `locale:` argument of `String(localized:)` decides how the numbers and
+    /// dates inside the string are formatted; it does not decide which language's
+    /// table is read, which follows the device. `LocalizedStringResource` is the
+    /// type that takes the locale as the language to look the key up in.
+    init(localized key: String.LocalizationValue, in locale: Locale) {
+        self.init(localized: LocalizedStringResource(key, locale: locale))
+    }
+}
+
 // MARK: - Card
 
 /// `background:var(--surface); border:1px solid var(--rule); border-radius:15px;

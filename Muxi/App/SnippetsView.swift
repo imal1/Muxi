@@ -14,6 +14,7 @@ struct SnippetsView: View {
     @EnvironmentObject private var sessions: SessionStore
     @EnvironmentObject private var profiles: ProfileStore
     @Environment(\.languageMetrics) private var metrics
+    @Environment(\.locale) private var locale
     @State private var edited: Runbook?
     /// The Runbook waiting for a session to run in.
     @State private var starting: Runbook?
@@ -71,8 +72,8 @@ struct SnippetsView: View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Snippets")
-                    .font(Design.text(27, .semibold))
-                    .tracking(-27 * 0.015)
+                    .font(Design.text(metrics.title, .semibold))
+                    .tracking(-metrics.title * 0.015)
                     .foregroundStyle(Color(theme.ink))
                 Text("\(runbooks.runbooks.count) saved · run in any session")
                     .font(Design.mono(12))
@@ -189,9 +190,9 @@ struct SnippetsView: View {
                         .lineLimit(1)
                     // Nothing here belongs to a Host, and the design says so on
                     // every row rather than leaving it to be inferred.
-                    DesignChip(text: String(localized: "Any host"), theme: theme, style: .bordered)
+                    DesignChip(text: String(localized: "Any host", in: locale), theme: theme, style: .bordered)
                     if !entry.isSnippet {
-                        DesignChip(text: String(localized: "step by step"), theme: theme)
+                        DesignChip(text: String(localized: "step by step", in: locale), theme: theme)
                     }
                     Spacer(minLength: 0)
                 }

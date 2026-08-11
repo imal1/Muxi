@@ -42,7 +42,7 @@ struct SettingsView: View {
                         selection: $language,
                         options: AppLanguage.allCases.map { ($0, $0.label) }
                     )
-                    Text("Switching relanguages every screen and retunes the type — English runs a larger body size, looser leading and roomier controls.")
+                    Text("Switching re-words every screen and retunes the type — English runs a larger body size, looser leading and roomier controls.")
                         .font(Design.text(metrics.caption))
                         .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
                         .foregroundStyle(Color(theme.ink3))
@@ -108,7 +108,13 @@ struct SettingsView: View {
     private var security: some View {
         card {
             NavigationLink(value: SettingsRoute.keys) {
-                valueRow("Keys and credentials", value: Text("\(keys.count) keys"), leadsOn: true)
+                // The singular is its own key: English needs "1 key" where
+                // Chinese does not care.
+                valueRow(
+                    "Keys and credentials",
+                    value: keys.count == 1 ? Text("1 key") : Text("\(keys.count) keys"),
+                    leadsOn: true
+                )
             }
             .buttonStyle(.plain)
             DesignHairline(theme: theme)

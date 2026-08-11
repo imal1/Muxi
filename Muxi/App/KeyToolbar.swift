@@ -22,6 +22,7 @@ struct KeyToolbar: View {
     @Binding var alt: Bool
 
     @EnvironmentObject private var runbooks: RunbookStore
+    @Environment(\.languageMetrics) private var metrics
     @State private var page = Page.modifiers
     /// `barSafePad` in the design: 26pt with the keyboard down, 2pt with it up.
     @State private var keyboardVisible = false
@@ -130,7 +131,8 @@ struct KeyToolbar: View {
                 Button {
                     page = candidate
                 } label: {
-                    Text(candidate.label)
+                    // MOD, NAV, TMUX, SNIP are set the same in either language.
+                    Text(verbatim: candidate.label)
                         .font(Design.mono(9.5, .semibold))
                         .tracking(9.5 * 0.1)
                         .foregroundStyle(Color(selected ? theme.accent : theme.ink3))
@@ -194,8 +196,8 @@ struct KeyToolbar: View {
         }
         if overflows || all.isEmpty {
             Button(action: openSnippets) {
-                Text(all.isEmpty ? "Snippets" : "More")
-                    .font(Design.text(11.5, .medium))
+                Text(localized: all.isEmpty ? "Snippets" : "More")
+                    .font(Design.text(metrics.caption, .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -220,7 +222,7 @@ struct KeyToolbar: View {
         } label: {
             HStack(spacing: 4) {
                 Text(verbatim: entry.name)
-                    .font(Design.text(11.5, .medium))
+                    .font(Design.text(metrics.caption, .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if !entry.isSnippet {
@@ -290,7 +292,10 @@ struct KeyToolbar: View {
             action()
             clearLatchedModifiers()
         } label: {
-            Text(label)
+            // `esc`, `⇥` and the arrows are the keys' own names and are not in the
+            // catalogue, so they come back as they went in. `^b prefix` and its
+            // two neighbours are sentences, and are.
+            Text(localized: label)
                 .font(monospaced
                     ? Design.mono(fontSize, prominent ? .semibold : .medium)
                     : Design.text(fontSize))
@@ -310,7 +315,7 @@ struct KeyToolbar: View {
     /// Latches on tap — and unlatches on a second tap — when sticky modifiers are
     /// on, and requires holding when they are off.
     private func modifierKey(_ label: String, width: CGFloat, isOn: Binding<Bool>) -> some View {
-        let title = Text(label)
+        let title = Text(verbatim: label)
             .font(Design.mono(12.5, .medium))
 
         return Group {

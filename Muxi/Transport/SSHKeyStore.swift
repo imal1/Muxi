@@ -304,7 +304,7 @@ final class SSHKeyStore {
         var query = itemQuery(id)
         query[kSecReturnData as String] = true
         let context = LAContext()
-        context.localizedReason = String(localized: "Unlock the SSH key to connect")
+        context.localizedReason = String(localized: "Unlock the SSH key to connect", in: AppLanguage.stored.locale)
         query[kSecUseAuthenticationContext as String] = context
 
         var result: CFTypeRef?

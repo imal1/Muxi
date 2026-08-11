@@ -199,6 +199,9 @@ private struct RunbookBar: View {
     let advance: () -> Void
     let stop: () -> Void
 
+    @Environment(\.languageMetrics) private var metrics
+    @Environment(\.locale) private var locale
+
     private var isFinished: Bool { step >= runbook.steps.count }
 
     var body: some View {
@@ -212,10 +215,12 @@ private struct RunbookBar: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: runbook.name)
-                    .font(Design.text(12, .semibold))
+                    .font(Design.text(metrics.segment, .semibold))
                     .foregroundStyle(Color(theme.ink))
                     .lineLimit(1)
-                Text(verbatim: isFinished ? String(localized: "Nothing left to run") : runbook.steps[step])
+                // The step is a command; only the line standing in for a finished
+                // run is this app's own sentence.
+                Text(verbatim: isFinished ? String(localized: "Nothing left to run", in: locale) : runbook.steps[step])
                     .font(Design.mono(11))
                     .foregroundStyle(Color(theme.ink3))
                     .lineLimit(1)
@@ -226,12 +231,12 @@ private struct RunbookBar: View {
 
             if isFinished {
                 Button("Done", action: stop)
-                    .font(Design.text(12, .semibold))
+                    .font(Design.text(metrics.segment, .semibold))
                     .foregroundStyle(Color(theme.accent))
                     .frame(minWidth: 44, minHeight: 44)
             } else {
                 Button("Run step", action: advance)
-                    .font(Design.text(12, .semibold))
+                    .font(Design.text(metrics.segment, .semibold))
                     .foregroundStyle(Color(theme.paper))
                     .padding(.horizontal, 12)
                     .frame(height: 32)
@@ -271,7 +276,7 @@ private struct TerminalTopBar: View {
     var body: some View {
         HStack(spacing: 9) {
             Button(action: onBack) {
-                Text("‹")
+                Text(verbatim: "‹")
                     .font(Design.text(21))
                     .foregroundStyle(Color(theme.ink2))
                     .frame(width: 40, height: 38)
@@ -283,12 +288,13 @@ private struct TerminalTopBar: View {
             // Host and path share a baseline; stacking them made the bar read as
             // two rows of chrome above the terminal.
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(session.profile.title)
+                Text(verbatim: session.profile.title)
                     .font(Design.mono(13, .medium))
                     .foregroundStyle(Color(theme.ink))
                     .lineLimit(1)
                 if let path = session.remoteTitle {
-                    Text(path)
+                    // The path is the host's, and comes out of the byte stream.
+                    Text(verbatim: path)
                         .font(Design.mono(11))
                         .foregroundStyle(Color(theme.ink3))
                         .lineLimit(1)
@@ -300,7 +306,7 @@ private struct TerminalTopBar: View {
             LatencyBars(samples: session.latencySamples, theme: theme, barCount: 10, maxHeight: 12)
 
             Button(action: onAI) {
-                Text("AI")
+                Text(verbatim: "AI")
                     .font(Design.mono(11, .semibold))
                     .tracking(11 * 0.06)
                     .foregroundStyle(Color(drawerOpen ? theme.color(.ansi(5)) : theme.ink3))
