@@ -3,6 +3,7 @@ import SwiftUI
 /// Settings live in user defaults and reach the terminal through the
 /// representable's update path; there is no settings model object.
 enum SettingsKey {
+    static let language = "settings.language"
     static let theme = "settings.theme"
     static let scrollbackRows = "settings.scrollbackRows"
     static let fontFace = "settings.fontFace"
@@ -12,6 +13,7 @@ enum SettingsKey {
 }
 
 enum SettingsDefault {
+    static let language = AppLanguage.chinese
     static let theme = AppTheme.day
     static let scrollbackRows = 5000
     static let fontFace = TerminalFontFace.system
@@ -21,4 +23,28 @@ enum SettingsDefault {
     static let scrollbackChoices = [1000, 5000, 10_000, 50_000]
     /// The five the design offers, not a slider's eleven.
     static let fontSizeChoices = [12, 13, 14, 16, 18]
+}
+
+/// The app's language, chosen here rather than inherited from the phone. A user
+/// whose device is in English may still want Muxi in Chinese, which is why the
+/// design draws a control for it at all.
+///
+/// The raw values are the localisation identifiers, so the choice is also the
+/// `Locale` the root injects.
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case chinese = "zh-Hans"
+    case english = "en"
+
+    var id: String { rawValue }
+
+    /// Each name is written in its own language: a user who cannot read the
+    /// current one still has to find the other.
+    var label: String {
+        switch self {
+        case .chinese: return "中文"
+        case .english: return "English"
+        }
+    }
+
+    var locale: Locale { Locale(identifier: rawValue) }
 }
