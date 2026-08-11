@@ -21,10 +21,34 @@ final class SSHTransport: TerminalTransport {
     }
 
     func connect(_ profile: ConnectionProfile, window: TerminalWindowSize) async throws {
-        let authDelegate = try authenticationDelegate(for: profile)
         let group = MultiThreadedEventLoopGroup(numberOfThreads: 1)
         self.group = group
-        let knownHosts = self.knownHosts
+
+        let channel = try await Self.openConnection(
+            profile: profile,
+            group: group,
+            keys: keys,
+            knownHosts: knownHosts,
+            stage: { [weak self] stage in self?.continuation.yield(.stage(stage)) },
+            onEnd: { [weak self] error in self?.continuation.yield(.disconnected(error)) }
+        )
+        rootChannel = channel
+        try await openShell(on: channel, profile: profile, window: window)
+        continuation.yield(.connected)
+    }
+
+    /// An authenticated SSH connection and nothing on it yet. Shared with
+    /// `SFTPConnection`, which needs the same host-key checking and the same
+    /// credentials on a connection of its own — see ADR-0005.
+    static func openConnection(
+        profile: ConnectionProfile,
+        group: EventLoopGroup,
+        keys: SSHKeyStore,
+        knownHosts: KnownHostStore,
+        stage: @escaping (String) -> Void = { _ in },
+        onEnd: @escaping (Error?) -> Void
+    ) async throws -> Channel {
+        let authDelegate = try authenticationDelegate(for: profile, keys: keys)
 
         let bootstrap = ClientBootstrap(group: group)
             .channelInitializer { channel in
@@ -42,32 +66,29 @@ final class SSHTransport: TerminalTransport {
                         inboundChildChannelInitializer: nil
                     )
                     try channel.pipeline.syncOperations.addHandler(handler)
-                    try channel.pipeline.syncOperations.addHandler(TransportErrorHandler { [weak self] error in
-                        self?.continuation.yield(.disconnected(error))
-                    })
+                    try channel.pipeline.syncOperations.addHandler(TransportErrorHandler(onEnd: onEnd))
                 }
             }
             .channelOption(ChannelOptions.socket(SocketOptionLevel(SOL_SOCKET), SO_REUSEADDR), value: 1)
             .channelOption(ChannelOptions.socket(SocketOptionLevel(IPPROTO_TCP), TCP_NODELAY), value: 1)
 
         let channel: Channel
-        if let address = try await Self.resolve(host: profile.host, port: profile.port) {
-            continuation.yield(.stage("Name resolved"))
+        if let address = try await resolve(host: profile.host, port: profile.port) {
+            stage("Name resolved")
             channel = try await bootstrap.connect(to: address).get()
         } else {
             channel = try await bootstrap.connect(host: profile.host, port: profile.port).get()
         }
-        rootChannel = channel
-        continuation.yield(.stage("TCP established"))
-        try await openShell(on: channel, profile: profile, window: window)
-        continuation.yield(.connected)
+        stage("TCP established")
+        return channel
     }
 
     /// Password or key, decided before a socket is opened so a profile pointing at
     /// a key that is no longer in the Keychain fails with a sentence about the key
     /// rather than as a refused authentication.
-    private func authenticationDelegate(
-        for profile: ConnectionProfile
+    private static func authenticationDelegate(
+        for profile: ConnectionProfile,
+        keys: SSHKeyStore
     ) throws -> NIOSSHClientUserAuthenticationDelegate {
         switch profile.credential {
         case .password:
@@ -297,16 +318,22 @@ private final class CollectedOutput {
     }
 }
 
-private final class SSHInboundHandler: ChannelInboundHandler {
+final class SSHInboundHandler: ChannelInboundHandler {
     typealias InboundIn = SSHChannelData
+    /// A shell's diagnostics belong on the screen with the rest of its output. A
+    /// protocol's do not: a warning printed by the host's login scripts would be
+    /// read as SFTP and end the conversation.
+    private let includesStandardError: Bool
     private let onBytes: ([UInt8]) -> Void
 
-    init(onBytes: @escaping ([UInt8]) -> Void) {
+    init(includesStandardError: Bool = true, onBytes: @escaping ([UInt8]) -> Void) {
+        self.includesStandardError = includesStandardError
         self.onBytes = onBytes
     }
 
     func channelRead(context: ChannelHandlerContext, data: NIOAny) {
         let payload = unwrapInboundIn(data)
+        guard includesStandardError || payload.type == .channel else { return }
         guard case .byteBuffer(var buffer) = payload.data,
               let bytes = buffer.readBytes(length: buffer.readableBytes),
               !bytes.isEmpty else {
@@ -319,7 +346,7 @@ private final class SSHInboundHandler: ChannelInboundHandler {
 /// Reports the link ending, however it ends. A host that closes the connection
 /// cleanly raises no error at all, so without the inactive case the screen would
 /// go on claiming to be connected to a shell that is gone.
-private final class TransportErrorHandler: ChannelInboundHandler {
+final class TransportErrorHandler: ChannelInboundHandler {
     typealias InboundIn = Any
     private let onEnd: (Error?) -> Void
 
