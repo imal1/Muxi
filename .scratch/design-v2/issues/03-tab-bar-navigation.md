@@ -10,12 +10,22 @@ Everything that reaches those six screens today keeps working — this ticket mo
 
 **Blocked by:** nothing.
 
-**Status:** todo
+**Status:** done
 
-- [ ] The four tabs are Sessions, Snippets, Files and Settings, drawn as the design's pills
-- [ ] The tab bar is absent on the terminal, connecting, failure and profile editor screens
-- [ ] The font picker and keys screens keep the Settings tab lit
-- [ ] The terminal is presented over the tab bar, not inside a tab
-- [ ] A live Session can be reached from any tab without first switching to Sessions
-- [ ] Snippets and Files show empty states that name what will live there
-- [ ] Backgrounding and returning still drives `SessionStore` through the same scene phase path as before
+- [x] The four tabs are Sessions, Snippets, Files and Settings, drawn as the design's pills
+- [x] The tab bar is absent on the terminal, connecting, failure and profile editor screens
+- [x] The font picker and keys screens keep the Settings tab lit
+- [x] The terminal is presented over the tab bar, not inside a tab
+- [x] A live Session can be reached from any tab without first switching to Sessions
+- [x] Snippets and Files show empty states that name what will live there
+- [x] Backgrounding and returning still drives `SessionStore` through the same scene phase path as before
+
+## Comments
+
+`RootTabView` is the new root. The four tabs are the design's own pills — 52pt over a blurred capsule, the selected one on `--accentSoft` — and the Sessions pill carries the design's `--warn` dot when a session is waiting on the user, which is the one thing worth leaving another tab for. The bar is a `safeAreaInset` rather than an overlay, so the scroll views underneath know how much of themselves it covers.
+
+The terminal is presented from `SessionStore.presented`, not from a view's own state. That is what lets any tab open a session: ticket 07's "open this directory in the terminal" sets the same property the Sessions tab does. `close(_:)` clears it when the session it was open on goes away.
+
+Settings is a `NavigationStack`, and the keys screen and the font picker are pushed into it. Neither screen changed: both already dismissed themselves through `@Environment(\.dismiss)`, which a stack turns into a pop. `ScreenHeader` gained an optional back control for Settings itself, which as a tab root has nothing behind it, and the keys screen's back label now reads Settings rather than Sessions.
+
+`DesignIcon` gained the three tab glyphs and a stroke width, since the tab bar draws at 1.9 against the 2 the rest of the design uses; the sessions glyph needed a rounded-rect element the parser did not have.

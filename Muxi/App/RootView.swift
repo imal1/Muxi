@@ -11,7 +11,7 @@ struct RootView: View {
     private var theme: TerminalTheme { themeChoice.resolved(for: systemColorScheme) }
 
     var body: some View {
-        HomeView(theme: theme)
+        RootTabView(theme: theme)
             .environmentObject(profiles)
             .environmentObject(sessions)
             // The language is the app's, not the phone's: injected once here, so

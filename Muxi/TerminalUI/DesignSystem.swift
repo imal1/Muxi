@@ -513,28 +513,34 @@ struct SectionHeader: View {
 /// carries `padding-right:44px` so the title stays centred.
 struct ScreenHeader<Trailing: View>: View {
     let title: String
-    let backTitle: String
+    var backTitle: String = ""
     let theme: TerminalTheme
-    let back: () -> Void
+    /// Nil where the screen is a tab's root and there is nothing behind it. The
+    /// slot still holds its width, so the title stays where the design centres it.
+    var back: (() -> Void)?
     @ViewBuilder var trailing: Trailing
 
     @Environment(\.languageMetrics) private var metrics
 
     var body: some View {
         HStack(spacing: 4) {
-            Button(action: back) {
-                HStack(spacing: 3) {
-                    Text(verbatim: "‹")
-                        .font(Design.text(19))
-                        .padding(.bottom, 2)
-                    Text(localized: backTitle)
-                        .font(Design.text(metrics.button2))
+            if let back {
+                Button(action: back) {
+                    HStack(spacing: 3) {
+                        Text(verbatim: "‹")
+                            .font(Design.text(19))
+                            .padding(.bottom, 2)
+                        Text(localized: backTitle)
+                            .font(Design.text(metrics.button2))
+                    }
+                    .foregroundStyle(Color(theme.accent))
+                    .padding(.horizontal, 8)
+                    .frame(minHeight: 44)
                 }
-                .foregroundStyle(Color(theme.accent))
-                .padding(.horizontal, 8)
-                .frame(minHeight: 44)
+                .buttonStyle(.plain)
+            } else {
+                Color.clear.frame(width: 44, height: 44)
             }
-            .buttonStyle(.plain)
 
             Text(localized: title)
                 .font(Design.text(metrics.nav, .semibold))
@@ -553,7 +559,7 @@ struct ScreenHeader<Trailing: View>: View {
 }
 
 extension ScreenHeader where Trailing == EmptyView {
-    init(title: String, backTitle: String, theme: TerminalTheme, back: @escaping () -> Void) {
+    init(title: String, backTitle: String = "", theme: TerminalTheme, back: (() -> Void)? = nil) {
         self.init(title: title, backTitle: backTitle, theme: theme, back: back) { EmptyView() }
     }
 }

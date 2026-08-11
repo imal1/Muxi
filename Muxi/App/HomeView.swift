@@ -8,21 +8,20 @@ import SwiftUI
 /// footer, none of which survive a system grouped list's insets and separators.
 struct HomeView: View {
     let theme: TerminalTheme
+    /// The editor's sheet is presented by the root, so that a failure screen can
+    /// hand a profile back after the terminal has closed over any tab.
+    @Binding var editedProfile: ConnectionProfile?
+    /// Sends the user to the Settings tab, optionally already pushed onto one of
+    /// the screens that hangs off it.
+    let openSettings: (SettingsRoute?) -> Void
 
     @EnvironmentObject private var profiles: ProfileStore
     @EnvironmentObject private var sessions: SessionStore
-    @State private var editedProfile: ConnectionProfile?
-    @State private var openSession: TerminalSession?
-    @State private var showingSettings = false
-    @State private var showingKnownHosts = false
     @State private var searching = false
     @State private var query = ""
     @FocusState private var searchFocused: Bool
     @State private var passwordPrompt: ConnectionProfile?
     @State private var typedPassword = ""
-    /// A failure screen can send the user to the profile that needs changing;
-    /// the editor opens once the terminal screen is gone.
-    @State private var editRequest: ConnectionProfile?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -72,36 +71,6 @@ struct HomeView: View {
             }
         }
         .background(Color(theme.paper))
-        .sheet(item: $editedProfile) { profile in
-            ProfileEditorView(profile: profile, theme: theme) { edited in
-                profiles.save(edited)
-            }
-        }
-        // Full-screen, not sheets: the design reaches both with a back control to
-        // Sessions rather than a card that slides up.
-        .fullScreenCover(isPresented: $showingSettings) {
-            SettingsView(theme: theme)
-        }
-        .fullScreenCover(isPresented: $showingKnownHosts) {
-            KnownHostsView(theme: theme)
-                .environmentObject(profiles)
-        }
-        .fullScreenCover(item: $openSession) {
-            if let requested = editRequest {
-                editRequest = nil
-                editedProfile = requested
-            }
-        } content: { session in
-            TerminalScreen(session: session, editRequest: $editRequest)
-                .environmentObject(sessions)
-                .environmentObject(profiles)
-        }
-        // Keyed on the terminal being open, so leaving it refreshes the cards the
-        // user is looking at again. A plain `.task` runs once and never notices
-        // that the session it described has since connected.
-        .task(id: openSession?.id) {
-            await sessions.refreshPreviews()
-        }
         .alert("Password", isPresented: passwordPromptBinding) {
             SecureField("Password", text: $typedPassword)
             Button("Cancel", role: .cancel) {
@@ -249,8 +218,10 @@ struct HomeView: View {
     /// the hosts card and with no section header of its own.
     private var appButtons: some View {
         HStack(spacing: 8) {
-            appButton("Settings", glyph: .settings) { showingSettings = true }
-            appButton("Keys", glyph: .keys) { showingKnownHosts = true }
+            // Both screens now live under the Settings tab, so these switch tabs
+            // rather than covering the screen.
+            appButton("Settings", glyph: .settings) { openSettings(nil) }
+            appButton("Keys", glyph: .keys) { openSettings(.keys) }
         }
         .padding(.top, 22)
         .padding(.bottom, 4)
@@ -305,12 +276,11 @@ struct HomeView: View {
     }
 
     private func launch(_ profile: ConnectionProfile) {
-        openSession = sessions.start(profile)
+        sessions.present(sessions.start(profile))
     }
 
     private func open(_ session: TerminalSession) {
-        sessions.displayed = session.id
-        openSession = session
+        sessions.present(session)
     }
 }
 

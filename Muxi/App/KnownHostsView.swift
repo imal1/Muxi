@@ -19,7 +19,7 @@ struct KnownHostsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: "Keys and credentials", backTitle: "Sessions", theme: theme, back: { dismiss() })
+            ScreenHeader(title: "Keys and credentials", backTitle: "Settings", theme: theme, back: { dismiss() })
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {

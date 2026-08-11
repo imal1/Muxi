@@ -9,7 +9,6 @@ import SwiftUI
 struct SettingsView: View {
     let theme: TerminalTheme
 
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.languageMetrics) private var metrics
     @AppStorage(SettingsKey.language) private var language = SettingsDefault.language
     @AppStorage(SettingsKey.theme) private var themeChoice = SettingsDefault.theme
@@ -19,11 +18,10 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.stickyModifiers) private var stickyModifiers = SettingsDefault.stickyModifiers
     @AppStorage(SettingsKey.optionAsMeta) private var optionAsMeta = SettingsDefault.optionAsMeta
 
-    @State private var showingFonts = false
-
     var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: "Settings", backTitle: "Sessions", theme: theme, back: { dismiss() })
+            // A tab's root. There is nothing behind it to go back to.
+            ScreenHeader(title: "Settings", theme: theme)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -74,20 +72,17 @@ struct SettingsView: View {
             }
         }
         .background(Color(theme.paper))
-        .fullScreenCover(isPresented: $showingFonts) {
-            FontSettingsView(theme: theme)
-        }
     }
 
     private var appearance: some View {
         card {
-            Button { showingFonts = true } label: {
+            NavigationLink(value: SettingsRoute.font) {
                 // A typeface's name is its own, in either language.
                 valueRow("Terminal font", value: Text(verbatim: fontFace.label), leadsOn: true)
             }
             .buttonStyle(.plain)
             DesignHairline(theme: theme)
-            Button { showingFonts = true } label: {
+            NavigationLink(value: SettingsRoute.font) {
                 valueRow("Size", value: Text("\(Int(fontSize)) pt"), leadsOn: true)
             }
             .buttonStyle(.plain)
