@@ -10,6 +10,9 @@ struct KeyToolbar: View {
     let theme: TerminalTheme
     let stickyModifiers: Bool
     let send: ([UInt8]) -> Void
+    /// Starts a multi-step Runbook in this session. Tapping one here writes
+    /// nothing on its own — the run bar above does that, a step at a time.
+    let startRunbook: (Runbook) -> Void
     /// Leaves the terminal for the Snippets tab, which is the only way out of a
     /// row that cannot hold every saved command.
     let openSnippets: () -> Void
@@ -182,7 +185,7 @@ struct KeyToolbar: View {
     /// the way to the tab that holds all of them.
     @ViewBuilder
     private func snippetRow() -> some View {
-        let all = runbooks.snippets
+        let all = runbooks.runbooks
         let overflows = all.count > Self.snippetSlots
         let shown = overflows ? Array(all.prefix(Self.snippetSlots - 1)) : all
 
@@ -203,19 +206,36 @@ struct KeyToolbar: View {
     /// Tapping writes the step and leaves the cursor on it: the user presses
     /// Return, so a mistaken tap costs a line rather than a command. Holding is
     /// the deliberate one, and runs what it is given.
+    ///
+    /// A multi-step Runbook writes nothing on a tap. It opens the run bar, which
+    /// is the only thing in the app that writes a step of one.
     private func snippetKey(_ entry: Runbook) -> some View {
         Button {
-            send(Array(entry.firstStep.utf8))
+            if entry.isSnippet {
+                send(Array(entry.firstStep.utf8))
+            } else {
+                startRunbook(entry)
+            }
             clearLatchedModifiers()
         } label: {
-            Text(verbatim: entry.name)
-                .font(Design.text(11.5, .medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            HStack(spacing: 4) {
+                Text(verbatim: entry.name)
+                    .font(Design.text(11.5, .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if !entry.isSnippet {
+                    Text(verbatim: "\(entry.steps.count)")
+                        .font(Design.mono(9, .semibold))
+                        .foregroundStyle(Color(theme.accent))
+                }
+            }
         }
         .buttonStyle(KeyButtonStyle(theme: theme, fill: theme.keyGrad, foreground: theme.ink))
         .simultaneousGesture(
             LongPressGesture().onEnded { _ in
+                // Editing before running is a single command's argument. A
+                // Runbook is edited on its own screen, where all its steps are.
+                guard entry.isSnippet else { return }
                 draft = entry.firstStep
                 editing = entry
             }

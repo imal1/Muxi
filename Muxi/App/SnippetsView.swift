@@ -11,8 +11,12 @@ struct SnippetsView: View {
     let theme: TerminalTheme
 
     @EnvironmentObject private var runbooks: RunbookStore
+    @EnvironmentObject private var sessions: SessionStore
+    @EnvironmentObject private var profiles: ProfileStore
     @Environment(\.languageMetrics) private var metrics
     @State private var edited: Runbook?
+    /// The Runbook waiting for a session to run in.
+    @State private var starting: Runbook?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,6 +34,35 @@ struct SnippetsView: View {
                 runbooks.save(edited)
             }
         }
+        // Nothing here belongs to a Host, so a run has to be told which session
+        // it happens in. Sessions already open come first; with none, picking a
+        // Profile opens one.
+        .confirmationDialog(
+            Text(verbatim: starting?.name ?? ""),
+            isPresented: Binding(get: { starting != nil }, set: { if !$0 { starting = nil } }),
+            titleVisibility: .visible
+        ) {
+            if let runbook = starting {
+                if sessions.sessions.isEmpty {
+                    ForEach(profiles.profiles) { profile in
+                        Button(profile.title) { begin(runbook, in: sessions.start(profile)) }
+                    }
+                } else {
+                    ForEach(sessions.sessions) { session in
+                        Button(session.profile.title) { begin(runbook, in: session) }
+                    }
+                }
+                Button("Cancel", role: .cancel) { starting = nil }
+            }
+        } message: {
+            Text("Run step by step in")
+        }
+    }
+
+    private func begin(_ runbook: Runbook, in session: TerminalSession) {
+        session.startRunbook(runbook)
+        sessions.present(session)
+        starting = nil
     }
 
     // MARK: Header
@@ -118,10 +151,12 @@ struct SnippetsView: View {
         if !entries.isEmpty {
             Section {
                 ForEach(entries) { entry in
-                    Button { edited = entry } label: {
-                        row(entry)
-                    }
-                    .buttonStyle(.plain)
+                    // A tap gesture rather than a Button: the Runbook card holds
+                    // a Run button of its own, and one Button inside another
+                    // gives a tap to both.
+                    row(entry)
+                        .contentShape(Rectangle())
+                        .onTapGesture { edited = entry }
                     .listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 10, trailing: 18))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
@@ -156,7 +191,7 @@ struct SnippetsView: View {
                     // every row rather than leaving it to be inferred.
                     DesignChip(text: String(localized: "Any host"), theme: theme, style: .bordered)
                     if !entry.isSnippet {
-                        DesignChip(text: "\(entry.steps.count)", theme: theme)
+                        DesignChip(text: String(localized: "step by step"), theme: theme)
                     }
                     Spacer(minLength: 0)
                 }
@@ -169,14 +204,17 @@ struct SnippetsView: View {
                         .padding(.top, 4)
                 } else {
                     steps(entry)
+                    Button("Run \(entry.steps.count) steps") { starting = entry }
+                        .buttonStyle(DesignButtonStyle(kind: .primary, theme: theme))
+                        .padding(.top, 9)
                 }
             }
         }
     }
 
-    /// The design's numbered list. There is no run control beside it: running a
-    /// multi-step Runbook is ticket 10, and a control that did nothing would be
-    /// worse than none.
+    /// The design's numbered list. The steps are shown in full rather than
+    /// summarised: what a Runbook is about to do to a host is the thing to read
+    /// before starting it.
     private func steps(_ entry: Runbook) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(entry.steps.enumerated()), id: \.offset) { index, step in

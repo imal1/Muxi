@@ -126,10 +126,21 @@ struct TerminalScreen: View {
                 }
             }
 
+            if let runbook = session.runbook {
+                RunbookBar(
+                    runbook: runbook,
+                    step: session.runbookStep,
+                    theme: theme,
+                    advance: session.advanceRunbook,
+                    stop: session.stopRunbook
+                )
+            }
+
             KeyToolbar(
                 theme: theme,
                 stickyModifiers: stickyModifiers,
                 send: session.write,
+                startRunbook: session.startRunbook,
                 openSnippets: {
                     snippetsRequest = true
                     dismiss()
@@ -171,6 +182,81 @@ private struct Observing<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View { content() }
+}
+
+/// A run in progress: which step is next, how many there are, and the one control
+/// that writes it. It sits between the terminal and the toolbar because the
+/// output it is about is directly above it.
+///
+/// There is no tick, cross or status anywhere on it. Whether `make test` passed
+/// is on the screen above, and an app that guessed would be wrong at the moment
+/// it mattered most.
+private struct RunbookBar: View {
+    let runbook: Runbook
+    /// How many steps have been written. Also the index of the next one.
+    let step: Int
+    let theme: TerminalTheme
+    let advance: () -> Void
+    let stop: () -> Void
+
+    private var isFinished: Bool { step >= runbook.steps.count }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(verbatim: "\(min(step + 1, runbook.steps.count))/\(runbook.steps.count)")
+                .font(Design.mono(10.5, .semibold))
+                .foregroundStyle(Color(theme.accent))
+                .padding(.vertical, 4)
+                .padding(.horizontal, 6)
+                .background(Color(theme.accentSoft), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: runbook.name)
+                    .font(Design.text(12, .semibold))
+                    .foregroundStyle(Color(theme.ink))
+                    .lineLimit(1)
+                Text(verbatim: isFinished ? String(localized: "Nothing left to run") : runbook.steps[step])
+                    .font(Design.mono(11))
+                    .foregroundStyle(Color(theme.ink3))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+
+            Spacer(minLength: 0)
+
+            if isFinished {
+                Button("Done", action: stop)
+                    .font(Design.text(12, .semibold))
+                    .foregroundStyle(Color(theme.accent))
+                    .frame(minWidth: 44, minHeight: 44)
+            } else {
+                Button("Run step", action: advance)
+                    .font(Design.text(12, .semibold))
+                    .foregroundStyle(Color(theme.paper))
+                    .padding(.horizontal, 12)
+                    .frame(height: 32)
+                    .background(Color(theme.accent), in: Capsule())
+
+                Button(action: stop) {
+                    Text(verbatim: "×")
+                        .font(Design.text(17))
+                        .foregroundStyle(Color(theme.ink3))
+                        .frame(width: 34, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Stop runbook")
+            }
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 4)
+        .frame(height: 52)
+        .background(Color(theme.paper))
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(Color(theme.rule))
+                .frame(height: 1)
+        }
+    }
 }
 
 private struct TerminalTopBar: View {

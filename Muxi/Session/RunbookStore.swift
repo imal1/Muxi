@@ -35,7 +35,7 @@ final class RunbookStore: ObservableObject {
     /// The single-step entries, which are the ones the toolbar offers.
     var snippets: [Runbook] { runbooks.filter(\.isSnippet) }
 
-    /// The rest. They are listed and edited here; running them is ticket 10.
+    /// The rest. They are run a step at a time, from this screen or the toolbar.
     var procedures: [Runbook] { runbooks.filter { !$0.isSnippet } }
 
     func save(_ runbook: Runbook) {

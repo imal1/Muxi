@@ -114,6 +114,12 @@ final class TerminalSession: ObservableObject, Identifiable {
     /// somewhere that knows one — the Files tab. Written once, on connection.
     var openingDirectory: String?
 
+    /// The Runbook being walked through, and how many of its steps have been
+    /// written. Held by the session rather than the screen, so leaving the
+    /// terminal and coming back finds the run where it was left.
+    @Published private(set) var runbook: Runbook?
+    @Published private(set) var runbookStep = 0
+
     /// A transport is built per connection rather than held, because a transport
     /// that has been disconnected cannot be reused.
     init(
@@ -193,6 +199,30 @@ final class TerminalSession: ObservableObject, Identifiable {
         defer { TerminalSignposts.end("TerminalSession.transportWrite", signpost) }
 
         transport?.write(bytes)
+    }
+
+    // MARK: Runbooks
+
+    func startRunbook(_ runbook: Runbook) {
+        self.runbook = runbook
+        runbookStep = 0
+    }
+
+    /// Writes one step and then waits. Whether it worked is not something the app
+    /// can tell — a command's exit status is not on the wire and its output is on
+    /// the screen — so nothing here reports a step as succeeded or failed. The
+    /// user reads the terminal and taps again.
+    func advanceRunbook() {
+        guard let runbook, runbookStep < runbook.steps.count else { return }
+        write(Array((runbook.steps[runbookStep] + "\r").utf8))
+        runbookStep += 1
+    }
+
+    /// Ends the run and nothing else. What already ran, ran: the app has no idea
+    /// what those commands did and will not pretend to undo them.
+    func stopRunbook() {
+        runbook = nil
+        runbookStep = 0
     }
 
     func disconnect() {
