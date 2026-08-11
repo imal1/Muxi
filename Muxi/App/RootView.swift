@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @StateObject private var profiles = ProfileStore()
     @StateObject private var sessions = SessionStore()
+    @StateObject private var runbooks = RunbookStore()
     @StateObject private var lock = AppLock()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var systemColorScheme
@@ -24,6 +25,7 @@ struct RootView: View {
         }
             .environmentObject(profiles)
             .environmentObject(sessions)
+            .environmentObject(runbooks)
             // The language is the app's, not the phone's: injected once here, so
             // every view below resolves its strings and its metrics the ordinary
             // way rather than reading the setting itself.

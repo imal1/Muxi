@@ -1,0 +1,302 @@
+import SwiftUI
+
+/// The saved commands, in their own tab. The design splits them into Pinned and
+/// Runbooks, which is the same split as one step versus several.
+///
+/// A `List` rather than the scroll of cards the rest of the app uses, because
+/// reordering is the one thing here that nothing else in the app does and the
+/// system already has it. The rows keep the design's card, so what is lost is the
+/// grouped card's shared border rather than the row itself.
+struct SnippetsView: View {
+    let theme: TerminalTheme
+
+    @EnvironmentObject private var runbooks: RunbookStore
+    @Environment(\.languageMetrics) private var metrics
+    @State private var edited: Runbook?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+
+            if runbooks.runbooks.isEmpty {
+                empty
+            } else {
+                list
+            }
+        }
+        .background(Color(theme.paper))
+        .sheet(item: $edited) { runbook in
+            RunbookEditorView(runbook: runbook, theme: theme) { edited in
+                runbooks.save(edited)
+            }
+        }
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        HStack(alignment: .bottom, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Snippets")
+                    .font(Design.text(27, .semibold))
+                    .tracking(-27 * 0.015)
+                    .foregroundStyle(Color(theme.ink))
+                Text("\(runbooks.runbooks.count) saved · run in any session")
+                    .font(Design.mono(12))
+                    .foregroundStyle(Color(theme.ink3))
+                    .padding(.top, 5)
+            }
+
+            Spacer(minLength: 0)
+
+            // Reordering needs a mode, and the system's own control is the one a
+            // user has already learnt. It is hidden while there is nothing to
+            // reorder, which is also when the list is not on screen.
+            if runbooks.runbooks.count > 1 {
+                EditButton()
+                    .font(Design.text(metrics.button2))
+                    .tint(Color(theme.accent))
+            }
+
+            Button {
+                edited = Runbook(name: "", steps: [""])
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(Color(theme.ink2))
+                    .frame(width: 44, height: 44)
+                    .background(Color(theme.keyGrad), in: Circle())
+            }
+            .accessibilityLabel("New snippet")
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 2)
+        .padding(.bottom, 12)
+    }
+
+    private var empty: some View {
+        VStack(spacing: 12) {
+            Spacer(minLength: 0)
+            DesignIcon(glyph: .snippets, size: 34, strokeWidth: 1.6, color: Color(theme.ink3))
+            Text("Nothing saved yet")
+                .font(Design.text(metrics.card, .semibold))
+                .foregroundStyle(Color(theme.ink2))
+            Text("Swipe the terminal toolbar to insert a snippet without leaving the session; long-press to edit arguments before it runs.")
+                .font(Design.text(metrics.caption))
+                .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Color(theme.ink3))
+                .padding(.horizontal, 46)
+            Spacer(minLength: 0)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: List
+
+    private var list: some View {
+        List {
+            section(title: "Pinned", entries: runbooks.snippets)
+            section(title: "Runbooks", entries: runbooks.procedures)
+
+            Text("Swipe the terminal toolbar to insert a snippet without leaving the session; long-press to edit arguments before it runs.")
+                .font(Design.text(metrics.caption))
+                .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
+                .foregroundStyle(Color(theme.ink3))
+                .listRowInsets(EdgeInsets(top: 2, leading: 18, bottom: 26, trailing: 18))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, 0)
+    }
+
+    @ViewBuilder
+    private func section(title: String, entries: [Runbook]) -> some View {
+        if !entries.isEmpty {
+            Section {
+                ForEach(entries) { entry in
+                    Button { edited = entry } label: {
+                        row(entry)
+                    }
+                    .buttonStyle(.plain)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 10, trailing: 18))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
+                .onDelete { offsets in
+                    offsets.map { entries[$0] }.forEach(runbooks.delete)
+                }
+                .onMove { offsets, destination in
+                    var order = entries
+                    order.move(fromOffsets: offsets, toOffset: destination)
+                    runbooks.reorder(order)
+                }
+            } header: {
+                SectionHeader(title: title, theme: theme)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 9)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+        }
+    }
+
+    private func row(_ entry: Runbook) -> some View {
+        DesignCard(theme: theme, padding: EdgeInsets(top: 11, leading: 13, bottom: 11, trailing: 13)) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 7) {
+                    Text(verbatim: entry.name)
+                        .font(Design.text(metrics.card, .semibold))
+                        .foregroundStyle(Color(theme.ink))
+                        .lineLimit(1)
+                    // Nothing here belongs to a Host, and the design says so on
+                    // every row rather than leaving it to be inferred.
+                    DesignChip(text: String(localized: "Any host"), theme: theme, style: .bordered)
+                    if !entry.isSnippet {
+                        DesignChip(text: "\(entry.steps.count)", theme: theme)
+                    }
+                    Spacer(minLength: 0)
+                }
+
+                if entry.isSnippet {
+                    Text(verbatim: entry.firstStep)
+                        .font(Design.mono(11.5))
+                        .foregroundStyle(Color(theme.ink2))
+                        .lineLimit(1)
+                        .padding(.top, 4)
+                } else {
+                    steps(entry)
+                }
+            }
+        }
+    }
+
+    /// The design's numbered list. There is no run control beside it: running a
+    /// multi-step Runbook is ticket 10, and a control that did nothing would be
+    /// worse than none.
+    private func steps(_ entry: Runbook) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(entry.steps.enumerated()), id: \.offset) { index, step in
+                HStack(spacing: 9) {
+                    Text(verbatim: "\(index + 1)")
+                        .font(Design.mono(9, .semibold))
+                        .foregroundStyle(Color(theme.ink3))
+                        .frame(width: 16, height: 16)
+                        .overlay(Circle().strokeBorder(Color(theme.rule2), lineWidth: 1))
+                    Text(verbatim: step)
+                        .font(Design.mono(11.5))
+                        .foregroundStyle(Color(theme.ink))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 7)
+                .padding(.horizontal, 11)
+            }
+        }
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(theme.sunken), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .padding(.top, 9)
+    }
+}
+
+/// Name and steps, and nothing else. There is no placeholder syntax to fill in:
+/// the user edits the command itself, here or at the moment it runs.
+struct RunbookEditorView: View {
+    let theme: TerminalTheme
+    let save: (Runbook) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.languageMetrics) private var metrics
+    @State private var draft: Runbook
+
+    init(runbook: Runbook, theme: TerminalTheme, save: @escaping (Runbook) -> Void) {
+        _draft = State(initialValue: runbook)
+        self.theme = theme
+        self.save = save
+    }
+
+    /// A step that is only whitespace would write nothing into the terminal, so
+    /// it is dropped rather than saved and wondered about later.
+    private var cleaned: Runbook {
+        var cleaned = draft
+        cleaned.name = draft.name.trimmingCharacters(in: .whitespaces)
+        cleaned.steps = draft.steps
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        if cleaned.name.isEmpty { cleaned.name = cleaned.steps.first ?? "" }
+        return cleaned
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScreenHeader(title: "Snippet", backTitle: "Cancel", theme: theme, back: { dismiss() }) {
+                Button("Save") {
+                    save(cleaned)
+                    dismiss()
+                }
+                .font(Design.text(metrics.button2, .semibold))
+                .foregroundStyle(Color(theme.accent))
+                .disabled(cleaned.steps.isEmpty)
+                .opacity(cleaned.steps.isEmpty ? 0.4 : 1)
+            }
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets()) {
+                        DesignRow(theme: theme, label: "Name") {
+                            TextField("Attach tmux", text: $draft.name)
+                                .font(Design.mono(14, .medium))
+                                .foregroundStyle(Color(theme.ink))
+                                .autocorrectionDisabled()
+                        }
+                    }
+                    .padding(.bottom, 20)
+
+                    SectionHeader(title: "Steps", theme: theme)
+                        .padding(.bottom, 9)
+
+                    DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets()) {
+                        ForEach(draft.steps.indices, id: \.self) { index in
+                            if index > 0 { DesignHairline(theme: theme) }
+                            DesignRow(theme: theme) {
+                                // A command is ASCII. Without this the field
+                                // takes whatever keyboard the phone is set to,
+                                // and a pinyin IME rewrites `tmux attach` into
+                                // characters no shell has ever run.
+                                TextField("uptime", text: $draft.steps[index], axis: .vertical)
+                                    .font(Design.mono(13))
+                                    .foregroundStyle(Color(theme.ink))
+                                    .autocorrectionDisabled()
+                                    .textInputAutocapitalization(.never)
+                                    .keyboardType(.asciiCapable)
+                                if draft.steps.count > 1 {
+                                    Button {
+                                        draft.steps.remove(at: index)
+                                    } label: {
+                                        Image(systemName: "minus.circle")
+                                            .foregroundStyle(Color(theme.ink3))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("Remove step")
+                                }
+                            }
+                        }
+                    }
+                    .padding(.bottom, 9)
+
+                    // One model: adding a second step to a snippet is what makes
+                    // it a Runbook, and it is one tap rather than a conversion.
+                    Button("Add step") { draft.steps.append("") }
+                        .buttonStyle(DesignButtonStyle(kind: .secondary, theme: theme))
+                }
+                .padding(.horizontal, 18)
+                .padding(.bottom, 26)
+            }
+        }
+        .background(Color(theme.paper))
+    }
+}

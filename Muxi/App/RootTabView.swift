@@ -47,6 +47,7 @@ struct RootTabView: View {
 
     @EnvironmentObject private var profiles: ProfileStore
     @EnvironmentObject private var sessions: SessionStore
+    @EnvironmentObject private var runbooks: RunbookStore
 
     @State private var tab: AppTab = .sessions
     @State private var settingsPath: [SettingsRoute] = []
@@ -55,6 +56,9 @@ struct RootTabView: View {
     /// editor opens once the terminal is gone, which is why it is held here rather
     /// than opened from under the cover.
     @State private var editRequest: ConnectionProfile?
+    /// The toolbar's last slot asks for the Snippets tab, which is behind the
+    /// terminal. Like `editRequest`, it is honoured once the cover is gone.
+    @State private var snippetsRequest = false
 
     var body: some View {
         ZStack {
@@ -65,12 +69,7 @@ struct RootTabView: View {
                     tab = .settings
                 }
             case .snippets:
-                EmptyTabView(
-                    title: "Snippets",
-                    message: "Saved commands will live here, ready to drop into any session from the key toolbar.",
-                    glyph: .snippets,
-                    theme: theme
-                )
+                SnippetsView(theme: theme)
             case .files:
                 EmptyTabView(
                     title: "Files",
@@ -118,10 +117,15 @@ struct RootTabView: View {
                 editRequest = nil
                 editedProfile = requested
             }
+            if snippetsRequest {
+                snippetsRequest = false
+                tab = .snippets
+            }
         } content: { session in
-            TerminalScreen(session: session, editRequest: $editRequest)
+            TerminalScreen(session: session, editRequest: $editRequest, snippetsRequest: $snippetsRequest)
                 .environmentObject(sessions)
                 .environmentObject(profiles)
+                .environmentObject(runbooks)
         }
         // Keyed on the terminal being open, so leaving it refreshes the cards the
         // user is looking at again. A plain `.task` runs once and never notices

@@ -9,6 +9,9 @@ struct TerminalScreen: View {
     /// Set when a failure sends the user to the profile that needs changing;
     /// the home screen opens the editor once this screen is gone.
     @Binding var editRequest: ConnectionProfile?
+    /// Set when the toolbar's last slot is tapped; the root switches tabs once
+    /// this screen is gone.
+    @Binding var snippetsRequest: Bool
 
     @EnvironmentObject private var sessions: SessionStore
     @EnvironmentObject private var profiles: ProfileStore
@@ -25,9 +28,10 @@ struct TerminalScreen: View {
     @State private var control = false
     @State private var alt = false
 
-    init(session: TerminalSession, editRequest: Binding<ConnectionProfile?>) {
+    init(session: TerminalSession, editRequest: Binding<ConnectionProfile?>, snippetsRequest: Binding<Bool>) {
         _session = State(initialValue: session)
         _editRequest = editRequest
+        _snippetsRequest = snippetsRequest
     }
 
     private var theme: TerminalTheme { themeChoice.resolved(for: systemColorScheme) }
@@ -126,6 +130,10 @@ struct TerminalScreen: View {
                 theme: theme,
                 stickyModifiers: stickyModifiers,
                 send: session.write,
+                openSnippets: {
+                    snippetsRequest = true
+                    dismiss()
+                },
                 control: $control,
                 alt: $alt
             )

@@ -1,0 +1,80 @@
+import Foundation
+
+/// A name and the commands it stands for, in order.
+///
+/// A Snippet is a Runbook with one step. There is one model rather than two,
+/// because the difference between them is entirely in how they are run — and
+/// separate stores would make "promote this snippet to a three-step procedure"
+/// a migration instead of an append.
+struct Runbook: Identifiable, Codable, Equatable {
+    var id = UUID()
+    var name: String
+    var steps: [String]
+
+    /// The one the toolbar can write in a single tap.
+    var isSnippet: Bool { steps.count == 1 }
+
+    /// What a row shows under the name when there is no room for the rest.
+    var firstStep: String { steps.first ?? "" }
+}
+
+/// The saved commands, in the order the user put them. Not tied to a Host: the
+/// design says "run in any session", so nothing here refers to a Profile.
+@MainActor
+final class RunbookStore: ObservableObject {
+    @Published private(set) var runbooks: [Runbook] = []
+
+    private let defaults: UserDefaults
+    private let storageKey = "dev.imali.Muxi.runbooks"
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        runbooks = load()
+    }
+
+    /// The single-step entries, which are the ones the toolbar offers.
+    var snippets: [Runbook] { runbooks.filter(\.isSnippet) }
+
+    /// The rest. They are listed and edited here; running them is ticket 10.
+    var procedures: [Runbook] { runbooks.filter { !$0.isSnippet } }
+
+    func save(_ runbook: Runbook) {
+        if let index = runbooks.firstIndex(where: { $0.id == runbook.id }) {
+            runbooks[index] = runbook
+        } else {
+            runbooks.append(runbook)
+        }
+        persist()
+    }
+
+    func delete(_ runbook: Runbook) {
+        runbooks.removeAll { $0.id == runbook.id }
+        persist()
+    }
+
+    /// Rewrites the positions the given entries occupy, leaving every other entry
+    /// where it is. The screen draws snippets and runbooks as two lists over one
+    /// array, so dragging inside one of them must not disturb the other.
+    func reorder(_ ordered: [Runbook]) {
+        let moved = Set(ordered.map(\.id))
+        let slots = runbooks.indices.filter { moved.contains(runbooks[$0].id) }
+        guard slots.count == ordered.count else { return }
+        for (slot, entry) in zip(slots, ordered) {
+            runbooks[slot] = entry
+        }
+        persist()
+    }
+
+    private func load() -> [Runbook] {
+        guard let data = defaults.data(forKey: storageKey),
+              let decoded = try? JSONDecoder().decode([Runbook].self, from: data) else {
+            return []
+        }
+        return decoded
+    }
+
+    private func persist() {
+        guard let data = try? JSONEncoder().encode(runbooks) else { return }
+        defaults.set(data, forKey: storageKey)
+    }
+}
