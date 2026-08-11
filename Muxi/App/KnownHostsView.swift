@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Keys and credentials. Trust on first use is only worth something if the user can
 /// see what was trusted and compare it against what the machine itself reports, so
@@ -16,6 +17,9 @@ struct KnownHostsView: View {
     @State private var pendingRemoval: KnownHost?
     @State private var pendingKeyRemoval: SSHKey?
     @State private var failure: String?
+    @State private var importing = false
+    /// The key just made, waiting to be told it is only half done.
+    @State private var generated: SSHKey?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -70,10 +74,30 @@ struct KnownHostsView: View {
         } message: {
             Text("The private half is erased from this device and cannot be recovered. Hosts holding its public half will no longer let it in.")
         }
-        .alert("Could not generate a key", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+        .alert("Could not add the key", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("OK", role: .cancel) { failure = nil }
         } message: {
             Text(failure ?? "")
+        }
+        // Half of a rotation is the app's, and the app says so rather than
+        // leaving the user to find out that the key it made reaches nothing.
+        .alert(
+            "The host does not have this key yet",
+            isPresented: Binding(get: { generated != nil }, set: { if !$0 { generated = nil } })
+        ) {
+            Button("Copy public key") {
+                UIPasteboard.general.string = generated?.publicKeyLine
+                generated = nil
+            }
+            Button("Later", role: .cancel) { generated = nil }
+        } message: {
+            Text("Muxi cannot install it for you. Add the public half to ~/.ssh/authorized_keys on the host yourself, then pick this key on the Profile.")
+        }
+        // The private half, which is the file with no .pub on the end. The type
+        // is `.data`: an OpenSSH key file has no extension, so anything narrower
+        // would grey out the very file being looked for.
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
+            importKey(result)
         }
         .onAppear {
             hosts = store.hosts
@@ -120,7 +144,7 @@ struct KnownHostsView: View {
                 Text(key.name)
                     .font(Design.mono(14, .medium))
                     .foregroundStyle(Color(theme.ink))
-                DesignChip(text: "ed25519", theme: theme, fontSize: 10)
+                DesignChip(text: shortType(key), theme: theme, fontSize: 10)
                 Spacer(minLength: 0)
                 Text(hostCount(key))
                     .font(Design.mono(11))
@@ -156,7 +180,13 @@ struct KnownHostsView: View {
             Button("Delete", role: .destructive) { pendingKeyRemoval = key }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(key.name), ed25519, \(hostCount(key)), \(key.fingerprint)")
+        .accessibilityLabel("\(key.name), \(shortType(key)), \(hostCount(key)), \(key.fingerprint)")
+    }
+
+    /// `ssh-ed25519` is how the wire names it and how the row above the
+    /// fingerprint would rather not read.
+    private func shortType(_ key: SSHKey) -> String {
+        key.keyType.hasPrefix("ssh-") ? String(key.keyType.dropFirst(4)) : key.keyType
     }
 
     /// A key is only worth anything to a host that has its public half, and the
@@ -170,20 +200,33 @@ struct KnownHostsView: View {
 
     private var actions: some View {
         HStack(spacing: 8) {
-            // Import needs an OpenSSH private-key parser, which nothing here has.
-            Button("Import") {}
+            Button("Import") { importing = true }
                 .buttonStyle(DesignButtonStyle(kind: .secondary, theme: theme, minHeight: 46))
-                .disabled(true)
-                .opacity(0.5)
             Button("Generate a key") {
                 do {
-                    try keyStore.generate()
+                    generated = try keyStore.generate()
                     keys = keyStore.keys
                 } catch {
                     failure = error.localizedDescription
                 }
             }
             .buttonStyle(DesignButtonStyle(kind: .primary, theme: theme, minHeight: 46))
+        }
+    }
+
+    /// The file keeps its own name, which is how a user with several keys tells
+    /// them apart afterwards.
+    private func importKey(_ result: Result<URL, Error>) {
+        do {
+            let url = try result.get()
+            // A file from the document picker is outside the app's container, and
+            // reading it without this comes back empty.
+            let opened = url.startAccessingSecurityScopedResource()
+            defer { if opened { url.stopAccessingSecurityScopedResource() } }
+            try keyStore.importKey(String(contentsOf: url, encoding: .utf8), name: url.lastPathComponent)
+            keys = keyStore.keys
+        } catch {
+            failure = error.localizedDescription
         }
     }
 
