@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @StateObject private var profiles = ProfileStore()
     @StateObject private var sessions = SessionStore()
+    @StateObject private var lock = AppLock()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var systemColorScheme
     @AppStorage(SettingsKey.theme) private var themeChoice = SettingsDefault.theme
@@ -11,7 +12,16 @@ struct RootView: View {
     private var theme: TerminalTheme { themeChoice.resolved(for: systemColorScheme) }
 
     var body: some View {
-        RootTabView(theme: theme)
+        ZStack {
+            RootTabView(theme: theme)
+            // Over the app rather than instead of it: the sessions underneath keep
+            // their connections while the check is outstanding.
+            if lock.isLocked {
+                LockScreenView(theme: theme, failure: lock.failure) {
+                    Task { await lock.unlockIfNeeded() }
+                }
+            }
+        }
             .environmentObject(profiles)
             .environmentObject(sessions)
             // The language is the app's, not the phone's: injected once here, so
@@ -21,12 +31,15 @@ struct RootView: View {
             .environment(\.languageMetrics, .of(language))
             .tint(Color(theme.accent))
             .preferredColorScheme(themeChoice.preferredColorScheme)
+            .task { await lock.unlockIfNeeded() }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .background:
                     sessions.enterBackground()
+                    lock.enterBackground()
                 case .active:
                     sessions.returnToForeground()
+                    Task { await lock.unlockIfNeeded() }
                 default:
                     break
                 }

@@ -130,9 +130,16 @@ final class SSHKeyStoreTests: XCTestCase {
     private var store: SSHKeyStore!
     private var generated: SSHKey?
 
+    private var service = ""
+
     override func setUpWithError() throws {
         super.setUp()
-        store = SSHKeyStore(service: "SSHKeyStoreTests.\(UUID().uuidString)")
+        service = "SSHKeyStoreTests.\(UUID().uuidString)"
+        // Written without the presence check: a simulator has nobody to be
+        // present, and these cases are about what the store keeps, not who is
+        // allowed to read it. `testARefusedPresenceCheckLeavesTheKeyWhereItIs`
+        // covers the check itself.
+        store = SSHKeyStore(service: service, requiresPresence: { false })
         do {
             generated = try store.generate()
         } catch {
@@ -160,7 +167,7 @@ final class SSHKeyStoreTests: XCTestCase {
     /// actually sign, or it describes nothing.
     func testTheStoredPrivateKeyMatchesTheListedFingerprint() throws {
         let key = try XCTUnwrap(store.keys.first)
-        let stored = try XCTUnwrap(store.privateKey(key.id))
+        let stored = try store.privateKey(key.id)
         XCTAssertEqual(KnownHostStore.describe(stored.publicKey).fingerprint, key.fingerprint)
     }
 
@@ -173,7 +180,30 @@ final class SSHKeyStoreTests: XCTestCase {
         let key = try XCTUnwrap(store.keys.first)
         store.delete(key)
         XCTAssertTrue(store.keys.isEmpty)
-        XCTAssertNil(store.privateKey(key.id))
+        XCTAssertThrowsError(try store.privateKey(key.id)) { error in
+            XCTAssertEqual(error as? SSHKeyStoreError, .missing)
+        }
+    }
+
+    /// What the Keychain does when the user declines Face ID, or fails it: the read
+    /// of the private half comes back refused. The key is still there, still listed
+    /// and still described — the listing reads attributes only — and the connection
+    /// that wanted it fails with a sentence rather than an empty offer.
+    func testARefusedPresenceCheckLeavesTheKeyWhereItIs() throws {
+        let refusing = SSHKeyStore(service: service, requiresPresence: { false }) { query, result in
+            let asked = query as? [String: Any]
+            guard asked?[kSecReturnData as String] as? Bool == true else {
+                return SecItemCopyMatching(query, result)
+            }
+            return errSecUserCanceled
+        }
+
+        let key = try XCTUnwrap(refusing.keys.first)
+        XCTAssertEqual(key.fingerprint, generated?.fingerprint)
+        XCTAssertThrowsError(try refusing.privateKey(key.id)) { error in
+            XCTAssertEqual(error as? SSHKeyStoreError, .presenceRefused)
+        }
+        XCTAssertEqual(refusing.keys.count, 1, "the refused read must not remove the key")
     }
 }
 

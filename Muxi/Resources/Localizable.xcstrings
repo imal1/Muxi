@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld keys": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个密钥"
+          }
+        }
+      }
+    },
     "%lld lines": {
       "localizations": {
         "zh-Hans": {
@@ -47,6 +57,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "外观"
+          }
+        }
+      }
+    },
+    "Asked for once per connection, when the key is read": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次连接读取密钥时询问一次"
           }
         }
       }
@@ -121,6 +141,16 @@
         }
       }
     },
+    "Keys and credentials": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密钥与凭据"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "zh-Hans": {
@@ -137,6 +167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "mosh 本地预测回显置灰，直到服务器确认"
+          }
+        }
+      }
+    },
+    "Muxi is locked": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muxi 已锁定"
           }
         }
       }
@@ -167,6 +207,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭后 Control 与 Alt 需按住，而非轻点"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
           }
         }
       }
@@ -211,6 +261,16 @@
         }
       }
     },
+    "Require Face ID to open": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 App 需 Face ID"
+          }
+        }
+      }
+    },
     "Saved commands will live here, ready to drop into any session from the key toolbar.": {
       "localizations": {
         "zh-Hans": {
@@ -227,6 +287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "滚动回溯"
+          }
+        }
+      }
+    },
+    "Security": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全"
           }
         }
       }
@@ -331,12 +401,82 @@
         }
       }
     },
+    "The check did not pass.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证未通过。"
+          }
+        }
+      }
+    },
+    "The passcode stands in where there is no biometry": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有生物识别时改用设备密码"
+          }
+        }
+      }
+    },
+    "The stored keys were left as they were": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已存密钥保持原状"
+          }
+        }
+      }
+    },
     "Toolbar layout": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "工具条布局"
+          }
+        }
+      }
+    },
+    "Unlock": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁"
+          }
+        }
+      }
+    },
+    "Unlock Muxi": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁 Muxi"
+          }
+        }
+      }
+    },
+    "Unlock stored keys with Face ID": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 Face ID 解锁已存密钥"
+          }
+        }
+      }
+    },
+    "Unlock the SSH key to connect": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁 SSH 密钥以连接"
           }
         }
       }

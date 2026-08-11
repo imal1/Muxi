@@ -73,10 +73,16 @@ final class SSHTransport: TerminalTransport {
         case .password:
             return SimplePasswordDelegate(username: profile.username, password: profile.password)
         case .privateKey:
-            guard let id = profile.keyID, let key = keys.privateKey(id) else {
+            guard let id = profile.keyID else { throw SSHTransportError.keyMissing }
+            do {
+                // Reading the key is where the Keychain asks for Face ID, so a
+                // refused check stops the connection here, before a socket, with
+                // the store's own sentence about why.
+                let key = try keys.privateKey(id)
+                return PrivateKeyAuthenticationDelegate(username: profile.username, key: key)
+            } catch SSHKeyStoreError.missing {
                 throw SSHTransportError.keyMissing
             }
-            return PrivateKeyAuthenticationDelegate(username: profile.username, key: key)
         case .agent:
             throw SSHTransportError.credentialUnsupported(profile.credential.label)
         }

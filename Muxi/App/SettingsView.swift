@@ -17,6 +17,13 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.fontSize) private var fontSize = SettingsDefault.fontSize
     @AppStorage(SettingsKey.stickyModifiers) private var stickyModifiers = SettingsDefault.stickyModifiers
     @AppStorage(SettingsKey.optionAsMeta) private var optionAsMeta = SettingsDefault.optionAsMeta
+    @AppStorage(SettingsKey.appLock) private var appLock = SettingsDefault.appLock
+    @AppStorage(SettingsKey.keyPresence) private var keyPresence = SettingsDefault.keyPresence
+    @State private var securityError: String?
+
+    /// Read once a screen rather than held: the keys screen is where they are
+    /// managed, and this row only counts them.
+    private var keys: [SSHKey] { SSHKeyStore.shared.keys }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -51,6 +58,11 @@ struct SettingsView: View {
                     )
                     .padding(.bottom, 9)
                     appearance
+                        .padding(.bottom, 20)
+
+                    SectionHeader(title: "Security", theme: theme)
+                        .padding(.bottom, 9)
+                    security
                         .padding(.bottom, 20)
 
                     SectionHeader(title: "Terminal", theme: theme)
@@ -90,6 +102,49 @@ struct SettingsView: View {
             // One palette ships. There is nothing to switch to, so the row shows
             // what is in use and does not pretend to be a choice.
             valueRow("Colour scheme", value: Text("Paper"), leadsOn: true).disabledRow()
+        }
+    }
+
+    private var security: some View {
+        card {
+            NavigationLink(value: SettingsRoute.keys) {
+                valueRow("Keys and credentials", value: Text("\(keys.count) keys"), leadsOn: true)
+            }
+            .buttonStyle(.plain)
+            DesignHairline(theme: theme)
+            toggleRow(
+                "Require Face ID to open",
+                subtitle: "The passcode stands in where there is no biometry",
+                isOn: $appLock
+            )
+            DesignHairline(theme: theme)
+            // The one that is a boundary rather than a curtain: with it on, the
+            // Keychain will not hand the private half to anything — including this
+            // app — until the user is there.
+            toggleRow(
+                "Unlock stored keys with Face ID",
+                subtitle: "Asked for once per connection, when the key is read",
+                isOn: Binding(get: { keyPresence }, set: applyKeyPresence)
+            )
+        }
+        .alert(
+            "The stored keys were left as they were",
+            isPresented: Binding(get: { securityError != nil }, set: { if !$0 { securityError = nil } })
+        ) {
+            Button("OK", role: .cancel) { securityError = nil }
+        } message: {
+            Text(verbatim: securityError ?? "")
+        }
+    }
+
+    /// Rewrites the Keychain items before the switch moves, so the switch shows
+    /// what the Keychain actually holds rather than what was asked for.
+    private func applyKeyPresence(_ required: Bool) {
+        do {
+            try SSHKeyStore.shared.applyPresenceRequirement(required)
+            keyPresence = required
+        } catch {
+            securityError = error.localizedDescription
         }
     }
 

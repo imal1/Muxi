@@ -10,6 +10,8 @@ enum SettingsKey {
     static let fontSize = "settings.fontSize"
     static let stickyModifiers = "settings.stickyModifiers"
     static let optionAsMeta = "settings.optionAsMeta"
+    static let appLock = "settings.appLock"
+    static let keyPresence = "settings.keyPresence"
 }
 
 enum SettingsDefault {
@@ -20,6 +22,13 @@ enum SettingsDefault {
     static let fontSize = 14.0
     static let stickyModifiers = true
     static let optionAsMeta = true
+    /// Off: the app opens without a check. The door is worth offering, but it is
+    /// the weaker half of the two and pretending otherwise would be the point of
+    /// the ticket that asked for both.
+    static let appLock = false
+    /// On: the Keychain itself refuses to hand over a private key until the user
+    /// is present. This is the boundary, so it holds unless the user turns it off.
+    static let keyPresence = true
     static let scrollbackChoices = [1000, 5000, 10_000, 50_000]
     /// The five the design offers, not a slider's eleven.
     static let fontSizeChoices = [12, 13, 14, 16, 18]

@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import LocalAuthentication
 import NIOCore
 import NIOSSH
 import Security
@@ -20,14 +21,22 @@ struct SSHKey: Identifiable, Equatable {
     var publicKeyLine: String
 }
 
-enum SSHKeyStoreError: LocalizedError {
+enum SSHKeyStoreError: LocalizedError, Equatable {
     case keychain(OSStatus)
+    /// The Keychain asked for Face ID, the passcode, or both, and did not get a
+    /// pass. The key stays where it is.
+    case presenceRefused
+    case missing
 
     var errorDescription: String? {
         switch self {
         case .keychain(let status):
             let message = SecCopyErrorMessageString(status, nil) as String? ?? "\(status)"
             return "The Keychain refused to store the key: \(message)"
+        case .presenceRefused:
+            return "The key is unlocked with Face ID and the check did not pass, so it was not read."
+        case .missing:
+            return "That key is no longer stored on this device."
         }
     }
 }
@@ -40,28 +49,37 @@ enum SSHKeyStoreError: LocalizedError {
 final class SSHKeyStore {
     static let shared = SSHKeyStore()
 
-    private let service: String
+    /// Everything about a key that is safe to show, written into the item's own
+    /// attributes so that listing the keys never reads the private half — and so
+    /// never asks the user for Face ID to draw a screen.
+    private struct StoredKey: Codable {
+        var keyType: String
+        var fingerprint: String
+        var publicKeyLine: String
+        var createdAt: Date
+    }
 
-    init(service: String = "dev.imali.Muxi.keys") {
+    private let service: String
+    private let requiresPresence: () -> Bool
+    /// Injected so a test can refuse the presence check the way the Keychain does.
+    private let copyMatching: (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus
+
+    init(
+        service: String = "dev.imali.Muxi.keys",
+        requiresPresence: @escaping () -> Bool = {
+            UserDefaults.standard.object(forKey: SettingsKey.keyPresence) as? Bool ?? SettingsDefault.keyPresence
+        },
+        copyMatching: @escaping (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus = SecItemCopyMatching
+    ) {
         self.service = service
+        self.requiresPresence = requiresPresence
+        self.copyMatching = copyMatching
     }
 
     /// Oldest first, so a generated key lands at the bottom of the card rather
     /// than reshuffling the ones above it.
     var keys: [SSHKey] {
-        items()
-            .compactMap { item in
-                guard let described = Self.describe(item.raw) else { return nil }
-                return SSHKey(
-                    id: item.id,
-                    name: item.name,
-                    createdAt: item.createdAt,
-                    keyType: described.keyType,
-                    fingerprint: described.fingerprint,
-                    publicKeyLine: described.publicKeyLine
-                )
-            }
-            .sorted { $0.createdAt < $1.createdAt }
+        described().sorted { $0.createdAt < $1.createdAt }
     }
 
     func key(_ id: UUID) -> SSHKey? {
@@ -71,54 +89,56 @@ final class SSHKeyStore {
     @discardableResult
     func generate() throws -> SSHKey {
         let crypto = Curve25519.Signing.PrivateKey()
-        let id = UUID()
-        let name = nextName()
-        let attributes: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: id.uuidString,
-            kSecAttrLabel as String: name,
-            // This key belongs to this phone. A backup restored onto another one
-            // must not carry it, and nothing here is readable while locked.
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
-            kSecValueData as String: crypto.rawRepresentation
-        ]
-        let status = SecItemAdd(attributes as CFDictionary, nil)
-        guard status == errSecSuccess else { throw SSHKeyStoreError.keychain(status) }
-
         let described = Self.describe(crypto)
-        return SSHKey(
-            id: id,
-            name: name,
+        let key = SSHKey(
+            id: UUID(),
+            name: nextName(),
             createdAt: Date(),
             keyType: described.keyType,
             fingerprint: described.fingerprint,
             publicKeyLine: described.publicKeyLine
         )
+        try add(key, raw: crypto.rawRepresentation, presence: requiresPresence())
+        return key
     }
 
     func delete(_ key: SSHKey) {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: key.id.uuidString
-        ]
-        SecItemDelete(query as CFDictionary)
+        SecItemDelete(itemQuery(key.id) as CFDictionary)
     }
 
-    /// The private half. The transport is the only caller.
-    func privateKey(_ id: UUID) -> NIOSSHPrivateKey? {
-        guard let raw = items().first(where: { $0.id == id })?.raw,
-              let crypto = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw) else {
-            return nil
+    /// The private half. The transport is the only caller, and this is the call
+    /// the Keychain gates on the user being present.
+    func privateKey(_ id: UUID) throws -> NIOSSHPrivateKey {
+        // The read is `try`, not `try?`: a refused presence check is its own
+        // sentence and must not be reported as a key that is no longer there.
+        let raw = try rawKey(id)
+        guard let crypto = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw) else {
+            throw SSHKeyStoreError.missing
         }
         return NIOSSHPrivateKey(ed25519Key: crypto)
+    }
+
+    /// Puts every stored key behind the presence check, or takes them out from
+    /// behind it. An item's access control cannot be changed in place, so each key
+    /// is read once — which the check itself gates while it is on — and written
+    /// back. A write that fails is put back the way it was rather than dropped.
+    func applyPresenceRequirement(_ required: Bool) throws {
+        for key in keys {
+            let raw = try rawKey(key.id)
+            SecItemDelete(itemQuery(key.id) as CFDictionary)
+            do {
+                try add(key, raw: raw, presence: required)
+            } catch {
+                try? add(key, raw: raw, presence: !required)
+                throw error
+            }
+        }
     }
 
     /// `id_ed25519`, the name OpenSSH would have given it, and a numbered suffix
     /// once that one is taken.
     private func nextName() -> String {
-        let taken = Set(items().map(\.name))
+        let taken = Set(described().map(\.name))
         let base = "id_ed25519"
         guard taken.contains(base) else { return base }
         var suffix = 2
@@ -126,32 +146,116 @@ final class SSHKeyStore {
         return "\(base)_\(suffix)"
     }
 
-    private func items() -> [(id: UUID, name: String, createdAt: Date, raw: Data)] {
+    private func itemQuery(_ id: UUID) -> [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: id.uuidString
+        ]
+    }
+
+    private func add(_ key: SSHKey, raw: Data, presence: Bool) throws {
+        let stored = StoredKey(
+            keyType: key.keyType,
+            fingerprint: key.fingerprint,
+            publicKeyLine: key.publicKeyLine,
+            createdAt: key.createdAt
+        )
+        var attributes = itemQuery(key.id)
+        attributes[kSecAttrLabel as String] = key.name
+        attributes[kSecAttrGeneric as String] = try JSONEncoder().encode(stored)
+        attributes[kSecValueData as String] = raw
+        attributes.merge(Self.protection(presence: presence)) { current, _ in current }
+
+        let status = SecItemAdd(attributes as CFDictionary, nil)
+        guard status == errSecSuccess else { throw SSHKeyStoreError.keychain(status) }
+    }
+
+    /// This key belongs to this phone. A backup restored onto another one must not
+    /// carry it, and nothing here is readable while the phone is locked.
+    ///
+    /// `.userPresence` is Face ID *or* the device passcode, in that order: a phone
+    /// with no biometry enrolled still asks, and a user who declines the scan is
+    /// offered the passcode rather than shut out of their own key.
+    private static func protection(presence: Bool) -> [String: Any] {
+        guard presence,
+              let control = SecAccessControlCreateWithFlags(
+                  nil,
+                  kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+                  .userPresence,
+                  nil
+              ) else {
+            return [kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
+        }
+        return [kSecAttrAccessControl as String: control]
+    }
+
+    private func rawKey(_ id: UUID) throws -> Data {
+        var query = itemQuery(id)
+        query[kSecReturnData as String] = true
+        let context = LAContext()
+        context.localizedReason = String(localized: "Unlock the SSH key to connect")
+        query[kSecUseAuthenticationContext as String] = context
+
+        var result: CFTypeRef?
+        let status = copyMatching(query as CFDictionary, &result)
+        switch status {
+        case errSecSuccess:
+            guard let data = result as? Data else { throw SSHKeyStoreError.missing }
+            return data
+        case errSecItemNotFound:
+            throw SSHKeyStoreError.missing
+        case errSecUserCanceled, errSecAuthFailed, errSecInteractionNotAllowed:
+            throw SSHKeyStoreError.presenceRefused
+        default:
+            throw SSHKeyStoreError.keychain(status)
+        }
+    }
+
+    private func described() -> [SSHKey] {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecMatchLimit as String: kSecMatchLimitAll,
-            kSecReturnAttributes as String: true,
-            kSecReturnData as String: true
+            kSecReturnAttributes as String: true
         ]
         var result: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+        guard copyMatching(query as CFDictionary, &result) == errSecSuccess,
               let rows = result as? [[String: Any]] else {
             return []
         }
-        return rows.compactMap { row in
-            guard let account = row[kSecAttrAccount as String] as? String,
-                  let id = UUID(uuidString: account),
-                  let raw = row[kSecValueData as String] as? Data else {
-                return nil
-            }
-            return (
-                id,
-                row[kSecAttrLabel as String] as? String ?? "id_ed25519",
-                row[kSecAttrCreationDate as String] as? Date ?? Date(),
-                raw
+        return rows.compactMap(describe)
+    }
+
+    private func describe(_ row: [String: Any]) -> SSHKey? {
+        guard let account = row[kSecAttrAccount as String] as? String,
+              let id = UUID(uuidString: account) else {
+            return nil
+        }
+        let name = row[kSecAttrLabel as String] as? String ?? "id_ed25519"
+        if let blob = row[kSecAttrGeneric as String] as? Data,
+           let stored = try? JSONDecoder().decode(StoredKey.self, from: blob) {
+            return SSHKey(
+                id: id,
+                name: name,
+                createdAt: stored.createdAt,
+                keyType: stored.keyType,
+                fingerprint: stored.fingerprint,
+                publicKeyLine: stored.publicKeyLine
             )
         }
+
+        // Written before the description was stored alongside the item. Those keys
+        // predate the presence check as well, so reading one asks for nothing.
+        guard let raw = try? rawKey(id), let described = Self.describe(raw) else { return nil }
+        return SSHKey(
+            id: id,
+            name: name,
+            createdAt: row[kSecAttrCreationDate as String] as? Date ?? Date(),
+            keyType: described.keyType,
+            fingerprint: described.fingerprint,
+            publicKeyLine: described.publicKeyLine
+        )
     }
 
     private static func describe(_ raw: Data) -> (keyType: String, fingerprint: String, publicKeyLine: String)? {
