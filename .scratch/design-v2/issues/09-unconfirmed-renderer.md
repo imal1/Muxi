@@ -12,10 +12,34 @@ Do not fake the flag under SSH. ADR-0002 already rejected that: without an ackno
 
 **Blocked by:** nothing.
 
-**Status:** todo
+**Status:** done
 
-- [ ] Cells carrying `unconfirmed` render in `theme.predict` in both the paper and night themes
-- [ ] Clearing the flag returns the cell to its ordinary foreground colour on the next draw
-- [ ] Nothing under SSH sets the flag
-- [ ] No settings toggle is added
-- [ ] A test sets the flag through the transport double and asserts the rendered colour, and asserts it reverts when the flag clears
+- [x] Cells carrying `unconfirmed` render in `theme.predict` in both the paper and night themes
+- [x] Clearing the flag returns the cell to its ordinary foreground colour on the next draw
+- [x] Nothing under SSH sets the flag
+- [x] No settings toggle is added
+- [x] A test sets the flag through the transport double and asserts the rendered colour, and asserts it reverts when the flag clears
+
+## Comments
+
+The flag had to become part of `TextAttributesKey` rather than a lookup made after
+it. The renderer coalesces runs of cells that share a key and caches the attributes
+under it, so a key that ignored `unconfirmed` would hand a run its old colour after
+the Host acknowledged and the flag cleared — the cached decision would outlive its
+reason. Selection still wins over prediction: a highlighted run has to stay legible
+against the selection fill whatever the Host has confirmed.
+
+`TerminalCell.unconfirmed` was added alongside the existing `bold` accessor, so the
+renderer reads the flag the same way it reads every other attribute.
+
+The test drives real output through the transport double, then flags the snapshot
+that came back — there is no producer to set it (ADR-0002), so this is what one
+would do. It asserts on pixels: it renders the view into a bitmap and counts the
+pixels that are exactly `theme.predict` and exactly the theme's foreground, in both
+the paper and night themes, before the flag, under it, and after clearing it.
+Counting rather than sampling one point keeps the test off the cell geometry, which
+depends on the font the device happens to have. `TerminalView.snapshot` became
+`private(set)` so the test can take what the transport produced and hand it back.
+
+The design's "Show unconfirmed characters" row was already on the settings screen,
+disabled and pinned on, and stays that way. No new toggle was added.
