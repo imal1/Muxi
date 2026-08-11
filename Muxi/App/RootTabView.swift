@@ -71,12 +71,7 @@ struct RootTabView: View {
             case .snippets:
                 SnippetsView(theme: theme)
             case .files:
-                EmptyTabView(
-                    title: "Files",
-                    message: "Browse a host's files over SFTP and pull them down, one Profile at a time.",
-                    glyph: .files,
-                    theme: theme
-                )
+                FilesView(theme: theme)
             case .settings:
                 NavigationStack(path: $settingsPath) {
                     SettingsView(theme: theme)
@@ -195,42 +190,5 @@ struct DesignTabBar: View {
             in: Capsule()
         )
         .contentShape(Capsule())
-    }
-}
-
-/// A tab that has nothing in it yet says what will be in it. An empty screen with
-/// no explanation reads as a screen that failed to load.
-private struct EmptyTabView: View {
-    let title: String
-    let message: String
-    let glyph: DesignIcon.Glyph
-    let theme: TerminalTheme
-
-    @Environment(\.languageMetrics) private var metrics
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ScreenHeader(title: title, theme: theme)
-
-            Spacer(minLength: 0)
-
-            VStack(spacing: 12) {
-                DesignIcon(glyph: glyph, size: 34, strokeWidth: 1.6, color: Color(theme.ink3))
-                Text(localized: title)
-                    .font(Design.text(metrics.card, .semibold))
-                    .foregroundStyle(Color(theme.ink2))
-                Text(localized: message)
-                    .font(Design.text(metrics.caption))
-                    .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Color(theme.ink3))
-            }
-            .padding(.horizontal, 46)
-
-            Spacer(minLength: 0)
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(theme.paper))
     }
 }

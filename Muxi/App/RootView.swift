@@ -4,6 +4,7 @@ struct RootView: View {
     @StateObject private var profiles = ProfileStore()
     @StateObject private var sessions = SessionStore()
     @StateObject private var runbooks = RunbookStore()
+    @StateObject private var files = FilesStore()
     @StateObject private var lock = AppLock()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var systemColorScheme
@@ -26,6 +27,7 @@ struct RootView: View {
             .environmentObject(profiles)
             .environmentObject(sessions)
             .environmentObject(runbooks)
+            .environmentObject(files)
             // The language is the app's, not the phone's: injected once here, so
             // every view below resolves its strings and its metrics the ordinary
             // way rather than reading the setting itself.
@@ -41,6 +43,9 @@ struct RootView: View {
                     lock.enterBackground()
                 case .active:
                     sessions.returnToForeground()
+                    // A transfer whose connection died while the app was away
+                    // picks up from the bytes already on disk.
+                    files.resumeInterrupted()
                     Task { await lock.unlockIfNeeded() }
                 default:
                     break

@@ -110,6 +110,10 @@ final class TerminalSession: ObservableObject, Identifiable {
         return Date().timeIntervalSince(lastOutputAt) > 2
     }
 
+    /// The directory the shell should start in, when the session was opened from
+    /// somewhere that knows one — the Files tab. Written once, on connection.
+    var openingDirectory: String?
+
     /// A transport is built per connection rather than held, because a transport
     /// that has been disconnected cannot be reused.
     init(
@@ -334,8 +338,19 @@ final class TerminalSession: ObservableObject, Identifiable {
     /// `tmux -A -s`, which no tmux accepts — `-A` is an option of `new-session`,
     /// not of tmux itself, and a real host answers `unknown option -- A`.
     private func attachTmuxIfNeeded() {
-        guard profile.attachesTmux else { return }
-        write(Array("tmux new -A -s \(Self.shellQuoted(profile.tmuxSession))\n".utf8))
+        if profile.attachesTmux {
+            var command = "tmux new -A -s \(Self.shellQuoted(profile.tmuxSession))"
+            // Folded into tmux's own command rather than written after it: a `cd`
+            // sent straight afterwards would race the attach and land in whatever
+            // the terminal was showing at the time. `-A` ignores it when the
+            // session already exists, which is the same directory the user left.
+            if let openingDirectory {
+                command += " -c \(Self.shellQuoted(openingDirectory))"
+            }
+            write(Array((command + "\n").utf8))
+        } else if let openingDirectory {
+            write(Array("cd \(Self.shellQuoted(openingDirectory))\n".utf8))
+        }
     }
 
     /// The design's card footer counts tmux windows, and tmux is the only thing

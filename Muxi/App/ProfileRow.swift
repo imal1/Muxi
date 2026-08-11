@@ -5,6 +5,9 @@ import SwiftUI
 struct ProfileRow: View {
     let profile: ConnectionProfile
     let theme: TerminalTheme
+    /// The host already has a session on it. Files says so, because browsing a
+    /// machine you are also typing into is worth knowing before you start.
+    var isRunning = false
 
     var body: some View {
         DesignRow(
@@ -28,6 +31,10 @@ struct ProfileRow: View {
             }
 
             Spacer(minLength: 0)
+
+            if isRunning {
+                DesignChip(text: String(localized: "running"), theme: theme)
+            }
 
             DesignChip(text: profile.transportKind.label.lowercased(), theme: theme, style: .bordered)
 

@@ -71,6 +71,16 @@ final class SFTPClient: @unchecked Sendable {
     private var pending: [UInt32: CheckedContinuation<SFTPResponse, Error>] = [:]
     private var negotiation: CheckedContinuation<Void, Error>?
     private var nextID: UInt32 = 1
+    private var ended: Error?
+
+    /// False once the channel under it has gone. A caller holding one of these
+    /// asks before reusing it, rather than sending into a socket that is closed
+    /// and waiting for an answer that cannot come.
+    var isLive: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return ended == nil
+    }
 
     /// `SSH_FX_EOF`. It ends a listing and ends a read, and is not a failure in
     /// either place.
@@ -126,9 +136,19 @@ final class SFTPClient: @unchecked Sendable {
     /// The answer may be shorter than `length` without meaning the end of the file,
     /// so a caller reading a whole file keeps asking until it comes back empty.
     func read(_ path: String, offset: UInt64, length: UInt32 = 32_768) async throws -> [UInt8] {
-        let handle = try await openHandle(.open, path: path)
+        let handle = try await open(path)
         defer { closeQuietly(handle) }
+        return try await read(handle, offset: offset, length: length)
+    }
 
+    /// A file kept open across many reads. Downloading a few hundred megabytes in
+    /// 32 kB pieces is thousands of round trips, and opening the file for each one
+    /// would double them.
+    func open(_ path: String) async throws -> [UInt8] {
+        try await openHandle(.open, path: path)
+    }
+
+    func read(_ handle: [UInt8], offset: UInt64, length: UInt32 = 32_768) async throws -> [UInt8] {
         let response = try await request(.read) { writer in
             writer.string(handle)
             writer.uint64(offset)
@@ -139,6 +159,24 @@ final class SFTPClient: @unchecked Sendable {
             return bytes
         case .status(let code, _) where code == Self.eof:
             return []
+        case .status(let code, let message):
+            throw SFTPError.status(code: code, message: message)
+        default:
+            throw SFTPError.malformedPacket
+        }
+    }
+
+    func close(_ handle: [UInt8]) async {
+        closeQuietly(handle)
+    }
+
+    /// What the host calls a path once it has resolved it. `.` is the user's home
+    /// directory, and this is what turns it into something a shell could `cd` to.
+    func realPath(_ path: String) async throws -> String {
+        switch try await request(.realpath, { $0.string(path) }) {
+        case .names(let entries):
+            guard let first = entries.first else { throw SFTPError.malformedPacket }
+            return first.name
         case .status(let code, let message):
             throw SFTPError.status(code: code, message: message)
         default:
@@ -187,6 +225,10 @@ final class SFTPClient: @unchecked Sendable {
         _ body: (inout SFTPWriter) -> Void
     ) async throws -> SFTPResponse {
         lock.lock()
+        if let ended {
+            lock.unlock()
+            throw ended
+        }
         let id = nextID
         nextID &+= 1
         lock.unlock()
@@ -225,6 +267,7 @@ final class SFTPClient: @unchecked Sendable {
     /// for a host that is gone.
     func fail(_ error: Error) {
         lock.lock()
+        ended = error
         let waiting = Array(pending.values)
         pending.removeAll()
         let negotiating = negotiation
@@ -268,6 +311,7 @@ final class SFTPClient: @unchecked Sendable {
             // The stream is framed by lengths this client can no longer trust, so
             // one unreadable packet ends the conversation rather than just the
             // request it belonged to.
+            ended = SFTPError.malformedPacket
             let waiting = Array(pending.values)
             pending.removeAll()
             let negotiating = negotiation
@@ -325,6 +369,7 @@ enum SFTPPacketType: UInt8 {
     case read = 5
     case opendir = 11
     case readdir = 12
+    case realpath = 16
     case stat = 17
     case status = 101
     case handle = 102
