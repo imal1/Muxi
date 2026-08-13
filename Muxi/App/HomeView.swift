@@ -11,9 +11,6 @@ struct HomeView: View {
     /// The editor's sheet is presented by the root, so that a failure screen can
     /// hand a profile back after the terminal has closed over any tab.
     @Binding var editedProfile: ConnectionProfile?
-    /// Sends the user to the Settings tab, optionally already pushed onto one of
-    /// the screens that hangs off it.
-    let openSettings: (SettingsRoute?) -> Void
 
     @EnvironmentObject private var profiles: ProfileStore
     @EnvironmentObject private var sessions: SessionStore
@@ -60,12 +57,6 @@ struct HomeView: View {
                         .padding(.bottom, 9)
 
                     hosts
-
-                    // Searching narrows the two lists that hold what was searched
-                    // for; the app's own doors are not results, so they go away.
-                    if !searching {
-                        appButtons
-                    }
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 24)
@@ -220,40 +211,6 @@ struct HomeView: View {
         }
     }
 
-    /// `display:flex; gap:8px; padding:22px 0 4px` at the foot of the scroll, under
-    /// the hosts card and with no section header of its own.
-    private var appButtons: some View {
-        HStack(spacing: 8) {
-            // Both screens now live under the Settings tab, so these switch tabs
-            // rather than covering the screen.
-            appButton("Settings", glyph: .settings) { openSettings(nil) }
-            appButton("Keys", glyph: .keys) { openSettings(.keys) }
-        }
-        .padding(.top, 22)
-        .padding(.bottom, 4)
-    }
-
-    /// `flex:1; min-height:46px; padding:0 12px; border:1px solid var(--rule);
-    /// background:var(--surface); border-radius:12px`, a 16pt icon in `--ink2` and a
-    /// 13pt medium label in `--ink`. No card shadow: the design gives these a border
-    /// and nothing else.
-    private func appButton(
-        _ title: String,
-        glyph: DesignIcon.Glyph,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                DesignIcon(glyph: glyph, color: Color(theme.ink2))
-                Text(localized: title)
-                    .font(Design.text(metrics.label, .medium))
-                    .foregroundStyle(Color(theme.ink))
-                Spacer(minLength: 0)
-            }
-        }
-        .buttonStyle(AppButtonStyle(theme: theme))
-    }
-
     private var passwordPromptBinding: Binding<Bool> {
         Binding(
             get: { passwordPrompt != nil },
@@ -310,27 +267,6 @@ private enum DevelopmentPassword {
 #else
         nil
 #endif
-    }
-}
-
-/// `min-height:46px; padding:0 12px; border:1px solid var(--rule); border-radius:12px`
-/// on `--surface`, and the design's `style-hover` takes it to `--sunken` — which is
-/// what a press is on a screen with no pointer to hover with.
-private struct AppButtonStyle: ButtonStyle {
-    let theme: TerminalTheme
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 46)
-            .background(Color(configuration.isPressed ? theme.sunken : theme.surface))
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(Color(theme.rule), lineWidth: 1)
-            )
-            .contentShape(Rectangle())
-            .animation(.easeInOut(duration: 0.08), value: configuration.isPressed)
     }
 }
 

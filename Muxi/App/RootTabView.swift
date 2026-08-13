@@ -64,10 +64,7 @@ struct RootTabView: View {
         ZStack {
             switch tab {
             case .sessions:
-                HomeView(theme: theme, editedProfile: $editedProfile) { route in
-                    settingsPath = route.map { [$0] } ?? []
-                    tab = .settings
-                }
+                HomeView(theme: theme, editedProfile: $editedProfile)
             case .snippets:
                 SnippetsView(theme: theme)
             case .files:
