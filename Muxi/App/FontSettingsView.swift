@@ -53,8 +53,10 @@ struct FontSettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 9) {
                     // `width:16px; 1.5px border` with an 8px fill when selected.
+                    // Only the selected state draws the ring: the accent is the
+                    // selection itself, not a border on a component (ADR-0006).
                     Circle()
-                        .strokeBorder(Color(selected ? theme.accent : theme.rule2), lineWidth: 1.5)
+                        .strokeBorder(Color(selected ? theme.accent : .clear), lineWidth: 1.5)
                         .frame(width: 16, height: 16)
                         .overlay(
                             Circle()
@@ -109,7 +111,7 @@ struct FontSettingsView: View {
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .strokeBorder(Color(selected ? theme.accent : theme.rule), lineWidth: 1)
+                                    .strokeBorder(Color(selected ? theme.accent : .clear), lineWidth: 1)
                             )
                     }
                     .buttonStyle(.plain)
