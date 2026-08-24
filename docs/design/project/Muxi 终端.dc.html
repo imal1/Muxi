@@ -16,38 +16,40 @@
 --ink:#24221E;--ink2:#6B665C;--ink3:#9A948A;
 --accent:#3E7A55;--accentSoft:rgba(62,122,85,.10);--warn:#A8792B;--danger:#A8503C;
 --predict:#B3ADA2;--sel:rgba(62,122,85,.16);--keybg:#FFFFFF;--keyshadow:0 1px 0 rgba(38,34,28,.10);
---card:0 1px 2px rgba(38,34,28,.05),0 8px 20px -12px rgba(38,34,28,.12);
---keyBorder:transparent;--keyEdge:transparent;
---keyGrad:#EAE6DC;--keyPress:#DFDACE;
---keyLift:none;
---keyDown:none;
---barGrad:#F1EEE6;
---inkGrad:var(--accent);
---inkShadow:none;
---accentGrad:var(--accent);
---accentShadow:none;
---segLift:none;
---glass:rgba(247,245,239,.56);--glassRule:rgba(38,34,28,.08);--glassShadow:0 10px 30px rgba(38,34,28,.13);--glassTop:rgba(255,255,255,.6);
+--card:0 0 0 rgba(0,0,0,0);
+--edge:rgba(255,255,255,.85);--edgeLow:rgba(255,255,255,.32);
+--keyBorder:transparent;--keyEdge:rgba(255,255,255,.70);
+--keyGrad:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.80));--keyPress:linear-gradient(180deg,rgba(255,255,255,.60),rgba(255,255,255,.56));
+--keyLift:0 0 0 rgba(0,0,0,0);
+--keyDown:inset 0 .5px 0 rgba(255,255,255,.35);
+--barGrad:linear-gradient(180deg,#F4F1EA,#EEEBE2);
+--inkGrad:linear-gradient(180deg,#478B62,#3B7350);
+--inkShadow:0 0 8px rgba(247,245,239,.7);
+--accentGrad:linear-gradient(180deg,#42805A,#3E7A55);
+--accentShadow:0 0 0 rgba(0,0,0,0);
+--segLift:0 0 0 rgba(0,0,0,0);
+--glass:rgba(247,245,239,.55);--glassRule:transparent;--glassShadow:0 0 0 rgba(0,0,0,0);--glassTop:rgba(255,255,255,.90);
 --t-green:#3E7A55;--t-blue:#3A6E9E;--t-yellow:#96712A;--t-red:#A8503C;--t-magenta:#7E5A93;--t-cyan:#2E7B7E;--t-dim:#8E8880;
 --ui:-apple-system,'SF Pro Text','PingFang SC',system-ui,sans-serif;--fsTitle:27px;--fsNav:15px;--fsRow:13.5px;--fsLbl:13px;--fsCard:14px;--fsBtn:14.5px;--fsBtn2:14px;--fsSeg:12.5px;--fsSub:11px;--fsBody:13px;--lhBody:1.65;--fsCap:11.5px;--lhCap:1.6;
 }
 [data-theme="night"]{
---desk:#0B0A09;--paper:#171612;--glass:rgba(30,29,24,.58);--glassRule:rgba(240,235,222,.12);--glassShadow:0 10px 30px rgba(0,0,0,.5);--glassTop:rgba(255,255,255,.07);--surface:#1E1D18;--sunken:#131210;--termbg:#141310;
+--desk:#0B0A09;--paper:#171612;--glass:rgba(28,27,22,.55);--glassRule:transparent;--glassShadow:0 0 0 rgba(0,0,0,0);--glassTop:rgba(255,255,255,.20);--surface:#1E1D18;--sunken:#131210;--termbg:#141310;
 --rule:rgba(240,235,222,.10);--rule2:rgba(240,235,222,.20);
 --ink:#EDE8DC;--ink2:#A5A093;--ink3:#6E6A60;
 --accent:#7FBF92;--accentSoft:rgba(127,191,146,.13);--warn:#D9AC63;--danger:#D98A72;
 --predict:#5E5A52;--sel:rgba(127,191,146,.18);--keybg:#2A2924;--keyshadow:0 1px 0 rgba(0,0,0,.35);
---card:0 1px 2px rgba(0,0,0,.4);
---keyBorder:transparent;--keyEdge:transparent;
---keyGrad:#2B2A24;--keyPress:#35342C;
---keyLift:none;
---keyDown:none;
---barGrad:#131210;
---inkGrad:var(--accent);
---inkShadow:none;
---accentGrad:var(--accent);
---accentShadow:none;
---segLift:none;
+--card:0 0 0 rgba(0,0,0,0);
+--edge:rgba(255,255,255,.24);--edgeLow:rgba(255,255,255,.09);
+--keyBorder:transparent;--keyEdge:rgba(255,255,255,.22);
+--keyGrad:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.11));--keyPress:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.22));
+--keyLift:0 0 0 rgba(0,0,0,0);
+--keyDown:inset 0 .5px 0 rgba(255,255,255,.10);
+--barGrad:linear-gradient(180deg,#1C1B16,#141310);
+--inkGrad:linear-gradient(180deg,#8AC79C,#74B285);
+--inkShadow:0 0 8px rgba(0,0,0,.55);
+--accentGrad:linear-gradient(180deg,#82C395,#7FBF92);
+--accentShadow:0 0 0 rgba(0,0,0,0);
+--segLift:0 0 0 rgba(0,0,0,0);
 --t-green:#7FBF92;--t-blue:#7FA8D4;--t-yellow:#D9BE72;--t-red:#D98A72;--t-magenta:#B294C6;--t-cyan:#6FC0C4;--t-dim:#8A857C;
 }
 *{box-sizing:border-box}
@@ -93,7 +95,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <button onClick="{{ goHome }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">首页 · 会话为中心</button>
 <button onClick="{{ goFiles }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">文件 · SFTP 浏览</button>
 <button onClick="{{ goSnips }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">片段 · 命令与运行簿</button>
-<button onClick="{{ goEdit }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">新建 · 编辑连接</button>
+<button onClick="{{ goEdit }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">新建 · Profile 编辑器</button>
 <button onClick="{{ goConnecting }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">连接中 · 四段握手</button>
 <button onClick="{{ goTerm }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">终端会话 · 流式输出</button>
 <button onClick="{{ goGrid }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">会话网格 · 下拉呼出</button>
@@ -103,6 +105,14 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <button onClick="{{ goSettings }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">设置</button>
 <button onClick="{{ goFonts }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">字体对比预览</button>
 <button onClick="{{ goKeys }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">密钥与凭据</button>
+</div>
+</div>
+
+<div>
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase;padding-bottom:10px">规格</div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<a href="#spec-material" style="display:block;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">材质 · 深度 token 实值</a>
+<a href="#spec-components" style="display:block;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">组件 · 常态 / 按下态</a>
 </div>
 </div>
 
@@ -117,7 +127,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 
 <div data-theme="{{ themeAttr }}" style="width:402px;{{ accentVars }}{{ langVars }}">
-<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ isNight }}" keyboard="{{ keyboardOn }}" hint-size="402px,874px">
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.js" dark="{{ isNight }}" keyboard="{{ keyboardOn }}" hint-size="402px,874px">
 <div data-screen-label="{{ screenLabel }}" style="height:100%;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);position:relative;overflow:hidden">
 
 <div style="height:62px;flex:none"></div>
@@ -131,8 +141,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="padding-top:5px;font:400 12px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ homeMeta }}</div>
 </div>
 <div style="display:flex;gap:8px">
-<button onClick="{{ goKeys }}" style="width:44px;height:44px;border:0;background:var(--keyGrad);border-radius:999px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center" style-hover="border-color:var(--rule2)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.2" y2="16.2"></line></svg></button>
-<button onClick="{{ goEdit }}" style="width:44px;height:44px;border:0;background:var(--accentGrad);border-radius:999px;cursor:pointer;color:var(--paper);display:flex;align-items:center;justify-content:center" style-hover="opacity:.86"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+<button onClick="{{ goEdit }}" style="width:44px;height:44px;border:0;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);border-radius:999px;cursor:pointer;color:var(--paper);display:flex;align-items:center;justify-content:center" style-hover="opacity:.86"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
 </div>
 </div>
 
@@ -141,7 +150,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:6px 0 9px">{{ t.secActive }}</div>
 
-<div onClick="{{ goTerm }}" style="background:var(--surface);border:1px solid var(--rule);border-radius:15px;box-shadow:var(--card);padding:13px 14px 11px;cursor:pointer;margin-bottom:10px" style-hover="border-color:var(--rule2)">
+<div onClick="{{ goTerm }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:13px 14px 11px;cursor:pointer;margin-bottom:10px" style-hover="border-color:var(--rule2)">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:10px">
 <div style="width:7px;height:7px;border-radius:99px;background:var(--accent);flex:none;box-shadow:0 0 0 3px var(--accentSoft)"></div>
 <div style="font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink);letter-spacing:-.01em">sh-node-3</div>
@@ -151,7 +160,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:7px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:6px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:8px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:6px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:12px;background:var(--warn);border-radius:1px"></div><div style="width:2px;height:7px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:6px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:7px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div>
 </div>
 </div>
-<div style="background:var(--sunken);border-radius:9px;padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
+<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
 <div style="color:var(--t-dim);white-space:pre">❯ swift build -c release</div>
 <div style="color:var(--t-green);white-space:pre">Build complete! <span style="color:var(--t-dim)">(7.42s)</span></div>
 <div style="color:var(--ink2);white-space:pre">❯ tmux attach -t muxi<span style="display:inline-block;width:6px;height:12px;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:mxCaret 1.1s steps(1) infinite"></span></div>
@@ -165,7 +174,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 </div>
 
-<div onClick="{{ goTermAi }}" style="background:var(--surface);border:1px solid var(--rule);border-radius:15px;box-shadow:var(--card);padding:13px 14px 11px;cursor:pointer;margin-bottom:22px" style-hover="border-color:var(--rule2)">
+<div onClick="{{ goTermAi }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:13px 14px 11px;cursor:pointer;margin-bottom:22px" style-hover="border-color:var(--rule2)">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:10px">
 <div style="width:7px;height:7px;border-radius:99px;background:var(--accent);flex:none;box-shadow:0 0 0 3px var(--accentSoft)"></div>
 <div style="font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink);letter-spacing:-.01em">gpu-box</div>
@@ -173,7 +182,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="flex:1"></div>
 <div style="display:flex;align-items:center;gap:5px"><div style="width:5px;height:5px;border-radius:99px;background:var(--t-magenta);animation:mxPulse 1.4s ease-in-out infinite"></div><div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.running }}</div></div>
 </div>
-<div style="background:var(--sunken);border-radius:9px;padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
+<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
 <div style="color:var(--t-magenta);white-space:pre">● {{ t.tmWrite }} <span style="color:var(--t-blue)">VTParser.swift</span>  <span style="color:var(--t-green)">+48</span> <span style="color:var(--t-red)">−6</span></div>
 <div style="color:var(--t-dim);white-space:pre">{{ t.tmTests }}</div>
 <div style="color:var(--ink2);white-space:pre">{{ t.tmAwait }}</div>
@@ -186,13 +195,13 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 0 9px">{{ t.secHosts }}</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:15px;overflow:hidden">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;overflow:hidden">
 <div onClick="{{ goConnecting }}" style="display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:56px;cursor:pointer;border-bottom:1px solid var(--rule)" style-hover="background:var(--sunken)">
 <div style="flex:1;min-width:0">
 <div style="font:600 var(--fsCard)/1.3 var(--ui);color:var(--ink)">build-runner</div>
 <div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">imali@10.0.0.14:22 · ed25519</div>
 </div>
-<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:1px solid var(--rule);padding:4px 5px;border-radius:5px">tmux</div>
+<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">tmux</div>
 <div style="font:400 16px/1 -apple-system,system-ui;color:var(--ink3)">›</div>
 </div>
 <div onClick="{{ goConnecting }}" style="display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:56px;cursor:pointer;border-bottom:1px solid var(--rule)" style-hover="background:var(--sunken)">
@@ -200,7 +209,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="font:600 var(--fsCard)/1.3 var(--ui);color:var(--ink)">edge-hk</div>
 <div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">root@hk.edge.internal:2222</div>
 </div>
-<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:1px solid var(--rule);padding:4px 5px;border-radius:5px">mosh</div>
+<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">mosh</div>
 <div style="font:400 16px/1 -apple-system,system-ui;color:var(--ink3)">›</div>
 </div>
 <div onClick="{{ goError }}" style="display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:56px;cursor:pointer" style-hover="background:var(--sunken)">
@@ -228,18 +237,18 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="font:600 var(--fsTitle)/1.1 var(--ui);letter-spacing:-.015em;color:var(--ink)">{{ t.files }}</div>
 <div style="padding-top:5px;font:400 12px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">build-runner · sftp</div>
 </div>
-<button onClick="{{ noop }}" style="width:44px;height:44px;flex:none;border:0;background:var(--keyGrad);border-radius:999px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center" style-hover="background:var(--keyPress)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="M7.5 8.5 12 4l4.5 4.5"></path><path d="M4 16.5v1.9A1.6 1.6 0 0 0 5.6 20h12.8a1.6 1.6 0 0 0 1.6-1.6v-1.9"></path></svg></button>
+<button onClick="{{ noop }}" style="width:44px;height:44px;flex:none;border:0;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);border-radius:999px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center" style-hover="background:var(--keyPress)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="M7.5 8.5 12 4l4.5 4.5"></path><path d="M4 16.5v1.9A1.6 1.6 0 0 0 5.6 20h12.8a1.6 1.6 0 0 0 1.6-1.6v-1.9"></path></svg></button>
 </div>
 
 <div style="flex:none;display:flex;align-items:center;gap:8px;padding:0 18px 10px">
-<button onClick="{{ noop }}" style="flex:none;width:30px;height:30px;border:1px solid var(--rule);background:var(--surface);border-radius:9px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center;font:400 15px/1 -apple-system,system-ui" style-hover="background:var(--sunken)">‹</button>
-<div style="flex:1;min-width:0;background:var(--sunken);border-radius:9px;padding:8px 10px;font:400 11.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">~/srv/app</div>
+<button onClick="{{ noop }}" style="flex:none;width:30px;height:30px;border:.5px solid var(--rule);background:var(--surface);border-radius:9px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center;font:400 15px/1 -apple-system,system-ui" style-hover="background:var(--sunken)">‹</button>
+<div style="flex:1;min-width:0;background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:8px 10px;font:400 11.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">~/srv/app</div>
 </div>
 
 <div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:4px 0 9px">{{ t.secTransfer }}</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:15px;box-shadow:var(--card);padding:12px 14px 11px;margin-bottom:22px">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:12px 14px 11px;margin-bottom:22px">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:9px">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 4v12"></path><path d="M7.5 11.5 12 16l4.5-4.5"></path></svg>
 <div style="flex:1;min-width:0;font:500 13px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">postgres-nightly.dump</div>
@@ -254,21 +263,21 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 0 9px">{{ t.secDir }}</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:15px;overflow:hidden;box-shadow:var(--card);margin-bottom:14px">
+<div style="background:var(--surface);border-radius:18px;overflow:hidden;margin-bottom:14px">
 <sc-for list="{{ fileRows }}" as="fr" hint-placeholder-count="7">
 <div onClick="{{ noop }}" style="display:flex;align-items:center;gap:11px;padding:11px 14px;min-height:54px;cursor:pointer;border-bottom:1px solid {{ fr.rule }}" style-hover="background:var(--sunken)">
 <sc-if value="{{ fr.isDir }}" hint-placeholder-val="{{ true }}">
-<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linejoin="round" style="flex:none"><path d="M3 7.4a1.6 1.6 0 0 1 1.6-1.6h4.1l2 2.4h7.7A1.6 1.6 0 0 1 20 9.8v8.2a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 18z"></path></svg>
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linejoin="round" style="flex:none"><path d="M3.5 18.5v-12h5.5l2 2.5h9.5v9.5z"></path></svg>
 </sc-if>
 <sc-if value="{{ fr.isFile }}" hint-placeholder-val="{{ false }}">
-<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--ink3)" stroke-width="1.9" stroke-linejoin="round" style="flex:none"><path d="M6 3.6h7L18.4 9v11.4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.6a1 1 0 0 1 1-1z"></path><path d="M13 3.6V9h5.4"></path></svg>
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--ink3)" stroke-width="1.9" stroke-linejoin="round" style="flex:none"><path d="M6 3.5h7.5l4 4v13H6z"></path><path d="M13.5 3.5v4h4"></path></svg>
 </sc-if>
 <div style="flex:1;min-width:0">
 <div style="font:500 var(--fsCard)/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fr.name }}</div>
 <div style="font:400 11px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);padding-top:3px">{{ fr.meta }}</div>
 </div>
 <sc-if value="{{ fr.tag }}" hint-placeholder-val="{{ false }}">
-<div style="flex:none;font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ fr.tagFg }};border:1px solid var(--rule);padding:4px 5px;border-radius:5px">{{ fr.tag }}</div>
+<div style="flex:none;font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ fr.tagFg }};border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">{{ fr.tag }}</div>
 </sc-if>
 <div style="flex:none;font:400 16px/1 -apple-system,system-ui;color:var(--ink3)">›</div>
 </div>
@@ -289,19 +298,19 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="font:600 var(--fsTitle)/1.1 var(--ui);letter-spacing:-.015em;color:var(--ink)">{{ t.snippets }}</div>
 <div style="padding-top:5px;font:400 12px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.snipMeta }}</div>
 </div>
-<button onClick="{{ noop }}" style="width:44px;height:44px;flex:none;border:0;background:var(--keyGrad);border-radius:999px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center" style-hover="background:var(--keyPress)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+<button onClick="{{ noop }}" style="width:44px;height:44px;flex:none;border:0;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);border-radius:999px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center" style-hover="background:var(--keyPress)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
 </div>
 
 <div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:6px 0 9px">{{ t.secPinned }}</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:15px;overflow:hidden;box-shadow:var(--card);margin-bottom:22px">
+<div style="background:var(--surface);border-radius:18px;overflow:hidden;margin-bottom:22px">
 <sc-for list="{{ snips }}" as="sn" hint-placeholder-count="5">
 <div onClick="{{ goTerm }}" style="display:flex;align-items:center;gap:11px;padding:11px 13px;min-height:62px;cursor:pointer;border-bottom:1px solid {{ sn.rule }}" style-hover="background:var(--sunken)">
 <div style="flex:1;min-width:0">
 <div style="display:flex;align-items:center;gap:7px">
 <div style="font:600 var(--fsCard)/1.3 var(--ui);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sn.name }}</div>
-<div style="flex:none;font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:1px solid var(--rule);padding:4px 5px;border-radius:5px">{{ sn.host }}</div>
+<div style="flex:none;font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">{{ sn.host }}</div>
 </div>
 <div style="font:400 11.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:4px">{{ sn.cmd }}</div>
 </div>
@@ -311,14 +320,14 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 0 9px">{{ t.secRunbook }}</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:15px;box-shadow:var(--card);padding:13px 14px 12px;margin-bottom:14px">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:13px 14px 12px;margin-bottom:14px">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:11px">
 <div style="font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink);letter-spacing:-.01em">{{ t.rbName }}</div>
 <div style="font:500 10.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--warn);background:var(--sunken);padding:4px 6px;border-radius:5px">{{ t.rbConfirm }}</div>
 <div style="flex:1"></div>
 <div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">build-runner</div>
 </div>
-<div style="background:var(--sunken);border-radius:9px;padding:4px 0;margin-bottom:11px">
+<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:4px 0;margin-bottom:11px">
 <sc-for list="{{ rbSteps }}" as="st" hint-placeholder-count="3">
 <div style="display:flex;align-items:center;gap:9px;padding:7px 11px">
 <div style="width:16px;height:16px;flex:none;border-radius:99px;border:1px solid var(--rule2);display:flex;align-items:center;justify-content:center;font:600 9px/1 ui-monospace,monospace;color:var(--ink3)">{{ st.n }}</div>
@@ -327,8 +336,8 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </sc-for>
 </div>
 <div style="display:flex;gap:8px">
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:none;min-width:92px;min-height:44px;border:0;border-radius:12px;background:var(--keyGrad);color:var(--ink);font:500 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.rbEdit }}</button>
-<button onClick="{{ goConnecting }}" style-hover="opacity:.9" style="flex:1;min-height:44px;border:0;border-radius:12px;background:var(--accentGrad);color:var(--paper);font:600 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.rbRun }}</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:none;min-width:92px;min-height:44px;border:0;border-radius:999px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);color:var(--ink);font:500 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.rbEdit }}</button>
+<button onClick="{{ goConnecting }}" style-hover="opacity:.9" style="flex:1;min-height:44px;border:0;border-radius:999px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);color:var(--paper);font:600 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.rbRun }}</button>
 </div>
 </div>
 
@@ -340,14 +349,14 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column">
-<div style="flex:none;position:relative;display:flex;align-items:center;gap:4px;padding:0 12px 10px">
+<div style="flex:none;position:relative;display:flex;align-items:center;gap:4px;padding:6px 12px 10px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--glassRule);box-shadow:inset 0 -.5px 0 var(--edgeLow);z-index:2">
 <button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);padding:10px 8px;min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.back }}</button>
 <div style="position:absolute;left:0;right:0;top:0;bottom:10px;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink)">{{ t.newConnection }}</div>
 <div style="flex:1"></div>
 <button onClick="{{ goConnecting }}" style="border:0;background:transparent;cursor:pointer;font:600 var(--fsBtn2)/1 var(--ui);color:var(--accent);padding:10px 8px;min-height:44px">{{ t.save }}</button>
 </div>
 <div style="flex:1;min-height:0;overflow:auto;padding:0 18px 26px">
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
 <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">{{ t.fName }}</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">sh-node-3</div></div>
 <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">Host</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">sh-node-3.internal</div></div>
 <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">Port</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">22</div></div>
@@ -360,7 +369,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 var(--fsSeg)/1 var(--ui);color:var(--ink2)">{{ t.authPwd }}</div>
 <div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 var(--fsSeg)/1 var(--ui);color:var(--ink2)">Agent</div>
 </div>
-<div onClick="{{ goKeys }}" style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:20px">
+<div onClick="{{ goKeys }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:20px">
 <div style="flex:1;min-width:0"><div style="font:500 13.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">id_ed25519</div><div style="font:400 11px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">SHA256:9Kx…7Qd · {{ t.faceId }}</div></div>
 <div style="font:400 15px/1;color:var(--ink3)">›</div>
 </div>
@@ -372,22 +381,22 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 <div style="font:400 var(--fsCap)/var(--lhCap) var(--ui);color:var(--ink3);padding:0 2px 20px;text-wrap:pretty">{{ t.moshDesc }}</div>
 
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.autoAttach }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:78px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">session</div><div style="flex:1;font:500 13.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">muxi</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.keepAlive }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secEnv }}</div>
-<div style="background:var(--sunken);border:1px solid var(--rule);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.75;margin-bottom:22px">
+<div style="background:var(--sunken);border:.5px solid var(--rule);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.75;margin-bottom:22px">
 <div style="color:var(--ink2)"><span style="color:var(--t-blue)">TERM</span>=xterm-256color</div>
 <div style="color:var(--ink2)"><span style="color:var(--t-blue)">LANG</span>=en_US.UTF-8</div>
 <div style="color:var(--ink3)">{{ t.addVar }}</div>
 </div>
 
 <div style="display:flex;gap:9px">
-<button onClick="{{ goConnecting }}" style="flex:1;min-height:48px;border:0;border-radius:12px;background:var(--accentGrad);color:var(--paper);font:600 var(--fsBtn)/1 var(--ui);cursor:pointer" style-hover="opacity:.88">{{ t.saveConnect }}</button>
-<button onClick="{{ goConnecting }}" style="min-height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--keyGrad);color:var(--ink);font:500 var(--fsBtn2)/1 var(--ui);cursor:pointer" style-hover="background:var(--sunken)">{{ t.test }}</button>
+<button onClick="{{ goConnecting }}" style="flex:1;min-height:48px;border:0;border-radius:999px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);color:var(--paper);font:600 var(--fsBtn)/1 var(--ui);cursor:pointer" style-hover="opacity:.88">{{ t.saveConnect }}</button>
+<button onClick="{{ goConnecting }}" style="min-height:48px;padding:0 16px;border:0;border-radius:999px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);color:var(--ink);font:500 var(--fsBtn2)/1 var(--ui);cursor:pointer" style-hover="background:var(--sunken)">{{ t.test }}</button>
 </div>
 </div>
 </div>
@@ -395,7 +404,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <sc-if value="{{ isConnecting }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 26px">
-<div style="flex:none;display:flex;align-items:center;padding:0 0 10px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.cancel }}</button></div>
+<div style="flex:none;display:flex;align-items:center;padding:6px 0 10px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.cancel }}</button></div>
 <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:80px">
 <div style="font:500 20px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink);letter-spacing:-.01em">imali@sh-node-3</div>
 <div style="font:400 12.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);padding-top:5px">mosh · tmux -A -s muxi</div>
@@ -415,19 +424,19 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 22px">
-<div style="flex:none;display:flex;align-items:center;padding:0 0 10px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.back }}</button></div>
+<div style="flex:none;display:flex;align-items:center;padding:6px 0 10px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.back }}</button></div>
 <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:70px">
-<div style="width:34px;height:34px;border-radius:11px;background:var(--sunken);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font:500 17px/1 ui-monospace,monospace;color:var(--danger);margin-bottom:16px">!</div>
+<div style="width:34px;height:34px;border-radius:11px;background:var(--sunken);border:.5px solid var(--rule);display:flex;align-items:center;justify-content:center;font:500 17px/1 ui-monospace,monospace;color:var(--danger);margin-bottom:16px">!</div>
 <div style="font:600 19px/1.35 var(--ui);color:var(--ink);letter-spacing:-.01em">{{ t.authFailed }}</div>
 <div style="font:400 var(--fsBody)/var(--lhBody) var(--ui);color:var(--ink2);padding-top:7px;text-wrap:pretty">{{ t.errBody1 }}<span style="font-family:'JetBrains Mono',monospace;font-size:12.5px">id_ed25519</span>{{ t.errBody2 }}</div>
-<div style="background:var(--sunken);border:1px solid var(--rule);border-radius:11px;padding:11px 13px;margin:18px 0 20px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.7;color:var(--ink3)">
+<div style="background:var(--sunken);border:.5px solid var(--rule);border-radius:11px;padding:11px 13px;margin:18px 0 20px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.7;color:var(--ink3)">
 <div>debug1: Offering public key: id_ed25519</div>
 <div style="color:var(--danger)">debug1: Authentications that can continue: password</div>
 <div>Connection closed by 10.0.0.31 port 22</div>
 </div>
 <div style="display:flex;flex-direction:column;gap:9px">
-<button onClick="{{ goEdit }}" style="min-height:48px;border:0;border-radius:12px;background:var(--accentGrad);color:var(--paper);font:600 var(--fsBtn)/1 var(--ui);cursor:pointer">{{ t.usePassword }}</button>
-<button onClick="{{ goConnecting }}" style="min-height:48px;border:0;border-radius:12px;background:var(--keyGrad);color:var(--ink);font:500 var(--fsBtn2)/1 var(--ui);cursor:pointer">{{ t.retry }}</button>
+<button onClick="{{ goEdit }}" style="min-height:48px;border:0;border-radius:999px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);color:var(--paper);font:600 var(--fsBtn)/1 var(--ui);cursor:pointer">{{ t.usePassword }}</button>
+<button onClick="{{ goConnecting }}" style="min-height:48px;border:0;border-radius:999px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);color:var(--ink);font:500 var(--fsBtn2)/1 var(--ui);cursor:pointer">{{ t.retry }}</button>
 </div>
 </div>
 </div>
@@ -436,7 +445,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <sc-if value="{{ isTermish }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column;background:var(--termbg)">
 
-<div style="flex:none;display:flex;align-items:center;gap:9px;height:38px;padding:0 6px 0 4px;border-bottom:1px solid var(--rule);background:var(--paper)">
+<div style="flex:none;display:flex;align-items:center;gap:9px;height:38px;padding:0 6px 0 4px;border-bottom:.5px solid var(--glassRule);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop)">
 <button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;width:40px;height:38px;font:400 21px/1 -apple-system,system-ui;color:var(--ink2);display:flex;align-items:center;justify-content:center;padding-bottom:3px">‹</button>
 <div onClick="{{ goGrid }}" style="flex:1;min-width:0;cursor:pointer;display:flex;align-items:baseline;gap:6px">
 <span style="font:500 13px/1.2 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">sh-node-3</span>
@@ -475,52 +484,52 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 
 <sc-if value="{{ showAiDrawer }}" hint-placeholder-val="{{ false }}">
-<div style="flex:none;background:var(--paper);border-top:1px solid var(--rule2);padding:9px 12px 12px;animation:mxRise .22s ease-out">
+<div style="flex:none;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--edgeLow);padding:9px 12px 12px;animation:mxRise .22s ease-out">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:9px"><div style="width:26px;height:3px;border-radius:2px;background:var(--rule2)"></div><div style="flex:1;font:600 11px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--ink3)">{{ t.aiHeader }}</div><button onClick="{{ toggleAi }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsLbl)/1 var(--ui);color:var(--ink3);padding:4px">{{ t.collapse }}</button></div>
 <div style="display:flex;gap:7px;overflow:hidden;padding-bottom:9px">
-<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:1px solid var(--rule);border-radius:8px;padding:8px 10px">{{ t.chipExplain }}</div>
-<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:1px solid var(--rule);border-radius:8px;padding:8px 10px">{{ t.chipTests }}</div>
-<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:1px solid var(--rule);border-radius:8px;padding:8px 10px">/resume</div>
+<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:.5px solid var(--rule);border-radius:8px;padding:8px 10px">{{ t.chipExplain }}</div>
+<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:.5px solid var(--rule);border-radius:8px;padding:8px 10px">{{ t.chipTests }}</div>
+<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:.5px solid var(--rule);border-radius:8px;padding:8px 10px">/resume</div>
 </div>
 <div style="display:flex;gap:8px;align-items:flex-end">
-<div style="flex:1;min-height:42px;display:flex;align-items:center;background:var(--sunken);border:1px solid var(--rule);border-radius:12px;padding:0 12px;font:400 12.5px/1.4 var(--ui);color:var(--ink)">{{ t.aiInput }}<span style="display:inline-block;width:1.5px;height:14px;background:var(--accent);margin-left:2px;animation:mxCaret 1.1s steps(1) infinite"></span></div>
-<div style="width:42px;height:42px;border-radius:13px;background:var(--accentGrad);display:flex;align-items:center;justify-content:center;color:#fff;font:400 16px/1 -apple-system,system-ui;flex:none">↑</div>
+<div style="flex:1;min-height:42px;display:flex;align-items:center;background:var(--sunken);border:.5px solid var(--rule);border-radius:12px;padding:0 12px;font:400 12.5px/1.4 var(--ui);color:var(--ink)">{{ t.aiInput }}<span style="display:inline-block;width:1.5px;height:14px;background:var(--accent);margin-left:2px;animation:mxCaret 1.1s steps(1) infinite"></span></div>
+<div style="width:42px;height:42px;border-radius:13px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;color:#fff;font:400 16px/1 -apple-system,system-ui;flex:none">↑</div>
 </div>
 </div>
 </sc-if>
 
-<div style="flex:none;background:var(--barGrad);border-top:1px solid var(--rule);padding-bottom:{{ barSafePad }}">
+<div style="flex:none;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--edgeLow);padding-bottom:{{ barSafePad }}">
 <sc-if value="{{ kbPage0 }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;gap:5px;padding:7px 7px 3px">
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">esc</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">⇥</button>
-<button onClick="{{ toggleCtrl }}" style-active="background:var(--keyPress)" style="flex:1.3;min-height:44px;border:0;border-radius:10px;background:{{ ctrlBg }};box-shadow:{{ ctrlShadow }};cursor:pointer;transition:background .08s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ ctrlFg }}">ctrl</button>
-<button onClick="{{ toggleAlt }}" style-active="background:var(--keyPress)" style="flex:1.3;min-height:44px;border:0;border-radius:10px;background:{{ altBg }};box-shadow:{{ altShadow }};cursor:pointer;transition:background .08s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ altFg }}">alt</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">/</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">-</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">|</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">esc</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">⇥</button>
+<button onClick="{{ toggleCtrl }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.3;min-height:44px;border:0;border-radius:10px;background:{{ ctrlBg }};box-shadow:{{ ctrlShadow }};cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ ctrlFg }}">ctrl</button>
+<button onClick="{{ toggleAlt }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.3;min-height:44px;border:0;border-radius:10px;background:{{ altBg }};box-shadow:{{ altShadow }};cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ altFg }}">alt</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">/</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">-</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">|</button>
 </div>
 </sc-if>
 <sc-if value="{{ kbPage1 }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;gap:5px;padding:7px 7px 3px">
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">←</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">↓</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">↑</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">→</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">home</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">end</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">pgdn</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">←</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">↓</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">↑</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">→</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">home</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">end</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">pgdn</button>
 </div>
 </sc-if>
 <sc-if value="{{ kbPage2 }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;gap:5px;padding:7px 7px 3px">
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.6;min-height:44px;border:0;border-radius:11px;background:var(--accent);cursor:pointer;transition:background .08s ease;font:600 11.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--paper)">{{ t.kPrefix }}</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">c</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">n</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">%</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">"</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.4;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">{{ t.kCopy }}</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.4;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">{{ t.kDetach }}</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.6;min-height:44px;border:0;border-radius:11px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:600 11.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--paper)">{{ t.kPrefix }}</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">c</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">n</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">%</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">"</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.4;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">{{ t.kCopy }}</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.4;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">{{ t.kDetach }}</button>
 </div>
 </sc-if>
 <div style="display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 0 8px">
@@ -552,30 +561,30 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div onClick="{{ setNight }}" style="flex:1;cursor:pointer;text-align:center;padding:9px 0;border-radius:8px;background:{{ nightChipBg }};box-shadow:{{ nightChipShadow }};font:600 var(--fsSeg)/1 var(--ui);color:{{ nightChipFg }}">{{ t.night }}</div>
 <div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 var(--fsSeg)/1 var(--ui);color:var(--ink2)">{{ t.system }}</div>
 </div>
-<div onClick="{{ goFonts }}" style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px;cursor:pointer">
+<div onClick="{{ goFonts }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px;cursor:pointer">
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.termFont }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ fontName }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.fontSizeLbl }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ fontSize }} pt</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.colorScheme }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">Paper</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secSecurity }}</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
 <div onClick="{{ goKeys }}" style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule);cursor:pointer" style-hover="background:var(--sunken)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.keysTitle }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.keys2 }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.faceIdLock }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secTerminal }}</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.renderer }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">CoreText</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.scrollback }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.lines5000 }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:56px;padding:11px 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.showUnconfirmed }}<div style="font:400 var(--fsSub)/1.45 var(--ui);color:var(--ink3);padding-top:4px">{{ t.showUnconfirmedSub }}</div></div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secKeyboard }}</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.toolbarLayout }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.pages3 }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.stickyMods }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.optionMeta }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">AI</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden">
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.defaultCmd }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">claude</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:56px;padding:11px 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.parseDiff }}<div style="font:400 var(--fsSub)/1.45 var(--ui);color:var(--ink3);padding-top:4px">{{ t.parseDiffSub }}</div></div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
@@ -585,16 +594,16 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <sc-if value="{{ isFonts }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column">
-<div style="flex:none;position:relative;display:flex;align-items:center;padding:0 12px 8px"><button onClick="{{ goSettings }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.backSettings }}</button><div style="position:absolute;left:0;right:0;top:0;bottom:8px;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink)">{{ t.termFont }}</div></div>
+<div style="flex:none;position:relative;display:flex;align-items:center;padding:6px 12px 8px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--glassRule);box-shadow:inset 0 -.5px 0 var(--edgeLow);z-index:2"><button onClick="{{ goSettings }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.backSettings }}</button><div style="position:absolute;left:0;right:0;top:0;bottom:8px;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink)">{{ t.termFont }}</div></div>
 <div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
 <sc-for list="{{ fontRows }}" as="f" hint-placeholder-count="4">
-<div onClick="{{ f.pick }}" style="background:var(--surface);border:1px solid {{ f.border }};border-radius:13px;padding:12px 13px;margin-bottom:8px;cursor:pointer">
+<div onClick="{{ f.pick }}" style="background:var(--surface);border:1px solid {{ f.border }};border-radius:16px;padding:12px 13px;margin-bottom:8px;box-shadow:none;cursor:pointer">
 <div style="display:flex;align-items:center;gap:9px;padding-bottom:8px">
 <div style="width:16px;height:16px;border-radius:99px;border:1.5px solid {{ f.dotBorder }};display:flex;align-items:center;justify-content:center;flex:none"><div style="width:8px;height:8px;border-radius:99px;background:{{ f.dotFill }}"></div></div>
 <div style="flex:1;font:600 13.5px/1.2 var(--ui);color:var(--ink)">{{ f.name }}</div>
 <div style="font:400 11px/1.2 ui-monospace,monospace;color:var(--ink3)">{{ f.note }}</div>
 </div>
-<div style="background:var(--sunken);border-radius:9px;padding:9px 10px;font-family:{{ f.stack }};font-size:13px;line-height:1.6">
+<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:9px 10px;font-family:{{ f.stack }};font-size:13px;line-height:1.6">
 <div style="color:var(--ink);white-space:pre">il1I0O · {}[]() · &lt;=&gt;!==</div>
 <div style="white-space:pre"><span style="color:var(--t-green)">imali</span><span style="color:var(--ink)">@node</span><span style="color:var(--t-blue)"> ~/P/Muxi</span><span style="color:var(--t-yellow)"> (main)</span></div>
 <div style="color:var(--ink2);white-space:pre">{{ t.fontSample3 }}</div>
@@ -609,7 +618,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </sc-for>
 </div>
 </div>
-<div style="background:var(--termbg);border:1px solid var(--rule);border-radius:12px;padding:11px 12px;font-family:{{ monoStack }};font-size:{{ fontSizePx }};line-height:{{ lineHeight }}">
+<div style="background:var(--termbg);border:.5px solid var(--rule);border-radius:12px;padding:11px 12px;font-family:{{ monoStack }};font-size:{{ fontSizePx }};line-height:{{ lineHeight }}">
 <div style="white-space:pre"><span style="color:var(--t-green)">❯ </span><span style="color:var(--ink)">htop</span></div>
 <div style="white-space:pre;color:var(--t-dim)">  1  [<span style="color:var(--t-green)">||||||</span>      ] 42.1%</div>
 <div style="white-space:pre;color:var(--t-dim)">  2  [<span style="color:var(--t-yellow)">||||||||||</span>  ] 78.4%</div>
@@ -622,9 +631,9 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <sc-if value="{{ isKeys }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column">
-<div style="flex:none;position:relative;display:flex;align-items:center;padding:0 12px 8px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.back }}</button><div style="position:absolute;left:0;right:0;top:0;bottom:8px;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink)">{{ t.keysTitle }}</div></div>
+<div style="flex:none;position:relative;display:flex;align-items:center;padding:6px 12px 8px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--glassRule);box-shadow:inset 0 -.5px 0 var(--edgeLow);z-index:2"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.back }}</button><div style="position:absolute;left:0;right:0;top:0;bottom:8px;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink)">{{ t.keysTitle }}</div></div>
 <div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:14px">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:14px">
 <div style="padding:12px 14px;border-bottom:1px solid var(--rule)">
 <div style="display:flex;align-items:center;gap:8px"><div style="font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">id_ed25519</div><div style="font:500 10px/1 ui-monospace,monospace;color:var(--accent);background:var(--accentSoft);padding:4px 6px;border-radius:5px">ed25519</div><div style="flex:1"></div><div style="font:400 11px/1 ui-monospace,monospace;color:var(--ink3)">{{ t.hosts7 }}</div></div>
 <div style="font:400 11.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);padding-top:5px">SHA256:9Kx8vQ2mR…7Qd</div>
@@ -637,11 +646,11 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 </div>
 <div style="display:flex;gap:8px;padding-bottom:20px">
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:46px;border:0;border-radius:12px;background:var(--keyGrad);color:var(--ink);font:500 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.kImport }}</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:46px;border:0;border-radius:12px;background:var(--accentGrad);color:var(--paper);font:600 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.kGen }}</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:46px;border:0;border-radius:999px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);color:var(--ink);font:500 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.kImport }}</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:46px;border:0;border-radius:999px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);color:var(--paper);font:600 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.kGen }}</button>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.knownHosts }}</div>
-<div style="background:var(--sunken);border:1px solid var(--rule);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.8;color:var(--ink3)">
+<div style="background:var(--sunken);border:.5px solid var(--rule);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.8;color:var(--ink3)">
 <div>sh-node-3 <span style="color:var(--ink2)">ssh-ed25519 AAAAC3Nz…</span></div>
 <div>10.0.0.14 <span style="color:var(--ink2)">ssh-ed25519 AAAAC3Nz…</span></div>
 <div>hk.edge <span style="color:var(--ink2)">ssh-rsa AAAAB3Nz…</span></div>
@@ -651,19 +660,19 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </sc-if>
 
 <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;inset:0;background:rgba(20,18,15,.5);backdrop-filter:blur(2px);display:flex;flex-direction:column;justify-content:flex-start;padding:62px 0 0">
-<div style="background:var(--paper);border-radius:0 0 22px 22px;padding:14px 16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:mxRise .22s ease-out">
+<div style="position:absolute;inset:0;background:rgba(20,18,15,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;flex-direction:column;justify-content:flex-start;padding:62px 0 0">
+<div style="background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--glassRule);border-radius:0 0 28px 28px;padding:14px 16px 18px;box-shadow:var(--glassShadow),inset 0 -.5px 0 var(--glassTop);animation:mxRise .22s ease-out">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:12px"><div style="font:600 11px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--ink3)">{{ t.gridSessions }}</div><div style="flex:1"></div><button onClick="{{ goTerm }}" style="border:0;background:transparent;cursor:pointer;font:500 var(--fsSeg)/1 var(--ui);color:var(--accent);padding:6px">{{ t.done }}</button></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
 <div onClick="{{ goTerm }}" style="cursor:pointer;background:var(--surface);border:1.5px solid var(--accent);border-radius:12px;overflow:hidden">
 <div style="padding:7px 9px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--rule)"><div style="width:5px;height:5px;border-radius:99px;background:var(--accent)"></div><div style="font:500 11.5px/1 ui-monospace,monospace;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">sh-node-3</div><div style="font:400 10px/1 ui-monospace,monospace;color:var(--ink3)">1</div></div>
 <div style="height:70px;padding:6px 8px;background:var(--termbg);font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.5;color:var(--t-dim);overflow:hidden"><div style="color:var(--t-green)">❯ swift build</div><div>[4/4] Linking Muxi</div><div style="color:var(--t-green)">Build complete!</div><div style="color:var(--ink2)">❯ tmux attach</div></div>
 </div>
-<div onClick="{{ goTermAi }}" style="cursor:pointer;background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden">
+<div onClick="{{ goTermAi }}" style="cursor:pointer;background:var(--surface);border:.5px solid var(--rule);border-radius:12px;overflow:hidden">
 <div style="padding:7px 9px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--rule)"><div style="width:5px;height:5px;border-radius:99px;background:var(--t-magenta)"></div><div style="font:500 11.5px/1 ui-monospace,monospace;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">gpu-box</div><div style="font:400 10px/1 ui-monospace,monospace;color:var(--warn)">1</div></div>
 <div style="height:70px;padding:6px 8px;background:var(--termbg);font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.5;color:var(--t-dim);overflow:hidden"><div style="color:var(--t-magenta)">{{ t.mgWrite }}</div><div style="color:var(--t-green)">+48 <span style="color:var(--t-red)">−6</span></div><div>{{ t.mgTests }}</div><div style="color:var(--ink2)">{{ t.mgAwait }}</div></div>
 </div>
-<div onClick="{{ goTerm }}" style="cursor:pointer;background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden">
+<div onClick="{{ goTerm }}" style="cursor:pointer;background:var(--surface);border:.5px solid var(--rule);border-radius:12px;overflow:hidden">
 <div style="padding:7px 9px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--rule)"><div style="width:5px;height:5px;border-radius:99px;background:var(--accent)"></div><div style="font:500 11.5px/1 ui-monospace,monospace;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">muxi:2 logs</div></div>
 <div style="height:70px;padding:6px 8px;background:var(--termbg);font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.5;color:var(--t-dim);overflow:hidden"><div>14:22:01 GET /health 200</div><div>14:22:03 GET /v1/sync 200</div><div style="color:var(--t-yellow)">14:22:04 WARN slow query</div><div>14:22:06 GET /health 200</div></div>
 </div>
@@ -674,25 +683,28 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </sc-if>
 
 <sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
-<div style="position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;pointer-events:none">
-<div style="pointer-events:auto;display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:var(--glass);backdrop-filter:blur(38px) saturate(200%);-webkit-backdrop-filter:blur(38px) saturate(200%);border:.5px solid var(--glassRule);box-shadow:var(--glassShadow),inset 0 .5px 0 var(--glassTop)">
+<div style="position:absolute;left:0;right:0;bottom:12px;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none">
+<div style="pointer-events:auto;display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:.5px solid var(--glassRule);box-shadow:var(--glassShadow),inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop)">
 <button onClick="{{ goHome }}" style="position:relative;border:0;cursor:pointer;background:{{ tabAbg }};min-width:74px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ tabAfg }};padding:0 10px">
 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="3.6"></rect><path d="M7 9.5l3 2.5-3 2.5"></path><path d="M12.5 15h4.5"></path></svg>
 <div style="position:absolute;top:9px;right:24px;width:6px;height:6px;border-radius:99px;background:var(--warn)"></div>
 <div style="font:600 10.5px/1 var(--ui);letter-spacing:-.005em">{{ t.sessions }}</div>
 </button>
 <button onClick="{{ goSnips }}" style="border:0;cursor:pointer;background:{{ tabBbg }};min-width:74px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ tabBfg }};padding:0 10px">
-<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.2H7.2A2.2 2.2 0 0 0 5 6.4v3.4A2.2 2.2 0 0 1 2.8 12 2.2 2.2 0 0 1 5 14.2v3.4a2.2 2.2 0 0 0 2.2 2.2H9"></path><path d="M15 4.2h1.8A2.2 2.2 0 0 1 19 6.4v3.4A2.2 2.2 0 0 0 21.2 12 2.2 2.2 0 0 0 19 14.2v3.4a2.2 2.2 0 0 1-2.2 2.2H15"></path></svg>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5H6.5v15h3"></path><path d="M14.5 4.5h3v15h-3"></path></svg>
 <div style="font:600 10.5px/1 var(--ui);letter-spacing:-.005em">{{ t.snippets }}</div>
 </button>
 <button onClick="{{ goFiles }}" style="border:0;cursor:pointer;background:{{ tabCbg }};min-width:74px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ tabCfg }};padding:0 10px">
-<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.4a1.6 1.6 0 0 1 1.6-1.6h4.1l2 2.4h7.7A1.6 1.6 0 0 1 20 9.8v8.2a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 18z"></path></svg>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 18.5v-12h5.5l2 2.5h9.5v9.5z"></path></svg>
 <div style="font:600 10.5px/1 var(--ui);letter-spacing:-.005em">{{ t.files }}</div>
 </button>
 <button onClick="{{ goSettings }}" style="border:0;cursor:pointer;background:{{ tabDbg }};min-width:74px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ tabDfg }};padding:0 10px">
-<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-2.7 1.13V21a2 2 0 1 1-4 0v-.11a1.6 1.6 0 0 0-2.76-1.09l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.6 1.6 0 0 0 3 15.4a2 2 0 1 1 0-4h.11A1.6 1.6 0 0 0 4.2 8.64l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.6 1.6 0 0 0 9.6 3h.11a2 2 0 1 1 4 0v.11a1.6 1.6 0 0 0 2.7 1.13l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0 1.13 2.7H21a2 2 0 1 1 0 4h-.11a1.6 1.6 0 0 0-1.49 1.23z"></path></svg>
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.1"></circle><circle cx="12" cy="12" r="7.2"></circle><line x1="12" y1="2.4" x2="12" y2="4.8"></line><line x1="12" y1="19.2" x2="12" y2="21.6"></line><line x1="2.4" y1="12" x2="4.8" y2="12"></line><line x1="19.2" y1="12" x2="21.6" y2="12"></line></svg>
 <div style="font:600 10.5px/1 var(--ui);letter-spacing:-.005em">{{ t.settings }}</div>
 </button>
+</div>
+<div onClick="{{ goKeys }}" style="pointer-events:auto;flex:none;display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:.5px solid var(--glassRule);box-shadow:var(--glassShadow),inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop);color:var(--ink2);cursor:pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.2" y2="16.2"></line></svg>
 </div>
 </div>
 </sc-if>
@@ -760,6 +772,184 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="font:400 var(--fsCap)/var(--lhCap) var(--ui);color:#8E8880;padding-top:10px;width:300px;text-wrap:pretty">14pt 等宽 / 8.4×17 cell / #090A0C 冷底，dirty-row 重绘。Disconnect 胶囊<strong style="font-weight:600;color:#24221E">压在第一行输出上</strong>——这正是这次要消掉的那类遮挡。</div>
 </div>
 
+</div>
+
+<div id="spec-material" style="scroll-margin-top:20px;padding-bottom:52px">
+<div style="display:flex;align-items:baseline;gap:12px;padding-bottom:6px">
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase">材质规格 · 深度 token 实值</div>
+<div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:#9A948A">v2 · token 名与 TerminalTheme 属性名一一对应，未改名</div>
+</div>
+<p style="margin:0 0 20px;max-width:680px;font:400 12.5px/1.7 var(--ui);color:#6B665C;text-wrap:pretty">上一版这 8 个槽位在两个主题里全是 <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px">none / transparent</span>——线接好了，值是空的，还原出来必然是没有光的纯色填充。下表是补上的实值：每行给出日夜两套、它成立于 iOS 27 的哪条规范、以及 SwiftUI 等效写法。<strong style="font-weight:600;color:#24221E">全表不含 CSS spread</strong>，可以逐行照抄。</p>
+
+<div style="border:1px solid rgba(38,34,28,.12);border-radius:12px;overflow:hidden;background:#FDFCF8">
+<div style="display:grid;grid-template-columns:132px 1.15fr 1.15fr 128px 1fr;gap:0;background:#F1EEE6;border-bottom:1px solid rgba(38,34,28,.12)">
+<div style="padding:9px 12px;font:600 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:#6B665C;text-transform:uppercase">token</div>
+<div style="padding:9px 12px;font:600 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:#6B665C;text-transform:uppercase">日间 · 暖纸</div>
+<div style="padding:9px 12px;font:600 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:#6B665C;text-transform:uppercase">夜间 · 暖碳</div>
+<div style="padding:9px 12px;font:600 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:#6B665C;text-transform:uppercase">iOS 27 依据</div>
+<div style="padding:9px 12px;font:600 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:#6B665C;text-transform:uppercase">SwiftUI 等效</div>
+</div>
+<sc-for list="{{ tokenRows }}" as="tk" hint-placeholder-count="17">
+<div style="display:grid;grid-template-columns:132px 1.15fr 1.15fr 128px 1fr;gap:0;border-bottom:1px solid {{ tk.rule }};background:{{ tk.bg }}">
+<div style="padding:10px 12px;font:600 11px/1.45 'JetBrains Mono',ui-monospace,monospace;color:#24221E;word-break:break-all">{{ tk.name }}</div>
+<div style="padding:10px 12px;font:400 10.5px/1.55 'JetBrains Mono',ui-monospace,monospace;color:#4A463F;word-break:break-word">{{ tk.day }}</div>
+<div style="padding:10px 12px;font:400 10.5px/1.55 'JetBrains Mono',ui-monospace,monospace;color:#4A463F;word-break:break-word">{{ tk.night }}</div>
+<div style="padding:10px 12px;font:500 10.5px/1.5 var(--ui);color:{{ tk.ruleFg }}">{{ tk.spec }}</div>
+<div style="padding:10px 12px;font:400 10.5px/1.55 var(--ui);color:#6B665C;text-wrap:pretty">{{ tk.swift }}</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding-top:16px">
+<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.12);border-radius:12px;padding:14px 15px">
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#24221E;padding-bottom:8px">夜间不靠阴影</div>
+<div style="font:400 11.5px/1.65 var(--ui);color:#6B665C;text-wrap:pretty">桌面 #0B0A09，OLED 上投影等于不存在。夜间层级由三样承担：面渐变（keyGrad 上亮下暗约 14 个亮度级）、keyEdge 顶端高光、以及表面亮度差。夜间的 keyLift / segLift 只是 token 对等值，SwiftUI 侧可整体省略而不损失层级。</div>
+</div>
+<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.12);border-radius:12px;padding:14px 15px">
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#24221E;padding-bottom:8px">不再用 spread</div>
+<div style="font:400 11.5px/1.65 var(--ui);color:#6B665C;text-wrap:pretty">旧 <span style="font-family:'JetBrains Mono',monospace;font-size:11px">--card</span> 第二层带 <span style="font-family:'JetBrains Mono',monospace;font-size:11px">-12px</span> spread，SwiftUI 无对应项，移植时丢掉 spread 只留 blur，真机上每张卡片套一圈灰晕。新值两层都是纯 blur + y 偏移，SwiftUI 逐层 1:1。</div>
+</div>
+<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.12);border-radius:12px;padding:14px 15px">
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#24221E;padding-bottom:8px">换色不崩</div>
+<div style="font:400 11.5px/1.65 var(--ui);color:#6B665C;text-wrap:pretty">四套备选强调色各自带 accentGrad 与 accentShadow 实值，投影染主色暗端而非中性灰。上一版这张表把四套色全写成 <span style="font-family:'JetBrains Mono',monospace;font-size:11px">none</span>，所以换色会把深度覆盖掉。</div>
+</div>
+</div>
+</div>
+
+<div id="spec-components" style="scroll-margin-top:20px;padding-bottom:52px">
+<div style="display:flex;align-items:baseline;gap:12px;padding-bottom:6px">
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase">组件规格 · 常态 / 按下态</div>
+<div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:#9A948A">实体材质走 edge + 阴影 + 表面差；玻璃只在导航层</div>
+</div>
+<p style="margin:0 0 20px;max-width:680px;font:400 12.5px/1.7 var(--ui);color:#6B665C;text-wrap:pretty">下面两块用的是上表的真实 token，不是示意图。按键是本轮的标杆组件：44pt、半透明填充、顶端与底端各一道 0.5pt 镜面高光（iOS 27 把高光从单道改成上下两道）、发丝级描边、宽而淡的投影；按下不是下沉，是填充改不透明度 + scale(.97)。主次按钮改胶囊形，内容层描边降到 0.5pt 发丝。</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+
+<div style="background:#E7E3DA;border-radius:16px;padding:18px">
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#24221E;padding-bottom:14px">日间 · 暖纸</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">按键 · 常态 / 按下</div>
+<div style="display:flex;gap:6px;background:linear-gradient(180deg,#F4F1EA,#EEEBE2);border-top:.5px solid var(--glassRule);border-radius:12px;padding:8px">
+<div style="flex:1;min-height:44px;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);display:flex;align-items:center;justify-content:center;font:500 12.5px/1 'JetBrains Mono',monospace;color:#24221E">esc</div>
+<div style="flex:1;min-height:44px;border-radius:11px;background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97);display:flex;align-items:center;justify-content:center;font:500 12.5px/1 'JetBrains Mono',monospace;color:#24221E">⇥</div>
+<div style="flex:1.3;min-height:44px;border-radius:10px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;font:500 12.5px/1 'JetBrains Mono',monospace;color:#F7F5EF">ctrl</div>
+</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">卡片 · 行</div>
+<div style="background:var(--surface);border-radius:18px;overflow:hidden">
+<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:54px;border-bottom:.5px solid var(--rule)"><div style="width:6px;height:6px;border-radius:99px;background:#3E7A55"></div><div style="flex:1"><div style="font:600 14px/1.3 var(--ui);color:#24221E">sh-node-3</div><div style="font:400 11.5px/1.4 'JetBrains Mono',monospace;color:#9A948A">imali@10.0.0.14 · muxi:1</div></div><div style="font:500 10px/1 'JetBrains Mono',monospace;color:#9A948A;background:var(--sunken);padding:4px 5px;border-radius:5px">mosh</div></div>
+<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:54px;background:#F1EEE6"><div style="width:6px;height:6px;border-radius:99px;background:#9A948A"></div><div style="flex:1"><div style="font:600 14px/1.3 var(--ui);color:#24221E">gpu-box</div><div style="font:400 11.5px/1.4 'JetBrains Mono',monospace;color:#9A948A">按下态 = 表面下沉一级</div></div></div>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">主 / 次按钮</div>
+<div style="display:flex;flex-direction:column;gap:7px">
+<div style="min-height:44px;border-radius:12px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;font:600 14.5px/1 var(--ui);color:#F7F5EF;text-shadow:0 1px 0 rgba(0,0,0,.18)">连接</div>
+<div style="min-height:44px;border-radius:12px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);display:flex;align-items:center;justify-content:center;font:500 14px/1 var(--ui);color:#24221E">测试</div>
+</div>
+</div>
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">分段 · chip</div>
+<div style="display:flex;gap:0;padding:3px;background:#DFDBD1;border-radius:10px;margin-bottom:7px">
+<div style="flex:1;padding:8px 0;text-align:center;border-radius:8px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edgeLow),var(--segLift);font:500 12.5px/1 var(--ui);color:#24221E">SSH</div>
+<div style="flex:1;padding:8px 0;text-align:center;font:500 12.5px/1 var(--ui);color:#6B665C">Mosh</div>
+</div>
+<div style="display:flex;gap:5px"><div style="font:400 11px/1 'JetBrains Mono',monospace;color:#6B665C;background:var(--sunken);border-radius:8px;padding:8px 9px">tmux</div><div style="font:400 11px/1 'JetBrains Mono',monospace;color:#6B665C;background:var(--sunken);border-radius:8px;padding:8px 9px">agent</div></div>
+</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">sunken block · 内凹</div>
+<div style="background:var(--sunken);border-radius:12px;padding:9px 11px;box-shadow:inset 0 1.5px 3px rgba(38,34,28,.10),inset 0 -.5px 0 var(--edgeLow);font:400 11.5px/1.6 'JetBrains Mono',monospace;color:#4A463F">ssh -p 2222 root@hk.edge<br>tmux new -As muxi</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">玻璃 · 透明度滑杆两端 + 无障碍回退</div>
+<div style="border-radius:12px;overflow:hidden;background:#FBFAF5;padding:0">
+<div style="position:relative;padding:10px;font:400 10.5px/1.55 'JetBrains Mono',monospace;color:#4A463F">
+<div><span style="color:#3E7A55">❯</span> swift test --filter VTParser</div>
+<div>Test Suite 'VTParserTests' passed</div>
+<div style="height:38px;margin:6px 0;border-radius:10px;background:rgba(247,245,239,.30);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop),var(--glassShadow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#24221E">ultra clear · α .30 · blur 18</div>
+<div>executed 42 tests, with 0 failures</div>
+<div style="height:38px;margin:6px 0;border-radius:10px;background:rgba(247,245,239,.94);border:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop),var(--glassShadow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#24221E">fully tinted · α .94 · 已不需模糊</div>
+<div>Build complete! (3.41s)</div>
+<div style="height:38px;margin:6px 0 0;border-radius:10px;background:var(--barGrad);box-shadow:inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edgeLow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#24221E">Reduce Transparency · 不透明 barGrad #F4F1EA→#EEEBE2 + 上下 rim</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div data-theme="night" style="background:#0B0A09;border-radius:16px;padding:18px">
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#EDE8DC;padding-bottom:14px">夜间 · 暖碳（层级不靠阴影）</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">按键 · 常态 / 按下</div>
+<div style="display:flex;gap:6px;background:linear-gradient(180deg,#1C1B16,#141310);border-top:.5px solid var(--glassRule);border-radius:12px;padding:8px">
+<div style="flex:1;min-height:44px;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);display:flex;align-items:center;justify-content:center;font:500 12.5px/1 'JetBrains Mono',monospace;color:#EDE8DC">esc</div>
+<div style="flex:1;min-height:44px;border-radius:11px;background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97);display:flex;align-items:center;justify-content:center;font:500 12.5px/1 'JetBrains Mono',monospace;color:#A5A093">⇥</div>
+<div style="flex:1.3;min-height:44px;border-radius:10px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;font:600 12.5px/1 'JetBrains Mono',monospace;color:#0B0A09">ctrl</div>
+</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">卡片 · 行</div>
+<div style="background:var(--surface);border-radius:18px;overflow:hidden">
+<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:54px;border-bottom:1px solid rgba(240,235,222,.10)"><div style="width:6px;height:6px;border-radius:99px;background:#7FBF92"></div><div style="flex:1"><div style="font:600 14px/1.3 var(--ui);color:#EDE8DC">sh-node-3</div><div style="font:400 11.5px/1.4 'JetBrains Mono',monospace;color:#6E6A60">imali@10.0.0.14 · muxi:1</div></div><div style="font:500 10px/1 'JetBrains Mono',monospace;color:#6E6A60;background:var(--sunken);padding:4px 5px;border-radius:5px">mosh</div></div>
+<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:54px;background:#131210"><div style="width:6px;height:6px;border-radius:99px;background:#6E6A60"></div><div style="flex:1"><div style="font:600 14px/1.3 var(--ui);color:#EDE8DC">gpu-box</div><div style="font:400 11.5px/1.4 'JetBrains Mono',monospace;color:#6E6A60">按下态 = 表面下沉一级</div></div></div>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">主 / 次按钮</div>
+<div style="display:flex;flex-direction:column;gap:7px">
+<div style="min-height:44px;border-radius:12px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;font:600 14.5px/1 var(--ui);color:#0B0A09">连接</div>
+<div style="min-height:44px;border-radius:12px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);display:flex;align-items:center;justify-content:center;font:500 14px/1 var(--ui);color:#EDE8DC">测试</div>
+</div>
+</div>
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">分段 · chip</div>
+<div style="display:flex;gap:0;padding:3px;background:#131210;border-radius:10px;margin-bottom:7px">
+<div style="flex:1;padding:8px 0;text-align:center;border-radius:8px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edgeLow),var(--segLift);font:500 12.5px/1 var(--ui);color:#EDE8DC">SSH</div>
+<div style="flex:1;padding:8px 0;text-align:center;font:500 12.5px/1 var(--ui);color:#A5A093">Mosh</div>
+</div>
+<div style="display:flex;gap:5px"><div style="font:400 11px/1 'JetBrains Mono',monospace;color:#A5A093;background:var(--sunken);border-radius:8px;padding:8px 9px">tmux</div><div style="font:400 11px/1 'JetBrains Mono',monospace;color:#A5A093;background:var(--sunken);border-radius:8px;padding:8px 9px">agent</div></div>
+</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">sunken block · 内凹</div>
+<div style="background:var(--sunken);border-radius:12px;padding:9px 11px;box-shadow:inset 0 1.5px 3px rgba(0,0,0,.5),inset 0 -.5px 0 var(--edgeLow);font:400 11.5px/1.6 'JetBrains Mono',monospace;color:#A5A093">ssh -p 2222 root@hk.edge<br>tmux new -As muxi</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">玻璃 · 透明度滑杆两端 + 无障碍回退</div>
+<div style="border-radius:12px;overflow:hidden;background:#141310">
+<div style="padding:10px;font:400 10.5px/1.55 'JetBrains Mono',monospace;color:#A5A093">
+<div><span style="color:#7FBF92">❯</span> swift test --filter VTParser</div>
+<div>Test Suite 'VTParserTests' passed</div>
+<div style="height:38px;margin:6px 0;border-radius:10px;background:rgba(28,27,22,.26);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop),var(--glassShadow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#EDE8DC">ultra clear · α .26 · blur 18</div>
+<div>executed 42 tests, with 0 failures</div>
+<div style="height:38px;margin:6px 0;border-radius:10px;background:rgba(28,27,22,.94);border:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop),var(--glassShadow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#EDE8DC">fully tinted · α .94 · 已不需模糊</div>
+<div>Build complete! (3.41s)</div>
+<div style="height:38px;margin:6px 0 0;border-radius:10px;background:var(--barGrad);box-shadow:inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edgeLow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#EDE8DC">Reduce Transparency · 不透明 barGrad #1C1B16→#141310 + 上下 rim</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
 </div>
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase;padding-bottom:16px">设计系统 · Paper</div>
@@ -1005,20 +1195,20 @@ const NOTES = {
 
 const ACCENTS = {
   '#3E7A55': {
-    day: { accent: '#3E7A55', accentSoft: 'rgba(62,122,85,.10)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(62,122,85,.16)' },
-    night: { accent: '#7FBF92', accentSoft: 'rgba(127,191,146,.13)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(127,191,146,.18)' }
+    day: { accent: '#3E7A55', accentSoft: 'rgba(62,122,85,.10)', accentGrad: 'linear-gradient(180deg,#42805A,#3E7A55)', accentShadow: '0 1px 2px rgba(28,58,40,.12)', sel: 'rgba(62,122,85,.16)' },
+    night: { accent: '#7FBF92', accentSoft: 'rgba(127,191,146,.13)', accentGrad: 'linear-gradient(180deg,#82C395,#7FBF92)', accentShadow: '0 1px 2px rgba(0,0,0,.3)', sel: 'rgba(127,191,146,.18)' }
   },
   '#B5502F': {
-    day: { accent: '#B5502F', accentSoft: 'rgba(181,80,47,.10)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(181,80,47,.16)' },
-    night: { accent: '#E0906A', accentSoft: 'rgba(224,144,106,.14)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(224,144,106,.18)' }
+    day: { accent: '#B5502F', accentSoft: 'rgba(181,80,47,.10)', accentGrad: 'linear-gradient(180deg,#BE5C3A,#AB4A2A)', accentShadow: '0 1px 2px rgba(74,29,15,.16),0 6px 16px rgba(74,29,15,.16)', sel: 'rgba(181,80,47,.16)' },
+    night: { accent: '#E0906A', accentSoft: 'rgba(224,144,106,.14)', accentGrad: 'linear-gradient(180deg,#E59976,#D6875D)', accentShadow: '0 2px 10px rgba(0,0,0,.4)', sel: 'rgba(224,144,106,.18)' }
   },
   '#9C7A2E': {
-    day: { accent: '#9C7A2E', accentSoft: 'rgba(156,122,46,.10)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(156,122,46,.16)' },
-    night: { accent: '#D9B268', accentSoft: 'rgba(217,178,104,.14)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(217,178,104,.18)' }
+    day: { accent: '#9C7A2E', accentSoft: 'rgba(156,122,46,.10)', accentGrad: 'linear-gradient(180deg,#A78435,#927028)', accentShadow: '0 1px 2px rgba(62,47,12,.16),0 6px 16px rgba(62,47,12,.16)', sel: 'rgba(156,122,46,.16)' },
+    night: { accent: '#D9B268', accentSoft: 'rgba(217,178,104,.14)', accentGrad: 'linear-gradient(180deg,#DFBB74,#CBA55D)', accentShadow: '0 2px 10px rgba(0,0,0,.4)', sel: 'rgba(217,178,104,.18)' }
   },
   '#3A6E9E': {
-    day: { accent: '#3A6E9E', accentSoft: 'rgba(58,110,158,.10)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(58,110,158,.16)' },
-    night: { accent: '#7FA8D4', accentSoft: 'rgba(127,168,212,.14)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(127,168,212,.18)' }
+    day: { accent: '#3A6E9E', accentSoft: 'rgba(58,110,158,.10)', accentGrad: 'linear-gradient(180deg,#437BAB,#356793)', accentShadow: '0 1px 2px rgba(14,38,58,.16),0 6px 16px rgba(14,38,58,.16)', sel: 'rgba(58,110,158,.16)' },
+    night: { accent: '#7FA8D4', accentSoft: 'rgba(127,168,212,.14)', accentGrad: 'linear-gradient(180deg,#8AB1DA,#749BC7)', accentShadow: '0 2px 10px rgba(0,0,0,.4)', sel: 'rgba(127,168,212,.18)' }
   }
 };
 
@@ -1074,7 +1264,7 @@ class Component extends DCLogic {
     const tt = T[s.lang];
     const font = FONTS[s.fontIdx];
     const labels = {
-      home: '首页', edit: '新建连接', connecting: '连接中', term: '终端会话',
+      home: '首页', edit: 'Profile 编辑器', connecting: '连接中', term: '终端会话',
       grid: '会话网格', settings: '设置', fonts: '字体', keys: '密钥', error: '认证失败',
       snips: '片段', files: '文件'
     };
@@ -1085,15 +1275,15 @@ class Component extends DCLogic {
     const chip = (on) => ({
       bg: on ? 'var(--keyGrad)' : 'transparent',
       fg: on ? 'var(--ink)' : 'var(--ink2)',
-      shadow: on ? 'var(--segLift)' : 'none'
+      shadow: on ? 'inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edgeLow),var(--segLift)' : 'none'
     });
     const day = chip(!night), nite = chip(night);
     const lz = chip(s.lang === 'zh'), le = chip(s.lang === 'en');
     const docPill = (on) => ({ bg: on ? '#3E7A55' : 'transparent', fg: on ? '#fff' : '#6B665C' });
     const dz = docPill(s.lang === 'zh'), de = docPill(s.lang === 'en');
     const mod = (on) => on
-      ? { bg: 'var(--accentGrad)', fg: 'var(--paper)', border: 'var(--accent)', edge: 'var(--accent)', shadow: 'var(--accentShadow)' }
-      : { bg: 'var(--keyGrad)', fg: 'var(--ink)', border: 'var(--keyBorder)', edge: 'var(--keyEdge)', shadow: 'var(--keyLift)' };
+      ? { bg: 'var(--accentGrad)', fg: 'var(--paper)', border: 'var(--accent)', edge: 'var(--accent)', shadow: 'inset 0 .5px 0 rgba(255,255,255,.45),inset 0 -.5px 0 rgba(255,255,255,.18),var(--accentShadow)' }
+      : { bg: 'var(--keyGrad)', fg: 'var(--ink)', border: 'var(--keyBorder)', edge: 'var(--keyEdge)', shadow: 'inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift)' };
     const ctrl = mod(s.ctrl), alt = mod(s.alt);
     const tab = (i) => s.kbPage === i
       ? { bg: 'var(--accentSoft)', fg: 'var(--accent)' }
@@ -1102,6 +1292,31 @@ class Component extends DCLogic {
     return {
       themeAttr: s.theme, isNight: night, themeLabel: night ? '夜间' : '日间', accentVars,
       screenLabel: labels[s.screen] || '',
+      tokenRows: [
+        ['--edge', '#FFFFFF @ .85', '#FFFFFF @ .24', '顶端镜面高光', 'themeEdge(_:cornerRadius:) 顶端 0.5pt；白色，不带暖色', 1],
+        ['--edgeLow', '#FFFFFF @ .32', '#FFFFFF @ .09', '底端镜面高光（iOS 27 双高光）', '本轮新增 token：底端 0.5pt，与 --edge 成对', 1],
+        ['--keyEdge', '#FFFFFF @ .70', '#FFFFFF @ .22', '顶端镜面高光', '同 themeEdge，按键与次按钮专用', 1],
+        ['--keyBorder', 'transparent', 'transparent', '扁平：不用描边', '取消 strokeBorder；分离完全靠 rim + 填充差', 0],
+        ['--keyGrad', '白 180° .86 → .80', '白 180° .13 → .11', '半透明填充（差 6%）', '.glassEffect(.regular) 或 Color.white.opacity 渐变', 1],
+        ['--keyPress', '白 180° .60 → .56（变暗）', '白 180° .24 → .22（变亮）', '按下 = 改填充不透明度', '日间减白、夜间加白；配 scaleEffect(0.97)', 1],
+        ['--keyLift', '0 0 0 transparent', '0 0 0 transparent', '无投影', '不写 .shadow()；写法保留是为了参数合法（none 会废掉整条阴影列表）', 0],
+        ['--keyDown', 'inset 0 .5px 0 #FFF@.35', 'inset 0 .5px 0 #FFF@.10', '按下 = 高光变暗', '高光透明度降半 + scaleEffect(0.97)', 1],
+        ['--segLift', '0 0 0 transparent', '0 0 0 transparent', '无投影', '选中块靠填充 + 上下 rim', 0],
+        ['--card', '0 0 0 transparent', '0 0 0 transparent', '内容层无边无影', '分组卡片只用 secondarySystemGroupedBackground 级的填充差', 0],
+        ['--inkShadow', '0 0 8px #F7F5EF@.7', '0 0 8px #000@.55', 'vibrancy（玻璃上可读性）', '仅用于玻璃上的文字/图标光晕，不是浮雕', 1],
+        ['--accentGrad', '180° #42805A → #3E7A55', '180° #82C395 → #7FBF92', '染色玻璃（差 3%）', 'LinearGradient；四套备选色同比例', 1],
+        ['--accentShadow', '0 0 0 transparent', '0 0 0 transparent', '无投影', '主按钮靠颜色对比 + 胶囊形状站住', 0],
+        ['--barGrad', '180° #F4F1EA → #EEEBE2', '180° #1C1B16 → #141310', 'Reduce Transparency 回退', '仅无障碍回退的不透明底，平时不参与渲染', 0],
+        ['--glass', '#F7F5EF @ .55 · blur 18 · 无 saturate', '#1C1B16 @ .55 · blur 18 · 无 saturate', '改进的内容扩散', '.glassEffect(.regular.tint(…))，仅导航层', 1],
+        ['--glassRule', 'transparent', 'transparent', '扁平：不用描边', '玻璃边缘只用 glassTop 两道 rim 交代', 0],
+        ['--glassTop', '#FFFFFF @ .90', '#FFFFFF @ .20', '更亮的镜面高光', '顶端 + 底端各 0.5pt（iOS 27 双高光）', 1],
+        ['--glassShadow', '0 0 0 transparent', '0 0 0 transparent', '无投影', '浮层靠模糊与 rim 分离，不用阴影', 0]
+      ].map((r, i, a) => ({
+        key: r[0], name: r[0], day: r[1], night: r[2], spec: r[3], swift: r[4],
+        ruleFg: r[5] ? '#3E7A55' : '#6B665C',
+        bg: i % 2 ? '#F9F7F1' : '#FDFCF8',
+        rule: i === a.length - 1 ? 'transparent' : 'rgba(38,34,28,.08)'
+      })),
       notes: NOTES[noteKey] || '',
       t: T[s.lang], langVars: LANGVARS[s.lang],
       langLabel: s.lang === 'zh' ? '中文' : 'English',

@@ -369,6 +369,23 @@ private struct KeyButtonStyle: ButtonStyle {
                 in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             )
             .foregroundStyle(Color(foreground))
+            // `--keyEdge` and `--keyLift` are declared in the design and set to
+            // `transparent` and `none`, so these keys were a flat fill with
+            // nothing above or below them. A key is the one control here that is
+            // meant to read as a physical object.
+            .themeEdge(theme, cornerRadius: cornerRadius)
+            .shadow(
+                color: Color(theme.keyShadow.color),
+                radius: configuration.isPressed ? 0 : theme.keyShadow.radius,
+                x: theme.keyShadow.x,
+                y: configuration.isPressed ? 0 : theme.keyShadow.y
+            )
             .animation(.easeInOut(duration: 0.08), value: configuration.isPressed)
+            // Control-C landing on the host is not something the eye can confirm
+            // at 120Hz. Nothing in the app produced haptics, which is most of why
+            // the keys feel like a picture of a keyboard.
+            .sensoryFeedback(trigger: configuration.isPressed) { _, pressed in
+                pressed ? .impact(flexibility: .rigid, intensity: 0.6) : nil
+            }
     }
 }

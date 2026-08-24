@@ -11,7 +11,6 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#E7E3DA}
-@keyframes icoBlink{0%,49%{opacity:1}50%,100%{opacity:.2}}
 a{color:#3E7A55}a:hover{color:#2F5E42}
 </style>
 </helmet>
@@ -21,143 +20,192 @@ a{color:#3E7A55}a:hover{color:#2F5E42}
 
 <div style="font:600 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.18em;color:#9A948A;text-transform:uppercase">Muxi · Layered App Icon</div>
 <div style="font:600 26px/1.25 -apple-system,'PingFang SC';color:#24221E;letter-spacing:-.02em;padding:10px 0 6px">提示符 · 分层图标（Default / Dark / Tinted）</div>
-<div style="font:400 13.5px/1.65 -apple-system,'PingFang SC';color:#6B665C;max-width:620px;text-wrap:pretty">前景只有两个元素：白色 ❯ 与光标块，都做成半透明玻璃层，系统在其下自动加投影与高光，光从背景层透过来。同一套图层在三种外观下由系统重新着色，不另出图。</div>
+<div style="font:400 13.5px/1.65 -apple-system,'PingFang SC';color:#6B665C;max-width:660px;text-wrap:pretty">玻璃是<strong style="font-weight:600;color:#24221E">整块图标</strong>的属性，不是前景元素的属性：底层瓷砖承担顶端与底端两道镜面高光，前景的 ❯ 与光标块完全铺平——纯色、无渐变、无发光、无投影。前景放大到约占 52% 宽、50% 高，与系统一方 app 的视觉重量对齐。</div>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding-top:26px">
 
-<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.10);border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(38,34,28,.05),0 10px 24px -16px rgba(38,34,28,.2)">
+<div style="background:#FDFCF8;border-radius:18px;padding:20px">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:15px">
 <div style="font:700 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#6B665C;background:rgba(38,34,28,.07);padding:5px 7px;border-radius:6px">DEFAULT</div>
 <div style="font:600 13.5px/1.3 -apple-system,'PingFang SC';color:#24221E">浅色外观</div>
 </div>
-<div style="width:100%;aspect-ratio:1;border-radius:24%;position:relative;overflow:hidden;container-type:size;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05),0 8px 22px -14px rgba(38,34,28,.45)">
-<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%">
-<svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block;filter:none"><path d="M3 3 17 16 3 29"></path></svg>
-<div style="width:13%;height:33%;border-radius:14%;background:linear-gradient(180deg,#6ABF8B,#2E7A50);box-shadow:0 5px 12px -3px rgba(35,96,62,.45),inset 0 1px 0 rgba(255,255,255,.6)"></div>
+<div style="width:100%;aspect-ratio:1;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(78% 72% at 50% 40%,#FCFAF6,#F1EDE3 62%,#E4DFD3);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(38,34,28,.05)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#3E7A55"></div>
 </div>
 </div>
 </div>
 
-<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.10);border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(38,34,28,.05),0 10px 24px -16px rgba(38,34,28,.2)">
+<div style="background:#FDFCF8;border-radius:18px;padding:20px">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:15px">
 <div style="font:700 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#3E7A55;background:rgba(62,122,85,.10);padding:5px 7px;border-radius:6px">DARK</div>
 <div style="font:600 13.5px/1.3 -apple-system,'PingFang SC';color:#24221E">深色外观 · 主版</div>
 </div>
-<div style="width:100%;aspect-ratio:1;border-radius:24%;position:relative;overflow:hidden;container-type:size;background:radial-gradient(120% 100% at 28% 12%,#33312A 0%,#1F1E19 48%,#0E0D0B 100%);box-shadow:0 8px 22px -12px rgba(0,0,0,.65)">
-<div style="position:absolute;inset:0;background:radial-gradient(58% 40% at 50% 46%,rgba(127,191,146,.22),transparent 70%)"></div>
-<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%">
-<svg viewBox="0 0 20 32" fill="none" stroke="rgba(255,253,246,.94)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(255,255,255,.28)) drop-shadow(0 3px 7px rgba(0,0,0,.5))"><path d="M3 3 17 16 3 29"></path></svg>
-<div style="width:13%;height:33%;border-radius:14%;background:linear-gradient(180deg,rgba(160,222,180,.98),rgba(97,164,118,.92));box-shadow:0 0 16px rgba(127,191,146,.55),inset 0 1px 0 rgba(255,255,255,.5)"></div>
+<div style="width:100%;aspect-ratio:1;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(110% 95% at 30% 10%,#35342C,#1E1D18 52%,#0C0B09);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 -1.5px 0 rgba(255,255,255,.08)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#FFFDF6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#7FBF92"></div>
 </div>
-<div style="position:absolute;inset:0;background:linear-gradient(190deg,rgba(255,255,255,.14),transparent 40%);pointer-events:none"></div>
 </div>
 </div>
 
-<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.10);border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(38,34,28,.05),0 10px 24px -16px rgba(38,34,28,.2)">
+<div style="background:#FDFCF8;border-radius:18px;padding:20px">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:15px">
 <div style="font:700 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.1em;color:#6B665C;background:rgba(38,34,28,.07);padding:5px 7px;border-radius:6px">TINTED</div>
 <div style="font:600 13.5px/1.3 -apple-system,'PingFang SC';color:#24221E">着色外观</div>
 </div>
 <div style="display:flex;gap:12px">
-<div style="flex:1;aspect-ratio:1;border-radius:24%;position:relative;overflow:hidden;container-type:size;background:radial-gradient(120% 100% at 28% 12%,#2C3B32 0%,#1A2620 50%,#0D1310 100%);box-shadow:0 8px 22px -12px rgba(0,0,0,.6)">
-<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%">
-<svg viewBox="0 0 20 32" fill="none" stroke="rgba(206,240,216,.95)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(160,222,180,.35))"><path d="M3 3 17 16 3 29"></path></svg>
-<div style="width:13%;height:33%;border-radius:14%;background:rgba(150,206,170,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)"></div>
-</div>
-<div style="position:absolute;inset:0;background:linear-gradient(190deg,rgba(255,255,255,.12),transparent 40%)"></div>
-</div>
-<div style="flex:1;aspect-ratio:1;border-radius:24%;position:relative;overflow:hidden;container-type:size;background:radial-gradient(120% 100% at 28% 12%,#2C3540 0%,#1A212A 50%,#0C1014 100%);box-shadow:0 8px 22px -12px rgba(0,0,0,.6)">
-<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%">
-<svg viewBox="0 0 20 32" fill="none" stroke="rgba(206,225,240,.95)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(160,190,222,.35))"><path d="M3 3 17 16 3 29"></path></svg>
-<div style="width:13%;height:33%;border-radius:14%;background:rgba(150,180,206,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)"></div>
-</div>
-<div style="position:absolute;inset:0;background:linear-gradient(190deg,rgba(255,255,255,.12),transparent 40%)"></div>
+<div style="flex:1;aspect-ratio:1;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(110% 95% at 30% 10%,#2E3D34,#1A2620 52%,#0B110E);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.20),inset 0 -1.5px 0 rgba(255,255,255,.07)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#E6F5EC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:rgba(198,230,210,.85)"></div>
 </div>
 </div>
-<div style="font:400 11.5px/1.5 -apple-system,'PingFang SC';color:#9A948A;padding-top:11px">系统按用户选色重新着色，前景保留亮度层级</div>
+<div style="flex:1;aspect-ratio:1;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(110% 95% at 30% 10%,#2E3742,#1A212A 52%,#0B0F13);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.20),inset 0 -1.5px 0 rgba(255,255,255,.07)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#E6EFF7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:rgba(198,214,230,.85)"></div>
+</div>
+</div>
+</div>
+<div style="font:400 11.5px/1.5 -apple-system,'PingFang SC';color:#9A948A;padding-top:11px">系统按用户选色重新着色，前景只保留明度层级</div>
 </div>
 
 </div>
 
 <div style="font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:#9A948A;text-transform:uppercase;padding:34px 0 12px">图层拆解</div>
-<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.10);border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(38,34,28,.05),0 10px 24px -16px rgba(38,34,28,.2);display:flex;align-items:center;gap:22px;flex-wrap:wrap">
+<div style="background:#FDFCF8;border-radius:18px;padding:22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap">
 
 <div style="display:flex;flex-direction:column;gap:9px;align-items:center">
-<div style="width:132px;height:132px;border-radius:24%;position:relative;overflow:hidden;background:repeating-conic-gradient(#EFECE4 0% 25%,#FDFCF8 0% 50%) 50%/16px 16px;box-shadow:inset 0 0 0 1px rgba(38,34,28,.08)">
-<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%">
-<svg viewBox="0 0 20 32" fill="none" stroke="rgba(28,26,22,.9)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
-<div style="width:13%;height:33%;border-radius:14%;background:rgba(28,26,22,.9)"></div>
+<div style="width:132px;height:132px;border-radius:22.5%;position:relative;overflow:hidden;background:repeating-conic-gradient(#EFECE4 0% 25%,#FDFCF8 0% 50%) 50%/16px 16px">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#1C1A16"></div>
 </div>
 </div>
-<div style="font:500 11.5px/1 -apple-system,'PingFang SC';color:#6B665C">前景层（含透明通道）</div>
+<div style="font:500 11.5px/1 -apple-system,'PingFang SC';color:#6B665C">前景层 · 铺平，只有形状</div>
 </div>
 
 <div style="font:400 20px/1 -apple-system,system-ui;color:#B3ADA2">+</div>
 
 <div style="display:flex;flex-direction:column;gap:9px;align-items:center">
-<div style="width:132px;height:132px;border-radius:24%;background:radial-gradient(120% 100% at 28% 12%,#33312A 0%,#1F1E19 48%,#0E0D0B 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.2)"></div>
-<div style="font:500 11.5px/1 -apple-system,'PingFang SC';color:#6B665C">背景层（纯渐变）</div>
+<div style="width:132px;height:132px;border-radius:22.5%;background:radial-gradient(110% 95% at 30% 10%,#35342C,#1E1D18 52%,#0C0B09)"></div>
+<div style="font:500 11.5px/1 -apple-system,'PingFang SC';color:#6B665C">背景层 · 纯渐变</div>
 </div>
 
 <div style="font:400 20px/1 -apple-system,system-ui;color:#B3ADA2">=</div>
 
 <div style="display:flex;flex-direction:column;gap:9px;align-items:center">
-<div style="width:132px;height:132px;border-radius:24%;position:relative;overflow:hidden;background:radial-gradient(120% 100% at 28% 12%,#33312A 0%,#1F1E19 48%,#0E0D0B 100%);box-shadow:0 8px 20px -12px rgba(0,0,0,.6)">
-<div style="position:absolute;inset:0;background:radial-gradient(58% 40% at 50% 46%,rgba(127,191,146,.22),transparent 70%)"></div>
-<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%">
-<svg viewBox="0 0 20 32" fill="none" stroke="rgba(255,253,246,.94)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(255,255,255,.22)) drop-shadow(0 2px 5px rgba(0,0,0,.45))"><path d="M3 3 17 16 3 29"></path></svg>
-<div style="width:13%;height:33%;border-radius:14%;background:linear-gradient(180deg,rgba(160,222,180,.98),rgba(97,164,118,.92));box-shadow:0 0 12px rgba(127,191,146,.5),inset 0 1px 0 rgba(255,255,255,.5)"></div>
+<div style="width:132px;height:132px;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(110% 95% at 30% 10%,#35342C,#1E1D18 52%,#0C0B09);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 -1.5px 0 rgba(255,255,255,.08)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#FFFDF6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#7FBF92"></div>
 </div>
-<div style="position:absolute;inset:0;background:linear-gradient(190deg,rgba(255,255,255,.14),transparent 40%)"></div>
 </div>
-<div style="font:500 11.5px/1 -apple-system,'PingFang SC';color:#6B665C">系统合成（投影 + 高光）</div>
+<div style="font:500 11.5px/1 -apple-system,'PingFang SC';color:#6B665C">系统合成 · 玻璃在整块上</div>
 </div>
 
-<div style="flex:1;min-width:220px;font:400 12.5px/1.7 -apple-system,'PingFang SC';color:#6B665C;text-wrap:pretty">前景不带背景色、不描边，只靠形状；系统在浅色下压暗、深色下提亮、着色时映射为单色明度。光标块的内高光让它在深色外观里像被背光透出。</div>
+<div style="flex:1;min-width:220px;font:400 12.5px/1.7 -apple-system,'PingFang SC';color:#6B665C;text-wrap:pretty">前景不带背景色、不描边、不带任何光效——iOS 27 的高光位于整块图标的顶端与底端，前景若自带渐变或发光会和系统的那两道叠加，看着就是"玻璃坐在里面"。</div>
 </div>
 
 <div style="font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:#9A948A;text-transform:uppercase;padding:34px 0 12px">全尺寸导出（实际像素）</div>
-<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.10);border-radius:18px;padding:24px;box-shadow:0 1px 2px rgba(38,34,28,.05),0 10px 24px -16px rgba(38,34,28,.2)">
-<div style="font:400 12.5px/1.7 -apple-system,'PingFang SC';color:#6B665C;padding-bottom:18px;text-wrap:pretty">全部为方形无圆角、无透明通道的位图，圆角由系统蒙版处理。<span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#24221E">icons/</span> 下已按 light / dark / tinted 分目录，附 <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#24221E">Contents.json</span>，可直接拖进 Xcode 的 AppIcon.appiconset。</div>
+<div style="background:#FDFCF8;border-radius:18px;padding:24px">
+<div style="font:400 12.5px/1.7 -apple-system,'PingFang SC';color:#6B665C;padding-bottom:18px;text-wrap:pretty">交付物是单个 <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#24221E">AppIcon.icon</span> 包（Icon Composer 格式：一份 <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#24221E">icon.json</span> + 两个 1024 前景 SVG），拖进 Xcode 即用。前景已铺平为纯色，Default / Dark / Tinted 三种外观由系统对同一套图层重新着色，不再需要三套 PNG，也不再需要 appiconset。下面这排只是各尺寸下的可读性核查。</div>
 <div style="display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap">
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:180px;height:180px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">180 · 60pt@3x</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:167px;height:167px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">167 · 83.5pt@2x</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:152px;height:152px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">152 · 76pt@2x</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:120px;height:120px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">120</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:87px;height:87px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">87</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:80px;height:80px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">80</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:76px;height:76px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">76</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:60px;height:60px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">60</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:58px;height:58px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">58</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:40px;height:40px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">40</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:29px;height:29px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">29</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:20px;height:20px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">20</div></div>
+<sc-for list="{{ sizes }}" as="sz" hint-placeholder-count="12">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<div style="width:{{ sz.px }};height:{{ sz.px }};border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(78% 72% at 50% 40%,#FCFAF6,#F1EDE3 62%,#E4DFD3);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(38,34,28,.05)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#3E7A55"></div>
+</div>
+</div>
+<div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">{{ sz.label }}</div>
+</div>
+</sc-for>
 </div>
 <div style="display:flex;gap:22px;flex-wrap:wrap;padding-top:24px">
-<div style="display:flex;align-items:flex-end;gap:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:120px;height:120px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(120% 100% at 28% 12%,#33312A,#1F1E19 48%,#0E0D0B)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="rgba(255,253,246,.96)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#A0DEB4,#61A476)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">dark · 40 / 60 / 76 / 80 / 120 / 152 / 167 / 180</div></div></div>
-<div style="display:flex;align-items:flex-end;gap:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:120px;height:120px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(120% 100% at 28% 12%,#3A3A3A,#232323 48%,#0D0D0D)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="rgba(255,255,255,.96)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#D8D8D8,#9A9A9A)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">tinted · 同上尺寸 + 1024</div></div></div>
-<div style="display:flex;align-items:flex-end;gap:14px"><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:120px;height:120px;border-radius:22%;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6%"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:13%;height:33%;border-radius:16%;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">1024 · App Store</div></div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<div style="width:120px;height:120px;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(110% 95% at 30% 10%,#35342C,#1E1D18 52%,#0C0B09);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 -1.5px 0 rgba(255,255,255,.08)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#FFFDF6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#7FBF92"></div>
+</div>
+</div>
+<div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">dark · 全套尺寸</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<div style="width:120px;height:120px;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(110% 95% at 30% 10%,#3A3A3A,#232323 52%,#0D0D0D);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.20),inset 0 -1.5px 0 rgba(255,255,255,.07)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#D8D8D8"></div>
+</div>
+</div>
+<div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">tinted · 同上 + 1024</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<div style="width:120px;height:120px;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(78% 72% at 50% 40%,#FCFAF6,#F1EDE3 62%,#E4DFD3);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(38,34,28,.05)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#3E7A55"></div>
+</div>
+</div>
+<div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">1024 · App Store</div>
+</div>
 </div>
 </div>
 
-<div style="font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:#9A948A;text-transform:uppercase;padding:34px 0 12px">主屏与小尺寸</div>
+<div style="font:600 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:#9A948A;text-transform:uppercase;padding:34px 0 12px">主屏对照 · 与相邻图标的视觉重量</div>
 <div style="display:flex;gap:20px;flex-wrap:wrap">
 
-<div style="background:linear-gradient(165deg,#2A3B33,#12100E);border-radius:22px;padding:22px 26px;display:flex;gap:22px;align-items:flex-start;box-shadow:0 12px 30px -18px rgba(0,0,0,.7)">
-<div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div style="width:62px;height:62px;border-radius:15px;position:relative;overflow:hidden;background:radial-gradient(120% 100% at 28% 12%,#33312A,#0E0D0B)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px"><svg viewBox="0 0 20 32" fill="none" stroke="rgba(255,253,246,.94)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:8px;height:20px;border-radius:2px;background:linear-gradient(180deg,#A0DEB4,#61A476);box-shadow:0 0 8px rgba(127,191,146,.6)"></div></div></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:#EDE8DC">Muxi</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:7px;opacity:.45"><div style="width:62px;height:62px;border-radius:15px;background:rgba(240,235,222,.12)"></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:#EDE8DC">Xcode</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:7px;opacity:.45"><div style="width:62px;height:62px;border-radius:15px;background:rgba(240,235,222,.12)"></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:#EDE8DC">Notes</div></div>
+<div style="background:linear-gradient(165deg,#2A3B33,#12100E);border-radius:22px;padding:22px 26px;display:flex;gap:22px;align-items:flex-start">
+<div style="display:flex;flex-direction:column;align-items:center;gap:7px">
+<div style="width:62px;height:62px;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(110% 95% at 30% 10%,#35342C,#1E1D18 52%,#0C0B09);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 -1.5px 0 rgba(255,255,255,.08)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#FFFDF6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#7FBF92"></div>
+</div>
+</div>
+<div style="font:400 11px/1 -apple-system,'PingFang SC';color:#EDE8DC">Muxi</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:7px;opacity:.45"><div style="width:62px;height:62px;border-radius:22.5%;background:rgba(240,235,222,.12)"></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:#EDE8DC">Xcode</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:7px;opacity:.45"><div style="width:62px;height:62px;border-radius:22.5%;background:rgba(240,235,222,.12)"></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:#EDE8DC">Notes</div></div>
 </div>
 
-<div style="background:linear-gradient(165deg,#DCE3DD,#F2EFE7);border-radius:22px;padding:22px 26px;display:flex;gap:22px;align-items:flex-start;box-shadow:0 12px 30px -20px rgba(38,34,28,.5)">
-<div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div style="width:62px;height:62px;border-radius:15px;position:relative;overflow:hidden;background:radial-gradient(80% 74% at 50% 44%,#FBF9F4 0%,#F7F4EC 28%,#F1EDE3 56%,#E9E4D9 80%,#E2DCCF 100%);box-shadow:inset 0 0 0 1px rgba(38,34,28,.05)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px"><svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:8px;height:20px;border-radius:2px;background:linear-gradient(180deg,#6ABF8B,#2E7A50)"></div></div></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:#3A362F">Muxi</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:7px;opacity:.4"><div style="width:62px;height:62px;border-radius:15px;background:rgba(38,34,28,.12)"></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:#3A362F">Xcode</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:7px;opacity:.4"><div style="width:62px;height:62px;border-radius:15px;background:rgba(38,34,28,.12)"></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:#3A362F">Notes</div></div>
+<div style="background:linear-gradient(165deg,#DCE3DD,#F2EFE7);border-radius:22px;padding:22px 26px;display:flex;gap:22px;align-items:flex-start">
+<div style="display:flex;flex-direction:column;align-items:center;gap:7px">
+<div style="width:62px;height:62px;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(78% 72% at 50% 40%,#FCFAF6,#F1EDE3 62%,#E4DFD3);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(38,34,28,.05)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#1C1A16" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#3E7A55"></div>
+</div>
+</div>
+<div style="font:400 11px/1 -apple-system,'PingFang SC';color:#3A362F">Muxi</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:7px;opacity:.4"><div style="width:62px;height:62px;border-radius:22.5%;background:rgba(38,34,28,.12)"></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:#3A362F">Xcode</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:7px;opacity:.4"><div style="width:62px;height:62px;border-radius:22.5%;background:rgba(38,34,28,.12)"></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:#3A362F">Notes</div></div>
 </div>
 
-<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.10);border-radius:22px;padding:20px 24px;display:flex;align-items:flex-end;gap:16px">
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:40px;height:40px;border-radius:10px;position:relative;overflow:hidden;background:radial-gradient(120% 100% at 28% 12%,#33312A,#0E0D0B)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2.5px"><svg viewBox="0 0 20 32" fill="none" stroke="rgba(255,253,246,.94)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:5px;height:13px;border-radius:1.5px;background:#8FCFA6"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">40</div></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="width:29px;height:29px;border-radius:7px;position:relative;overflow:hidden;background:radial-gradient(120% 100% at 28% 12%,#33312A,#0E0D0B)"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px"><svg viewBox="0 0 20 32" fill="none" stroke="rgba(255,253,246,.94)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="height:33%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg><div style="width:4px;height:9px;border-radius:1px;background:#8FCFA6"></div></div></div><div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">29</div></div>
+<div style="background:#FDFCF8;border-radius:22px;padding:20px 24px;display:flex;align-items:flex-end;gap:16px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<div style="width:40px;height:40px;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(110% 95% at 30% 10%,#35342C,#1E1D18 52%,#0C0B09);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.08)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#FFFDF6" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#7FBF92"></div>
+</div>
+</div>
+<div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">40</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<div style="width:29px;height:29px;border-radius:22.5%;position:relative;overflow:hidden;background:radial-gradient(110% 95% at 30% 10%,#35342C,#1E1D18 52%,#0C0B09);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.08)">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%">
+<svg viewBox="0 0 20 32" fill="none" stroke="#FFFDF6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="height:50%;width:auto;display:block"><path d="M3 3 17 16 3 29"></path></svg>
+<div style="width:17%;height:50%;border-radius:18% / 6.1%;background:#7FBF92"></div>
+</div>
+</div>
+<div style="font:400 10.5px/1 'JetBrains Mono',monospace;color:#9A948A">29</div>
+</div>
 </div>
 
 </div>
@@ -166,5 +214,20 @@ a{color:#3E7A55}a:hover{color:#2F5E42}
 </div>
 
 </x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      [180, '180 · 60pt@3x'], [167, '167 · 83.5pt@2x'], [152, '152 · 76pt@2x'],
+      [120, '120'], [87, '87'], [80, '80'], [76, '76'], [60, '60'],
+      [58, '58'], [40, '40'], [29, '29'], [20, '20']
+    ];
+    return {
+      sizes: S.map(([v, label]) => ({ key: v, px: v + 'px', label }))
+    };
+  }
+}
+
+</script>
 </body>
 </html>

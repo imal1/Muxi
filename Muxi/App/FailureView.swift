@@ -40,10 +40,6 @@ struct FailureView: View {
                 .foregroundStyle(Color(theme.danger))
                 .frame(width: 34, height: 34)
                 .background(Color(theme.sunken), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .strokeBorder(Color(theme.rule), lineWidth: 1)
-                )
                 .padding(.bottom, 16)
 
             title

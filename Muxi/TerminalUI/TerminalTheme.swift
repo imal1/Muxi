@@ -1,16 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// A shadow layer, expressed the way SwiftUI's `.shadow` wants it. CSS spread has
-/// no SwiftUI equivalent, so the design's `-12px` spread on the outer card layer is
-/// folded into a smaller radius rather than carried.
-struct ThemeShadow: Equatable {
-    var color: UIColor
-    var radius: CGFloat
-    var x: CGFloat
-    var y: CGFloat
-}
-
 /// One palette for both halves of the screen. The terminal drawing path and the
 /// SwiftUI chrome read the same values, so they cannot drift apart.
 ///
@@ -48,17 +38,27 @@ struct TerminalTheme: Equatable {
     var predict: UIColor
     var sel: UIColor
 
+    /// `--edge` and `--edgeLow`: the bright top rim and the faint bottom one that
+    /// together say a surface is raised.
+    ///
+    /// These carry the whole of the app's depth. The design draws no borders and
+    /// no shadows on any component — every shadow token in the material spec is
+    /// `0 0 0 transparent` — so a fill difference and these two rims are all a
+    /// surface gets. That is not a reduction: a flat fill is what reads as plastic
+    /// on an OLED panel, because a flat fill has nothing to reflect.
+    ///
+    /// Both are pure white in both themes. A warm rim on a warm surface reads as a
+    /// colour cast rather than as light, which is the mistake the night theme made
+    /// before the material spec pinned the value.
+    var edge: UIColor
+    var edgeLow: UIColor
+
     /// Keys: their fill, the toolbar behind them, and the pressed state.
     var keybg: UIColor
     var keyGrad: UIColor
     var keyPress: UIColor
     var barGrad: UIColor
 
-    var cardShadow: [ThemeShadow]
-    var keyShadow: ThemeShadow
-    /// `--glassShadow`, under the floating tab bar. The blurred pill sits over
-    /// scrolling content and needs to read as being in front of it.
-    var glassShadow: ThemeShadow
 
     /// The 256 colours the app advertises through its terminal type.
     var palette: [UIColor]
@@ -136,16 +136,12 @@ extension TerminalTheme {
         danger: hex(0xA8503C),
         predict: hex(0xB3ADA2),
         sel: hex(0x3E7A55, 0.16),
+        edge: hex(0xFFFFFF, 0.85),
+        edgeLow: hex(0xFFFFFF, 0.32),
         keybg: hex(0xFFFFFF),
         keyGrad: hex(0xEAE6DC),
         keyPress: hex(0xDFDACE),
         barGrad: hex(0xF1EEE6),
-        cardShadow: [
-            ThemeShadow(color: hex(0x26221C, 0.05), radius: 1, x: 0, y: 1),
-            ThemeShadow(color: hex(0x26221C, 0.12), radius: 10, x: 0, y: 8)
-        ],
-        keyShadow: ThemeShadow(color: hex(0x26221C, 0.10), radius: 0, x: 0, y: 1),
-        glassShadow: ThemeShadow(color: hex(0x26221C, 0.13), radius: 15, x: 0, y: 10),
         palette: makePalette(
             black: hex(0x24221E),
             green: hex(0x3E7A55),
@@ -177,13 +173,15 @@ extension TerminalTheme {
         danger: hex(0xD98A72),
         predict: hex(0x5E5A52),
         sel: hex(0x7FBF92, 0.18),
+        // White, not the theme's warm ink. A shadow does nothing on an OLED panel
+        // where the desk is already near-black, so at night these two rims are the
+        // only depth there is — which is exactly why they must not be tinted.
+        edge: hex(0xFFFFFF, 0.24),
+        edgeLow: hex(0xFFFFFF, 0.09),
         keybg: hex(0x2A2924),
         keyGrad: hex(0x2B2A24),
         keyPress: hex(0x35342C),
         barGrad: hex(0x131210),
-        cardShadow: [ThemeShadow(color: hex(0x000000, 0.4), radius: 1, x: 0, y: 1)],
-        keyShadow: ThemeShadow(color: hex(0x000000, 0.35), radius: 0, x: 0, y: 1),
-        glassShadow: ThemeShadow(color: hex(0x000000, 0.5), radius: 15, x: 0, y: 10),
         palette: makePalette(
             black: hex(0x131210),
             green: hex(0x7FBF92),

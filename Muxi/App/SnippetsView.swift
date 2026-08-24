@@ -224,7 +224,6 @@ struct SnippetsView: View {
                         .font(Design.mono(9, .semibold))
                         .foregroundStyle(Color(theme.ink3))
                         .frame(width: 16, height: 16)
-                        .overlay(Circle().strokeBorder(Color(theme.rule2), lineWidth: 1))
                     Text(verbatim: step)
                         .font(Design.mono(11.5))
                         .foregroundStyle(Color(theme.ink))
@@ -271,18 +270,7 @@ struct RunbookEditorView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScreenHeader(title: "Snippet", backTitle: "Cancel", theme: theme, back: { dismiss() }) {
-                Button("Save") {
-                    save(cleaned)
-                    dismiss()
-                }
-                .font(Design.text(metrics.button2, .semibold))
-                .foregroundStyle(Color(theme.accent))
-                .disabled(cleaned.steps.isEmpty)
-                .opacity(cleaned.steps.isEmpty ? 0.4 : 1)
-            }
-
+        NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets()) {
@@ -339,7 +327,21 @@ struct RunbookEditorView: View {
                 .padding(.horizontal, 18)
                 .padding(.bottom, 26)
             }
+            .background(Color(theme.paper))
+            .navigationTitle(Text("Snippet"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        save(cleaned)
+                        dismiss()
+                    }
+                    .disabled(cleaned.steps.isEmpty)
+                }
+            }
         }
-        .background(Color(theme.paper))
     }
 }

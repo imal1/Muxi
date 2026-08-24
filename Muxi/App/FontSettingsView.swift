@@ -8,15 +8,12 @@ import SwiftUI
 struct FontSettingsView: View {
     let theme: TerminalTheme
 
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.languageMetrics) private var metrics
     @AppStorage(SettingsKey.fontFace) private var fontFace = SettingsDefault.fontFace
     @AppStorage(SettingsKey.fontSize) private var fontSize = SettingsDefault.fontSize
 
     var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: "Terminal font", backTitle: "Settings", theme: theme, back: { dismiss() })
-
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(TerminalFontFace.allCases) { face in
@@ -42,6 +39,8 @@ struct FontSettingsView: View {
             }
         }
         .background(Color(theme.paper))
+        .navigationTitle(Text("Terminal font"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func faceCard(_ face: TerminalFontFace) -> some View {
@@ -54,8 +53,10 @@ struct FontSettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 9) {
                     // `width:16px; 1.5px border` with an 8px fill when selected.
+                    // Only the selected state draws the ring: the accent is the
+                    // selection itself, not a border on a component (ADR-0006).
                     Circle()
-                        .strokeBorder(Color(selected ? theme.accent : theme.rule2), lineWidth: 1.5)
+                        .strokeBorder(Color(selected ? theme.accent : .clear), lineWidth: 1.5)
                         .frame(width: 16, height: 16)
                         .overlay(
                             Circle()
@@ -110,7 +111,7 @@ struct FontSettingsView: View {
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .strokeBorder(Color(selected ? theme.accent : theme.rule), lineWidth: 1)
+                                    .strokeBorder(Color(selected ? theme.accent : .clear), lineWidth: 1)
                             )
                     }
                     .buttonStyle(.plain)
@@ -154,10 +155,6 @@ struct FontSettingsView: View {
         .padding(.vertical, 11)
         .padding(.horizontal, 12)
         .background(Color(theme.termbg), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color(theme.rule), lineWidth: 1)
-        )
     }
 
     private func line(_ runs: () -> [(String, UIColor)]) -> some View {
