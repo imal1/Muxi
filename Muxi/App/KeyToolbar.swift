@@ -3,21 +3,32 @@ import SwiftUI
 /// The keys a phone keyboard does not have. It occupies layout — the terminal
 /// gives up height for it — rather than floating over output.
 ///
-/// One row of seven keys per page under a row of three pills. Two rows under a
+/// One row of keys per page under a row of pills. Two rows under a
 /// segmented picker cost `44×2 + 8` plus the picker, which is most of a phone's
 /// remaining height once the software keyboard is up.
 struct KeyToolbar: View {
     let theme: TerminalTheme
     let stickyModifiers: Bool
     let send: ([UInt8]) -> Void
+    /// Starts a multi-step Runbook in this session. Tapping one here writes
+    /// nothing on its own — the run bar above does that, a step at a time.
+    let startRunbook: (Runbook) -> Void
+    /// Leaves the terminal for the Snippets tab, which is the only way out of a
+    /// row that cannot hold every saved command.
+    let openSnippets: () -> Void
     /// Held here rather than in the toolbar, because a latched modifier applies
     /// to the next key from the software keyboard too.
     @Binding var control: Bool
     @Binding var alt: Bool
 
+    @EnvironmentObject private var runbooks: RunbookStore
+    @Environment(\.languageMetrics) private var metrics
     @State private var page = Page.modifiers
     /// `barSafePad` in the design: 26pt with the keyboard down, 2pt with it up.
     @State private var keyboardVisible = false
+    /// The long-pressed snippet, opened for editing before it runs.
+    @State private var editing: Runbook?
+    @State private var draft = ""
 
     private static let keyHeight: CGFloat = 44
     private static let keySpacing: CGFloat = 5
@@ -26,6 +37,10 @@ struct KeyToolbar: View {
         case modifiers
         case navigation
         case tmux
+        /// The design's "swipe the toolbar to insert a snippet" is this page,
+        /// reached by the paging control the other three already use. A second
+        /// gesture layered on the terminal would fight the paging.
+        case snippets
 
         var id: String { rawValue }
 
@@ -35,19 +50,27 @@ struct KeyToolbar: View {
             case .modifiers: return "MOD"
             case .navigation: return "NAV"
             case .tmux: return "TMUX"
+            case .snippets: return "SNIP"
             }
         }
 
         /// The row's flex weights, summed. Keys are not uniform: `ctrl` and `alt`
         /// are wider than a bare `esc`, and a label like `d detach` wider still.
+        /// The snippets row is the exception — it divides the width by however
+        /// many entries it is showing, so it has no weights to sum.
         var totalWeight: CGFloat {
             switch self {
             case .modifiers: return 1 + 1 + 1.3 + 1.3 + 1 + 1 + 1
             case .navigation: return 1 + 1 + 1 + 1 + 1.5 + 1.5 + 1.5
             case .tmux: return 1.6 + 1 + 1 + 1 + 1 + 1.4 + 1.4
+            case .snippets: return 1
             }
         }
     }
+
+    /// A command name needs several times the width of `esc`, so the row holds
+    /// four rather than seven.
+    private static let snippetSlots = 4
 
     var body: some View {
         VStack(spacing: 0) {
@@ -59,6 +82,7 @@ struct KeyToolbar: View {
                     case .modifiers: modifierRow(unit: unit)
                     case .navigation: navigationRow(unit: unit)
                     case .tmux: tmuxRow(unit: unit)
+                    case .snippets: snippetRow()
                     }
                 }
             }
@@ -82,6 +106,22 @@ struct KeyToolbar: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
             keyboardVisible = false
         }
+        // The whole command, editable, at the moment it is about to run. There is
+        // no placeholder syntax to fill in — the user edits the string itself.
+        .alert(
+            Text(verbatim: editing?.name ?? ""),
+            isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })
+        ) {
+            TextField("Command", text: $draft)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .keyboardType(.asciiCapable)
+            Button("Cancel", role: .cancel) { editing = nil }
+            Button("Run") {
+                editing = nil
+                send(Array(draft.utf8) + [0x0d])
+            }
+        }
     }
 
     private var pills: some View {
@@ -91,7 +131,8 @@ struct KeyToolbar: View {
                 Button {
                     page = candidate
                 } label: {
-                    Text(candidate.label)
+                    // MOD, NAV, TMUX, SNIP are set the same in either language.
+                    Text(verbatim: candidate.label)
                         .font(Design.mono(9.5, .semibold))
                         .tracking(9.5 * 0.1)
                         .foregroundStyle(Color(selected ? theme.accent : theme.ink3))
@@ -142,6 +183,67 @@ struct KeyToolbar: View {
         key("d detach", width: unit * 1.4, fontSize: 11) { tmux("d") }
     }
 
+    /// Whatever fits. Past that the last slot stops being a snippet and becomes
+    /// the way to the tab that holds all of them.
+    @ViewBuilder
+    private func snippetRow() -> some View {
+        let all = runbooks.runbooks
+        let overflows = all.count > Self.snippetSlots
+        let shown = overflows ? Array(all.prefix(Self.snippetSlots - 1)) : all
+
+        ForEach(shown) { entry in
+            snippetKey(entry)
+        }
+        if overflows || all.isEmpty {
+            Button(action: openSnippets) {
+                Text(localized: all.isEmpty ? "Snippets" : "More")
+                    .font(Design.text(metrics.caption, .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .buttonStyle(KeyButtonStyle(theme: theme, fill: theme.keyGrad, foreground: theme.ink3))
+        }
+    }
+
+    /// Tapping writes the step and leaves the cursor on it: the user presses
+    /// Return, so a mistaken tap costs a line rather than a command. Holding is
+    /// the deliberate one, and runs what it is given.
+    ///
+    /// A multi-step Runbook writes nothing on a tap. It opens the run bar, which
+    /// is the only thing in the app that writes a step of one.
+    private func snippetKey(_ entry: Runbook) -> some View {
+        Button {
+            if entry.isSnippet {
+                send(Array(entry.firstStep.utf8))
+            } else {
+                startRunbook(entry)
+            }
+            clearLatchedModifiers()
+        } label: {
+            HStack(spacing: 4) {
+                Text(verbatim: entry.name)
+                    .font(Design.text(metrics.caption, .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if !entry.isSnippet {
+                    Text(verbatim: "\(entry.steps.count)")
+                        .font(Design.mono(9, .semibold))
+                        .foregroundStyle(Color(theme.accent))
+                }
+            }
+        }
+        .buttonStyle(KeyButtonStyle(theme: theme, fill: theme.keyGrad, foreground: theme.ink))
+        .simultaneousGesture(
+            LongPressGesture().onEnded { _ in
+                // Editing before running is a single command's argument. A
+                // Runbook is edited on its own screen, where all its steps are.
+                guard entry.isSnippet else { return }
+                draft = entry.firstStep
+                editing = entry
+            }
+        )
+    }
+
     private var prefixBytes: [UInt8] {
         TerminalInputEncoder.bytes(for: .control("b"))
     }
@@ -190,7 +292,10 @@ struct KeyToolbar: View {
             action()
             clearLatchedModifiers()
         } label: {
-            Text(label)
+            // `esc`, `⇥` and the arrows are the keys' own names and are not in the
+            // catalogue, so they come back as they went in. `^b prefix` and its
+            // two neighbours are sentences, and are.
+            Text(localized: label)
                 .font(monospaced
                     ? Design.mono(fontSize, prominent ? .semibold : .medium)
                     : Design.text(fontSize))
@@ -210,7 +315,7 @@ struct KeyToolbar: View {
     /// Latches on tap — and unlatches on a second tap — when sticky modifiers are
     /// on, and requires holding when they are off.
     private func modifierKey(_ label: String, width: CGFloat, isOn: Binding<Bool>) -> some View {
-        let title = Text(label)
+        let title = Text(verbatim: label)
             .font(Design.mono(12.5, .medium))
 
         return Group {

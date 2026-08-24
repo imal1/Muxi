@@ -27,6 +27,14 @@ struct TerminalCell: Equatable, Sendable {
         set { if newValue { flags.insert(.bold) } else { flags.remove(.bold) } }
     }
 
+    /// Locally echoed but not yet acknowledged by the Host. Nothing sets it under
+    /// SSH — there is no acknowledgement to clear it with (ADR-0002) — but the
+    /// renderer honours it, so a producer would show up on screen without one.
+    var unconfirmed: Bool {
+        get { flags.contains(.unconfirmed) }
+        set { if newValue { flags.insert(.unconfirmed) } else { flags.remove(.unconfirmed) } }
+    }
+
     var foregroundColor: TerminalColor {
         get { flags.contains(.defaultForeground) ? .defaultForeground : .ansi(Int(foreground)) }
         set {

@@ -28,9 +28,11 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
     }
 
     /// The design's host row reads `user@host:port · credential`; without the user
-    /// two profiles onto the same box are indistinguishable.
-    var subtitle: String {
-        "\(username)@\(host):\(port) · \(credential.label)"
+    /// two profiles onto the same box are indistinguishable. Only the address is
+    /// here — the credential's name is a word this app chose, and a view puts it
+    /// on in the language it is being read in.
+    var endpoint: String {
+        "\(username)@\(host):\(port)"
     }
 
     /// What the home screen's search matches on. A profile is found by anything

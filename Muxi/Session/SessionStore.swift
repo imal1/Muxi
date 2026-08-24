@@ -7,6 +7,10 @@ final class SessionStore: ObservableObject {
     @Published private(set) var sessions: [TerminalSession] = []
     /// The session the user is looking at — the only one reconnected on return.
     @Published var displayed: TerminalSession.ID?
+    /// The session the terminal is open over, if any. The terminal is presented
+    /// above the tab bar rather than inside a tab, so this is what asks for it: any
+    /// tab can put a session on screen without first sending the user to Sessions.
+    @Published var presented: TerminalSession?
 
     private let makeSession: (ConnectionProfile) -> TerminalSession
 
@@ -33,9 +37,18 @@ final class SessionStore: ObservableObject {
         return sessions.first { $0.id == id }
     }
 
+    /// Opens the terminal on a session that already exists.
+    func present(_ session: TerminalSession) {
+        displayed = session.id
+        presented = session
+    }
+
     func close(_ session: TerminalSession) {
         session.disconnect()
         sessions.removeAll { $0 === session }
+        if presented === session {
+            presented = nil
+        }
         if displayed == session.id {
             displayed = sessions.last?.id
         }

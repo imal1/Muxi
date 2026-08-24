@@ -31,3 +31,15 @@ _Avoid_: session, pane, tab
 **Unconfirmed text**:
 Characters the app has echoed locally but the Host has not yet acknowledged. Only Mosh can produce it, because only Mosh has an acknowledgement.
 _Avoid_: predicted text, pending text, local echo
+
+**Runbook**:
+A saved name and an ordered list of shell commands, belonging to the user rather than to any Host. Running one writes a single step into a Session and waits for the user to advance it — the app never judges whether a step worked. A Runbook is not a Session and holds no connection of its own.
+_Avoid_: script, macro, playbook, session
+
+**Snippet**:
+A Runbook with exactly one step. Not a separate kind of thing — the same stored record, reached from the key toolbar and inserted into a Session in one tap. The word is the design's, and it names a use, not a type.
+_Avoid_: command, shortcut, alias
+
+**Transfer**:
+One file moving from a Host to the device over SFTP, on a connection the Files tab opened from a Profile — never on the Session's connection (ADR-0005). A Transfer outlives the screen that started it and resumes from its offset after a drop.
+_Avoid_: download, copy, sync
