@@ -355,8 +355,8 @@
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalTheme.swift": {
-    "mtime": 1787586753.672923,
-    "ast_hash": "869dfece48d416ecdd47f6d7ce444291",
+    "mtime": 1787586776.01066,
+    "ast_hash": "316a8d9c61f3eaa9aa63d787d2b9fdab",
     "semantic_hash": ""
   },
   "Muxi/App/AIDrawer.swift": {
@@ -370,13 +370,13 @@
     "semantic_hash": ""
   },
   "Muxi/App/FailureView.swift": {
-    "mtime": 1787586753.6702776,
-    "ast_hash": "c2d882a3f0cf84d3944b807948eb63b9",
+    "mtime": 1787586776.009032,
+    "ast_hash": "36a7ef883c46d78fa34fd7e2132a047a",
     "semantic_hash": ""
   },
   "Muxi/App/FontSettingsView.swift": {
-    "mtime": 1787586753.6707046,
-    "ast_hash": "4bb89f63cf3bbf4cbee1d3f01e67598e",
+    "mtime": 1787586776.0094762,
+    "ast_hash": "da9daeeab6bde321e75b588c70befbf8",
     "semantic_hash": ""
   },
   "Muxi/App/HomeView.swift": {
@@ -525,13 +525,13 @@
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/DesignSystem.swift": {
-    "mtime": 1787586753.6717653,
-    "ast_hash": "cb2b13e15efe3271b276972a3bc646e9",
+    "mtime": 1787586776.0102878,
+    "ast_hash": "f6d828dba623a3c618bcada44eda9f94",
     "semantic_hash": ""
   },
   "MuxiTests/TerminalThemeTests.swift": {
-    "mtime": 1787586753.6734247,
-    "ast_hash": "90d691bd04022faf0dfbed57c0504e0b",
+    "mtime": 1787586776.0110028,
+    "ast_hash": "17b375a66c0db76a06ef53634d825796",
     "semantic_hash": ""
   },
   "Muxi/Transport/SSHKeyStore.swift": {
@@ -945,8 +945,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/SnippetsView.swift": {
-    "mtime": 1787586753.6711857,
-    "ast_hash": "80b41f41c8278fc882047143269868c5",
+    "mtime": 1787586776.0098817,
+    "ast_hash": "5f23e7dbe24be03f88702c6e779df986",
     "semantic_hash": ""
   },
   "Muxi/Session/RunbookStore.swift": {
@@ -1102,6 +1102,11 @@
   ".scratch/system-materials/spec.md": {
     "mtime": 1787570283.5848148,
     "ast_hash": "b0e41a83f8ec5185b3e4f52c5b48237e",
+    "semantic_hash": ""
+  },
+  "docs/adr/0006-system-materials-over-hand-built-ones.md": {
+    "mtime": 1787586776.0117128,
+    "ast_hash": "f867c5dd01779214cca983c0a8719034",
     "semantic_hash": ""
   }
 }

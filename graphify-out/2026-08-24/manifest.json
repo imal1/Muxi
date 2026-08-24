@@ -355,7 +355,7 @@
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalTheme.swift": {
-    "mtime": 1787584981.1223865,
+    "mtime": 1787586776.01066,
     "ast_hash": "316a8d9c61f3eaa9aa63d787d2b9fdab",
     "semantic_hash": ""
   },
@@ -370,12 +370,12 @@
     "semantic_hash": ""
   },
   "Muxi/App/FailureView.swift": {
-    "mtime": 1787585837.8109078,
+    "mtime": 1787586776.009032,
     "ast_hash": "36a7ef883c46d78fa34fd7e2132a047a",
     "semantic_hash": ""
   },
   "Muxi/App/FontSettingsView.swift": {
-    "mtime": 1787585962.5860167,
+    "mtime": 1787586776.0094762,
     "ast_hash": "da9daeeab6bde321e75b588c70befbf8",
     "semantic_hash": ""
   },
@@ -525,12 +525,12 @@
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/DesignSystem.swift": {
-    "mtime": 1787585837.8103461,
+    "mtime": 1787586776.0102878,
     "ast_hash": "f6d828dba623a3c618bcada44eda9f94",
     "semantic_hash": ""
   },
   "MuxiTests/TerminalThemeTests.swift": {
-    "mtime": 1787584981.1460724,
+    "mtime": 1787586776.0110028,
     "ast_hash": "17b375a66c0db76a06ef53634d825796",
     "semantic_hash": ""
   },
@@ -945,7 +945,7 @@
     "semantic_hash": ""
   },
   "Muxi/App/SnippetsView.swift": {
-    "mtime": 1787585837.8113487,
+    "mtime": 1787586776.0098817,
     "ast_hash": "5f23e7dbe24be03f88702c6e779df986",
     "semantic_hash": ""
   },
@@ -1105,7 +1105,7 @@
     "semantic_hash": ""
   },
   "docs/adr/0006-system-materials-over-hand-built-ones.md": {
-    "mtime": 1787569893.6545615,
+    "mtime": 1787586776.0117128,
     "ast_hash": "f867c5dd01779214cca983c0a8719034",
     "semantic_hash": ""
   }
