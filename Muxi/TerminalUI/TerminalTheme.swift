@@ -48,6 +48,16 @@ struct TerminalTheme: Equatable {
     var predict: UIColor
     var sel: UIColor
 
+    /// The specular top edge of a raised surface — cards, buttons, keys.
+    ///
+    /// The design file declares `--keyEdge`, `--keyLift`, `--accentShadow`,
+    /// `--segLift` and `--inkShadow` and sets every one of them to `none` or
+    /// `transparent`, so the built app inherited a surface with no light on it.
+    /// That absence, not the palette, is what reads as plastic on a device: an
+    /// OLED panel gives a flat fill nothing to reflect. One lit edge is the
+    /// cheapest physical cue that a surface is above what is behind it.
+    var edge: UIColor
+
     /// Keys: their fill, the toolbar behind them, and the pressed state.
     var keybg: UIColor
     var keyGrad: UIColor
@@ -133,13 +143,24 @@ extension TerminalTheme {
         danger: hex(0xA8503C),
         predict: hex(0xB3ADA2),
         sel: hex(0x3E7A55, 0.16),
+        edge: hex(0xFFFFFF, 0.75),
         keybg: hex(0xFFFFFF),
         keyGrad: hex(0xEAE6DC),
         keyPress: hex(0xDFDACE),
         barGrad: hex(0xF1EEE6),
+        // `0 1px 2px rgba(38,34,28,.05), 0 8px 20px -12px rgba(38,34,28,.12)`.
+        // The second layer's `-12px` spread shrinks the shadow shape by 12 points
+        // a side before the blur — on a card only ~50 points tall that is most of
+        // it, leaving a tight lift rather than a cast. SwiftUI has no spread, and
+        // the port dropped it while keeping the full blur, which is why the day
+        // theme wears a grey halo on a device: a shadow roughly four times the
+        // area the design asked for. Approximated here by pulling the radius and
+        // offset in instead.
+        // ponytail: hand-approximated spread; render the layer into a shrunk
+        // shape if a card ever needs the cast to be exact.
         cardShadow: [
             ThemeShadow(color: hex(0x26221C, 0.05), radius: 1, x: 0, y: 1),
-            ThemeShadow(color: hex(0x26221C, 0.12), radius: 10, x: 0, y: 8)
+            ThemeShadow(color: hex(0x26221C, 0.10), radius: 5, x: 0, y: 5)
         ],
         keyShadow: ThemeShadow(color: hex(0x26221C, 0.10), radius: 0, x: 0, y: 1),
         palette: makePalette(
@@ -173,6 +194,10 @@ extension TerminalTheme {
         danger: hex(0xD98A72),
         predict: hex(0x5E5A52),
         sel: hex(0x7FBF92, 0.18),
+        // Warm rather than white: the light in this theme is the same light the
+        // ink is. A shadow does nothing on an OLED panel where the desk is
+        // already near-black, so in night the edge is the only depth cue.
+        edge: hex(0xF0EBDE, 0.14),
         keybg: hex(0x2A2924),
         keyGrad: hex(0x2B2A24),
         keyPress: hex(0x35342C),

@@ -49,6 +49,7 @@ struct DesignCard<Content: View>: View {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(Color(theme.rule), lineWidth: 1)
             )
+            .themeEdge(theme, cornerRadius: cornerRadius)
             .themeCardShadow(theme)
     }
 }
@@ -60,6 +61,29 @@ extension View {
         theme.cardShadow.reduce(AnyView(self)) { view, shadow in
             AnyView(view.shadow(color: Color(shadow.color), radius: shadow.radius, x: shadow.x, y: shadow.y))
         }
+    }
+
+    /// The lit top edge of a raised surface: `--edge` at the top, gone by the
+    /// middle, so light appears to come from above the screen rather than from
+    /// everywhere at once.
+    ///
+    /// A hairline of uniform colour all the way round — which is what `--rule`
+    /// gives a card — draws an outline, not a surface. This is the one modifier
+    /// that separates something raised from something printed, and every raised
+    /// shape in the app should carry it.
+    func themeEdge(_ theme: TerminalTheme, cornerRadius: CGFloat) -> some View {
+        overlay(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color(theme.edge), .clear],
+                        startPoint: .top,
+                        endPoint: .center
+                    ),
+                    lineWidth: 1
+                )
+                .allowsHitTesting(false)
+        )
     }
 }
 
@@ -187,7 +211,11 @@ struct DesignButtonStyle: ButtonStyle {
                 Color(background(pressed: configuration.isPressed)),
                 in: RoundedRectangle(cornerRadius: 12, style: .continuous)
             )
+            .themeEdge(theme, cornerRadius: 12)
             .opacity(kind == .primary && configuration.isPressed ? 0.88 : 1)
+            .sensoryFeedback(trigger: configuration.isPressed) { _, pressed in
+                pressed ? .impact(flexibility: .rigid, intensity: 0.55) : nil
+            }
     }
 
     private func background(pressed: Bool) -> UIColor {

@@ -16,36 +16,40 @@
 --ink:#24221E;--ink2:#6B665C;--ink3:#9A948A;
 --accent:#3E7A55;--accentSoft:rgba(62,122,85,.10);--warn:#A8792B;--danger:#A8503C;
 --predict:#B3ADA2;--sel:rgba(62,122,85,.16);--keybg:#FFFFFF;--keyshadow:0 1px 0 rgba(38,34,28,.10);
---card:0 1px 2px rgba(38,34,28,.05),0 8px 20px -12px rgba(38,34,28,.12);
---keyBorder:transparent;--keyEdge:transparent;
---keyGrad:#EAE6DC;--keyPress:#DFDACE;
---keyLift:none;
---keyDown:none;
---barGrad:#F1EEE6;
---inkGrad:var(--accent);
---inkShadow:none;
---accentGrad:var(--accent);
---accentShadow:none;
---segLift:none;
+--card:0 0 0 rgba(0,0,0,0);
+--edge:rgba(255,255,255,.85);--edgeLow:rgba(255,255,255,.32);
+--keyBorder:transparent;--keyEdge:rgba(255,255,255,.70);
+--keyGrad:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.80));--keyPress:linear-gradient(180deg,rgba(255,255,255,.60),rgba(255,255,255,.56));
+--keyLift:0 0 0 rgba(0,0,0,0);
+--keyDown:inset 0 .5px 0 rgba(255,255,255,.35);
+--barGrad:linear-gradient(180deg,#F4F1EA,#EEEBE2);
+--inkGrad:linear-gradient(180deg,#478B62,#3B7350);
+--inkShadow:0 0 8px rgba(247,245,239,.7);
+--accentGrad:linear-gradient(180deg,#42805A,#3E7A55);
+--accentShadow:0 0 0 rgba(0,0,0,0);
+--segLift:0 0 0 rgba(0,0,0,0);
+--glass:rgba(247,245,239,.55);--glassRule:transparent;--glassShadow:0 0 0 rgba(0,0,0,0);--glassTop:rgba(255,255,255,.90);
 --t-green:#3E7A55;--t-blue:#3A6E9E;--t-yellow:#96712A;--t-red:#A8503C;--t-magenta:#7E5A93;--t-cyan:#2E7B7E;--t-dim:#8E8880;
+--ui:-apple-system,'SF Pro Text','PingFang SC',system-ui,sans-serif;--fsTitle:27px;--fsNav:15px;--fsRow:13.5px;--fsLbl:13px;--fsCard:14px;--fsBtn:14.5px;--fsBtn2:14px;--fsSeg:12.5px;--fsSub:11px;--fsBody:13px;--lhBody:1.65;--fsCap:11.5px;--lhCap:1.6;
 }
 [data-theme="night"]{
---desk:#0B0A09;--paper:#171612;--surface:#1E1D18;--sunken:#131210;--termbg:#141310;
+--desk:#0B0A09;--paper:#171612;--glass:rgba(28,27,22,.55);--glassRule:transparent;--glassShadow:0 0 0 rgba(0,0,0,0);--glassTop:rgba(255,255,255,.20);--surface:#1E1D18;--sunken:#131210;--termbg:#141310;
 --rule:rgba(240,235,222,.10);--rule2:rgba(240,235,222,.20);
 --ink:#EDE8DC;--ink2:#A5A093;--ink3:#6E6A60;
 --accent:#7FBF92;--accentSoft:rgba(127,191,146,.13);--warn:#D9AC63;--danger:#D98A72;
 --predict:#5E5A52;--sel:rgba(127,191,146,.18);--keybg:#2A2924;--keyshadow:0 1px 0 rgba(0,0,0,.35);
---card:0 1px 2px rgba(0,0,0,.4);
---keyBorder:transparent;--keyEdge:transparent;
---keyGrad:#2B2A24;--keyPress:#35342C;
---keyLift:none;
---keyDown:none;
---barGrad:#131210;
---inkGrad:var(--accent);
---inkShadow:none;
---accentGrad:var(--accent);
---accentShadow:none;
---segLift:none;
+--card:0 0 0 rgba(0,0,0,0);
+--edge:rgba(255,255,255,.24);--edgeLow:rgba(255,255,255,.09);
+--keyBorder:transparent;--keyEdge:rgba(255,255,255,.22);
+--keyGrad:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.11));--keyPress:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.22));
+--keyLift:0 0 0 rgba(0,0,0,0);
+--keyDown:inset 0 .5px 0 rgba(255,255,255,.10);
+--barGrad:linear-gradient(180deg,#1C1B16,#141310);
+--inkGrad:linear-gradient(180deg,#8AC79C,#74B285);
+--inkShadow:0 0 8px rgba(0,0,0,.55);
+--accentGrad:linear-gradient(180deg,#82C395,#7FBF92);
+--accentShadow:0 0 0 rgba(0,0,0,0);
+--segLift:0 0 0 rgba(0,0,0,0);
 --t-green:#7FBF92;--t-blue:#7FA8D4;--t-yellow:#D9BE72;--t-red:#D98A72;--t-magenta:#B294C6;--t-cyan:#6FC0C4;--t-dim:#8A857C;
 }
 *{box-sizing:border-box}
@@ -60,18 +64,24 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <div style="max-width:1180px;margin:0 auto;padding:34px 28px 70px">
 
-<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:18px;border-bottom:1px solid rgba(38,34,28,.14)">
-<div>
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:40px;padding-bottom:18px;border-bottom:1px solid rgba(38,34,28,.14)">
+<div style="flex:1;min-width:0">
 <div style="font:600 11px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.16em;color:#8E8880;text-transform:uppercase">iOS · SSH / MOSH / TMUX</div>
-<h1 style="margin:9px 0 6px;font:600 30px/1.15 -apple-system,'PingFang SC',system-ui;letter-spacing:-.01em;color:#24221E">Muxi 终端 · 界面方案</h1>
-<p style="margin:0;max-width:640px;font:400 13.5px/1.65 -apple-system,'PingFang SC',system-ui;color:#6B665C;text-wrap:pretty">建立在仓库真实内核之上：dirty-row 渲染、engine queue 解析、输入路径不等渲染。界面的任务是<strong style="font-weight:600;color:#24221E">不给这套性能添任何负担</strong>——零装饰、零遮挡、可读性优先。</p>
+<h1 style="margin:9px 0 6px;font:600 30px/1.15 var(--ui);letter-spacing:-.01em;color:#24221E">Muxi 终端 · 界面方案</h1>
+<p style="margin:0;max-width:560px;font:400 13.5px/1.65 var(--ui);color:#6B665C;text-wrap:pretty">建立在仓库真实内核之上：dirty-row 渲染、engine queue 解析、输入路径不等渲染。界面的任务是<strong style="font-weight:600;color:#24221E">不给这套性能添任何负担</strong>——零装饰、零遮挡、可读性优先。</p>
 </div>
 <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex:none">
+<div style="display:flex;gap:8px;align-items:center">
 <div style="display:flex;gap:0;padding:3px;background:#DFDBD1;border-radius:9px">
-<button onClick="{{ setDay }}" style="border:0;cursor:pointer;padding:6px 14px;border-radius:7px;font:600 12px/1 -apple-system,'PingFang SC';color:#fff;background:#3E7A55" style-hover="opacity:.9">日间</button>
-<button onClick="{{ setNight }}" style="border:0;cursor:pointer;padding:6px 14px;border-radius:7px;font:600 12px/1 -apple-system,'PingFang SC';color:#6B665C;background:transparent" style-hover="color:#24221E">夜间</button>
+<button onClick="{{ setZh }}" style="border:0;cursor:pointer;padding:6px 12px;border-radius:7px;font:600 12px/1 var(--ui);color:{{ zhBtnFg }};background:{{ zhBtnBg }}" style-hover="opacity:.9">中文</button>
+<button onClick="{{ setEn }}" style="border:0;cursor:pointer;padding:6px 12px;border-radius:7px;font:600 12px/1 var(--ui);color:{{ enBtnFg }};background:{{ enBtnBg }}" style-hover="opacity:.9">EN</button>
 </div>
-<div style="font:400 11px/1.5 ui-monospace,'JetBrains Mono',monospace;color:#9A948A">{{ themeLabel }} · {{ screenLabel }}</div>
+<div style="display:flex;gap:0;padding:3px;background:#DFDBD1;border-radius:9px">
+<button onClick="{{ setDay }}" style="border:0;cursor:pointer;padding:6px 14px;border-radius:7px;font:600 12px/1 var(--ui);color:#fff;background:#3E7A55" style-hover="opacity:.9">日间</button>
+<button onClick="{{ setNight }}" style="border:0;cursor:pointer;padding:6px 14px;border-radius:7px;font:600 12px/1 var(--ui);color:#6B665C;background:transparent" style-hover="color:#24221E">夜间</button>
+</div>
+</div>
+<div style="font:400 11px/1.5 ui-monospace,'JetBrains Mono',monospace;color:#9A948A;white-space:nowrap">{{ themeLabel }} · {{ screenLabel }} · {{ langLabel }}</div>
 </div>
 </div>
 
@@ -82,32 +92,42 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase;padding-bottom:10px">屏幕</div>
 <div style="display:flex;flex-direction:column;gap:2px">
-<button onClick="{{ goHome }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">首页 · 会话为中心</button>
-<button onClick="{{ goEdit }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">新建 · 编辑连接</button>
-<button onClick="{{ goConnecting }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">连接中 · 四段握手</button>
-<button onClick="{{ goTerm }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">终端会话 · 流式输出</button>
-<button onClick="{{ goGrid }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">会话网格 · 下拉呼出</button>
-<button onClick="{{ goAi }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">AI 面板 · 底部抽屉</button>
-<button onClick="{{ goReconnect }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">断线重连 · mosh 恢复</button>
-<button onClick="{{ goError }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">认证失败</button>
-<button onClick="{{ goSettings }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">设置</button>
-<button onClick="{{ goFonts }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">字体对比预览</button>
-<button onClick="{{ goKeys }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 13px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="background:#DFDBD1">密钥与凭据</button>
+<button onClick="{{ goHome }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">首页 · 会话为中心</button>
+<button onClick="{{ goFiles }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">文件 · SFTP 浏览</button>
+<button onClick="{{ goSnips }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">片段 · 命令与运行簿</button>
+<button onClick="{{ goEdit }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">新建 · Profile 编辑器</button>
+<button onClick="{{ goConnecting }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">连接中 · 四段握手</button>
+<button onClick="{{ goTerm }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">终端会话 · 流式输出</button>
+<button onClick="{{ goGrid }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">会话网格 · 下拉呼出</button>
+<button onClick="{{ goAi }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">AI 面板 · 底部抽屉</button>
+<button onClick="{{ goReconnect }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">断线重连 · mosh 恢复</button>
+<button onClick="{{ goError }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">认证失败</button>
+<button onClick="{{ goSettings }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">设置</button>
+<button onClick="{{ goFonts }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">字体对比预览</button>
+<button onClick="{{ goKeys }}" style="text-align:left;border:0;background:transparent;cursor:pointer;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">密钥与凭据</button>
+</div>
+</div>
+
+<div>
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase;padding-bottom:10px">规格</div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<a href="#spec-material" style="display:block;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">材质 · 深度 token 实值</a>
+<a href="#spec-components" style="display:block;padding:7px 9px;border-radius:7px;font:500 var(--fsLbl)/1.3 var(--ui);color:#24221E" style-hover="background:#DFDBD1">组件 · 常态 / 按下态</a>
 </div>
 </div>
 
 <div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase;padding-bottom:10px">状态</div>
 <div style="display:flex;flex-direction:column;gap:5px">
-<button onClick="{{ toggleKeyboard }}" style="text-align:left;border:0;background:#E4E0D6;cursor:pointer;padding:9px 11px;border-radius:9px;font:500 12.5px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="border-color:rgba(38,34,28,.3)">软键盘：{{ kbLabel }}</button>
-<button onClick="{{ replay }}" style="text-align:left;border:0;background:#E4E0D6;cursor:pointer;padding:9px 11px;border-radius:9px;font:500 12.5px/1.3 -apple-system,'PingFang SC';color:#24221E" style-hover="border-color:rgba(38,34,28,.3)">重播流式输出</button>
+<button onClick="{{ toggleKeyboard }}" style="text-align:left;border:0;background:#E4E0D6;cursor:pointer;padding:9px 11px;border-radius:9px;font:500 12.5px/1.3 var(--ui);color:#24221E" style-hover="border-color:rgba(38,34,28,.3)">软键盘：{{ kbLabel }}</button>
+<button onClick="{{ replay }}" style="text-align:left;border:0;background:#E4E0D6;cursor:pointer;padding:9px 11px;border-radius:9px;font:500 12.5px/1.3 var(--ui);color:#24221E" style-hover="border-color:rgba(38,34,28,.3)">重播流式输出</button>
 </div>
 </div>
 
 </div>
 
-<div data-theme="{{ themeAttr }}" style="width:402px;{{ accentVars }}">
-<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ isNight }}" keyboard="{{ keyboardOn }}" hint-size="402px,874px">
+<div data-theme="{{ themeAttr }}" style="width:402px;{{ accentVars }}{{ langVars }}">
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.js" dark="{{ isNight }}" keyboard="{{ keyboardOn }}" hint-size="402px,874px">
 <div data-screen-label="{{ screenLabel }}" style="height:100%;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);position:relative;overflow:hidden">
 
 <div style="height:62px;flex:none"></div>
@@ -117,31 +137,30 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <div style="flex:none;padding:2px 18px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
 <div>
-<div style="font:600 27px/1.1 -apple-system,'PingFang SC',system-ui;letter-spacing:-.015em;color:var(--ink)">会话</div>
+<div style="font:600 var(--fsTitle)/1.1 var(--ui);letter-spacing:-.015em;color:var(--ink)">{{ t.sessions }}</div>
 <div style="padding-top:5px;font:400 12px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ homeMeta }}</div>
 </div>
 <div style="display:flex;gap:8px">
-<button onClick="{{ goKeys }}" style="width:44px;height:44px;border:0;background:var(--keyGrad);border-radius:999px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center" style-hover="border-color:var(--rule2)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.2" y2="16.2"></line></svg></button>
-<button onClick="{{ goEdit }}" style="width:44px;height:44px;border:0;background:var(--accentGrad);border-radius:999px;cursor:pointer;color:var(--paper);display:flex;align-items:center;justify-content:center" style-hover="opacity:.86"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+<button onClick="{{ goEdit }}" style="width:44px;height:44px;border:0;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);border-radius:999px;cursor:pointer;color:var(--paper);display:flex;align-items:center;justify-content:center" style-hover="opacity:.86"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
 </div>
 </div>
 
 <sc-if value="{{ homeIsCards }}" hint-placeholder-val="{{ true }}">
-<div style="flex:1;min-height:0;overflow:auto;padding:0 18px 24px">
+<div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
 
-<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:6px 0 9px">活跃</div>
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:6px 0 9px">{{ t.secActive }}</div>
 
-<div onClick="{{ goTerm }}" style="background:var(--surface);border:1px solid var(--rule);border-radius:15px;box-shadow:var(--card);padding:13px 14px 11px;cursor:pointer;margin-bottom:10px" style-hover="border-color:var(--rule2)">
+<div onClick="{{ goTerm }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:13px 14px 11px;cursor:pointer;margin-bottom:10px" style-hover="border-color:var(--rule2)">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:10px">
 <div style="width:7px;height:7px;border-radius:99px;background:var(--accent);flex:none;box-shadow:0 0 0 3px var(--accentSoft)"></div>
-<div style="font:600 15px/1.2 -apple-system,'PingFang SC';color:var(--ink);letter-spacing:-.01em">sh-node-3</div>
+<div style="font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink);letter-spacing:-.01em">sh-node-3</div>
 <div style="font:500 10.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--accent);background:var(--accentSoft);padding:4px 6px;border-radius:5px">mosh</div>
 <div style="flex:1"></div>
 <div style="display:flex;align-items:flex-end;gap:1.5px;height:13px">
 <div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:7px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:6px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:8px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:6px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:12px;background:var(--warn);border-radius:1px"></div><div style="width:2px;height:7px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:6px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:7px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div>
 </div>
 </div>
-<div style="background:var(--sunken);border-radius:9px;padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
+<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
 <div style="color:var(--t-dim);white-space:pre">❯ swift build -c release</div>
 <div style="color:var(--t-green);white-space:pre">Build complete! <span style="color:var(--t-dim)">(7.42s)</span></div>
 <div style="color:var(--ink2);white-space:pre">❯ tmux attach -t muxi<span style="display:inline-block;width:6px;height:12px;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:mxCaret 1.1s steps(1) infinite"></span></div>
@@ -149,68 +168,57 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="display:flex;align-items:center;gap:7px;padding-top:10px">
 <div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">tmux: muxi · 2 windows</div>
 <div style="width:1px;height:10px;background:var(--rule)"></div>
-<div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">12h 未断</div>
+<div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.uptime12h }}</div>
 <div style="flex:1"></div>
-<div style="font:600 11.5px/1 -apple-system,'PingFang SC';color:var(--accent)">回到会话 ›</div>
+<div style="font:600 11.5px/1 var(--ui);color:var(--accent)">{{ t.resume }}</div>
 </div>
 </div>
 
-<div onClick="{{ goTermAi }}" style="background:var(--surface);border:1px solid var(--rule);border-radius:15px;box-shadow:var(--card);padding:13px 14px 11px;cursor:pointer;margin-bottom:22px" style-hover="border-color:var(--rule2)">
+<div onClick="{{ goTermAi }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:13px 14px 11px;cursor:pointer;margin-bottom:22px" style-hover="border-color:var(--rule2)">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:10px">
 <div style="width:7px;height:7px;border-radius:99px;background:var(--accent);flex:none;box-shadow:0 0 0 3px var(--accentSoft)"></div>
-<div style="font:600 15px/1.2 -apple-system,'PingFang SC';color:var(--ink);letter-spacing:-.01em">gpu-box</div>
+<div style="font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink);letter-spacing:-.01em">gpu-box</div>
 <div style="font:500 10.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--t-magenta);background:var(--sunken);padding:4px 6px;border-radius:5px">claude</div>
 <div style="flex:1"></div>
-<div style="display:flex;align-items:center;gap:5px"><div style="width:5px;height:5px;border-radius:99px;background:var(--t-magenta);animation:mxPulse 1.4s ease-in-out infinite"></div><div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">运行中</div></div>
+<div style="display:flex;align-items:center;gap:5px"><div style="width:5px;height:5px;border-radius:99px;background:var(--t-magenta);animation:mxPulse 1.4s ease-in-out infinite"></div><div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.running }}</div></div>
 </div>
-<div style="background:var(--sunken);border-radius:9px;padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
-<div style="color:var(--t-magenta);white-space:pre">● 写入 <span style="color:var(--t-blue)">VTParser.swift</span>  <span style="color:var(--t-green)">+48</span> <span style="color:var(--t-red)">−6</span></div>
-<div style="color:var(--t-dim);white-space:pre">● 运行单测 3/3 通过</div>
-<div style="color:var(--ink2);white-space:pre">● 等待确认：提交到 main?</div>
+<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
+<div style="color:var(--t-magenta);white-space:pre">● {{ t.tmWrite }} <span style="color:var(--t-blue)">VTParser.swift</span>  <span style="color:var(--t-green)">+48</span> <span style="color:var(--t-red)">−6</span></div>
+<div style="color:var(--t-dim);white-space:pre">{{ t.tmTests }}</div>
+<div style="color:var(--ink2);white-space:pre">{{ t.tmAwait }}</div>
 </div>
 <div style="display:flex;align-items:center;gap:7px;padding-top:10px">
-<div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--warn)">1 项待确认</div>
+<div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--warn)">{{ t.pending1 }}</div>
 <div style="flex:1"></div>
-<div style="font:600 11.5px/1 -apple-system,'PingFang SC';color:var(--accent)">回到会话 ›</div>
+<div style="font:600 11.5px/1 var(--ui);color:var(--accent)">{{ t.resume }}</div>
 </div>
 </div>
 
-<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 0 9px">主机</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:15px;overflow:hidden">
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 0 9px">{{ t.secHosts }}</div>
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;overflow:hidden">
 <div onClick="{{ goConnecting }}" style="display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:56px;cursor:pointer;border-bottom:1px solid var(--rule)" style-hover="background:var(--sunken)">
 <div style="flex:1;min-width:0">
-<div style="font:600 14px/1.3 -apple-system,'PingFang SC';color:var(--ink)">build-runner</div>
+<div style="font:600 var(--fsCard)/1.3 var(--ui);color:var(--ink)">build-runner</div>
 <div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">imali@10.0.0.14:22 · ed25519</div>
 </div>
-<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:1px solid var(--rule);padding:4px 5px;border-radius:5px">tmux</div>
+<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">tmux</div>
 <div style="font:400 16px/1 -apple-system,system-ui;color:var(--ink3)">›</div>
 </div>
 <div onClick="{{ goConnecting }}" style="display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:56px;cursor:pointer;border-bottom:1px solid var(--rule)" style-hover="background:var(--sunken)">
 <div style="flex:1;min-width:0">
-<div style="font:600 14px/1.3 -apple-system,'PingFang SC';color:var(--ink)">edge-hk</div>
+<div style="font:600 var(--fsCard)/1.3 var(--ui);color:var(--ink)">edge-hk</div>
 <div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">root@hk.edge.internal:2222</div>
 </div>
-<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:1px solid var(--rule);padding:4px 5px;border-radius:5px">mosh</div>
+<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">mosh</div>
 <div style="font:400 16px/1 -apple-system,system-ui;color:var(--ink3)">›</div>
 </div>
 <div onClick="{{ goError }}" style="display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:56px;cursor:pointer" style-hover="background:var(--sunken)">
 <div style="flex:1;min-width:0">
-<div style="font:600 14px/1.3 -apple-system,'PingFang SC';color:var(--ink)">nas-home</div>
-<div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--danger);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">上次失败 · 密钥被拒绝</div>
+<div style="font:600 var(--fsCard)/1.3 var(--ui);color:var(--ink)">nas-home</div>
+<div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--danger);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.lastFailed }}</div>
 </div>
 <div style="font:400 16px/1 -apple-system,system-ui;color:var(--ink3)">›</div>
 </div>
-</div>
-
-<div style="display:flex;gap:8px;padding:22px 0 4px">
-<button onClick="{{ goSettings }}" style="flex:1;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border:1px solid var(--rule);background:var(--surface);border-radius:12px;cursor:pointer;color:var(--ink2)" style-hover="background:var(--sunken)">
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-2.7 1.13V21a2 2 0 1 1-4 0v-.11a1.6 1.6 0 0 0-2.76-1.09l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.6 1.6 0 0 0 3 15.4a2 2 0 1 1 0-4h.11A1.6 1.6 0 0 0 4.2 8.64l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.6 1.6 0 0 0 9.6 3h.11a2 2 0 1 1 4 0v.11a1.6 1.6 0 0 0 2.7 1.13l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0 1.13 2.7H21a2 2 0 1 1 0 4h-.11a1.6 1.6 0 0 0-1.49 1.23z"></path></svg>
-<div style="font:500 13px/1 -apple-system,'PingFang SC';color:var(--ink)">设置</div>
-</button>
-<button onClick="{{ goKeys }}" style="flex:1;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border:1px solid var(--rule);background:var(--surface);border-radius:12px;cursor:pointer;color:var(--ink2)" style-hover="background:var(--sunken)">
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="3.4"></circle><path d="M10.6 12.6 20 3.2"></path><path d="M17 6.2l2.2 2.2"></path></svg>
-<div style="font:500 13px/1 -apple-system,'PingFang SC';color:var(--ink)">密钥</div>
-</button>
 </div>
 
 </div>
@@ -218,58 +226,177 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 
 
+</div>
+</sc-if>
+
+<sc-if value="{{ isFiles }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+
+<div style="flex:none;padding:2px 18px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+<div style="flex:1;min-width:0">
+<div style="font:600 var(--fsTitle)/1.1 var(--ui);letter-spacing:-.015em;color:var(--ink)">{{ t.files }}</div>
+<div style="padding-top:5px;font:400 12px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">build-runner · sftp</div>
+</div>
+<button onClick="{{ noop }}" style="width:44px;height:44px;flex:none;border:0;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);border-radius:999px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center" style-hover="background:var(--keyPress)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="M7.5 8.5 12 4l4.5 4.5"></path><path d="M4 16.5v1.9A1.6 1.6 0 0 0 5.6 20h12.8a1.6 1.6 0 0 0 1.6-1.6v-1.9"></path></svg></button>
+</div>
+
+<div style="flex:none;display:flex;align-items:center;gap:8px;padding:0 18px 10px">
+<button onClick="{{ noop }}" style="flex:none;width:30px;height:30px;border:.5px solid var(--rule);background:var(--surface);border-radius:9px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center;font:400 15px/1 -apple-system,system-ui" style-hover="background:var(--sunken)">‹</button>
+<div style="flex:1;min-width:0;background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:8px 10px;font:400 11.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">~/srv/app</div>
+</div>
+
+<div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
+
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:4px 0 9px">{{ t.secTransfer }}</div>
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:12px 14px 11px;margin-bottom:22px">
+<div style="display:flex;align-items:center;gap:8px;padding-bottom:9px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 4v12"></path><path d="M7.5 11.5 12 16l4.5-4.5"></path></svg>
+<div style="flex:1;min-width:0;font:500 13px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">postgres-nightly.dump</div>
+<div style="flex:none;font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">280/412 MB</div>
+</div>
+<div style="height:5px;border-radius:99px;background:var(--sunken);overflow:hidden"><div style="width:68%;height:100%;border-radius:99px;background:var(--accent)"></div></div>
+<div style="display:flex;align-items:center;gap:7px;padding-top:9px">
+<div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.xferSpeed }}</div>
+<div style="flex:1"></div>
+<div style="font:600 11.5px/1 var(--ui);color:var(--accent);cursor:pointer">{{ t.xferBg }}</div>
+</div>
+</div>
+
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 0 9px">{{ t.secDir }}</div>
+<div style="background:var(--surface);border-radius:18px;overflow:hidden;margin-bottom:14px">
+<sc-for list="{{ fileRows }}" as="fr" hint-placeholder-count="7">
+<div onClick="{{ noop }}" style="display:flex;align-items:center;gap:11px;padding:11px 14px;min-height:54px;cursor:pointer;border-bottom:1px solid {{ fr.rule }}" style-hover="background:var(--sunken)">
+<sc-if value="{{ fr.isDir }}" hint-placeholder-val="{{ true }}">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linejoin="round" style="flex:none"><path d="M3.5 18.5v-12h5.5l2 2.5h9.5v9.5z"></path></svg>
+</sc-if>
+<sc-if value="{{ fr.isFile }}" hint-placeholder-val="{{ false }}">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--ink3)" stroke-width="1.9" stroke-linejoin="round" style="flex:none"><path d="M6 3.5h7.5l4 4v13H6z"></path><path d="M13.5 3.5v4h4"></path></svg>
+</sc-if>
+<div style="flex:1;min-width:0">
+<div style="font:500 var(--fsCard)/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fr.name }}</div>
+<div style="font:400 11px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);padding-top:3px">{{ fr.meta }}</div>
+</div>
+<sc-if value="{{ fr.tag }}" hint-placeholder-val="{{ false }}">
+<div style="flex:none;font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ fr.tagFg }};border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">{{ fr.tag }}</div>
+</sc-if>
+<div style="flex:none;font:400 16px/1 -apple-system,system-ui;color:var(--ink3)">›</div>
+</div>
+</sc-for>
+</div>
+
+<div style="font:400 var(--fsCap)/var(--lhCap) var(--ui);color:var(--ink3);padding:2px 2px 0;text-wrap:pretty">{{ t.filesHint }}</div>
+
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSnips }}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;display:flex;flex-direction:column">
+
+<div style="flex:none;padding:2px 18px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+<div style="flex:1;min-width:0">
+<div style="font:600 var(--fsTitle)/1.1 var(--ui);letter-spacing:-.015em;color:var(--ink)">{{ t.snippets }}</div>
+<div style="padding-top:5px;font:400 12px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.snipMeta }}</div>
+</div>
+<button onClick="{{ noop }}" style="width:44px;height:44px;flex:none;border:0;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);border-radius:999px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center" style-hover="background:var(--keyPress)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+</div>
+
+<div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
+
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:6px 0 9px">{{ t.secPinned }}</div>
+<div style="background:var(--surface);border-radius:18px;overflow:hidden;margin-bottom:22px">
+<sc-for list="{{ snips }}" as="sn" hint-placeholder-count="5">
+<div onClick="{{ goTerm }}" style="display:flex;align-items:center;gap:11px;padding:11px 13px;min-height:62px;cursor:pointer;border-bottom:1px solid {{ sn.rule }}" style-hover="background:var(--sunken)">
+<div style="flex:1;min-width:0">
+<div style="display:flex;align-items:center;gap:7px">
+<div style="font:600 var(--fsCard)/1.3 var(--ui);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sn.name }}</div>
+<div style="flex:none;font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">{{ sn.host }}</div>
+</div>
+<div style="font:400 11.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:4px">{{ sn.cmd }}</div>
+</div>
+<div style="width:32px;height:32px;flex:none;border-radius:99px;background:var(--accentSoft);color:var(--accent);display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5 19.5 12 7 19.5z"></path></svg></div>
+</div>
+</sc-for>
+</div>
+
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 0 9px">{{ t.secRunbook }}</div>
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:13px 14px 12px;margin-bottom:14px">
+<div style="display:flex;align-items:center;gap:8px;padding-bottom:11px">
+<div style="font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink);letter-spacing:-.01em">{{ t.rbName }}</div>
+<div style="font:500 10.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--warn);background:var(--sunken);padding:4px 6px;border-radius:5px">{{ t.rbConfirm }}</div>
+<div style="flex:1"></div>
+<div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">build-runner</div>
+</div>
+<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:4px 0;margin-bottom:11px">
+<sc-for list="{{ rbSteps }}" as="st" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:9px;padding:7px 11px">
+<div style="width:16px;height:16px;flex:none;border-radius:99px;border:1px solid var(--rule2);display:flex;align-items:center;justify-content:center;font:600 9px/1 ui-monospace,monospace;color:var(--ink3)">{{ st.n }}</div>
+<div style="flex:1;min-width:0;font:400 11.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ st.cmd }}</div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;gap:8px">
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:none;min-width:92px;min-height:44px;border:0;border-radius:999px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);color:var(--ink);font:500 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.rbEdit }}</button>
+<button onClick="{{ goConnecting }}" style-hover="opacity:.9" style="flex:1;min-height:44px;border:0;border-radius:999px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);color:var(--paper);font:600 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.rbRun }}</button>
+</div>
+</div>
+
+<div style="font:400 var(--fsCap)/var(--lhCap) var(--ui);color:var(--ink3);padding:2px 2px 0;text-wrap:pretty">{{ t.snipHint }}</div>
+
+</div>
 </div>
 </sc-if>
 
 <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column">
-<div style="flex:none;display:flex;align-items:center;gap:4px;padding:0 12px 10px">
-<button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 14px/1 -apple-system,'PingFang SC';color:var(--accent);padding:10px 8px;min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>会话</button>
-<div style="flex:1;text-align:center;font:600 15px/1.2 -apple-system,'PingFang SC';color:var(--ink)">新建连接</div>
-<button onClick="{{ goConnecting }}" style="border:0;background:transparent;cursor:pointer;font:600 14px/1 -apple-system,'PingFang SC';color:var(--accent);padding:10px 8px;min-height:44px">保存</button>
+<div style="flex:none;position:relative;display:flex;align-items:center;gap:4px;padding:6px 12px 10px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--glassRule);box-shadow:inset 0 -.5px 0 var(--edgeLow);z-index:2">
+<button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);padding:10px 8px;min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.back }}</button>
+<div style="position:absolute;left:0;right:0;top:0;bottom:10px;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink)">{{ t.newConnection }}</div>
+<div style="flex:1"></div>
+<button onClick="{{ goConnecting }}" style="border:0;background:transparent;cursor:pointer;font:600 var(--fsBtn2)/1 var(--ui);color:var(--accent);padding:10px 8px;min-height:44px">{{ t.save }}</button>
 </div>
 <div style="flex:1;min-height:0;overflow:auto;padding:0 18px 26px">
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
-<div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 13px/1.3 -apple-system,'PingFang SC';color:var(--ink2)">名称</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">sh-node-3</div></div>
-<div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 13px/1.3 -apple-system,'PingFang SC';color:var(--ink2)">Host</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">sh-node-3.internal</div></div>
-<div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 13px/1.3 -apple-system,'PingFang SC';color:var(--ink2)">Port</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">22</div></div>
-<div style="display:flex;align-items:center;min-height:48px;padding:0 14px"><div style="width:64px;font:400 13px/1.3 -apple-system,'PingFang SC';color:var(--ink2)">User</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">imali</div></div>
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">{{ t.fName }}</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">sh-node-3</div></div>
+<div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">Host</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">sh-node-3.internal</div></div>
+<div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">Port</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">22</div></div>
+<div style="display:flex;align-items:center;min-height:48px;padding:0 14px"><div style="width:64px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">User</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">imali</div></div>
 </div>
 
-<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">认证</div>
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secAuth }}</div>
 <div style="display:flex;gap:3px;padding:3px;background:var(--sunken);border-radius:10px;margin-bottom:9px">
-<div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;background:var(--paper);font:600 12.5px/1 -apple-system,'PingFang SC';color:var(--accent)">私钥</div>
-<div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 12.5px/1 -apple-system,'PingFang SC';color:var(--ink2)">密码</div>
-<div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 12.5px/1 -apple-system,'PingFang SC';color:var(--ink2)">Agent</div>
+<div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;background:var(--paper);font:600 var(--fsSeg)/1 var(--ui);color:var(--accent)">{{ t.authKey }}</div>
+<div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 var(--fsSeg)/1 var(--ui);color:var(--ink2)">{{ t.authPwd }}</div>
+<div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 var(--fsSeg)/1 var(--ui);color:var(--ink2)">Agent</div>
 </div>
-<div onClick="{{ goKeys }}" style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:20px">
-<div style="flex:1;min-width:0"><div style="font:500 13.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">id_ed25519</div><div style="font:400 11px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">SHA256:9Kx…7Qd · Face ID 保护</div></div>
+<div onClick="{{ goKeys }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:20px">
+<div style="flex:1;min-width:0"><div style="font:500 13.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">id_ed25519</div><div style="font:400 11px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">SHA256:9Kx…7Qd · {{ t.faceId }}</div></div>
 <div style="font:400 15px/1;color:var(--ink3)">›</div>
 </div>
 
-<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">传输</div>
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secTransport }}</div>
 <div style="display:flex;gap:3px;padding:3px;background:var(--sunken);border-radius:10px;margin-bottom:8px">
 <div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2)">SSH</div>
 <div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;background:var(--paper);font:600 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--accent)">Mosh</div>
 </div>
-<div style="font:400 11.5px/1.6 -apple-system,'PingFang SC';color:var(--ink3);padding:0 2px 20px;text-wrap:pretty">Mosh 走独立 transport：地铁进出隧道不掉线，输入本地预测回显（未确认字符显示为灰色）。</div>
+<div style="font:400 var(--fsCap)/var(--lhCap) var(--ui);color:var(--ink3);padding:0 2px 20px;text-wrap:pretty">{{ t.moshDesc }}</div>
 
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">自动 attach tmux</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
-<div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:78px;font:400 13px/1.3 -apple-system,'PingFang SC';color:var(--ink2)">session</div><div style="flex:1;font:500 13.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">muxi</div></div>
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">保持后台连接</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.autoAttach }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+<div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:78px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">session</div><div style="flex:1;font:500 13.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">muxi</div></div>
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.keepAlive }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 
-<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">环境</div>
-<div style="background:var(--sunken);border:1px solid var(--rule);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.75;margin-bottom:22px">
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secEnv }}</div>
+<div style="background:var(--sunken);border:.5px solid var(--rule);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.75;margin-bottom:22px">
 <div style="color:var(--ink2)"><span style="color:var(--t-blue)">TERM</span>=xterm-256color</div>
 <div style="color:var(--ink2)"><span style="color:var(--t-blue)">LANG</span>=en_US.UTF-8</div>
-<div style="color:var(--ink3)">+ 添加变量</div>
+<div style="color:var(--ink3)">{{ t.addVar }}</div>
 </div>
 
 <div style="display:flex;gap:9px">
-<button onClick="{{ goConnecting }}" style="flex:1;min-height:48px;border:0;border-radius:12px;background:var(--accentGrad);color:var(--paper);font:600 14.5px/1 -apple-system,'PingFang SC';cursor:pointer" style-hover="opacity:.88">保存并连接</button>
-<button onClick="{{ goConnecting }}" style="min-height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--keyGrad);color:var(--ink);font:500 14px/1 -apple-system,'PingFang SC';cursor:pointer" style-hover="background:var(--sunken)">测试</button>
+<button onClick="{{ goConnecting }}" style="flex:1;min-height:48px;border:0;border-radius:999px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);color:var(--paper);font:600 var(--fsBtn)/1 var(--ui);cursor:pointer" style-hover="opacity:.88">{{ t.saveConnect }}</button>
+<button onClick="{{ goConnecting }}" style="min-height:48px;padding:0 16px;border:0;border-radius:999px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);color:var(--ink);font:500 var(--fsBtn2)/1 var(--ui);cursor:pointer" style-hover="background:var(--sunken)">{{ t.test }}</button>
 </div>
 </div>
 </div>
@@ -277,7 +404,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <sc-if value="{{ isConnecting }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 26px">
-<div style="flex:none;display:flex;align-items:center;padding:0 0 10px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 14px/1 -apple-system,'PingFang SC';color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>取消</button></div>
+<div style="flex:none;display:flex;align-items:center;padding:6px 0 10px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.cancel }}</button></div>
 <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:80px">
 <div style="font:500 20px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink);letter-spacing:-.01em">imali@sh-node-3</div>
 <div style="font:400 12.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);padding-top:5px">mosh · tmux -A -s muxi</div>
@@ -297,19 +424,19 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 22px">
-<div style="flex:none;display:flex;align-items:center;padding:0 0 10px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 14px/1 -apple-system,'PingFang SC';color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>会话</button></div>
+<div style="flex:none;display:flex;align-items:center;padding:6px 0 10px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.back }}</button></div>
 <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:70px">
-<div style="width:34px;height:34px;border-radius:11px;background:var(--sunken);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font:500 17px/1 ui-monospace,monospace;color:var(--danger);margin-bottom:16px">!</div>
-<div style="font:600 19px/1.35 -apple-system,'PingFang SC';color:var(--ink);letter-spacing:-.01em">认证失败</div>
-<div style="font:400 13px/1.65 -apple-system,'PingFang SC';color:var(--ink2);padding-top:7px;text-wrap:pretty">nas-home 拒绝了 <span style="font-family:'JetBrains Mono',monospace;font-size:12.5px">id_ed25519</span>。服务器只接受该用户的密码认证。</div>
-<div style="background:var(--sunken);border:1px solid var(--rule);border-radius:11px;padding:11px 13px;margin:18px 0 20px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.7;color:var(--ink3)">
+<div style="width:34px;height:34px;border-radius:11px;background:var(--sunken);border:.5px solid var(--rule);display:flex;align-items:center;justify-content:center;font:500 17px/1 ui-monospace,monospace;color:var(--danger);margin-bottom:16px">!</div>
+<div style="font:600 19px/1.35 var(--ui);color:var(--ink);letter-spacing:-.01em">{{ t.authFailed }}</div>
+<div style="font:400 var(--fsBody)/var(--lhBody) var(--ui);color:var(--ink2);padding-top:7px;text-wrap:pretty">{{ t.errBody1 }}<span style="font-family:'JetBrains Mono',monospace;font-size:12.5px">id_ed25519</span>{{ t.errBody2 }}</div>
+<div style="background:var(--sunken);border:.5px solid var(--rule);border-radius:11px;padding:11px 13px;margin:18px 0 20px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.7;color:var(--ink3)">
 <div>debug1: Offering public key: id_ed25519</div>
 <div style="color:var(--danger)">debug1: Authentications that can continue: password</div>
 <div>Connection closed by 10.0.0.31 port 22</div>
 </div>
 <div style="display:flex;flex-direction:column;gap:9px">
-<button onClick="{{ goEdit }}" style="min-height:48px;border:0;border-radius:12px;background:var(--accentGrad);color:var(--paper);font:600 14.5px/1 -apple-system,'PingFang SC';cursor:pointer">改用密码认证</button>
-<button onClick="{{ goConnecting }}" style="min-height:48px;border:0;border-radius:12px;background:var(--keyGrad);color:var(--ink);font:500 14px/1 -apple-system,'PingFang SC';cursor:pointer">重试</button>
+<button onClick="{{ goEdit }}" style="min-height:48px;border:0;border-radius:999px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);color:var(--paper);font:600 var(--fsBtn)/1 var(--ui);cursor:pointer">{{ t.usePassword }}</button>
+<button onClick="{{ goConnecting }}" style="min-height:48px;border:0;border-radius:999px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);color:var(--ink);font:500 var(--fsBtn2)/1 var(--ui);cursor:pointer">{{ t.retry }}</button>
 </div>
 </div>
 </div>
@@ -318,7 +445,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <sc-if value="{{ isTermish }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column;background:var(--termbg)">
 
-<div style="flex:none;display:flex;align-items:center;gap:9px;height:38px;padding:0 6px 0 4px;border-bottom:1px solid var(--rule);background:var(--paper)">
+<div style="flex:none;display:flex;align-items:center;gap:9px;height:38px;padding:0 6px 0 4px;border-bottom:.5px solid var(--glassRule);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop)">
 <button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;width:40px;height:38px;font:400 21px/1 -apple-system,system-ui;color:var(--ink2);display:flex;align-items:center;justify-content:center;padding-bottom:3px">‹</button>
 <div onClick="{{ goGrid }}" style="flex:1;min-width:0;cursor:pointer;display:flex;align-items:baseline;gap:6px">
 <span style="font:500 13px/1.2 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">sh-node-3</span>
@@ -336,8 +463,8 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <sc-if value="{{ showReconnect }}" hint-placeholder-val="{{ false }}">
 <div style="flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--accentSoft);border-bottom:1px solid var(--rule)">
 <div style="width:5px;height:5px;border-radius:99px;background:var(--warn);animation:mxPulse 1s ease-in-out infinite;flex:none"></div>
-<div style="flex:1;font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2)">网络中断 · mosh 正在恢复会话</div>
-<div style="font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">保留 3 行未确认</div>
+<div style="flex:1;font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2)">{{ t.netDrop }}</div>
+<div style="font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.keep3 }}</div>
 </div>
 </sc-if>
 
@@ -357,52 +484,52 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 
 <sc-if value="{{ showAiDrawer }}" hint-placeholder-val="{{ false }}">
-<div style="flex:none;background:var(--paper);border-top:1px solid var(--rule2);padding:9px 12px 12px;animation:mxRise .22s ease-out">
-<div style="display:flex;align-items:center;gap:8px;padding-bottom:9px"><div style="width:26px;height:3px;border-radius:2px;background:var(--rule2)"></div><div style="flex:1;font:600 11px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--ink3)">CLAUDE · 输出仍在终端</div><button onClick="{{ toggleAi }}" style="border:0;background:transparent;cursor:pointer;font:400 13px/1 -apple-system,'PingFang SC';color:var(--ink3);padding:4px">收起</button></div>
+<div style="flex:none;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--edgeLow);padding:9px 12px 12px;animation:mxRise .22s ease-out">
+<div style="display:flex;align-items:center;gap:8px;padding-bottom:9px"><div style="width:26px;height:3px;border-radius:2px;background:var(--rule2)"></div><div style="flex:1;font:600 11px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--ink3)">{{ t.aiHeader }}</div><button onClick="{{ toggleAi }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsLbl)/1 var(--ui);color:var(--ink3);padding:4px">{{ t.collapse }}</button></div>
 <div style="display:flex;gap:7px;overflow:hidden;padding-bottom:9px">
-<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:1px solid var(--rule);border-radius:8px;padding:8px 10px">解释报错</div>
-<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:1px solid var(--rule);border-radius:8px;padding:8px 10px">写单测</div>
-<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:1px solid var(--rule);border-radius:8px;padding:8px 10px">/resume</div>
+<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:.5px solid var(--rule);border-radius:8px;padding:8px 10px">{{ t.chipExplain }}</div>
+<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:.5px solid var(--rule);border-radius:8px;padding:8px 10px">{{ t.chipTests }}</div>
+<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:.5px solid var(--rule);border-radius:8px;padding:8px 10px">/resume</div>
 </div>
 <div style="display:flex;gap:8px;align-items:flex-end">
-<div style="flex:1;min-height:42px;display:flex;align-items:center;background:var(--sunken);border:1px solid var(--rule);border-radius:12px;padding:0 12px;font:400 12.5px/1.4 -apple-system,'PingFang SC';color:var(--ink)">为 VTParser 补 DCS 透传<span style="display:inline-block;width:1.5px;height:14px;background:var(--accent);margin-left:2px;animation:mxCaret 1.1s steps(1) infinite"></span></div>
-<div style="width:42px;height:42px;border-radius:13px;background:var(--accentGrad);display:flex;align-items:center;justify-content:center;color:#fff;font:400 16px/1 -apple-system,system-ui;flex:none">↑</div>
+<div style="flex:1;min-height:42px;display:flex;align-items:center;background:var(--sunken);border:.5px solid var(--rule);border-radius:12px;padding:0 12px;font:400 12.5px/1.4 var(--ui);color:var(--ink)">{{ t.aiInput }}<span style="display:inline-block;width:1.5px;height:14px;background:var(--accent);margin-left:2px;animation:mxCaret 1.1s steps(1) infinite"></span></div>
+<div style="width:42px;height:42px;border-radius:13px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;color:#fff;font:400 16px/1 -apple-system,system-ui;flex:none">↑</div>
 </div>
 </div>
 </sc-if>
 
-<div style="flex:none;background:var(--barGrad);border-top:1px solid var(--rule);padding-bottom:{{ barSafePad }}">
+<div style="flex:none;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--edgeLow);padding-bottom:{{ barSafePad }}">
 <sc-if value="{{ kbPage0 }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;gap:5px;padding:7px 7px 3px">
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">esc</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">⇥</button>
-<button onClick="{{ toggleCtrl }}" style-active="background:var(--keyPress)" style="flex:1.3;min-height:44px;border:0;border-radius:10px;background:{{ ctrlBg }};box-shadow:{{ ctrlShadow }};cursor:pointer;transition:background .08s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ ctrlFg }}">ctrl</button>
-<button onClick="{{ toggleAlt }}" style-active="background:var(--keyPress)" style="flex:1.3;min-height:44px;border:0;border-radius:10px;background:{{ altBg }};box-shadow:{{ altShadow }};cursor:pointer;transition:background .08s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ altFg }}">alt</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">/</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">-</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">|</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">esc</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">⇥</button>
+<button onClick="{{ toggleCtrl }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.3;min-height:44px;border:0;border-radius:10px;background:{{ ctrlBg }};box-shadow:{{ ctrlShadow }};cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ ctrlFg }}">ctrl</button>
+<button onClick="{{ toggleAlt }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.3;min-height:44px;border:0;border-radius:10px;background:{{ altBg }};box-shadow:{{ altShadow }};cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12.5px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ altFg }}">alt</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">/</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">-</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 13px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">|</button>
 </div>
 </sc-if>
 <sc-if value="{{ kbPage1 }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;gap:5px;padding:7px 7px 3px">
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">←</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">↓</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">↑</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">→</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">home</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">end</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">pgdn</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">←</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">↓</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">↑</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:400 15px/1 -apple-system,system-ui;color:var(--ink)">→</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">home</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">end</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.5;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">pgdn</button>
 </div>
 </sc-if>
 <sc-if value="{{ kbPage2 }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;gap:5px;padding:7px 7px 3px">
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.6;min-height:44px;border:0;border-radius:11px;background:var(--accent);cursor:pointer;transition:background .08s ease;font:600 11.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--paper)">^b 前缀</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">c</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">n</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">%</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">"</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.4;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">[ 复制</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1.4;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);cursor:pointer;transition:background .08s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">d 脱离</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.6;min-height:44px;border:0;border-radius:11px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:600 11.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--paper)">{{ t.kPrefix }}</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">c</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">n</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">%</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">"</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.4;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">{{ t.kCopy }}</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1.4;min-height:44px;border:0;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);cursor:pointer;transition:background .12s ease,box-shadow .12s ease,transform .12s ease;font:500 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">{{ t.kDetach }}</button>
 </div>
 </sc-if>
 <div style="display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 0 8px">
@@ -417,35 +544,49 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column">
-<div style="flex:none;display:flex;align-items:center;padding:0 12px 8px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 14px/1 -apple-system,'PingFang SC';color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>会话</button><div style="flex:1;text-align:center;font:600 15px/1.2 -apple-system,'PingFang SC';color:var(--ink);padding-right:44px">设置</div></div>
-<div style="flex:1;min-height:0;overflow:auto;padding:0 18px 26px">
-<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:2px 2px 9px">外观</div>
+<div style="flex:none;padding:2px 18px 12px">
+<div style="font:600 var(--fsTitle)/1.1 var(--ui);letter-spacing:-.015em;color:var(--ink)">{{ t.settings }}</div>
+<div style="padding-top:5px;font:400 12px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">Muxi 1.4 · build 812</div>
+</div>
+<div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:2px 2px 9px">{{ t.secLanguage }}</div>
+<div style="display:flex;gap:3px;padding:3px;background:var(--sunken);border-radius:10px;margin-bottom:8px">
+<div onClick="{{ setZh }}" style="flex:1;cursor:pointer;text-align:center;padding:9px 0;border-radius:8px;background:{{ zhChipBg }};font:600 var(--fsSeg)/1 var(--ui);color:{{ zhChipFg }}">中文</div>
+<div onClick="{{ setEn }}" style="flex:1;cursor:pointer;text-align:center;padding:9px 0;border-radius:8px;background:{{ enChipBg }};font:600 var(--fsSeg)/1 var(--ui);color:{{ enChipFg }}">English</div>
+</div>
+<div style="font:400 var(--fsCap)/var(--lhCap) var(--ui);color:var(--ink3);padding:0 2px 20px;text-wrap:pretty">{{ t.langNote }}</div>
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:2px 2px 9px">{{ t.secAppearance }}</div>
 <div style="display:flex;gap:3px;padding:3px;background:var(--sunken);border-radius:10px;margin-bottom:9px">
-<div onClick="{{ setDay }}" style="flex:1;cursor:pointer;text-align:center;padding:9px 0;border-radius:8px;background:{{ dayChipBg }};box-shadow:{{ dayChipShadow }};font:600 12.5px/1 -apple-system,'PingFang SC';color:{{ dayChipFg }}">日间</div>
-<div onClick="{{ setNight }}" style="flex:1;cursor:pointer;text-align:center;padding:9px 0;border-radius:8px;background:{{ nightChipBg }};box-shadow:{{ nightChipShadow }};font:600 12.5px/1 -apple-system,'PingFang SC';color:{{ nightChipFg }}">夜间</div>
-<div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 12.5px/1 -apple-system,'PingFang SC';color:var(--ink2)">跟随系统</div>
+<div onClick="{{ setDay }}" style="flex:1;cursor:pointer;text-align:center;padding:9px 0;border-radius:8px;background:{{ dayChipBg }};box-shadow:{{ dayChipShadow }};font:600 var(--fsSeg)/1 var(--ui);color:{{ dayChipFg }}">{{ t.day }}</div>
+<div onClick="{{ setNight }}" style="flex:1;cursor:pointer;text-align:center;padding:9px 0;border-radius:8px;background:{{ nightChipBg }};box-shadow:{{ nightChipShadow }};font:600 var(--fsSeg)/1 var(--ui);color:{{ nightChipFg }}">{{ t.night }}</div>
+<div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 var(--fsSeg)/1 var(--ui);color:var(--ink2)">{{ t.system }}</div>
 </div>
-<div onClick="{{ goFonts }}" style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px;cursor:pointer">
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">终端字体</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ fontName }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">字号</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ fontSize }} pt</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">配色方案</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">Paper</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
+<div onClick="{{ goFonts }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px;cursor:pointer">
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.termFont }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ fontName }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.fontSizeLbl }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ fontSize }} pt</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.colorScheme }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">Paper</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 </div>
-<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">终端</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">渲染器</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">CoreText</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">滚动回溯</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">5000 行</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">显示未确认字符<div style="font:400 11px/1.4 -apple-system,'PingFang SC';color:var(--ink3);padding-top:2px">mosh 本地预测回显置灰</div></div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secSecurity }}</div>
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div onClick="{{ goKeys }}" style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule);cursor:pointer" style-hover="background:var(--sunken)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.keysTitle }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.keys2 }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.faceIdLock }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
-<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">键盘</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">工具条布局</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">3 页 · 可编辑</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">粘滞修饰键</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">Option 作 Meta</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secTerminal }}</div>
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.renderer }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">CoreText</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.scrollback }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.lines5000 }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
+<div style="display:flex;align-items:center;min-height:56px;padding:11px 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.showUnconfirmed }}<div style="font:400 var(--fsSub)/1.45 var(--ui);color:var(--ink3);padding-top:4px">{{ t.showUnconfirmedSub }}</div></div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+</div>
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secKeyboard }}</div>
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.toolbarLayout }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.pages3 }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.stickyMods }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.optionMeta }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">AI</div>
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden">
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">默认命令</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">claude</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
-<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 13.5px/1.3 -apple-system,'PingFang SC';color:var(--ink)">识别 diff / 工具调用<div style="font:400 11px/1.4 -apple-system,'PingFang SC';color:var(--ink3);padding-top:2px">渲染为可点卡片，不改终端字节流</div></div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden">
+<div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.defaultCmd }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">claude</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
+<div style="display:flex;align-items:center;min-height:56px;padding:11px 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.parseDiff }}<div style="font:400 var(--fsSub)/1.45 var(--ui);color:var(--ink3);padding-top:4px">{{ t.parseDiffSub }}</div></div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 </div>
 </div>
@@ -453,31 +594,31 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <sc-if value="{{ isFonts }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column">
-<div style="flex:none;display:flex;align-items:center;padding:0 12px 8px"><button onClick="{{ goSettings }}" style="border:0;background:transparent;cursor:pointer;font:400 14px/1 -apple-system,'PingFang SC';color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>设置</button><div style="flex:1;text-align:center;font:600 15px/1.2 -apple-system,'PingFang SC';color:var(--ink);padding-right:44px">终端字体</div></div>
-<div style="flex:1;min-height:0;overflow:auto;padding:0 18px 20px">
+<div style="flex:none;position:relative;display:flex;align-items:center;padding:6px 12px 8px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--glassRule);box-shadow:inset 0 -.5px 0 var(--edgeLow);z-index:2"><button onClick="{{ goSettings }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.backSettings }}</button><div style="position:absolute;left:0;right:0;top:0;bottom:8px;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink)">{{ t.termFont }}</div></div>
+<div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
 <sc-for list="{{ fontRows }}" as="f" hint-placeholder-count="4">
-<div onClick="{{ f.pick }}" style="background:var(--surface);border:1px solid {{ f.border }};border-radius:13px;padding:12px 13px;margin-bottom:8px;cursor:pointer">
+<div onClick="{{ f.pick }}" style="background:var(--surface);border:1px solid {{ f.border }};border-radius:16px;padding:12px 13px;margin-bottom:8px;box-shadow:none;cursor:pointer">
 <div style="display:flex;align-items:center;gap:9px;padding-bottom:8px">
 <div style="width:16px;height:16px;border-radius:99px;border:1.5px solid {{ f.dotBorder }};display:flex;align-items:center;justify-content:center;flex:none"><div style="width:8px;height:8px;border-radius:99px;background:{{ f.dotFill }}"></div></div>
-<div style="flex:1;font:600 13.5px/1.2 -apple-system,'PingFang SC';color:var(--ink)">{{ f.name }}</div>
+<div style="flex:1;font:600 13.5px/1.2 var(--ui);color:var(--ink)">{{ f.name }}</div>
 <div style="font:400 11px/1.2 ui-monospace,monospace;color:var(--ink3)">{{ f.note }}</div>
 </div>
-<div style="background:var(--sunken);border-radius:9px;padding:9px 10px;font-family:{{ f.stack }};font-size:13px;line-height:1.6">
+<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:9px 10px;font-family:{{ f.stack }};font-size:13px;line-height:1.6">
 <div style="color:var(--ink);white-space:pre">il1I0O · {}[]() · &lt;=&gt;!==</div>
 <div style="white-space:pre"><span style="color:var(--t-green)">imali</span><span style="color:var(--ink)">@node</span><span style="color:var(--t-blue)"> ~/P/Muxi</span><span style="color:var(--t-yellow)"> (main)</span></div>
-<div style="color:var(--ink2);white-space:pre">中文 全宽 对齐 ▍</div>
+<div style="color:var(--ink2);white-space:pre">{{ t.fontSample3 }}</div>
 </div>
 </div>
 </sc-for>
 <div style="display:flex;align-items:center;gap:12px;padding:14px 2px 10px">
-<div style="font:400 12.5px/1 -apple-system,'PingFang SC';color:var(--ink2);flex:none">字号</div>
+<div style="font:400 var(--fsSeg)/1 var(--ui);color:var(--ink2);flex:none">{{ t.fontSizeLbl }}</div>
 <div style="flex:1;display:flex;gap:4px">
 <sc-for list="{{ sizes }}" as="s" hint-placeholder-count="5">
 <div onClick="{{ s.pick }}" style="flex:1;text-align:center;padding:9px 0;border-radius:8px;border:1px solid {{ s.border }};background:{{ s.bg }};font:500 12px/1 ui-monospace,monospace;color:{{ s.fg }};cursor:pointer">{{ s.v }}</div>
 </sc-for>
 </div>
 </div>
-<div style="background:var(--termbg);border:1px solid var(--rule);border-radius:12px;padding:11px 12px;font-family:{{ monoStack }};font-size:{{ fontSizePx }};line-height:{{ lineHeight }}">
+<div style="background:var(--termbg);border:.5px solid var(--rule);border-radius:12px;padding:11px 12px;font-family:{{ monoStack }};font-size:{{ fontSizePx }};line-height:{{ lineHeight }}">
 <div style="white-space:pre"><span style="color:var(--t-green)">❯ </span><span style="color:var(--ink)">htop</span></div>
 <div style="white-space:pre;color:var(--t-dim)">  1  [<span style="color:var(--t-green)">||||||</span>      ] 42.1%</div>
 <div style="white-space:pre;color:var(--t-dim)">  2  [<span style="color:var(--t-yellow)">||||||||||</span>  ] 78.4%</div>
@@ -490,26 +631,26 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <sc-if value="{{ isKeys }}" hint-placeholder-val="{{ false }}">
 <div style="flex:1;min-height:0;display:flex;flex-direction:column">
-<div style="flex:none;display:flex;align-items:center;padding:0 12px 8px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 14px/1 -apple-system,'PingFang SC';color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>会话</button><div style="flex:1;text-align:center;font:600 15px/1.2 -apple-system,'PingFang SC';color:var(--ink);padding-right:44px">密钥与凭据</div></div>
-<div style="flex:1;min-height:0;overflow:auto;padding:0 18px 24px">
-<div style="background:var(--surface);border:1px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:14px">
+<div style="flex:none;position:relative;display:flex;align-items:center;padding:6px 12px 8px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--glassRule);box-shadow:inset 0 -.5px 0 var(--edgeLow);z-index:2"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.back }}</button><div style="position:absolute;left:0;right:0;top:0;bottom:8px;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink)">{{ t.keysTitle }}</div></div>
+<div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
+<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:14px">
 <div style="padding:12px 14px;border-bottom:1px solid var(--rule)">
-<div style="display:flex;align-items:center;gap:8px"><div style="font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">id_ed25519</div><div style="font:500 10px/1 ui-monospace,monospace;color:var(--accent);background:var(--accentSoft);padding:4px 6px;border-radius:5px">ed25519</div><div style="flex:1"></div><div style="font:400 11px/1 ui-monospace,monospace;color:var(--ink3)">7 台主机</div></div>
+<div style="display:flex;align-items:center;gap:8px"><div style="font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">id_ed25519</div><div style="font:500 10px/1 ui-monospace,monospace;color:var(--accent);background:var(--accentSoft);padding:4px 6px;border-radius:5px">ed25519</div><div style="flex:1"></div><div style="font:400 11px/1 ui-monospace,monospace;color:var(--ink3)">{{ t.hosts7 }}</div></div>
 <div style="font:400 11.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);padding-top:5px">SHA256:9Kx8vQ2mR…7Qd</div>
-<div style="display:flex;align-items:center;gap:6px;padding-top:7px"><div style="width:5px;height:5px;border-radius:99px;background:var(--accent)"></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:var(--ink2)">存于 Keychain · Face ID 解锁</div></div>
+<div style="display:flex;align-items:center;gap:6px;padding-top:7px"><div style="width:5px;height:5px;border-radius:99px;background:var(--accent)"></div><div style="font:400 11px/1 var(--ui);color:var(--ink2)">{{ t.keychain }}</div></div>
 </div>
 <div style="padding:12px 14px">
-<div style="display:flex;align-items:center;gap:8px"><div style="font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">legacy_rsa</div><div style="font:500 10px/1 ui-monospace,monospace;color:var(--warn);background:var(--sunken);padding:4px 6px;border-radius:5px">rsa-2048</div><div style="flex:1"></div><div style="font:400 11px/1 ui-monospace,monospace;color:var(--ink3)">1 台主机</div></div>
+<div style="display:flex;align-items:center;gap:8px"><div style="font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">legacy_rsa</div><div style="font:500 10px/1 ui-monospace,monospace;color:var(--warn);background:var(--sunken);padding:4px 6px;border-radius:5px">rsa-2048</div><div style="flex:1"></div><div style="font:400 11px/1 ui-monospace,monospace;color:var(--ink3)">{{ t.hosts1 }}</div></div>
 <div style="font:400 11.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);padding-top:5px">SHA256:PL3nA1c…kM0</div>
-<div style="display:flex;align-items:center;gap:6px;padding-top:7px"><div style="width:5px;height:5px;border-radius:99px;background:var(--warn)"></div><div style="font:400 11px/1 -apple-system,'PingFang SC';color:var(--warn)">建议轮换为 ed25519</div></div>
+<div style="display:flex;align-items:center;gap:6px;padding-top:7px"><div style="width:5px;height:5px;border-radius:99px;background:var(--warn)"></div><div style="font:400 11px/1 var(--ui);color:var(--warn)">{{ t.rotate }}</div></div>
 </div>
 </div>
 <div style="display:flex;gap:8px;padding-bottom:20px">
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:46px;border:0;border-radius:12px;background:var(--keyGrad);color:var(--ink);font:500 13.5px/1 -apple-system,'PingFang SC';cursor:pointer">导入</button>
-<button onClick="{{ noop }}" style-active="background:var(--keyPress)" style="flex:1;min-height:46px;border:0;border-radius:12px;background:var(--accentGrad);color:var(--paper);font:600 13.5px/1 -apple-system,'PingFang SC';cursor:pointer">生成新密钥</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:46px;border:0;border-radius:999px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);color:var(--ink);font:500 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.kImport }}</button>
+<button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:46px;border:0;border-radius:999px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);color:var(--paper);font:600 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.kGen }}</button>
 </div>
-<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">已知主机</div>
-<div style="background:var(--sunken);border:1px solid var(--rule);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.8;color:var(--ink3)">
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.knownHosts }}</div>
+<div style="background:var(--sunken);border:.5px solid var(--rule);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.8;color:var(--ink3)">
 <div>sh-node-3 <span style="color:var(--ink2)">ssh-ed25519 AAAAC3Nz…</span></div>
 <div>10.0.0.14 <span style="color:var(--ink2)">ssh-ed25519 AAAAC3Nz…</span></div>
 <div>hk.edge <span style="color:var(--ink2)">ssh-rsa AAAAB3Nz…</span></div>
@@ -519,24 +660,51 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </sc-if>
 
 <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;inset:0;background:rgba(20,18,15,.5);backdrop-filter:blur(2px);display:flex;flex-direction:column;justify-content:flex-start;padding:62px 0 0">
-<div style="background:var(--paper);border-radius:0 0 22px 22px;padding:14px 16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:mxRise .22s ease-out">
-<div style="display:flex;align-items:center;gap:8px;padding-bottom:12px"><div style="font:600 11px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--ink3)">会话 · 4</div><div style="flex:1"></div><button onClick="{{ goTerm }}" style="border:0;background:transparent;cursor:pointer;font:500 12.5px/1 -apple-system,'PingFang SC';color:var(--accent);padding:6px">完成</button></div>
+<div style="position:absolute;inset:0;background:rgba(20,18,15,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;flex-direction:column;justify-content:flex-start;padding:62px 0 0">
+<div style="background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--glassRule);border-radius:0 0 28px 28px;padding:14px 16px 18px;box-shadow:var(--glassShadow),inset 0 -.5px 0 var(--glassTop);animation:mxRise .22s ease-out">
+<div style="display:flex;align-items:center;gap:8px;padding-bottom:12px"><div style="font:600 11px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--ink3)">{{ t.gridSessions }}</div><div style="flex:1"></div><button onClick="{{ goTerm }}" style="border:0;background:transparent;cursor:pointer;font:500 var(--fsSeg)/1 var(--ui);color:var(--accent);padding:6px">{{ t.done }}</button></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
 <div onClick="{{ goTerm }}" style="cursor:pointer;background:var(--surface);border:1.5px solid var(--accent);border-radius:12px;overflow:hidden">
 <div style="padding:7px 9px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--rule)"><div style="width:5px;height:5px;border-radius:99px;background:var(--accent)"></div><div style="font:500 11.5px/1 ui-monospace,monospace;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">sh-node-3</div><div style="font:400 10px/1 ui-monospace,monospace;color:var(--ink3)">1</div></div>
 <div style="height:70px;padding:6px 8px;background:var(--termbg);font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.5;color:var(--t-dim);overflow:hidden"><div style="color:var(--t-green)">❯ swift build</div><div>[4/4] Linking Muxi</div><div style="color:var(--t-green)">Build complete!</div><div style="color:var(--ink2)">❯ tmux attach</div></div>
 </div>
-<div onClick="{{ goTermAi }}" style="cursor:pointer;background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden">
+<div onClick="{{ goTermAi }}" style="cursor:pointer;background:var(--surface);border:.5px solid var(--rule);border-radius:12px;overflow:hidden">
 <div style="padding:7px 9px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--rule)"><div style="width:5px;height:5px;border-radius:99px;background:var(--t-magenta)"></div><div style="font:500 11.5px/1 ui-monospace,monospace;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">gpu-box</div><div style="font:400 10px/1 ui-monospace,monospace;color:var(--warn)">1</div></div>
-<div style="height:70px;padding:6px 8px;background:var(--termbg);font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.5;color:var(--t-dim);overflow:hidden"><div style="color:var(--t-magenta)">● 写入 VTParser.swift</div><div style="color:var(--t-green)">+48 <span style="color:var(--t-red)">−6</span></div><div>● 单测 3/3</div><div style="color:var(--ink2)">● 等待确认</div></div>
+<div style="height:70px;padding:6px 8px;background:var(--termbg);font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.5;color:var(--t-dim);overflow:hidden"><div style="color:var(--t-magenta)">{{ t.mgWrite }}</div><div style="color:var(--t-green)">+48 <span style="color:var(--t-red)">−6</span></div><div>{{ t.mgTests }}</div><div style="color:var(--ink2)">{{ t.mgAwait }}</div></div>
 </div>
-<div onClick="{{ goTerm }}" style="cursor:pointer;background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden">
+<div onClick="{{ goTerm }}" style="cursor:pointer;background:var(--surface);border:.5px solid var(--rule);border-radius:12px;overflow:hidden">
 <div style="padding:7px 9px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--rule)"><div style="width:5px;height:5px;border-radius:99px;background:var(--accent)"></div><div style="font:500 11.5px/1 ui-monospace,monospace;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">muxi:2 logs</div></div>
 <div style="height:70px;padding:6px 8px;background:var(--termbg);font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.5;color:var(--t-dim);overflow:hidden"><div>14:22:01 GET /health 200</div><div>14:22:03 GET /v1/sync 200</div><div style="color:var(--t-yellow)">14:22:04 WARN slow query</div><div>14:22:06 GET /health 200</div></div>
 </div>
-<div onClick="{{ goEdit }}" style="cursor:pointer;border:1px dashed var(--rule2);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:98px"><div style="font:300 22px/1 -apple-system,system-ui;color:var(--ink3)">+</div><div style="font:500 11px/1 -apple-system,'PingFang SC';color:var(--ink3)">新会话</div></div>
+<div onClick="{{ goEdit }}" style="cursor:pointer;border:1px dashed var(--rule2);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:98px"><div style="font:300 22px/1 -apple-system,system-ui;color:var(--ink3)">+</div><div style="font:500 11px/1 var(--ui);color:var(--ink3)">{{ t.newSession }}</div></div>
 </div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:0;right:0;bottom:12px;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none">
+<div style="pointer-events:auto;display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:.5px solid var(--glassRule);box-shadow:var(--glassShadow),inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop)">
+<button onClick="{{ goHome }}" style="position:relative;border:0;cursor:pointer;background:{{ tabAbg }};min-width:74px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ tabAfg }};padding:0 10px">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="3.6"></rect><path d="M7 9.5l3 2.5-3 2.5"></path><path d="M12.5 15h4.5"></path></svg>
+<div style="position:absolute;top:9px;right:24px;width:6px;height:6px;border-radius:99px;background:var(--warn)"></div>
+<div style="font:600 10.5px/1 var(--ui);letter-spacing:-.005em">{{ t.sessions }}</div>
+</button>
+<button onClick="{{ goSnips }}" style="border:0;cursor:pointer;background:{{ tabBbg }};min-width:74px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ tabBfg }};padding:0 10px">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5H6.5v15h3"></path><path d="M14.5 4.5h3v15h-3"></path></svg>
+<div style="font:600 10.5px/1 var(--ui);letter-spacing:-.005em">{{ t.snippets }}</div>
+</button>
+<button onClick="{{ goFiles }}" style="border:0;cursor:pointer;background:{{ tabCbg }};min-width:74px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ tabCfg }};padding:0 10px">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 18.5v-12h5.5l2 2.5h9.5v9.5z"></path></svg>
+<div style="font:600 10.5px/1 var(--ui);letter-spacing:-.005em">{{ t.files }}</div>
+</button>
+<button onClick="{{ goSettings }}" style="border:0;cursor:pointer;background:{{ tabDbg }};min-width:74px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ tabDfg }};padding:0 10px">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.1"></circle><circle cx="12" cy="12" r="7.2"></circle><line x1="12" y1="2.4" x2="12" y2="4.8"></line><line x1="12" y1="19.2" x2="12" y2="21.6"></line><line x1="2.4" y1="12" x2="4.8" y2="12"></line><line x1="19.2" y1="12" x2="21.6" y2="12"></line></svg>
+<div style="font:600 10.5px/1 var(--ui);letter-spacing:-.005em">{{ t.settings }}</div>
+</button>
+</div>
+<div onClick="{{ goKeys }}" style="pointer-events:auto;flex:none;display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:.5px solid var(--glassRule);box-shadow:var(--glassShadow),inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop);color:var(--ink2);cursor:pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.2" y2="16.2"></line></svg>
 </div>
 </div>
 </sc-if>
@@ -548,15 +716,15 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="display:flex;flex-direction:column;gap:18px;position:sticky;top:20px">
 <div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.12);border-radius:14px;padding:16px 17px;box-shadow:0 1px 2px rgba(38,34,28,.05)">
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase;padding-bottom:11px">设计说明 · {{ screenLabel }}</div>
-<div style="font:400 12.5px/1.75 -apple-system,'PingFang SC';color:#4A463F;white-space:pre-line;text-wrap:pretty">{{ notes }}</div>
+<div style="font:400 12.5px/1.75 var(--ui);color:#4A463F;white-space:pre-line;text-wrap:pretty">{{ notes }}</div>
 </div>
 
 <div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.12);border-radius:14px;padding:16px 17px">
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase;padding-bottom:11px">三条不可让的规则</div>
 <div style="display:flex;flex-direction:column;gap:10px">
-<div style="font:400 12px/1.6 -apple-system,'PingFang SC';color:#4A463F"><strong style="font-weight:600;color:#24221E">零遮挡。</strong>工具条、AI 面板、建议条全部走文档流，终端区域随之收缩，不存在浮在文字上的按钮。</div>
-<div style="font:400 12px/1.6 -apple-system,'PingFang SC';color:#4A463F"><strong style="font-weight:600;color:#24221E">不报数字。</strong>延迟只用 12 格 sparkline 表达；快由响应本身证明，不由 ms 标签证明。</div>
-<div style="font:400 12px/1.6 -apple-system,'PingFang SC';color:#4A463F"><strong style="font-weight:600;color:#24221E">44pt 起。</strong>所有键与行高不低于 44pt；终端文字最小 13pt，可调到 18pt。</div>
+<div style="font:400 12px/1.6 var(--ui);color:#4A463F"><strong style="font-weight:600;color:#24221E">零遮挡。</strong>工具条、AI 面板、建议条全部走文档流，终端区域随之收缩，不存在浮在文字上的按钮。</div>
+<div style="font:400 12px/1.6 var(--ui);color:#4A463F"><strong style="font-weight:600;color:#24221E">不报数字。</strong>延迟只用 12 格 sparkline 表达；快由响应本身证明，不由 ms 标签证明。</div>
+<div style="font:400 12px/1.6 var(--ui);color:#4A463F"><strong style="font-weight:600;color:#24221E">44pt 起。</strong>所有键与行高不低于 44pt；终端文字最小 13pt，可调到 18pt。</div>
 </div>
 </div>
 </div>
@@ -568,7 +736,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase">现状 · 仓库里的 UI</div>
 <div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:#9A948A">Muxi/App/ConnectionView.swift · Muxi/TerminalUI/TerminalView.swift</div>
 </div>
-<p style="margin:0 0 18px;max-width:660px;font:400 12.5px/1.7 -apple-system,'PingFang SC';color:#6B665C;text-wrap:pretty">今天只有两屏：一个强制 <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px">.preferredColorScheme(.dark)</span> 的 SwiftUI Form，和一块全屏终端 + 一颗压在文字上的 Disconnect 胶囊。内核已经很强，界面还没有开始工作。</p>
+<p style="margin:0 0 18px;max-width:660px;font:400 12.5px/1.7 var(--ui);color:#6B665C;text-wrap:pretty">今天只有两屏：一个强制 <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px">.preferredColorScheme(.dark)</span> 的 SwiftUI Form，和一块全屏终端 + 一颗压在文字上的 Disconnect 胶囊。内核已经很强，界面还没有开始工作。</p>
 <div style="display:flex;gap:22px;align-items:flex-start;padding-bottom:44px">
 
 <div>
@@ -584,7 +752,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 <div style="background:#1C1C1E;border-radius:10px;margin:26px 16px 0;min-height:44px;display:flex;align-items:center;padding:0 16px;font:400 16px/1.2 -apple-system,system-ui;color:rgba(235,235,245,.3)">Connect</div>
 </div>
-<div style="font:400 11.5px/1.6 -apple-system,'PingFang SC';color:#8E8880;padding-top:10px;width:300px;text-wrap:pretty">Form + 四个字段。Connect 在 username 为空时禁用；没有主机列表、没有 mosh/tmux 选项、没有日间模式。</div>
+<div style="font:400 var(--fsCap)/var(--lhCap) var(--ui);color:#8E8880;padding-top:10px;width:300px;text-wrap:pretty">Form + 四个字段。Connect 在 username 为空时禁用；没有主机列表、没有 mosh/tmux 选项、没有日间模式。</div>
 </div>
 
 <div>
@@ -601,15 +769,193 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="white-space:pre"><span style="color:#5CBA6E">imali@sh-node-3</span>:<span style="color:#5194E8">~/P/Muxi</span>$ <span style="display:inline-block;width:8.4px;height:14px;background:#DBE3E6;vertical-align:-2px"></span></div>
 </div>
 </div>
-<div style="font:400 11.5px/1.6 -apple-system,'PingFang SC';color:#8E8880;padding-top:10px;width:300px;text-wrap:pretty">14pt 等宽 / 8.4×17 cell / #090A0C 冷底，dirty-row 重绘。Disconnect 胶囊<strong style="font-weight:600;color:#24221E">压在第一行输出上</strong>——这正是这次要消掉的那类遮挡。</div>
+<div style="font:400 var(--fsCap)/var(--lhCap) var(--ui);color:#8E8880;padding-top:10px;width:300px;text-wrap:pretty">14pt 等宽 / 8.4×17 cell / #090A0C 冷底，dirty-row 重绘。Disconnect 胶囊<strong style="font-weight:600;color:#24221E">压在第一行输出上</strong>——这正是这次要消掉的那类遮挡。</div>
 </div>
 
+</div>
+
+<div id="spec-material" style="scroll-margin-top:20px;padding-bottom:52px">
+<div style="display:flex;align-items:baseline;gap:12px;padding-bottom:6px">
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase">材质规格 · 深度 token 实值</div>
+<div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:#9A948A">v2 · token 名与 TerminalTheme 属性名一一对应，未改名</div>
+</div>
+<p style="margin:0 0 20px;max-width:680px;font:400 12.5px/1.7 var(--ui);color:#6B665C;text-wrap:pretty">上一版这 8 个槽位在两个主题里全是 <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px">none / transparent</span>——线接好了，值是空的，还原出来必然是没有光的纯色填充。下表是补上的实值：每行给出日夜两套、它成立于 iOS 27 的哪条规范、以及 SwiftUI 等效写法。<strong style="font-weight:600;color:#24221E">全表不含 CSS spread</strong>，可以逐行照抄。</p>
+
+<div style="border:1px solid rgba(38,34,28,.12);border-radius:12px;overflow:hidden;background:#FDFCF8">
+<div style="display:grid;grid-template-columns:132px 1.15fr 1.15fr 128px 1fr;gap:0;background:#F1EEE6;border-bottom:1px solid rgba(38,34,28,.12)">
+<div style="padding:9px 12px;font:600 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:#6B665C;text-transform:uppercase">token</div>
+<div style="padding:9px 12px;font:600 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:#6B665C;text-transform:uppercase">日间 · 暖纸</div>
+<div style="padding:9px 12px;font:600 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:#6B665C;text-transform:uppercase">夜间 · 暖碳</div>
+<div style="padding:9px 12px;font:600 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:#6B665C;text-transform:uppercase">iOS 27 依据</div>
+<div style="padding:9px 12px;font:600 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;color:#6B665C;text-transform:uppercase">SwiftUI 等效</div>
+</div>
+<sc-for list="{{ tokenRows }}" as="tk" hint-placeholder-count="17">
+<div style="display:grid;grid-template-columns:132px 1.15fr 1.15fr 128px 1fr;gap:0;border-bottom:1px solid {{ tk.rule }};background:{{ tk.bg }}">
+<div style="padding:10px 12px;font:600 11px/1.45 'JetBrains Mono',ui-monospace,monospace;color:#24221E;word-break:break-all">{{ tk.name }}</div>
+<div style="padding:10px 12px;font:400 10.5px/1.55 'JetBrains Mono',ui-monospace,monospace;color:#4A463F;word-break:break-word">{{ tk.day }}</div>
+<div style="padding:10px 12px;font:400 10.5px/1.55 'JetBrains Mono',ui-monospace,monospace;color:#4A463F;word-break:break-word">{{ tk.night }}</div>
+<div style="padding:10px 12px;font:500 10.5px/1.5 var(--ui);color:{{ tk.ruleFg }}">{{ tk.spec }}</div>
+<div style="padding:10px 12px;font:400 10.5px/1.55 var(--ui);color:#6B665C;text-wrap:pretty">{{ tk.swift }}</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding-top:16px">
+<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.12);border-radius:12px;padding:14px 15px">
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#24221E;padding-bottom:8px">夜间不靠阴影</div>
+<div style="font:400 11.5px/1.65 var(--ui);color:#6B665C;text-wrap:pretty">桌面 #0B0A09，OLED 上投影等于不存在。夜间层级由三样承担：面渐变（keyGrad 上亮下暗约 14 个亮度级）、keyEdge 顶端高光、以及表面亮度差。夜间的 keyLift / segLift 只是 token 对等值，SwiftUI 侧可整体省略而不损失层级。</div>
+</div>
+<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.12);border-radius:12px;padding:14px 15px">
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#24221E;padding-bottom:8px">不再用 spread</div>
+<div style="font:400 11.5px/1.65 var(--ui);color:#6B665C;text-wrap:pretty">旧 <span style="font-family:'JetBrains Mono',monospace;font-size:11px">--card</span> 第二层带 <span style="font-family:'JetBrains Mono',monospace;font-size:11px">-12px</span> spread，SwiftUI 无对应项，移植时丢掉 spread 只留 blur，真机上每张卡片套一圈灰晕。新值两层都是纯 blur + y 偏移，SwiftUI 逐层 1:1。</div>
+</div>
+<div style="background:#FDFCF8;border:1px solid rgba(38,34,28,.12);border-radius:12px;padding:14px 15px">
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#24221E;padding-bottom:8px">换色不崩</div>
+<div style="font:400 11.5px/1.65 var(--ui);color:#6B665C;text-wrap:pretty">四套备选强调色各自带 accentGrad 与 accentShadow 实值，投影染主色暗端而非中性灰。上一版这张表把四套色全写成 <span style="font-family:'JetBrains Mono',monospace;font-size:11px">none</span>，所以换色会把深度覆盖掉。</div>
+</div>
+</div>
+</div>
+
+<div id="spec-components" style="scroll-margin-top:20px;padding-bottom:52px">
+<div style="display:flex;align-items:baseline;gap:12px;padding-bottom:6px">
+<div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase">组件规格 · 常态 / 按下态</div>
+<div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:#9A948A">实体材质走 edge + 阴影 + 表面差；玻璃只在导航层</div>
+</div>
+<p style="margin:0 0 20px;max-width:680px;font:400 12.5px/1.7 var(--ui);color:#6B665C;text-wrap:pretty">下面两块用的是上表的真实 token，不是示意图。按键是本轮的标杆组件：44pt、半透明填充、顶端与底端各一道 0.5pt 镜面高光（iOS 27 把高光从单道改成上下两道）、发丝级描边、宽而淡的投影；按下不是下沉，是填充改不透明度 + scale(.97)。主次按钮改胶囊形，内容层描边降到 0.5pt 发丝。</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+
+<div style="background:#E7E3DA;border-radius:16px;padding:18px">
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#24221E;padding-bottom:14px">日间 · 暖纸</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">按键 · 常态 / 按下</div>
+<div style="display:flex;gap:6px;background:linear-gradient(180deg,#F4F1EA,#EEEBE2);border-top:.5px solid var(--glassRule);border-radius:12px;padding:8px">
+<div style="flex:1;min-height:44px;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);display:flex;align-items:center;justify-content:center;font:500 12.5px/1 'JetBrains Mono',monospace;color:#24221E">esc</div>
+<div style="flex:1;min-height:44px;border-radius:11px;background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97);display:flex;align-items:center;justify-content:center;font:500 12.5px/1 'JetBrains Mono',monospace;color:#24221E">⇥</div>
+<div style="flex:1.3;min-height:44px;border-radius:10px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;font:500 12.5px/1 'JetBrains Mono',monospace;color:#F7F5EF">ctrl</div>
+</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">卡片 · 行</div>
+<div style="background:var(--surface);border-radius:18px;overflow:hidden">
+<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:54px;border-bottom:.5px solid var(--rule)"><div style="width:6px;height:6px;border-radius:99px;background:#3E7A55"></div><div style="flex:1"><div style="font:600 14px/1.3 var(--ui);color:#24221E">sh-node-3</div><div style="font:400 11.5px/1.4 'JetBrains Mono',monospace;color:#9A948A">imali@10.0.0.14 · muxi:1</div></div><div style="font:500 10px/1 'JetBrains Mono',monospace;color:#9A948A;background:var(--sunken);padding:4px 5px;border-radius:5px">mosh</div></div>
+<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:54px;background:#F1EEE6"><div style="width:6px;height:6px;border-radius:99px;background:#9A948A"></div><div style="flex:1"><div style="font:600 14px/1.3 var(--ui);color:#24221E">gpu-box</div><div style="font:400 11.5px/1.4 'JetBrains Mono',monospace;color:#9A948A">按下态 = 表面下沉一级</div></div></div>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">主 / 次按钮</div>
+<div style="display:flex;flex-direction:column;gap:7px">
+<div style="min-height:44px;border-radius:12px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;font:600 14.5px/1 var(--ui);color:#F7F5EF;text-shadow:0 1px 0 rgba(0,0,0,.18)">连接</div>
+<div style="min-height:44px;border-radius:12px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);display:flex;align-items:center;justify-content:center;font:500 14px/1 var(--ui);color:#24221E">测试</div>
+</div>
+</div>
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">分段 · chip</div>
+<div style="display:flex;gap:0;padding:3px;background:#DFDBD1;border-radius:10px;margin-bottom:7px">
+<div style="flex:1;padding:8px 0;text-align:center;border-radius:8px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edgeLow),var(--segLift);font:500 12.5px/1 var(--ui);color:#24221E">SSH</div>
+<div style="flex:1;padding:8px 0;text-align:center;font:500 12.5px/1 var(--ui);color:#6B665C">Mosh</div>
+</div>
+<div style="display:flex;gap:5px"><div style="font:400 11px/1 'JetBrains Mono',monospace;color:#6B665C;background:var(--sunken);border-radius:8px;padding:8px 9px">tmux</div><div style="font:400 11px/1 'JetBrains Mono',monospace;color:#6B665C;background:var(--sunken);border-radius:8px;padding:8px 9px">agent</div></div>
+</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">sunken block · 内凹</div>
+<div style="background:var(--sunken);border-radius:12px;padding:9px 11px;box-shadow:inset 0 1.5px 3px rgba(38,34,28,.10),inset 0 -.5px 0 var(--edgeLow);font:400 11.5px/1.6 'JetBrains Mono',monospace;color:#4A463F">ssh -p 2222 root@hk.edge<br>tmux new -As muxi</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">玻璃 · 透明度滑杆两端 + 无障碍回退</div>
+<div style="border-radius:12px;overflow:hidden;background:#FBFAF5;padding:0">
+<div style="position:relative;padding:10px;font:400 10.5px/1.55 'JetBrains Mono',monospace;color:#4A463F">
+<div><span style="color:#3E7A55">❯</span> swift test --filter VTParser</div>
+<div>Test Suite 'VTParserTests' passed</div>
+<div style="height:38px;margin:6px 0;border-radius:10px;background:rgba(247,245,239,.30);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop),var(--glassShadow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#24221E">ultra clear · α .30 · blur 18</div>
+<div>executed 42 tests, with 0 failures</div>
+<div style="height:38px;margin:6px 0;border-radius:10px;background:rgba(247,245,239,.94);border:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop),var(--glassShadow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#24221E">fully tinted · α .94 · 已不需模糊</div>
+<div>Build complete! (3.41s)</div>
+<div style="height:38px;margin:6px 0 0;border-radius:10px;background:var(--barGrad);box-shadow:inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edgeLow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#24221E">Reduce Transparency · 不透明 barGrad #F4F1EA→#EEEBE2 + 上下 rim</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div data-theme="night" style="background:#0B0A09;border-radius:16px;padding:18px">
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#EDE8DC;padding-bottom:14px">夜间 · 暖碳（层级不靠阴影）</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">按键 · 常态 / 按下</div>
+<div style="display:flex;gap:6px;background:linear-gradient(180deg,#1C1B16,#141310);border-top:.5px solid var(--glassRule);border-radius:12px;padding:8px">
+<div style="flex:1;min-height:44px;border-radius:11px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);display:flex;align-items:center;justify-content:center;font:500 12.5px/1 'JetBrains Mono',monospace;color:#EDE8DC">esc</div>
+<div style="flex:1;min-height:44px;border-radius:11px;background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97);display:flex;align-items:center;justify-content:center;font:500 12.5px/1 'JetBrains Mono',monospace;color:#A5A093">⇥</div>
+<div style="flex:1.3;min-height:44px;border-radius:10px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;font:600 12.5px/1 'JetBrains Mono',monospace;color:#0B0A09">ctrl</div>
+</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">卡片 · 行</div>
+<div style="background:var(--surface);border-radius:18px;overflow:hidden">
+<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:54px;border-bottom:1px solid rgba(240,235,222,.10)"><div style="width:6px;height:6px;border-radius:99px;background:#7FBF92"></div><div style="flex:1"><div style="font:600 14px/1.3 var(--ui);color:#EDE8DC">sh-node-3</div><div style="font:400 11.5px/1.4 'JetBrains Mono',monospace;color:#6E6A60">imali@10.0.0.14 · muxi:1</div></div><div style="font:500 10px/1 'JetBrains Mono',monospace;color:#6E6A60;background:var(--sunken);padding:4px 5px;border-radius:5px">mosh</div></div>
+<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:54px;background:#131210"><div style="width:6px;height:6px;border-radius:99px;background:#6E6A60"></div><div style="flex:1"><div style="font:600 14px/1.3 var(--ui);color:#EDE8DC">gpu-box</div><div style="font:400 11.5px/1.4 'JetBrains Mono',monospace;color:#6E6A60">按下态 = 表面下沉一级</div></div></div>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">主 / 次按钮</div>
+<div style="display:flex;flex-direction:column;gap:7px">
+<div style="min-height:44px;border-radius:12px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;font:600 14.5px/1 var(--ui);color:#0B0A09">连接</div>
+<div style="min-height:44px;border-radius:12px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift);display:flex;align-items:center;justify-content:center;font:500 14px/1 var(--ui);color:#EDE8DC">测试</div>
+</div>
+</div>
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">分段 · chip</div>
+<div style="display:flex;gap:0;padding:3px;background:#131210;border-radius:10px;margin-bottom:7px">
+<div style="flex:1;padding:8px 0;text-align:center;border-radius:8px;background:var(--keyGrad);box-shadow:inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edgeLow),var(--segLift);font:500 12.5px/1 var(--ui);color:#EDE8DC">SSH</div>
+<div style="flex:1;padding:8px 0;text-align:center;font:500 12.5px/1 var(--ui);color:#A5A093">Mosh</div>
+</div>
+<div style="display:flex;gap:5px"><div style="font:400 11px/1 'JetBrains Mono',monospace;color:#A5A093;background:var(--sunken);border-radius:8px;padding:8px 9px">tmux</div><div style="font:400 11px/1 'JetBrains Mono',monospace;color:#A5A093;background:var(--sunken);border-radius:8px;padding:8px 9px">agent</div></div>
+</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">sunken block · 内凹</div>
+<div style="background:var(--sunken);border-radius:12px;padding:9px 11px;box-shadow:inset 0 1.5px 3px rgba(0,0,0,.5),inset 0 -.5px 0 var(--edgeLow);font:400 11.5px/1.6 'JetBrains Mono',monospace;color:#A5A093">ssh -p 2222 root@hk.edge<br>tmux new -As muxi</div>
+</div>
+
+<div>
+<div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">玻璃 · 透明度滑杆两端 + 无障碍回退</div>
+<div style="border-radius:12px;overflow:hidden;background:#141310">
+<div style="padding:10px;font:400 10.5px/1.55 'JetBrains Mono',monospace;color:#A5A093">
+<div><span style="color:#7FBF92">❯</span> swift test --filter VTParser</div>
+<div>Test Suite 'VTParserTests' passed</div>
+<div style="height:38px;margin:6px 0;border-radius:10px;background:rgba(28,27,22,.26);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop),var(--glassShadow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#EDE8DC">ultra clear · α .26 · blur 18</div>
+<div>executed 42 tests, with 0 failures</div>
+<div style="height:38px;margin:6px 0;border-radius:10px;background:rgba(28,27,22,.94);border:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--glassTop),var(--glassShadow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#EDE8DC">fully tinted · α .94 · 已不需模糊</div>
+<div>Build complete! (3.41s)</div>
+<div style="height:38px;margin:6px 0 0;border-radius:10px;background:var(--barGrad);box-shadow:inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edgeLow);display:flex;align-items:center;padding:0 11px;font:500 10.5px/1 var(--ui);color:#EDE8DC">Reduce Transparency · 不透明 barGrad #1C1B16→#141310 + 上下 rim</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
 </div>
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:#9A948A;text-transform:uppercase;padding-bottom:16px">设计系统 · Paper</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px">
 <div style="background:#F7F5EF;border:1px solid rgba(38,34,28,.12);border-radius:14px;padding:16px">
-<div style="font:600 12.5px/1 -apple-system,'PingFang SC';color:#24221E;padding-bottom:12px">日间 · 纸</div>
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#24221E;padding-bottom:12px">日间 · 纸</div>
 <div style="display:flex;gap:6px;padding-bottom:12px">
 <div style="flex:1"><div style="height:44px;border-radius:8px;background:#F7F5EF;border:1px solid rgba(38,34,28,.12)"></div><div style="font:400 9.5px/1.4 ui-monospace,monospace;color:#8E8880;padding-top:5px">F7F5EF</div></div>
 <div style="flex:1"><div style="height:44px;border-radius:8px;background:#FDFCF8;border:1px solid rgba(38,34,28,.12)"></div><div style="font:400 9.5px/1.4 ui-monospace,monospace;color:#8E8880;padding-top:5px">FDFCF8</div></div>
@@ -625,7 +971,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 </div>
 <div style="background:#171612;border:1px solid rgba(240,235,222,.12);border-radius:14px;padding:16px">
-<div style="font:600 12.5px/1 -apple-system,'PingFang SC';color:#EDE8DC;padding-bottom:12px">夜间 · 碳纸</div>
+<div style="font:600 var(--fsSeg)/1 var(--ui);color:#EDE8DC;padding-bottom:12px">夜间 · 碳纸</div>
 <div style="display:flex;gap:6px;padding-bottom:12px">
 <div style="flex:1"><div style="height:44px;border-radius:8px;background:#171612;border:1px solid rgba(240,235,222,.14)"></div><div style="font:400 9.5px/1.4 ui-monospace,monospace;color:#8A857C;padding-top:5px">171612</div></div>
 <div style="flex:1"><div style="height:44px;border-radius:8px;background:#1E1D18;border:1px solid rgba(240,235,222,.14)"></div><div style="font:400 9.5px/1.4 ui-monospace,monospace;color:#8A857C;padding-top:5px">1E1D18</div></div>
@@ -646,14 +992,14 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1180,&quot;height&quot;:1400},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;day&quot;,&quot;tsType&quot;:&quot;'day' | 'night'&quot;,&quot;section&quot;:&quot;外观&quot;},&quot;accentColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;options&quot;:[&quot;#3E7A55&quot;,&quot;#B5502F&quot;,&quot;#9C7A2E&quot;,&quot;#3A6E9E&quot;],&quot;default&quot;:&quot;#3E7A55&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;外观&quot;},&quot;showKeyboard&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;状态&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1180,&quot;height&quot;:1400},&quot;language&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;zh&quot;,&quot;en&quot;],&quot;default&quot;:&quot;zh&quot;,&quot;tsType&quot;:&quot;'zh' | 'en'&quot;,&quot;section&quot;:&quot;外观&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;day&quot;,&quot;night&quot;],&quot;default&quot;:&quot;day&quot;,&quot;tsType&quot;:&quot;'day' | 'night'&quot;,&quot;section&quot;:&quot;外观&quot;},&quot;accentColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;options&quot;:[&quot;#3E7A55&quot;,&quot;#B5502F&quot;,&quot;#9C7A2E&quot;,&quot;#3A6E9E&quot;],&quot;default&quot;:&quot;#3E7A55&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;外观&quot;},&quot;showKeyboard&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;状态&quot;}}">
 const C = {
   g: 'color:var(--t-green)', b: 'color:var(--t-blue)', y: 'color:var(--t-yellow)',
   r: 'color:var(--t-red)', m: 'color:var(--t-magenta)', c: 'color:var(--t-cyan)',
   i: 'color:var(--ink)', d: 'color:var(--t-dim)', p: 'color:var(--predict)'
 };
 
-const SCRIPT = [
+const SCRIPT_ZH = [
   [['imali', 'g'], ['@sh-node-3', 'i'], [' ~/P/Muxi', 'b'], [' (main)', 'y']],
   [['❯ ', 'g'], ['swift build -c release', 'i']],
   [['[1/4] Compiling VTParser.swift', 'd']],
@@ -673,19 +1019,163 @@ const SCRIPT = [
   [[' ', 'd']]
 ];
 
-const STAGES = [
-  ['解析 sh-node-3.internal', 'DNS'],
-  ['TCP 10.0.0.21:22', 'SYN'],
-  ['ed25519 握手', 'KEX'],
-  ['mosh-server 建立 UDP', 'UP']
-];
+const SCRIPT_EN_OVER = {
+  9: [['❯ ', 'g'], ['claude "add DCS passthrough to VTParser"', 'i']],
+  10: [['● ', 'm'], ['Read ', 'i'], ['VTParser.swift', 'b'], [' · 612 lines', 'd']],
+  11: [['● ', 'm'], ['Plan', 'i']],
+  12: [['  1. Add a dcsPassthrough state', 'd']],
+  13: [['  2. Buffer the ESC P … ST range', 'd']],
+  14: [['  3. Cover the sixel prefix in tests', 'd']],
+  15: [['● ', 'm'], ['Edit ', 'i'], ['VTParser.swift', 'b'], ['  +48', 'g'], [' −6', 'r']]
+};
+const SCRIPT_EN = SCRIPT_ZH.map((l, i) => SCRIPT_EN_OVER[i] || l);
+const SCRIPT_LEN = SCRIPT_ZH.length;
+const SCRIPT_OF = (l) => (l === 'en' ? SCRIPT_EN : SCRIPT_ZH);
+
+const STAGES = {
+  zh: [
+    ['解析 sh-node-3.internal', 'DNS'],
+    ['TCP 10.0.0.21:22', 'SYN'],
+    ['ed25519 握手', 'KEX'],
+    ['mosh-server 建立 UDP', 'UP']
+  ],
+  en: [
+    ['Resolve sh-node-3.internal', 'DNS'],
+    ['TCP 10.0.0.21:22', 'SYN'],
+    ['ed25519 handshake', 'KEX'],
+    ['mosh-server UDP up', 'UP']
+  ]
+};
 
 const FONTS = [
-  { name: 'SF Mono', note: '系统原生', stack: 'ui-monospace, SFMono-Regular, Menlo, monospace' },
-  { name: 'JetBrains Mono', note: '高 x-height', stack: "'JetBrains Mono', ui-monospace, monospace" },
-  { name: 'IBM Plex Mono', note: '略圆润', stack: "'IBM Plex Mono', ui-monospace, monospace" },
-  { name: 'Space Mono', note: '宽体', stack: "'Space Mono', ui-monospace, monospace" }
+  { name: 'SF Mono', note: { zh: '系统原生', en: 'System native' }, stack: 'ui-monospace, SFMono-Regular, Menlo, monospace' },
+  { name: 'JetBrains Mono', note: { zh: '高 x-height', en: 'Tall x-height' }, stack: "'JetBrains Mono', ui-monospace, monospace" },
+  { name: 'IBM Plex Mono', note: { zh: '略圆润', en: 'Rounded' }, stack: "'IBM Plex Mono', ui-monospace, monospace" },
+  { name: 'Space Mono', note: { zh: '宽体', en: 'Wide' }, stack: "'Space Mono', ui-monospace, monospace" }
 ];
+
+const STR = {
+  sessions: ['会话', 'Sessions'],
+  back: ['会话', 'Sessions'],
+  backSettings: ['设置', 'Settings'],
+  settings: ['设置', 'Settings'],
+  keys: ['密钥', 'Keys'],
+  homeMeta: ['2 个活跃 · 8 台主机', '2 active · 8 hosts'],
+  secActive: ['活跃', 'Active'],
+  secHosts: ['主机', 'Hosts'],
+  resume: ['回到会话 ›', 'Resume ›'],
+  uptime12h: ['12h 未断', 'up 12h'],
+  running: ['运行中', 'running'],
+  pending1: ['1 项待确认', '1 to review'],
+  tmWrite: ['写入', 'Edit'],
+  tmTests: ['● 运行单测 3/3 通过', '● Tests 3/3 passed'],
+  tmAwait: ['● 等待确认：提交到 main?', '● Awaiting review: commit to main?'],
+  lastFailed: ['上次失败 · 密钥被拒绝', 'Last attempt failed · key rejected'],
+  newConnection: ['新建连接', 'New Connection'],
+  save: ['保存', 'Save'],
+  fName: ['名称', 'Name'],
+  secAuth: ['认证', 'Authentication'],
+  authKey: ['私钥', 'Key'],
+  authPwd: ['密码', 'Password'],
+  faceId: ['Face ID 保护', 'Face ID protected'],
+  secTransport: ['传输', 'Transport'],
+  moshDesc: ['Mosh 走独立 transport：地铁进出隧道不掉线，输入本地预测回显（未确认字符显示为灰色）。', 'Mosh runs its own transport: the session survives tunnels and handoffs, and keystrokes echo locally — unconfirmed characters stay grey.'],
+  autoAttach: ['自动 attach tmux', 'Auto-attach tmux'],
+  keepAlive: ['保持后台连接', 'Keep alive in background'],
+  secEnv: ['环境', 'Environment'],
+  addVar: ['+ 添加变量', '+ Add variable'],
+  saveConnect: ['保存并连接', 'Save & Connect'],
+  test: ['测试', 'Test'],
+  cancel: ['取消', 'Cancel'],
+  authFailed: ['认证失败', 'Authentication failed'],
+  errBody1: ['nas-home 拒绝了 ', 'nas-home rejected '],
+  errBody2: ['。服务器只接受该用户的密码认证。', '. The server accepts only password authentication for this user.'],
+  usePassword: ['改用密码认证', 'Use password instead'],
+  retry: ['重试', 'Retry'],
+  netDrop: ['网络中断 · mosh 正在恢复会话', 'Network dropped · mosh is restoring'],
+  keep3: ['保留 3 行未确认', '3 lines unconfirmed'],
+  aiHeader: ['CLAUDE · 输出仍在终端', 'CLAUDE · OUTPUT STAYS IN TERMINAL'],
+  collapse: ['收起', 'Hide'],
+  chipExplain: ['解释报错', 'Explain error'],
+  chipTests: ['写单测', 'Write tests'],
+  aiInput: ['为 VTParser 补 DCS 透传', 'Add DCS passthrough to VTParser'],
+  kPrefix: ['^b 前缀', '^b prefix'],
+  kCopy: ['[ 复制', '[ copy'],
+  kDetach: ['d 脱离', 'd detach'],
+  secLanguage: ['语言', 'Language'],
+  langNote: ['切换后全部界面文案与排版随语言调整：英文正文加大 1pt、行距放松、按钮与分段控件同步放大。', 'Switching relanguages every screen and retunes the type — English runs a larger body size, looser leading and roomier controls.'],
+  secAppearance: ['外观', 'Appearance'],
+  day: ['日间', 'Light'],
+  night: ['夜间', 'Dark'],
+  system: ['跟随系统', 'System'],
+  termFont: ['终端字体', 'Terminal Font'],
+  fontSizeLbl: ['字号', 'Size'],
+  colorScheme: ['配色方案', 'Color Scheme'],
+  secTerminal: ['终端', 'Terminal'],
+  renderer: ['渲染器', 'Renderer'],
+  scrollback: ['滚动回溯', 'Scrollback'],
+  lines5000: ['5000 行', '5000 lines'],
+  showUnconfirmed: ['显示未确认字符', 'Dim unconfirmed input'],
+  showUnconfirmedSub: ['mosh 本地预测回显置灰', 'mosh local echo stays grey until the server confirms'],
+  secKeyboard: ['键盘', 'Keyboard'],
+  toolbarLayout: ['工具条布局', 'Toolbar Layout'],
+  pages3: ['3 页 · 可编辑', '3 pages · editable'],
+  stickyMods: ['粘滞修饰键', 'Sticky Modifiers'],
+  optionMeta: ['Option 作 Meta', 'Option as Meta'],
+  defaultCmd: ['默认命令', 'Default Command'],
+  parseDiff: ['识别 diff / 工具调用', 'Parse diffs & tool calls'],
+  parseDiffSub: ['渲染为可点卡片，不改终端字节流', 'Rendered as tappable cards; the byte stream is untouched'],
+  fontSample3: ['中文 全宽 对齐 ▍', 'Hamburgefonstiv 0O il1 ▍'],
+  secSecurity: ['安全', 'Security'],
+  keys2: ['2 个密钥', '2 keys'],
+  faceIdLock: ['打开 App 需 Face ID', 'Require Face ID to open'],
+  files: ['文件', 'Files'],
+  secTransfer: ['传输中', 'Transferring'],
+  secDir: ['目录', 'Directory'],
+  xferSpeed: ['4.2 MB/s · 剩余 32 秒', '4.2 MB/s · 32s left'],
+  xferBg: ['转后台', 'Background'],
+  fmItems24: ['24 项', '24 items'],
+  fmItems6: ['6 项', '6 items'],
+  fmSecret: ['仅本机可读', 'owner only'],
+  filesHint: ['下载走同一条 SSH 连接，转后台后断线自动续传；长按任意文件可「在终端打开所在目录」。', 'Transfers ride the same SSH connection and resume after a drop; long-press any file to open its directory in the terminal.'],
+  snippets: ['片段', 'Snippets'],
+  snipMeta: ['12 条 · 任意会话可用', '12 saved · run in any session'],
+  secPinned: ['常用', 'Pinned'],
+  secRunbook: ['运行簿', 'Runbooks'],
+  rbName: ['部署 api', 'Deploy api'],
+  rbConfirm: ['逐步确认', 'step by step'],
+  rbEdit: ['编辑', 'Edit'],
+  rbRun: ['运行 3 步', 'Run 3 steps'],
+  snipHint: ['终端工具条上左滑即可插入片段，不必回到这一页；长按可改写参数再执行。', 'Swipe the terminal toolbar to insert a snippet without leaving the session; long-press to edit arguments before it runs.'],
+  snAny: ['任意主机', 'Any host'],
+  sn1: ['回到 tmux', 'Attach tmux'],
+  sn2: ['跟日志', 'Tail api log'],
+  sn3: ['磁盘占用', 'Disk usage'],
+  sn4: ['CPU 前 8', 'Top CPU'],
+  sn5: ['谁占了 8080', "Who's on :8080"],
+  keysTitle: ['密钥与凭据', 'Keys & Credentials'],
+  hosts7: ['7 台主机', '7 hosts'],
+  hosts1: ['1 台主机', '1 host'],
+  keychain: ['存于 Keychain · Face ID 解锁', 'In Keychain · unlocked with Face ID'],
+  rotate: ['建议轮换为 ed25519', 'Rotate to ed25519'],
+  kImport: ['导入', 'Import'],
+  kGen: ['生成新密钥', 'Generate Key'],
+  knownHosts: ['已知主机', 'Known Hosts'],
+  gridSessions: ['会话 · 4', 'Sessions · 4'],
+  done: ['完成', 'Done'],
+  newSession: ['新会话', 'New session'],
+  mgWrite: ['● 写入 VTParser.swift', '● Edit VTParser.swift'],
+  mgTests: ['● 单测 3/3', '● Tests 3/3'],
+  mgAwait: ['● 等待确认', '● Needs review']
+};
+
+const T = { zh: {}, en: {} };
+Object.keys(STR).forEach((k) => { T.zh[k] = STR[k][0]; T.en[k] = STR[k][1]; });
+
+const LANGVARS = {
+  zh: "--ui:-apple-system,'SF Pro Text','PingFang SC',system-ui,sans-serif;--fsTitle:27px;--fsNav:15px;--fsRow:13.5px;--fsLbl:13px;--fsCard:14px;--fsBtn:14.5px;--fsBtn2:14px;--fsSeg:12.5px;--fsSub:11px;--fsBody:13px;--lhBody:1.65;--fsCap:11.5px;--lhCap:1.6;",
+  en: "--ui:-apple-system,'SF Pro Text',system-ui,sans-serif;--fsTitle:28px;--fsNav:16px;--fsRow:14.5px;--fsLbl:13.5px;--fsCard:15px;--fsBtn:15px;--fsBtn2:14.5px;--fsSeg:13px;--fsSub:11.5px;--fsBody:14px;--lhBody:1.55;--fsCap:12px;--lhCap:1.5;"
+};
 
 const NOTES = {
   home: '首页以「会话」而非「主机」为第一名词——重连一台冷主机的成本，远高于回到一个还活着的 tmux。\n\n活跃卡片内嵌 3 行 mini 终端预览（真实 scrollback 尾部），让「秒回」在点之前就已经发生：你看到的就是回去之后的画面。\n\n右上 sparkline 是 mosh 最近 12 次往返，一根琥珀刻度＝一次抖动。没有 ms 数字。',
@@ -696,33 +1186,36 @@ const NOTES = {
   ai: 'AI 三形态在同一套终端上叠加，互不改字节流：\n\n1 · 底部抽屉——只借走输入，输出照常回到终端。最小侵入，适合 claude/codex 这类本身就是 TUI 的工具。\n\n2 · 上下分栏——对话与终端同时在场，适合边讨论边看日志；终端仍占上半屏，键盘弹起时分栏自动压缩而非遮挡。\n\n3 · 结构化内联——解析 diff / 工具调用 / 待确认，渲染成可点卡片，命令行上方浮出一条建议（⇥ 采纳）。左侧紫色竖线标明「这段是 AI 生成的」，与真实输出可区分。',
   reconnect: '断线不清屏、不弹窗：顶部加一条 8pt 状态带，未确认的行保持灰色停在原位。\n\nmosh 恢复后灰字转黑，视觉上「补齐」而不是「重来」。这一条是移动端 SSH 体验最大的分水岭。',
   error: '失败要给下一步动作，而不是弹一个 OK。\n\n主按钮直接是「改用密码认证」，日志原文折在下面给愿意看的人。',
-  settings: '设置按「外观 / 终端 / 键盘 / AI」四组，与用户脑内模型对齐。\n\n「显示未确认字符」「识别 diff / 工具调用」这两个开关是这个 app 的性格所在，放在能被看见的位置。',
+  files: 'SFTP 是终端唯一替代不了的能力：二进制、图片、几百 MB 的 dump，vim 打不开。\n\n传输卡放在列表之上而不是弹层里——手机上「转后台」是刚需，走的还是同一条 SSH 连接，断线自动续传，和 mosh 恢复是同一套心智。\n\n文件名用等宽字体，权限位（600）与 tail 入口做成小标签：这一页服务的是运维，不是相册。',
+  snips: '第二个 tab 不是「主机列表」的重复，而是移动端最缺的东西：不用在玻璃键盘上敲长命令。\n\n每条片段只显示名字＋真实命令＋作用主机，点一下直接写进当前会话；运行簿把多步部署串成一条，逐步等确认——手机上最怕的是「一键跑完才发现第二步就错了」。\n\n入口在这里，但日常路径是终端工具条左滑，这一页只负责管理与编辑。',
+  settings: '语言开关放在设置第一组，一屏就能找到；切换的不只是文案——英文下正文 13→14.5px、行距 1.65→1.55、按钮与分段控件同步放大，中文靠字面撑排版，英文靠字号与行距。\n\n设置按「语言 / 外观 / 终端 / 键盘 / AI」分组，与用户脑内模型对齐。\n\n「显示未确认字符」「识别 diff / 工具调用」这两个开关是这个 app 的性格所在，放在能被看见的位置。',
   fonts: '字体不是列表里的一个名字，而是当场能对比的三行样张：il1I0O 辨识、prompt 着色、中文全宽对齐。\n\n下方 htop 实时预览随字号变化，让人在提交前就知道一屏能装多少列。',
   keys: '密钥列表把「用在几台主机」和「存在哪」摆到第一屏，rsa-2048 主动提示轮换。\n\n已知主机指纹用等宽小字平铺，可读但不抢注意力。'
 };
 
 const ACCENTS = {
   '#3E7A55': {
-    day: { accent: '#3E7A55', accentSoft: 'rgba(62,122,85,.10)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(62,122,85,.16)' },
-    night: { accent: '#7FBF92', accentSoft: 'rgba(127,191,146,.13)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(127,191,146,.18)' }
+    day: { accent: '#3E7A55', accentSoft: 'rgba(62,122,85,.10)', accentGrad: 'linear-gradient(180deg,#42805A,#3E7A55)', accentShadow: '0 1px 2px rgba(28,58,40,.12)', sel: 'rgba(62,122,85,.16)' },
+    night: { accent: '#7FBF92', accentSoft: 'rgba(127,191,146,.13)', accentGrad: 'linear-gradient(180deg,#82C395,#7FBF92)', accentShadow: '0 1px 2px rgba(0,0,0,.3)', sel: 'rgba(127,191,146,.18)' }
   },
   '#B5502F': {
-    day: { accent: '#B5502F', accentSoft: 'rgba(181,80,47,.10)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(181,80,47,.16)' },
-    night: { accent: '#E0906A', accentSoft: 'rgba(224,144,106,.14)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(224,144,106,.18)' }
+    day: { accent: '#B5502F', accentSoft: 'rgba(181,80,47,.10)', accentGrad: 'linear-gradient(180deg,#BE5C3A,#AB4A2A)', accentShadow: '0 1px 2px rgba(74,29,15,.16),0 6px 16px rgba(74,29,15,.16)', sel: 'rgba(181,80,47,.16)' },
+    night: { accent: '#E0906A', accentSoft: 'rgba(224,144,106,.14)', accentGrad: 'linear-gradient(180deg,#E59976,#D6875D)', accentShadow: '0 2px 10px rgba(0,0,0,.4)', sel: 'rgba(224,144,106,.18)' }
   },
   '#9C7A2E': {
-    day: { accent: '#9C7A2E', accentSoft: 'rgba(156,122,46,.10)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(156,122,46,.16)' },
-    night: { accent: '#D9B268', accentSoft: 'rgba(217,178,104,.14)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(217,178,104,.18)' }
+    day: { accent: '#9C7A2E', accentSoft: 'rgba(156,122,46,.10)', accentGrad: 'linear-gradient(180deg,#A78435,#927028)', accentShadow: '0 1px 2px rgba(62,47,12,.16),0 6px 16px rgba(62,47,12,.16)', sel: 'rgba(156,122,46,.16)' },
+    night: { accent: '#D9B268', accentSoft: 'rgba(217,178,104,.14)', accentGrad: 'linear-gradient(180deg,#DFBB74,#CBA55D)', accentShadow: '0 2px 10px rgba(0,0,0,.4)', sel: 'rgba(217,178,104,.18)' }
   },
   '#3A6E9E': {
-    day: { accent: '#3A6E9E', accentSoft: 'rgba(58,110,158,.10)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(58,110,158,.16)' },
-    night: { accent: '#7FA8D4', accentSoft: 'rgba(127,168,212,.14)', accentGrad: 'var(--accent)', accentShadow: 'none', sel: 'rgba(127,168,212,.18)' }
+    day: { accent: '#3A6E9E', accentSoft: 'rgba(58,110,158,.10)', accentGrad: 'linear-gradient(180deg,#437BAB,#356793)', accentShadow: '0 1px 2px rgba(14,38,58,.16),0 6px 16px rgba(14,38,58,.16)', sel: 'rgba(58,110,158,.16)' },
+    night: { accent: '#7FA8D4', accentSoft: 'rgba(127,168,212,.14)', accentGrad: 'linear-gradient(180deg,#8AB1DA,#749BC7)', accentShadow: '0 2px 10px rgba(0,0,0,.4)', sel: 'rgba(127,168,212,.18)' }
   }
 };
 
 class Component extends DCLogic {
   state = {
     theme: this.props.theme || 'day',
+    lang: this.props.language || 'zh',
     screen: 'home',
     aiOpen: false,
     keyboardOn: !!this.props.showKeyboard,
@@ -731,7 +1224,7 @@ class Component extends DCLogic {
     alt: false,
     fontIdx: 1,
     fontSize: 14,
-    stream: SCRIPT.length,
+    stream: SCRIPT_LEN,
     stage: 4,
     reconnect: false
   };
@@ -747,7 +1240,7 @@ class Component extends DCLogic {
     this.stop();
     this.setState({ stream: 0 });
     let t = 90;
-    for (let i = 1; i <= SCRIPT.length; i++) {
+    for (let i = 1; i <= SCRIPT_LEN; i++) {
       const step = i < 3 ? 130 : i < 8 ? 70 : i < 11 ? 150 : 95;
       t += step;
       this.later(t, () => this.setState({ stream: i }));
@@ -768,10 +1261,12 @@ class Component extends DCLogic {
     const av = (ACCENTS[accentKey] || ACCENTS['#3E7A55'])[night ? 'night' : 'day'];
     const accentVars = `--accent:${av.accent};--accentSoft:${av.accentSoft};--accentGrad:${av.accentGrad};--accentShadow:${av.accentShadow};--sel:${av.sel};`;
     const term = s.screen === 'term';
+    const tt = T[s.lang];
     const font = FONTS[s.fontIdx];
     const labels = {
-      home: '首页', edit: '新建连接', connecting: '连接中', term: '终端会话',
-      grid: '会话网格', settings: '设置', fonts: '字体', keys: '密钥', error: '认证失败'
+      home: '首页', edit: 'Profile 编辑器', connecting: '连接中', term: '终端会话',
+      grid: '会话网格', settings: '设置', fonts: '字体', keys: '密钥', error: '认证失败',
+      snips: '片段', files: '文件'
     };
     const noteKey = s.screen === 'term'
       ? (s.reconnect ? 'reconnect' : (s.aiOpen ? 'ai' : 'term'))
@@ -780,12 +1275,15 @@ class Component extends DCLogic {
     const chip = (on) => ({
       bg: on ? 'var(--keyGrad)' : 'transparent',
       fg: on ? 'var(--ink)' : 'var(--ink2)',
-      shadow: on ? 'var(--segLift)' : 'none'
+      shadow: on ? 'inset 0 .5px 0 var(--edge),inset 0 -.5px 0 var(--edgeLow),var(--segLift)' : 'none'
     });
     const day = chip(!night), nite = chip(night);
+    const lz = chip(s.lang === 'zh'), le = chip(s.lang === 'en');
+    const docPill = (on) => ({ bg: on ? '#3E7A55' : 'transparent', fg: on ? '#fff' : '#6B665C' });
+    const dz = docPill(s.lang === 'zh'), de = docPill(s.lang === 'en');
     const mod = (on) => on
-      ? { bg: 'var(--accentGrad)', fg: 'var(--paper)', border: 'var(--accent)', edge: 'var(--accent)', shadow: 'var(--accentShadow)' }
-      : { bg: 'var(--keyGrad)', fg: 'var(--ink)', border: 'var(--keyBorder)', edge: 'var(--keyEdge)', shadow: 'var(--keyLift)' };
+      ? { bg: 'var(--accentGrad)', fg: 'var(--paper)', border: 'var(--accent)', edge: 'var(--accent)', shadow: 'inset 0 .5px 0 rgba(255,255,255,.45),inset 0 -.5px 0 rgba(255,255,255,.18),var(--accentShadow)' }
+      : { bg: 'var(--keyGrad)', fg: 'var(--ink)', border: 'var(--keyBorder)', edge: 'var(--keyEdge)', shadow: 'inset 0 .5px 0 var(--keyEdge),inset 0 -.5px 0 var(--edgeLow),0 0 0 .5px var(--keyBorder),var(--keyLift)' };
     const ctrl = mod(s.ctrl), alt = mod(s.alt);
     const tab = (i) => s.kbPage === i
       ? { bg: 'var(--accentSoft)', fg: 'var(--accent)' }
@@ -794,22 +1292,85 @@ class Component extends DCLogic {
     return {
       themeAttr: s.theme, isNight: night, themeLabel: night ? '夜间' : '日间', accentVars,
       screenLabel: labels[s.screen] || '',
+      tokenRows: [
+        ['--edge', '#FFFFFF @ .85', '#FFFFFF @ .24', '顶端镜面高光', 'themeEdge(_:cornerRadius:) 顶端 0.5pt；白色，不带暖色', 1],
+        ['--edgeLow', '#FFFFFF @ .32', '#FFFFFF @ .09', '底端镜面高光（iOS 27 双高光）', '本轮新增 token：底端 0.5pt，与 --edge 成对', 1],
+        ['--keyEdge', '#FFFFFF @ .70', '#FFFFFF @ .22', '顶端镜面高光', '同 themeEdge，按键与次按钮专用', 1],
+        ['--keyBorder', 'transparent', 'transparent', '扁平：不用描边', '取消 strokeBorder；分离完全靠 rim + 填充差', 0],
+        ['--keyGrad', '白 180° .86 → .80', '白 180° .13 → .11', '半透明填充（差 6%）', '.glassEffect(.regular) 或 Color.white.opacity 渐变', 1],
+        ['--keyPress', '白 180° .60 → .56（变暗）', '白 180° .24 → .22（变亮）', '按下 = 改填充不透明度', '日间减白、夜间加白；配 scaleEffect(0.97)', 1],
+        ['--keyLift', '0 0 0 transparent', '0 0 0 transparent', '无投影', '不写 .shadow()；写法保留是为了参数合法（none 会废掉整条阴影列表）', 0],
+        ['--keyDown', 'inset 0 .5px 0 #FFF@.35', 'inset 0 .5px 0 #FFF@.10', '按下 = 高光变暗', '高光透明度降半 + scaleEffect(0.97)', 1],
+        ['--segLift', '0 0 0 transparent', '0 0 0 transparent', '无投影', '选中块靠填充 + 上下 rim', 0],
+        ['--card', '0 0 0 transparent', '0 0 0 transparent', '内容层无边无影', '分组卡片只用 secondarySystemGroupedBackground 级的填充差', 0],
+        ['--inkShadow', '0 0 8px #F7F5EF@.7', '0 0 8px #000@.55', 'vibrancy（玻璃上可读性）', '仅用于玻璃上的文字/图标光晕，不是浮雕', 1],
+        ['--accentGrad', '180° #42805A → #3E7A55', '180° #82C395 → #7FBF92', '染色玻璃（差 3%）', 'LinearGradient；四套备选色同比例', 1],
+        ['--accentShadow', '0 0 0 transparent', '0 0 0 transparent', '无投影', '主按钮靠颜色对比 + 胶囊形状站住', 0],
+        ['--barGrad', '180° #F4F1EA → #EEEBE2', '180° #1C1B16 → #141310', 'Reduce Transparency 回退', '仅无障碍回退的不透明底，平时不参与渲染', 0],
+        ['--glass', '#F7F5EF @ .55 · blur 18 · 无 saturate', '#1C1B16 @ .55 · blur 18 · 无 saturate', '改进的内容扩散', '.glassEffect(.regular.tint(…))，仅导航层', 1],
+        ['--glassRule', 'transparent', 'transparent', '扁平：不用描边', '玻璃边缘只用 glassTop 两道 rim 交代', 0],
+        ['--glassTop', '#FFFFFF @ .90', '#FFFFFF @ .20', '更亮的镜面高光', '顶端 + 底端各 0.5pt（iOS 27 双高光）', 1],
+        ['--glassShadow', '0 0 0 transparent', '0 0 0 transparent', '无投影', '浮层靠模糊与 rim 分离，不用阴影', 0]
+      ].map((r, i, a) => ({
+        key: r[0], name: r[0], day: r[1], night: r[2], spec: r[3], swift: r[4],
+        ruleFg: r[5] ? '#3E7A55' : '#6B665C',
+        bg: i % 2 ? '#F9F7F1' : '#FDFCF8',
+        rule: i === a.length - 1 ? 'transparent' : 'rgba(38,34,28,.08)'
+      })),
       notes: NOTES[noteKey] || '',
+      t: T[s.lang], langVars: LANGVARS[s.lang],
+      langLabel: s.lang === 'zh' ? '中文' : 'English',
+      zhChipBg: lz.bg, zhChipFg: lz.fg, enChipBg: le.bg, enChipFg: le.fg,
+      zhBtnBg: dz.bg, zhBtnFg: dz.fg, enBtnBg: de.bg, enBtnFg: de.fg,
+      setZh: () => this.setState({ lang: 'zh' }),
+      setEn: () => this.setState({ lang: 'en' }),
 
       isHome: s.screen === 'home', isEdit: s.screen === 'edit',
       isConnecting: s.screen === 'connecting', isError: s.screen === 'error',
       isSettings: s.screen === 'settings', isFonts: s.screen === 'fonts',
       isKeys: s.screen === 'keys', isGrid: s.screen === 'grid',
+      isSnips: s.screen === 'snips',
+      isFiles: s.screen === 'files',
+      showTabs: ['home', 'snips', 'files', 'settings', 'fonts', 'keys'].indexOf(s.screen) >= 0,
+      tabAbg: s.screen === 'home' ? 'var(--accentSoft)' : 'transparent',
+      tabAfg: s.screen === 'home' ? 'var(--accent)' : 'var(--ink3)',
+      tabBbg: s.screen === 'snips' ? 'var(--accentSoft)' : 'transparent',
+      tabBfg: s.screen === 'snips' ? 'var(--accent)' : 'var(--ink3)',
+      tabCbg: s.screen === 'files' ? 'var(--accentSoft)' : 'transparent',
+      tabCfg: s.screen === 'files' ? 'var(--accent)' : 'var(--ink3)',
+      tabDbg: ['settings', 'fonts', 'keys'].indexOf(s.screen) >= 0 ? 'var(--accentSoft)' : 'transparent',
+      tabDfg: ['settings', 'fonts', 'keys'].indexOf(s.screen) >= 0 ? 'var(--accent)' : 'var(--ink3)',
+      fileRows: [
+        { name: 'Sources/', meta: tt.fmItems24, isDir: true },
+        { name: 'logs/', meta: tt.fmItems6, isDir: true },
+        { name: 'Package.swift', meta: '1.8 KB · 08-09 11:04', isFile: true },
+        { name: 'docker-compose.yml', meta: '3.2 KB · 08-10 19:31', isFile: true },
+        { name: '.env', meta: '412 B · ' + tt.fmSecret, isFile: true, tag: '600', tagFg: 'var(--warn)' },
+        { name: 'app.log', meta: '42.6 MB · 14:22', isFile: true, tag: 'tail', tagFg: 'var(--ink3)' },
+        { name: 'postgres-nightly.dump', meta: '412 MB · 03:00', isFile: true }
+      ].map((x, i, a) => Object.assign({ tag: '', tagFg: 'var(--ink3)', isDir: false, isFile: false }, x, { rule: i === a.length - 1 ? 'transparent' : 'var(--rule)' })),
+      snips: [
+        { name: tt.sn1, host: 'build-runner', cmd: 'tmux new -As muxi' },
+        { name: tt.sn2, host: 'edge-hk', cmd: 'journalctl -u api -f -n 100' },
+        { name: tt.sn3, host: tt.snAny, cmd: 'df -h | sort -k5 -rh | head -6' },
+        { name: tt.sn4, host: tt.snAny, cmd: 'ps aux --sort=-%cpu | head -8' },
+        { name: tt.sn5, host: tt.snAny, cmd: 'lsof -nP -iTCP:8080 -sTCP:LISTEN' }
+      ].map((x, i, a) => Object.assign({}, x, { rule: i === a.length - 1 ? 'transparent' : 'var(--rule)' })),
+      rbSteps: [
+        { n: '1', cmd: 'git pull --ff-only' },
+        { n: '2', cmd: 'make build && make test' },
+        { n: '3', cmd: 'sudo systemctl restart api' }
+      ],
       isTermish: term || s.screen === 'grid',
 
       homeIsCards: true,
-      homeMeta: '2 个活跃 · 8 台主机',
+      homeMeta: T[s.lang].homeMeta,
 
-      termLines: SCRIPT.slice(0, s.stream).map((segs, i) => ({
+      termLines: SCRIPT_OF(s.lang).slice(0, s.stream).map((segs, i) => ({
         key: i, segs: segs.map(([t, k], j) => ({ key: j, t, style: C[k] || C.i }))
       })),
-      streamDone: s.stream >= SCRIPT.length && !s.reconnect,
-      stages: STAGES.map(([label, note], i) => ({
+      streamDone: s.stream >= SCRIPT_LEN && !s.reconnect,
+      stages: STAGES[s.lang].map(([label, note], i) => ({
         key: i,
         mark: i < s.stage ? '✓' : (i === s.stage ? '›' : '·'),
         label: i < s.stage ? label : label,
@@ -823,7 +1384,7 @@ class Component extends DCLogic {
       lineHeight: 1.42,
       fontSize: s.fontSize,
       fontRows: FONTS.map((f, i) => ({
-        key: i, name: f.name, note: f.note, stack: f.stack,
+        key: i, name: f.name, note: f.note[s.lang], stack: f.stack,
         border: i === s.fontIdx ? 'var(--accent)' : 'var(--rule)',
         dotBorder: i === s.fontIdx ? 'var(--accent)' : 'var(--rule2)',
         dotFill: i === s.fontIdx ? 'var(--accent)' : 'transparent',
@@ -857,7 +1418,7 @@ class Component extends DCLogic {
       goHome: () => this.nav({ screen: 'home', aiOpen: false, reconnect: false }),
       goEdit: () => this.nav({ screen: 'edit' }),
       goConnecting: () => this.runConnect(),
-      goTerm: () => { this.nav({ screen: 'term', aiOpen: false, reconnect: false }); if (s.stream < SCRIPT.length) this.startStream(); },
+      goTerm: () => { this.nav({ screen: 'term', aiOpen: false, reconnect: false }); if (s.stream < SCRIPT_LEN) this.startStream(); },
       goTermAi: () => this.nav({ screen: 'term', aiOpen: true, reconnect: false }),
       goGrid: () => this.nav({ screen: 'grid' }),
       goAi: () => this.nav({ screen: 'term', aiOpen: true, reconnect: false }),
@@ -868,6 +1429,8 @@ class Component extends DCLogic {
       },
       goError: () => this.nav({ screen: 'error' }),
       goSettings: () => this.nav({ screen: 'settings' }),
+      goSnips: () => this.nav({ screen: 'snips' }),
+      goFiles: () => this.nav({ screen: 'files' }),
       goFonts: () => this.nav({ screen: 'fonts' }),
       goKeys: () => this.nav({ screen: 'keys' }),
       toggleAi: () => this.setState({ aiOpen: !s.aiOpen }),
