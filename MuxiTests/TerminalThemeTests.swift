@@ -44,6 +44,8 @@ final class TerminalThemeTests: XCTestCase {
         assertHex(theme.danger, 0xA8503C)
         assertHex(theme.predict, 0xB3ADA2)
         assertHex(theme.sel, 0x3E7A55, alpha: 0.16)
+        assertHex(theme.edge, 0xFFFFFF, alpha: 0.85)
+        assertHex(theme.edgeLow, 0xFFFFFF, alpha: 0.32)
         assertHex(theme.keybg, 0xFFFFFF)
         assertHex(theme.keyGrad, 0xEAE6DC)
         assertHex(theme.keyPress, 0xDFDACE)
@@ -68,10 +70,34 @@ final class TerminalThemeTests: XCTestCase {
         assertHex(theme.danger, 0xD98A72)
         assertHex(theme.predict, 0x5E5A52)
         assertHex(theme.sel, 0x7FBF92, alpha: 0.18)
+        assertHex(theme.edge, 0xFFFFFF, alpha: 0.24)
+        assertHex(theme.edgeLow, 0xFFFFFF, alpha: 0.09)
         assertHex(theme.keybg, 0x2A2924)
         assertHex(theme.keyGrad, 0x2B2A24)
         assertHex(theme.keyPress, 0x35342C)
         assertHex(theme.barGrad, 0x131210)
+    }
+
+    /// The night theme's top rim was the theme's warm off-white before the material
+    /// spec pinned it, and a warm rim on a warm surface reads as a colour cast
+    /// rather than as light. Both rims are white in both themes; only their alpha
+    /// differs. This is the mistake worth a test, because it is invisible in a
+    /// screenshot and obvious on a panel.
+    func testBothRimsAreWhiteInBothThemes() {
+        for theme in [TerminalTheme.paper, TerminalTheme.night] {
+            for rim in [theme.edge, theme.edgeLow] {
+                var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+                XCTAssertTrue(rim.getRed(&red, green: &green, blue: &blue, alpha: &alpha))
+                XCTAssertEqual(red, 1, accuracy: 0.001)
+                XCTAssertEqual(green, 1, accuracy: 0.001)
+                XCTAssertEqual(blue, 1, accuracy: 0.001)
+            }
+            XCTAssertGreaterThan(
+                theme.edge.cgColor.alpha,
+                theme.edgeLow.cgColor.alpha,
+                "The top rim catches the light; the bottom one only returns some of it."
+            )
+        }
     }
 
     /// The three chrome greys were one value before this landed, which is why the
@@ -113,16 +139,16 @@ final class TerminalThemeTests: XCTestCase {
         assertHex(theme.color(.ansi(231)), 0xFFFFFF)
     }
 
-    func testShadowsCarryTheDesignsLayers() {
-        XCTAssertEqual(TerminalTheme.paper.cardShadow.count, 2)
-        assertHex(TerminalTheme.paper.cardShadow[0].color, 0x26221C, alpha: 0.05)
-        assertHex(TerminalTheme.paper.cardShadow[1].color, 0x26221C, alpha: 0.12)
-        XCTAssertEqual(TerminalTheme.night.cardShadow.count, 1)
-        assertHex(TerminalTheme.night.cardShadow[0].color, 0x000000, alpha: 0.4)
-
-        assertHex(TerminalTheme.paper.keyShadow.color, 0x26221C, alpha: 0.10)
-        assertHex(TerminalTheme.night.keyShadow.color, 0x000000, alpha: 0.35)
-        XCTAssertEqual(TerminalTheme.paper.keyShadow.radius, 0)
-        XCTAssertEqual(TerminalTheme.paper.keyShadow.y, 1)
+    /// ADR-0006: no component draws its own shadow, so there is no shadow token
+    /// left to carry one. The rims are the whole of a surface's depth, and they
+    /// are the thing worth pinning.
+    func testEveryThemeCarriesBothRims() {
+        for theme in [TerminalTheme.paper, TerminalTheme.night] {
+            XCTAssertGreaterThan(theme.edge.cgColor.alpha, theme.edgeLow.cgColor.alpha)
+        }
+        assertHex(TerminalTheme.paper.edge, 0xFFFFFF, alpha: 0.85)
+        assertHex(TerminalTheme.paper.edgeLow, 0xFFFFFF, alpha: 0.32)
+        assertHex(TerminalTheme.night.edge, 0xFFFFFF, alpha: 0.24)
+        assertHex(TerminalTheme.night.edgeLow, 0xFFFFFF, alpha: 0.09)
     }
 }

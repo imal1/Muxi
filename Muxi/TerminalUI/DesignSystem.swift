@@ -126,8 +126,15 @@ extension String {
 
 // MARK: - Card
 
-/// `background:var(--surface); border:1px solid var(--rule); border-radius:15px;
-/// box-shadow:var(--card)`. The settings and editor groups use the 13pt variant.
+/// `background:var(--surface); border-radius:15px`. The settings and editor groups
+/// use the 13pt variant.
+///
+/// No border and no shadow: a card is separated from the paper behind it by its
+/// fill and by `themeEdge`'s two rims, which is the whole of the depth the design
+/// allows (ADR-0006). The `1px solid var(--rule)` this used to draw sat directly
+/// under those rims, and a uniform hairline plus a directional one reads as an
+/// outline traced over a surface — which is what showed on the editor's field and
+/// tmux groups.
 struct DesignCard<Content: View>: View {
     let theme: TerminalTheme
     var cornerRadius: CGFloat = 15
@@ -142,42 +149,43 @@ struct DesignCard<Content: View>: View {
             // Rows inside a card are clipped by it, which is the design's
             // `overflow:hidden` — a full-bleed divider must not escape the corner.
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(Color(theme.rule), lineWidth: 1)
-            )
             .themeEdge(theme, cornerRadius: cornerRadius)
-            .themeCardShadow(theme)
     }
 }
 
 extension View {
-    /// `--card` is two layers in day and one in night, so it cannot be a single
-    /// `.shadow`.
-    func themeCardShadow(_ theme: TerminalTheme) -> some View {
-        theme.cardShadow.reduce(AnyView(self)) { view, shadow in
-            AnyView(view.shadow(color: Color(shadow.color), radius: shadow.radius, x: shadow.x, y: shadow.y))
-        }
-    }
 
-    /// The lit top edge of a raised surface: `--edge` at the top, gone by the
-    /// middle, so light appears to come from above the screen rather than from
-    /// everywhere at once.
+    /// The two rims of a raised surface: `--edge` bright along the top, nothing
+    /// across the middle, `--edgeLow` faint along the bottom.
     ///
     /// A hairline of uniform colour all the way round — which is what `--rule`
-    /// gives a card — draws an outline, not a surface. This is the one modifier
-    /// that separates something raised from something printed, and every raised
-    /// shape in the app should carry it.
+    /// gives a card — draws an outline, not a surface. Light has a direction, and
+    /// two rims are what state it: the top catches it, the bottom returns a little
+    /// of what bounced back. This is the one modifier that separates something
+    /// raised from something printed, and every raised shape in the app carries it.
+    ///
+    /// iOS 27 arrived at the same pair. It dropped the gyroscopic specular
+    /// highlight of iOS 26 — the one that tilted with the device — and replaced it
+    /// with a subtler highlight at the top and the bottom of a glass element, for
+    /// the same reason: a single moving stroke reads as a trick, two still ones
+    /// read as a surface.
+    ///
+    /// Half a point each. A full point is a border, and a border is the thing this
+    /// exists to avoid.
     func themeEdge(_ theme: TerminalTheme, cornerRadius: CGFloat) -> some View {
         overlay(
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(
                     LinearGradient(
-                        colors: [Color(theme.edge), .clear],
+                        stops: [
+                            .init(color: Color(theme.edge), location: 0),
+                            .init(color: .clear, location: 0.5),
+                            .init(color: Color(theme.edgeLow), location: 1)
+                        ],
                         startPoint: .top,
-                        endPoint: .center
+                        endPoint: .bottom
                     ),
-                    lineWidth: 1
+                    lineWidth: 0.5
                 )
                 .allowsHitTesting(false)
         )
@@ -287,9 +295,11 @@ struct DesignChip: View {
 /// stretch to the width they are given. The keys screen uses the 46pt variant.
 struct DesignButtonStyle: ButtonStyle {
     enum Kind {
-        /// `background:var(--accentGrad)` with the label in `--paper`.
+        /// The accent-weighted one. The material spec's `--accentGrad` is a three
+        /// percent vertical shift; the system's tint produces its own, so the token
+        /// describes the intended weight rather than a value to reproduce.
         case primary
-        /// `background:var(--keyGrad)` with the label in `--ink`.
+        /// The quieter one: plain glass, label in `--ink`.
         case secondary
     }
 
@@ -323,22 +333,22 @@ struct DesignButtonStyle: ButtonStyle {
                 .padding(.horizontal, style.fillsWidth ? 0 : 16)
                 .frame(maxWidth: style.fillsWidth ? .infinity : nil)
                 .frame(minHeight: style.minHeight ?? metrics.buttonHeight)
-                .background(
-                    Color(style.background(pressed: configuration.isPressed)),
-                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-                )
-                .themeEdge(style.theme, cornerRadius: 12)
-                .opacity(style.kind == .primary && configuration.isPressed ? 0.88 : 1)
+                // Glass rather than a hand-laid fill, and `.interactive()` rather
+                // than the spec's own opacity-and-0.97 press: the system's press
+                // is the more physical of the two, and it is the one thing this
+                // material does that a fill cannot be made to do. No rim and no
+                // shadow here — glass carries its own highlight and illumination.
+                .glassEffect(style.glass, in: .capsule)
                 .sensoryFeedback(trigger: configuration.isPressed) { _, pressed in
                     pressed ? .impact(flexibility: .rigid, intensity: 0.55) : nil
                 }
         }
     }
 
-    fileprivate func background(pressed: Bool) -> UIColor {
+    fileprivate var glass: Glass {
         switch kind {
-        case .primary: return theme.accent
-        case .secondary: return pressed ? theme.keyPress : theme.keyGrad
+        case .primary: return .regular.tint(Color(theme.accent)).interactive()
+        case .secondary: return .regular.interactive()
         }
     }
 }
@@ -396,10 +406,14 @@ struct DesignSegmentedControl<Value: Hashable>: View {
 
 // MARK: - Sunken code block
 
-/// `background:var(--sunken); border:1px solid var(--rule); border-radius:11px;
-/// padding:11px 13px; font:400 12px ui-monospace`. The environment editor, the
-/// failure log and the known-hosts list are all this shape; only the line height
-/// differs (1.7–1.8), so it is the caller's.
+/// `background:var(--sunken); border-radius:11px; padding:11px 13px;
+/// font:400 12px ui-monospace`. The environment editor, the failure log and the
+/// known-hosts list are all this shape; only the line height differs (1.7–1.8),
+/// so it is the caller's.
+///
+/// No border: a sunken block is recessed, and what recesses it is `--sunken`
+/// sitting darker than the surface around it, not an outline drawn at its
+/// perimeter (ADR-0006).
 struct SunkenBlock<Content: View>: View {
     let theme: TerminalTheme
     var fontSize: CGFloat = 12
@@ -414,10 +428,6 @@ struct SunkenBlock<Content: View>: View {
             .padding(.vertical, 11)
             .padding(.horizontal, 13)
             .background(Color(theme.sunken), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .strokeBorder(Color(theme.rule), lineWidth: 1)
-            )
     }
 }
 
@@ -547,60 +557,3 @@ struct SectionHeader: View {
     }
 }
 
-// MARK: - Screen header
-
-/// 44pt tall: a leading `‹` back control at `400 14px` in `--accent`, a centred title
-/// at `600 15px`, and an optional trailing action. Without a trailing action the row
-/// carries `padding-right:44px` so the title stays centred.
-struct ScreenHeader<Trailing: View>: View {
-    let title: String
-    var backTitle: String = ""
-    let theme: TerminalTheme
-    /// Nil where the screen is a tab's root and there is nothing behind it. The
-    /// slot still holds its width, so the title stays where the design centres it.
-    var back: (() -> Void)?
-    @ViewBuilder var trailing: Trailing
-
-    @Environment(\.languageMetrics) private var metrics
-
-    var body: some View {
-        HStack(spacing: 4) {
-            if let back {
-                Button(action: back) {
-                    HStack(spacing: 3) {
-                        Text(verbatim: "‹")
-                            .font(Design.text(19))
-                            .padding(.bottom, 2)
-                        Text(localized: backTitle)
-                            .font(Design.text(metrics.button2))
-                    }
-                    .foregroundStyle(Color(theme.accent))
-                    .padding(.horizontal, 8)
-                    .frame(minHeight: 44)
-                }
-                .buttonStyle(.plain)
-            } else {
-                Color.clear.frame(width: 44, height: 44)
-            }
-
-            Text(localized: title)
-                .font(Design.text(metrics.nav, .semibold))
-                .foregroundStyle(Color(theme.ink))
-                .frame(maxWidth: .infinity)
-
-            // The stack, not the content: an `EmptyView` trailing slot takes no
-            // space at all, and the title needs the design's 44pt counterweight
-            // whether or not a screen puts a control there.
-            ZStack { trailing }
-                .frame(minWidth: 44, minHeight: 44)
-        }
-        .padding(.horizontal, 12)
-        .frame(minHeight: 44)
-    }
-}
-
-extension ScreenHeader where Trailing == EmptyView {
-    init(title: String, backTitle: String = "", theme: TerminalTheme, back: (() -> Void)? = nil) {
-        self.init(title: title, backTitle: backTitle, theme: theme, back: back) { EmptyView() }
-    }
-}

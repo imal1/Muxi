@@ -8,15 +8,12 @@ import SwiftUI
 struct FontSettingsView: View {
     let theme: TerminalTheme
 
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.languageMetrics) private var metrics
     @AppStorage(SettingsKey.fontFace) private var fontFace = SettingsDefault.fontFace
     @AppStorage(SettingsKey.fontSize) private var fontSize = SettingsDefault.fontSize
 
     var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: "Terminal font", backTitle: "Settings", theme: theme, back: { dismiss() })
-
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(TerminalFontFace.allCases) { face in
@@ -42,6 +39,8 @@ struct FontSettingsView: View {
             }
         }
         .background(Color(theme.paper))
+        .navigationTitle(Text("Terminal font"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func faceCard(_ face: TerminalFontFace) -> some View {
@@ -154,10 +153,6 @@ struct FontSettingsView: View {
         .padding(.vertical, 11)
         .padding(.horizontal, 12)
         .background(Color(theme.termbg), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color(theme.rule), lineWidth: 1)
-        )
     }
 
     private func line(_ runs: () -> [(String, UIColor)]) -> some View {
