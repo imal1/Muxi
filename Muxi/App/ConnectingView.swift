@@ -7,6 +7,7 @@ struct ConnectingView: View {
     let theme: TerminalTheme
     let onCancel: () -> Void
 
+    @Environment(\.languageMetrics) private var metrics
     @State private var sweeping = false
 
     /// The design's right-hand note column, keyed by the stage it labels rather
@@ -25,11 +26,11 @@ struct ConnectingView: View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onCancel) {
                 HStack(spacing: 3) {
-                    Text("‹")
+                    Text(verbatim: "‹")
                         .font(Design.text(19))
                         .padding(.bottom, 2)
                     Text("Cancel")
-                        .font(Design.text(14))
+                        .font(Design.text(metrics.button2))
                 }
                 .foregroundStyle(Color(theme.accent))
                 .frame(minHeight: 44)
@@ -39,14 +40,16 @@ struct ConnectingView: View {
 
             Spacer()
 
-            Text("\(session.profile.username)@\(session.profile.host)")
+            Text(verbatim: "\(session.profile.username)@\(session.profile.host)")
                 .font(Design.mono(20, .medium))
                 .tracking(-20 * 0.01)
                 .foregroundStyle(Color(theme.ink))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
-            Text(subtitle)
+            // The transport's name and the tmux command are typed as they are
+            // typed at a shell.
+            Text(verbatim: subtitle)
                 .font(Design.mono(12.5))
                 .lineSpacing(Design.lineSpacing(size: 12.5, lineHeight: 1.5))
                 .foregroundStyle(Color(theme.ink3))
@@ -59,15 +62,16 @@ struct ConnectingView: View {
             VStack(spacing: 14) {
                 ForEach(Array(session.stages.enumerated()), id: \.offset) { _, stage in
                     HStack(spacing: 11) {
-                        Text("✓")
+                        Text(verbatim: "✓")
                             .font(Design.mono(12))
                             .foregroundStyle(Color(theme.ink3))
                             .frame(width: 16)
-                        Text(stage)
+                        Text(localized: stage)
                             .font(Design.mono(13.5))
                             .foregroundStyle(Color(theme.ink))
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(Self.notes[stage] ?? "")
+                        // DNS, SYN, KEX, UP are the protocols' own names.
+                        Text(verbatim: Self.notes[stage] ?? "")
                             .font(Design.mono(11))
                             .foregroundStyle(Color(theme.ink3))
                     }

@@ -8,21 +8,18 @@ import SwiftUI
 /// footer, none of which survive a system grouped list's insets and separators.
 struct HomeView: View {
     let theme: TerminalTheme
+    /// The editor's sheet is presented by the root, so that a failure screen can
+    /// hand a profile back after the terminal has closed over any tab.
+    @Binding var editedProfile: ConnectionProfile?
 
     @EnvironmentObject private var profiles: ProfileStore
     @EnvironmentObject private var sessions: SessionStore
-    @State private var editedProfile: ConnectionProfile?
-    @State private var openSession: TerminalSession?
-    @State private var showingSettings = false
-    @State private var showingKnownHosts = false
+    @Environment(\.languageMetrics) private var metrics
     @State private var searching = false
     @State private var query = ""
     @FocusState private var searchFocused: Bool
     @State private var passwordPrompt: ConnectionProfile?
     @State private var typedPassword = ""
-    /// A failure screen can send the user to the profile that needs changing;
-    /// the editor opens once the terminal screen is gone.
-    @State private var editRequest: ConnectionProfile?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -60,48 +57,12 @@ struct HomeView: View {
                         .padding(.bottom, 9)
 
                     hosts
-
-                    // Searching narrows the two lists that hold what was searched
-                    // for; the app's own doors are not results, so they go away.
-                    if !searching {
-                        appButtons
-                    }
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 24)
             }
         }
         .background(Color(theme.paper))
-        .sheet(item: $editedProfile) { profile in
-            ProfileEditorView(profile: profile, theme: theme) { edited in
-                profiles.save(edited)
-            }
-        }
-        // Full-screen, not sheets: the design reaches both with a back control to
-        // Sessions rather than a card that slides up.
-        .fullScreenCover(isPresented: $showingSettings) {
-            SettingsView(theme: theme)
-        }
-        .fullScreenCover(isPresented: $showingKnownHosts) {
-            KnownHostsView(theme: theme)
-                .environmentObject(profiles)
-        }
-        .fullScreenCover(item: $openSession) {
-            if let requested = editRequest {
-                editRequest = nil
-                editedProfile = requested
-            }
-        } content: { session in
-            TerminalScreen(session: session, editRequest: $editRequest)
-                .environmentObject(sessions)
-                .environmentObject(profiles)
-        }
-        // Keyed on the terminal being open, so leaving it refreshes the cards the
-        // user is looking at again. A plain `.task` runs once and never notices
-        // that the session it described has since connected.
-        .task(id: openSession?.id) {
-            await sessions.refreshPreviews()
-        }
         .alert("Password", isPresented: passwordPromptBinding) {
             SecureField("Password", text: $typedPassword)
             Button("Cancel", role: .cancel) {
@@ -127,10 +88,10 @@ struct HomeView: View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Sessions")
-                    .font(Design.text(27, .semibold))
-                    .tracking(-27 * 0.015)
+                    .font(Design.text(metrics.title, .semibold))
+                    .tracking(-metrics.title * 0.015)
                     .foregroundStyle(Color(theme.ink))
-                Text(meta)
+                meta
                     .font(Design.mono(12))
                     .foregroundStyle(Color(theme.ink3))
                     .padding(.top, 5)
@@ -156,7 +117,7 @@ struct HomeView: View {
                         .frame(width: 44, height: 44)
                         .background(Color(theme.keyGrad), in: Circle())
                 }
-                .accessibilityLabel(searching ? "Close search" : "Search")
+                .accessibilityLabel(Text(localized: searching ? "Close search" : "Search"))
 
                 Button {
                     editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
@@ -175,10 +136,15 @@ struct HomeView: View {
         .padding(.bottom, 12)
     }
 
-    private var meta: String {
+    /// A `Text` rather than a `String`, so the counts go through the catalogue and
+    /// the locale the root injected. The singular is its own key: English needs
+    /// "1 host" where Chinese does not care.
+    private var meta: Text {
         let live = sessions.sessions.filter { $0.state.isLive }.count
         let hosts = profiles.profiles.count
-        return "\(live) active · \(hosts) host\(hosts == 1 ? "" : "s")"
+        return hosts == 1
+            ? Text("\(live) active · 1 host")
+            : Text("\(live) active · \(hosts) hosts")
     }
 
     // MARK: Search
@@ -186,7 +152,7 @@ struct HomeView: View {
     /// One field over both lists. A session is its profile, so the same match
     /// finds a live shell and the host it was dialled from.
     private var searchField: some View {
-        SunkenBlock(theme: theme, fontSize: 13.5) {
+        SunkenBlock(theme: theme, fontSize: metrics.row) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 13, weight: .medium))
@@ -220,8 +186,8 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 if shownProfiles.isEmpty {
                     DesignRow(theme: theme, minHeight: 56, padding: EdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)) {
-                        Text(searching ? "No host matches." : "No hosts yet.")
-                            .font(Design.text(14))
+                        Text(localized: searching ? "No host matches." : "No hosts yet.")
+                            .font(Design.text(metrics.body))
                             .foregroundStyle(Color(theme.ink3))
                     }
                 }
@@ -243,38 +209,6 @@ struct HomeView: View {
                 }
             }
         }
-    }
-
-    /// `display:flex; gap:8px; padding:22px 0 4px` at the foot of the scroll, under
-    /// the hosts card and with no section header of its own.
-    private var appButtons: some View {
-        HStack(spacing: 8) {
-            appButton("Settings", glyph: .settings) { showingSettings = true }
-            appButton("Keys", glyph: .keys) { showingKnownHosts = true }
-        }
-        .padding(.top, 22)
-        .padding(.bottom, 4)
-    }
-
-    /// `flex:1; min-height:46px; padding:0 12px; border:1px solid var(--rule);
-    /// background:var(--surface); border-radius:12px`, a 16pt icon in `--ink2` and a
-    /// 13pt medium label in `--ink`. No card shadow: the design gives these a border
-    /// and nothing else.
-    private func appButton(
-        _ title: String,
-        glyph: DesignIcon.Glyph,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                DesignIcon(glyph: glyph, color: Color(theme.ink2))
-                Text(title)
-                    .font(Design.text(13, .medium))
-                    .foregroundStyle(Color(theme.ink))
-                Spacer(minLength: 0)
-            }
-        }
-        .buttonStyle(AppButtonStyle(theme: theme))
     }
 
     private var passwordPromptBinding: Binding<Bool> {
@@ -305,12 +239,11 @@ struct HomeView: View {
     }
 
     private func launch(_ profile: ConnectionProfile) {
-        openSession = sessions.start(profile)
+        sessions.present(sessions.start(profile))
     }
 
     private func open(_ session: TerminalSession) {
-        sessions.displayed = session.id
-        openSession = session
+        sessions.present(session)
     }
 }
 
@@ -337,30 +270,11 @@ private enum DevelopmentPassword {
     }
 }
 
-/// `min-height:46px; padding:0 12px; border:1px solid var(--rule); border-radius:12px`
-/// on `--surface`, and the design's `style-hover` takes it to `--sunken` — which is
-/// what a press is on a screen with no pointer to hover with.
-private struct AppButtonStyle: ButtonStyle {
-    let theme: TerminalTheme
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 46)
-            .background(Color(configuration.isPressed ? theme.sunken : theme.surface))
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(Color(theme.rule), lineWidth: 1)
-            )
-            .contentShape(Rectangle())
-            .animation(.easeInOut(duration: 0.08), value: configuration.isPressed)
-    }
-}
-
 private struct SessionCard: View {
     @ObservedObject var session: TerminalSession
     let theme: TerminalTheme
+
+    @Environment(\.languageMetrics) private var metrics
 
     var body: some View {
         DesignCard(theme: theme) {
@@ -375,11 +289,11 @@ private struct SessionCard: View {
                                 .strokeBorder(Color(theme.accentSoft), lineWidth: 3)
                                 .frame(width: 13, height: 13)
                         )
-                        .accessibilityLabel(session.state.label)
+                        .accessibilityLabel(Text(localized: session.state.label))
 
-                    Text(session.profile.title)
-                        .font(Design.text(15, .semibold))
-                        .tracking(-15 * 0.01)
+                    Text(verbatim: session.profile.title)
+                        .font(Design.text(metrics.card, .semibold))
+                        .tracking(-metrics.card * 0.01)
                         .foregroundStyle(Color(theme.ink))
                         .lineLimit(1)
 
@@ -411,14 +325,16 @@ private struct SessionCard: View {
                 // The window count is absent until tmux has answered, so the
                 // marker reads as much as is known rather than waiting to be
                 // complete.
-                Text(tmuxLabel)
+                tmuxLabel
                     .font(Design.mono(11))
                     .foregroundStyle(Color(theme.ink3))
                 divider
             }
 
             if let duration = session.connectionDurationLabel {
-                Text(duration)
+                // A duration is digits and a unit letter, the same in either
+                // language.
+                Text(verbatim: duration)
                     .font(Design.mono(11))
                     .foregroundStyle(Color(theme.ink3))
             }
@@ -435,14 +351,17 @@ private struct SessionCard: View {
             Spacer(minLength: 8)
 
             Text("Back to session ›")
-                .font(Design.text(11.5, .semibold))
+                .font(Design.text(metrics.sub, .semibold))
                 .foregroundStyle(Color(theme.accent))
         }
     }
 
-    private var tmuxLabel: String {
-        guard let windows = session.tmuxWindows else { return "tmux: \(session.profile.tmuxSession)" }
-        return "tmux: \(session.profile.tmuxSession) · \(windows) window\(windows == 1 ? "" : "s")"
+    private var tmuxLabel: Text {
+        let name = session.profile.tmuxSession
+        guard let windows = session.tmuxWindows else { return Text(verbatim: "tmux: \(name)") }
+        return windows == 1
+            ? Text("tmux: \(name) · 1 window")
+            : Text("tmux: \(name) · \(windows) windows")
     }
 
     private var divider: some View {

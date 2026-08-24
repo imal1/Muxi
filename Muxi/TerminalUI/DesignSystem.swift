@@ -27,6 +27,103 @@ enum Design {
     }
 }
 
+// MARK: - Language metrics
+
+/// The type sizes the design swaps when the language changes.
+///
+/// Chinese carries its own width and holds a line together at a smaller size;
+/// English at the same metrics reads cramped, so the design relaxes it — a larger
+/// body, a tighter line height, and every control scaled to match. These are the
+/// design's own `LANGVARS` block (`docs/design/project/Muxi 终端.dc.html`), and they
+/// are metrics rather than translations, which is why they live here and not in the
+/// string catalogue.
+struct LanguageMetrics: Equatable {
+    /// `--fsTitle`: the home screen's own name.
+    var title: CGFloat
+    /// `--fsNav`: a screen header's title.
+    var nav: CGFloat
+    /// `--fsRow`: a row's leading label.
+    var row: CGFloat
+    /// `--fsLbl`: the editor's fixed-width column.
+    var label: CGFloat
+    /// `--fsCard`: a card's own title.
+    var card: CGFloat
+    /// `--fsBtn` and `--fsBtn2`: primary and secondary.
+    var button: CGFloat
+    var button2: CGFloat
+    /// `--fsSeg`: a segmented control's segment.
+    var segment: CGFloat
+    /// `--fsSub`: a row's second line.
+    var sub: CGFloat
+    /// `--fsBody` over `--lhBody`: running prose.
+    var body: CGFloat
+    var bodyLineHeight: CGFloat
+    /// `--fsCap` over `--lhCap`: the note under a section.
+    var caption: CGFloat
+    var captionLineHeight: CGFloat
+
+    /// A control grows with the type it holds, which is what "buttons and
+    /// segmented controls scaled to match" means: the design's 48pt button and
+    /// 9pt segment padding are the Chinese ones.
+    var buttonHeight: CGFloat { 48 + (button - 14.5) * 2 }
+    var segmentPadding: CGFloat { 9 + (segment - 12.5) }
+
+    static let chinese = LanguageMetrics(
+        title: 27, nav: 15, row: 13.5, label: 13, card: 14,
+        button: 14.5, button2: 14, segment: 12.5, sub: 11,
+        body: 13, bodyLineHeight: 1.65, caption: 11.5, captionLineHeight: 1.6
+    )
+
+    static let english = LanguageMetrics(
+        title: 28, nav: 16, row: 14.5, label: 13.5, card: 15,
+        button: 15, button2: 14.5, segment: 13, sub: 11.5,
+        body: 14, bodyLineHeight: 1.55, caption: 12, captionLineHeight: 1.5
+    )
+
+    static func of(_ language: AppLanguage) -> LanguageMetrics {
+        switch language {
+        case .chinese: return .chinese
+        case .english: return .english
+        }
+    }
+}
+
+private struct LanguageMetricsKey: EnvironmentKey {
+    static let defaultValue = LanguageMetrics.of(SettingsDefault.language)
+}
+
+extension EnvironmentValues {
+    /// Injected once at the root beside `\.locale`, so a view asks the design
+    /// system for its metrics rather than branching on a language code.
+    var languageMetrics: LanguageMetrics {
+        get { self[LanguageMetricsKey.self] }
+        set { self[LanguageMetricsKey.self] = newValue }
+    }
+}
+
+extension Text {
+    /// A user-facing string that reached a view as a `String` rather than a
+    /// literal — a model's own label, a title handed to a row helper — still has
+    /// to come out of the string catalogue, and through the locale the root
+    /// injected rather than the phone's.
+    init(localized text: String) {
+        self.init(LocalizedStringKey(text))
+    }
+}
+
+extension String {
+    /// A catalogue lookup in a language the caller names, for the places that
+    /// hand a finished `String` to something that is not a `Text`.
+    ///
+    /// The `locale:` argument of `String(localized:)` decides how the numbers and
+    /// dates inside the string are formatted; it does not decide which language's
+    /// table is read, which follows the device. `LocalizedStringResource` is the
+    /// type that takes the locale as the language to look the key up in.
+    init(localized key: String.LocalizationValue, in locale: Locale) {
+        self.init(localized: LocalizedStringResource(key, locale: locale))
+    }
+}
+
 // MARK: - Card
 
 /// `background:var(--surface); border:1px solid var(--rule); border-radius:15px;
@@ -115,11 +212,13 @@ struct DesignRow<Content: View>: View {
     var spacing: CGFloat = 11
     @ViewBuilder var content: Content
 
+    @Environment(\.languageMetrics) private var metrics
+
     var body: some View {
         HStack(spacing: spacing) {
             if let label {
-                Text(label)
-                    .font(Design.text(13))
+                Text(localized: label)
+                    .font(Design.text(metrics.label))
                     .foregroundStyle(Color(theme.ink2))
                     .frame(width: labelWidth, alignment: .leading)
             }
@@ -196,29 +295,47 @@ struct DesignButtonStyle: ButtonStyle {
 
     let kind: Kind
     let theme: TerminalTheme
-    var minHeight: CGFloat = 48
+    /// Nil takes the height the language metrics ask for; the keys screen pins its
+    /// own 46.
+    var minHeight: CGFloat?
     /// The editor's 测试 button hugs its label rather than stretching.
     var fillsWidth = true
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(kind == .primary ? Design.text(14.5, .semibold) : Design.text(14, .medium))
-            .foregroundStyle(Color(kind == .primary ? theme.paper : theme.ink))
-            .padding(.horizontal, fillsWidth ? 0 : 16)
-            .frame(maxWidth: fillsWidth ? .infinity : nil)
-            .frame(minHeight: minHeight)
-            .background(
-                Color(background(pressed: configuration.isPressed)),
-                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-            )
-            .themeEdge(theme, cornerRadius: 12)
-            .opacity(kind == .primary && configuration.isPressed ? 0.88 : 1)
-            .sensoryFeedback(trigger: configuration.isPressed) { _, pressed in
-                pressed ? .impact(flexibility: .rigid, intensity: 0.55) : nil
-            }
+        // A `ButtonStyle` is not a `View`, so the environment has to be read from
+        // inside one.
+        StyledLabel(style: self, configuration: configuration)
     }
 
-    private func background(pressed: Bool) -> UIColor {
+    private struct StyledLabel: View {
+        let style: DesignButtonStyle
+        let configuration: Configuration
+        @Environment(\.languageMetrics) private var metrics
+
+        var body: some View {
+            configuration.label
+                .font(
+                    style.kind == .primary
+                        ? Design.text(metrics.button, .semibold)
+                        : Design.text(metrics.button2, .medium)
+                )
+                .foregroundStyle(Color(style.kind == .primary ? style.theme.paper : style.theme.ink))
+                .padding(.horizontal, style.fillsWidth ? 0 : 16)
+                .frame(maxWidth: style.fillsWidth ? .infinity : nil)
+                .frame(minHeight: style.minHeight ?? metrics.buttonHeight)
+                .background(
+                    Color(style.background(pressed: configuration.isPressed)),
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                )
+                .themeEdge(style.theme, cornerRadius: 12)
+                .opacity(style.kind == .primary && configuration.isPressed ? 0.88 : 1)
+                .sensoryFeedback(trigger: configuration.isPressed) { _, pressed in
+                    pressed ? .impact(flexibility: .rigid, intensity: 0.55) : nil
+                }
+        }
+    }
+
+    fileprivate func background(pressed: Bool) -> UIColor {
         switch kind {
         case .primary: return theme.accent
         case .secondary: return pressed ? theme.keyPress : theme.keyGrad
@@ -243,6 +360,8 @@ struct DesignSegmentedControl<Value: Hashable>: View {
     /// segments, which is why the app was not using one.
     var isEnabled: (Value) -> Bool = { _ in true }
 
+    @Environment(\.languageMetrics) private var metrics
+
     var body: some View {
         HStack(spacing: 3) {
             ForEach(options, id: \.value) { option in
@@ -250,15 +369,15 @@ struct DesignSegmentedControl<Value: Hashable>: View {
                 Button {
                     selection = option.value
                 } label: {
-                    Text(option.label)
+                    Text(localized: option.label)
                         .font(
                             monospaced
-                                ? Design.mono(12.5, selected ? .semibold : .medium)
-                                : Design.text(12.5, selected ? .semibold : .medium)
+                                ? Design.mono(metrics.segment, selected ? .semibold : .medium)
+                                : Design.text(metrics.segment, selected ? .semibold : .medium)
                         )
                         .foregroundStyle(Color(selected ? theme.accent : theme.ink2))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
+                        .padding(.vertical, metrics.segmentPadding)
                         .background(
                             Color(selected ? theme.paper : .clear),
                             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -416,7 +535,10 @@ struct SectionHeader: View {
     let theme: TerminalTheme
 
     var body: some View {
-        Text(title.uppercased())
+        // Uppercased by the modifier rather than by `String.uppercased()`, which
+        // would case the key before the catalogue ever saw it.
+        Text(localized: title)
+            .textCase(.uppercase)
             .font(Design.mono(10.5, .semibold))
             // .14em of 10.5px.
             .tracking(10.5 * 0.14)
@@ -432,29 +554,37 @@ struct SectionHeader: View {
 /// carries `padding-right:44px` so the title stays centred.
 struct ScreenHeader<Trailing: View>: View {
     let title: String
-    let backTitle: String
+    var backTitle: String = ""
     let theme: TerminalTheme
-    let back: () -> Void
+    /// Nil where the screen is a tab's root and there is nothing behind it. The
+    /// slot still holds its width, so the title stays where the design centres it.
+    var back: (() -> Void)?
     @ViewBuilder var trailing: Trailing
+
+    @Environment(\.languageMetrics) private var metrics
 
     var body: some View {
         HStack(spacing: 4) {
-            Button(action: back) {
-                HStack(spacing: 3) {
-                    Text("‹")
-                        .font(Design.text(19))
-                        .padding(.bottom, 2)
-                    Text(backTitle)
-                        .font(Design.text(14))
+            if let back {
+                Button(action: back) {
+                    HStack(spacing: 3) {
+                        Text(verbatim: "‹")
+                            .font(Design.text(19))
+                            .padding(.bottom, 2)
+                        Text(localized: backTitle)
+                            .font(Design.text(metrics.button2))
+                    }
+                    .foregroundStyle(Color(theme.accent))
+                    .padding(.horizontal, 8)
+                    .frame(minHeight: 44)
                 }
-                .foregroundStyle(Color(theme.accent))
-                .padding(.horizontal, 8)
-                .frame(minHeight: 44)
+                .buttonStyle(.plain)
+            } else {
+                Color.clear.frame(width: 44, height: 44)
             }
-            .buttonStyle(.plain)
 
-            Text(title)
-                .font(Design.text(15, .semibold))
+            Text(localized: title)
+                .font(Design.text(metrics.nav, .semibold))
                 .foregroundStyle(Color(theme.ink))
                 .frame(maxWidth: .infinity)
 
@@ -470,7 +600,7 @@ struct ScreenHeader<Trailing: View>: View {
 }
 
 extension ScreenHeader where Trailing == EmptyView {
-    init(title: String, backTitle: String, theme: TerminalTheme, back: @escaping () -> Void) {
+    init(title: String, backTitle: String = "", theme: TerminalTheme, back: (() -> Void)? = nil) {
         self.init(title: title, backTitle: backTitle, theme: theme, back: back) { EmptyView() }
     }
 }

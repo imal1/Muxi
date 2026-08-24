@@ -258,6 +258,43 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertNil(session.tmuxWindows)
     }
 
+    /// One step per tap, and the run stays where it was left in between. Nothing
+    /// advances on output arriving: the user is the one who decides a step is
+    /// finished.
+    func testARunbookWritesOneStepPerAdvance() async {
+        let transport = FakeTransport()
+        let session = makeSession(transport)
+        await session.connect()
+
+        let runbook = Runbook(name: "Deploy api", steps: [
+            "git pull --ff-only",
+            "make build && make test",
+            "sudo systemctl restart api"
+        ])
+        session.startRunbook(runbook)
+        XCTAssertEqual(transport.writes, [], "starting a run writes nothing on its own")
+
+        session.advanceRunbook()
+        XCTAssertEqual(transport.writes.count, 1)
+        XCTAssertEqual(transport.writes.last, Array("git pull --ff-only\r".utf8))
+        XCTAssertEqual(session.runbookStep, 1)
+
+        session.advanceRunbook()
+        session.advanceRunbook()
+        XCTAssertEqual(transport.writes.count, 3)
+        XCTAssertEqual(transport.writes.last, Array("sudo systemctl restart api\r".utf8))
+
+        // Past the last step there is nothing left to write, and asking again
+        // must not repeat one.
+        session.advanceRunbook()
+        XCTAssertEqual(transport.writes.count, 3)
+        XCTAssertEqual(session.runbookStep, 3)
+
+        session.stopRunbook()
+        XCTAssertNil(session.runbook)
+        XCTAssertEqual(transport.writes.count, 3, "stopping rolls nothing back")
+    }
+
     private func makeSession(
         _ transport: FakeTransport,
         resizeDebounce: Duration = .milliseconds(5),

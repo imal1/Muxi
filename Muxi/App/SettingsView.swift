@@ -9,24 +9,47 @@ import SwiftUI
 struct SettingsView: View {
     let theme: TerminalTheme
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.languageMetrics) private var metrics
+    @AppStorage(SettingsKey.language) private var language = SettingsDefault.language
     @AppStorage(SettingsKey.theme) private var themeChoice = SettingsDefault.theme
     @AppStorage(SettingsKey.scrollbackRows) private var scrollbackRows = SettingsDefault.scrollbackRows
     @AppStorage(SettingsKey.fontFace) private var fontFace = SettingsDefault.fontFace
     @AppStorage(SettingsKey.fontSize) private var fontSize = SettingsDefault.fontSize
     @AppStorage(SettingsKey.stickyModifiers) private var stickyModifiers = SettingsDefault.stickyModifiers
     @AppStorage(SettingsKey.optionAsMeta) private var optionAsMeta = SettingsDefault.optionAsMeta
+    @AppStorage(SettingsKey.appLock) private var appLock = SettingsDefault.appLock
+    @AppStorage(SettingsKey.keyPresence) private var keyPresence = SettingsDefault.keyPresence
+    @State private var securityError: String?
 
-    @State private var showingFonts = false
+    /// Read once a screen rather than held: the keys screen is where they are
+    /// managed, and this row only counts them.
+    private var keys: [SSHKey] { SSHKeyStore.shared.keys }
 
     var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: "Settings", backTitle: "Sessions", theme: theme, back: { dismiss() })
+            // A tab's root. There is nothing behind it to go back to.
+            ScreenHeader(title: "Settings", theme: theme)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    SectionHeader(title: "Appearance", theme: theme)
+                    // Language is the design's first group: a user who cannot
+                    // read the current one should not have to scroll for it.
+                    SectionHeader(title: "Language", theme: theme)
                         .padding(.top, 2)
+                        .padding(.bottom, 9)
+                    DesignSegmentedControl(
+                        theme: theme,
+                        selection: $language,
+                        options: AppLanguage.allCases.map { ($0, $0.label) }
+                    )
+                    Text("Switching re-words every screen and retunes the type — English runs a larger body size, looser leading and roomier controls.")
+                        .font(Design.text(metrics.caption))
+                        .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
+                        .foregroundStyle(Color(theme.ink3))
+                        .padding(.top, 9)
+                        .padding(.bottom, 20)
+
+                    SectionHeader(title: "Appearance", theme: theme)
                         .padding(.bottom, 9)
                     DesignSegmentedControl(
                         theme: theme,
@@ -35,6 +58,11 @@ struct SettingsView: View {
                     )
                     .padding(.bottom, 9)
                     appearance
+                        .padding(.bottom, 20)
+
+                    SectionHeader(title: "Security", theme: theme)
+                        .padding(.bottom, 9)
+                    security
                         .padding(.bottom, 20)
 
                     SectionHeader(title: "Terminal", theme: theme)
@@ -56,26 +84,73 @@ struct SettingsView: View {
             }
         }
         .background(Color(theme.paper))
-        .fullScreenCover(isPresented: $showingFonts) {
-            FontSettingsView(theme: theme)
-        }
     }
 
     private var appearance: some View {
         card {
-            Button { showingFonts = true } label: {
-                valueRow("Terminal font", value: fontFace.label, leadsOn: true)
+            NavigationLink(value: SettingsRoute.font) {
+                // A typeface's name is its own, in either language.
+                valueRow("Terminal font", value: Text(verbatim: fontFace.label), leadsOn: true)
             }
             .buttonStyle(.plain)
             DesignHairline(theme: theme)
-            Button { showingFonts = true } label: {
-                valueRow("Size", value: "\(Int(fontSize)) pt", leadsOn: true)
+            NavigationLink(value: SettingsRoute.font) {
+                valueRow("Size", value: Text("\(Int(fontSize)) pt"), leadsOn: true)
             }
             .buttonStyle(.plain)
             DesignHairline(theme: theme)
             // One palette ships. There is nothing to switch to, so the row shows
             // what is in use and does not pretend to be a choice.
-            valueRow("Colour scheme", value: "Paper", leadsOn: true).disabledRow()
+            valueRow("Colour scheme", value: Text("Paper"), leadsOn: true).disabledRow()
+        }
+    }
+
+    private var security: some View {
+        card {
+            NavigationLink(value: SettingsRoute.keys) {
+                // The singular is its own key: English needs "1 key" where
+                // Chinese does not care.
+                valueRow(
+                    "Keys and credentials",
+                    value: keys.count == 1 ? Text("1 key") : Text("\(keys.count) keys"),
+                    leadsOn: true
+                )
+            }
+            .buttonStyle(.plain)
+            DesignHairline(theme: theme)
+            toggleRow(
+                "Require Face ID to open",
+                subtitle: "The passcode stands in where there is no biometry",
+                isOn: $appLock
+            )
+            DesignHairline(theme: theme)
+            // The one that is a boundary rather than a curtain: with it on, the
+            // Keychain will not hand the private half to anything — including this
+            // app — until the user is there.
+            toggleRow(
+                "Unlock stored keys with Face ID",
+                subtitle: "Asked for once per connection, when the key is read",
+                isOn: Binding(get: { keyPresence }, set: applyKeyPresence)
+            )
+        }
+        .alert(
+            "The stored keys were left as they were",
+            isPresented: Binding(get: { securityError != nil }, set: { if !$0 { securityError = nil } })
+        ) {
+            Button("OK", role: .cancel) { securityError = nil }
+        } message: {
+            Text(verbatim: securityError ?? "")
+        }
+    }
+
+    /// Rewrites the Keychain items before the switch moves, so the switch shows
+    /// what the Keychain actually holds rather than what was asked for.
+    private func applyKeyPresence(_ required: Bool) {
+        do {
+            try SSHKeyStore.shared.applyPresenceRequirement(required)
+            keyPresence = required
+        } catch {
+            securityError = error.localizedDescription
         }
     }
 
@@ -83,14 +158,14 @@ struct SettingsView: View {
         card {
             // The terminal draws with CoreGraphics into a UIView and nothing else;
             // there is no alternative renderer to pick.
-            valueRow("Renderer", value: "CoreGraphics", leadsOn: true).disabledRow()
+            valueRow("Renderer", value: Text(verbatim: "CoreGraphics"), leadsOn: true).disabledRow()
             DesignHairline(theme: theme)
             Menu {
                 ForEach(SettingsDefault.scrollbackChoices, id: \.self) { rows in
                     Button("\(rows) lines") { scrollbackRows = rows }
                 }
             } label: {
-                valueRow("Scrollback", value: "\(scrollbackRows) lines", leadsOn: true)
+                valueRow("Scrollback", value: Text("\(scrollbackRows) lines"), leadsOn: true)
             }
             DesignHairline(theme: theme)
             // Unconfirmed characters are Mosh's local echo. No Mosh, nothing to
@@ -107,7 +182,8 @@ struct SettingsView: View {
     private var keyboard: some View {
         card {
             // The three pages are fixed in KeyToolbar; nothing edits them.
-            valueRow("Toolbar layout", value: "3 pages", leadsOn: true).disabledRow()
+            valueRow("Toolbar layout", value: Text("\(KeyToolbar.Page.allCases.count) pages"), leadsOn: true)
+                .disabledRow()
             DesignHairline(theme: theme)
             toggleRow(
                 "Sticky modifiers",
@@ -123,7 +199,7 @@ struct SettingsView: View {
         card {
             // The drawer types whatever is in the field into the shell. There is no
             // command it launches on its own, so there is none to configure.
-            valueRow("Default command", value: "none", leadsOn: true).disabledRow()
+            valueRow("Default command", value: Text("none"), leadsOn: true).disabledRow()
             DesignHairline(theme: theme)
             // Nothing parses the byte stream, by design: what the remote tool
             // writes reaches the terminal untouched.
@@ -144,17 +220,20 @@ struct SettingsView: View {
         }
     }
 
-    private func valueRow(_ title: String, value: String, leadsOn: Bool) -> some View {
+    /// The value arrives as a `Text` rather than a `String` so each caller decides
+    /// whether it is a catalogue key, a number to be formatted for the locale, or a
+    /// name — a typeface's, a renderer's — that is the same in either language.
+    private func valueRow(_ title: LocalizedStringKey, value: Text, leadsOn: Bool) -> some View {
         DesignRow(theme: theme, minHeight: 50, spacing: 10) {
             Text(title)
-                .font(Design.text(13.5))
+                .font(Design.text(metrics.label))
                 .foregroundStyle(Color(theme.ink))
             Spacer(minLength: 0)
-            Text(value)
-                .font(Design.mono(12.5))
+            value
+                .font(Design.mono(metrics.segment))
                 .foregroundStyle(Color(theme.ink3))
             if leadsOn {
-                Text("›")
+                Text(verbatim: "›")
                     .font(Design.text(15))
                     .foregroundStyle(Color(theme.ink3))
             }
@@ -164,16 +243,16 @@ struct SettingsView: View {
         .contentShape(Rectangle())
     }
 
-    private func toggleRow(_ title: String, subtitle: String?, isOn: Binding<Bool>) -> some View {
+    private func toggleRow(_ title: LocalizedStringKey, subtitle: LocalizedStringKey?, isOn: Binding<Bool>) -> some View {
         DesignRow(theme: theme, minHeight: 50, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(Design.text(13.5))
+                    .font(Design.text(metrics.label))
                     .foregroundStyle(Color(theme.ink))
                 if let subtitle {
                     Text(subtitle)
-                        .font(Design.text(11))
-                        .lineSpacing(Design.lineSpacing(size: 11, lineHeight: 1.4))
+                        .font(Design.text(metrics.sub))
+                        .lineSpacing(Design.lineSpacing(size: metrics.sub, lineHeight: 1.4))
                         .foregroundStyle(Color(theme.ink3))
                 }
             }

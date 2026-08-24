@@ -66,6 +66,9 @@ struct TerminalTheme: Equatable {
 
     var cardShadow: [ThemeShadow]
     var keyShadow: ThemeShadow
+    /// `--glassShadow`, under the floating tab bar. The blurred pill sits over
+    /// scrolling content and needs to read as being in front of it.
+    var glassShadow: ThemeShadow
 
     /// The 256 colours the app advertises through its terminal type.
     var palette: [UIColor]
@@ -163,6 +166,7 @@ extension TerminalTheme {
             ThemeShadow(color: hex(0x26221C, 0.10), radius: 5, x: 0, y: 5)
         ],
         keyShadow: ThemeShadow(color: hex(0x26221C, 0.10), radius: 0, x: 0, y: 1),
+        glassShadow: ThemeShadow(color: hex(0x26221C, 0.13), radius: 15, x: 0, y: 10),
         palette: makePalette(
             black: hex(0x24221E),
             green: hex(0x3E7A55),
@@ -204,6 +208,7 @@ extension TerminalTheme {
         barGrad: hex(0x131210),
         cardShadow: [ThemeShadow(color: hex(0x000000, 0.4), radius: 1, x: 0, y: 1)],
         keyShadow: ThemeShadow(color: hex(0x000000, 0.35), radius: 0, x: 0, y: 1),
+        glassShadow: ThemeShadow(color: hex(0x000000, 0.5), radius: 15, x: 0, y: 10),
         palette: makePalette(
             black: hex(0x131210),
             green: hex(0x7FBF92),

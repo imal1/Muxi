@@ -15,15 +15,17 @@ struct FailureView: View {
     let theme: TerminalTheme
     let perform: (Action) -> Void
 
+    @Environment(\.languageMetrics) private var metrics
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { perform(.dismiss) } label: {
                 HStack(spacing: 3) {
-                    Text("‹")
+                    Text(verbatim: "‹")
                         .font(Design.text(19))
                         .padding(.bottom, 2)
                     Text("Sessions")
-                        .font(Design.text(14))
+                        .font(Design.text(metrics.button2))
                 }
                 .foregroundStyle(Color(theme.accent))
                 .frame(minHeight: 44)
@@ -33,7 +35,7 @@ struct FailureView: View {
 
             Spacer()
 
-            Text("!")
+            Text(verbatim: "!")
                 .font(Design.mono(17, .medium))
                 .foregroundStyle(Color(theme.danger))
                 .frame(width: 34, height: 34)
@@ -44,22 +46,24 @@ struct FailureView: View {
                 )
                 .padding(.bottom, 16)
 
-            Text(title)
+            title
                 .font(Design.text(19, .semibold))
                 .lineSpacing(Design.lineSpacing(size: 19, lineHeight: 1.35))
                 .tracking(-19 * 0.01)
                 .foregroundStyle(Color(theme.ink))
 
-            Text(failure.summary)
-                .font(Design.text(13))
-                .lineSpacing(Design.lineSpacing(size: 13, lineHeight: 1.65))
+            // A summary the transport wrote itself is the system's own sentence
+            // and passes through untranslated; the one the app writes is a key.
+            Text(localized: failure.summary)
+                .font(Design.text(metrics.body))
+                .lineSpacing(Design.lineSpacing(size: metrics.body, lineHeight: metrics.bodyLineHeight))
                 .foregroundStyle(Color(theme.ink2))
                 .padding(.top, 7)
 
             if failure.kind == .hostKeyChanged {
                 Text("To connect again, remove this host from Known hosts, having checked the fingerprint against the machine itself.")
-                    .font(Design.text(13))
-                    .lineSpacing(Design.lineSpacing(size: 13, lineHeight: 1.65))
+                    .font(Design.text(metrics.body))
+                    .lineSpacing(Design.lineSpacing(size: metrics.body, lineHeight: metrics.bodyLineHeight))
                     .foregroundStyle(Color(theme.ink2))
                     .padding(.top, 7)
             }
@@ -104,7 +108,7 @@ struct FailureView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     let lines = failure.detail.split(separator: "\n", omittingEmptySubsequences: false)
                     ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                        Text(String(line))
+                        Text(verbatim: String(line))
                             .foregroundStyle(Color(index == lines.count - 1 ? theme.danger : theme.ink3))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -115,12 +119,14 @@ struct FailureView: View {
         }
     }
 
-    private var title: String {
+    /// The host's name is placed by the catalogue, not by string building: the
+    /// two languages do not put it in the same position in the sentence.
+    private var title: Text {
         switch failure.kind {
-        case .authentication: return "\(profile.host) refused these credentials"
-        case .hostKeyChanged: return "\(profile.host) is not the machine it was"
-        case .terminalRefused: return "\(profile.host) gave no terminal"
-        case .other: return "Could not connect to \(profile.host)"
+        case .authentication: return Text("\(profile.host) refused these credentials")
+        case .hostKeyChanged: return Text("\(profile.host) is not the machine it was")
+        case .terminalRefused: return Text("\(profile.host) gave no terminal")
+        case .other: return Text("Could not connect to \(profile.host)")
         }
     }
 }

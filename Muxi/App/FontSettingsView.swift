@@ -9,6 +9,7 @@ struct FontSettingsView: View {
     let theme: TerminalTheme
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.languageMetrics) private var metrics
     @AppStorage(SettingsKey.fontFace) private var fontFace = SettingsDefault.fontFace
     @AppStorage(SettingsKey.fontSize) private var fontSize = SettingsDefault.fontSize
 
@@ -62,13 +63,14 @@ struct FontSettingsView: View {
                                 .frame(width: 8, height: 8)
                         )
 
-                    Text(face.label)
-                        .font(Design.text(13.5, .semibold))
+                    // A typeface's name is its own, in either language.
+                    Text(verbatim: face.label)
+                        .font(Design.text(metrics.label, .semibold))
                         .foregroundStyle(Color(theme.ink))
 
                     Spacer(minLength: 0)
 
-                    Text(face.isBundled ? face.note : "not bundled")
+                    Text(localized: face.isBundled ? face.note : "not bundled")
                         .font(Design.mono(11))
                         .foregroundStyle(Color(theme.ink3))
                 }
@@ -88,7 +90,7 @@ struct FontSettingsView: View {
     private var sizes: some View {
         HStack(spacing: 12) {
             Text("Size")
-                .font(Design.text(12.5))
+                .font(Design.text(metrics.label))
                 .foregroundStyle(Color(theme.ink2))
 
             HStack(spacing: 4) {
@@ -184,15 +186,17 @@ private struct FontSample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("il1I0O · {}[]() · <=>!==")
+            // The sample is the typeface being judged, not prose: the same
+            // characters have to appear whichever language the app is in.
+            Text(verbatim: "il1I0O · {}[]() · <=>!==")
                 .foregroundStyle(Color(theme.ink))
             HStack(spacing: 0) {
-                Text("imali").foregroundStyle(Color(theme.color(.ansi(2))))
-                Text("@node").foregroundStyle(Color(theme.ink))
-                Text(" ~/P/Muxi").foregroundStyle(Color(theme.color(.ansi(4))))
-                Text(" (main)").foregroundStyle(Color(theme.color(.ansi(3))))
+                Text(verbatim: "imali").foregroundStyle(Color(theme.color(.ansi(2))))
+                Text(verbatim: "@node").foregroundStyle(Color(theme.ink))
+                Text(verbatim: " ~/P/Muxi").foregroundStyle(Color(theme.color(.ansi(4))))
+                Text(verbatim: " (main)").foregroundStyle(Color(theme.color(.ansi(3))))
             }
-            Text("中文 全宽 对齐 ▍")
+            Text(verbatim: "中文 全宽 对齐 ▍")
                 .foregroundStyle(Color(theme.ink2))
         }
         .font(.custom(face.font(size: 13, bold: false).fontName, size: 13))

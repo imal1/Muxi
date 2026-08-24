@@ -9,7 +9,9 @@ final class TerminalView: UIView, UIKeyInput {
     var latchedAlt = false
     /// Off means Option composes a character the way the system keyboard does.
     var optionAsMeta = true
-    private var snapshot = TerminalSnapshot(cols: 80, rows: 24, cells: [], dirtyRows: [], cursorRow: 0, cursorCol: 0)
+    /// The last snapshot the session delivered. Readable so a test can take what
+    /// the transport produced, flag it, and hand it back.
+    private(set) var snapshot = TerminalSnapshot(cols: 80, rows: 24, cells: [], dirtyRows: [], cursorRow: 0, cursorCol: 0)
     /// The colour caches below are keyed on cell attributes, which do not include
     /// the theme, so both are dropped whenever the theme changes.
     var theme = TerminalTheme.paper {
@@ -417,7 +419,12 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func textAttributesKey(for cell: TerminalCell, selected: Bool) -> TextAttributesKey {
-        TextAttributesKey(foreground: selected ? .defaultForeground : cell.foregroundColor, bold: cell.bold, selected: selected)
+        TextAttributesKey(
+            foreground: selected ? .defaultForeground : cell.foregroundColor,
+            bold: cell.bold,
+            selected: selected,
+            unconfirmed: cell.unconfirmed
+        )
     }
 
     private func textAttributes(for key: TextAttributesKey) -> [NSAttributedString.Key: Any] {
@@ -425,9 +432,20 @@ final class TerminalView: UIView, UIKeyInput {
             return cached
         }
 
+        // Selection wins over prediction: a highlighted run has to stay legible
+        // against the selection fill whatever the Host has confirmed.
+        let foreground: UIColor
+        if key.selected {
+            foreground = theme.selectedForeground
+        } else if key.unconfirmed {
+            foreground = theme.predict
+        } else {
+            foreground = cachedColor(key.foreground)
+        }
+
         let attrs: [NSAttributedString.Key: Any] = [
             .font: key.bold ? boldFont : font,
-            .foregroundColor: key.selected ? theme.selectedForeground : cachedColor(key.foreground)
+            .foregroundColor: foreground
         ]
         textAttributesCache[key] = attrs
         return attrs
@@ -853,6 +871,10 @@ private struct TextAttributesKey: Hashable {
     var foreground: TerminalColor
     var bold: Bool
     var selected: Bool
+    /// Part of the key, not a lookup made after it. The flag is buffer state the
+    /// Host's acknowledgement rewrites, so a cached colour that ignored it would
+    /// outlive the reason it was chosen.
+    var unconfirmed: Bool
 }
 
 private struct BackgroundFillKey: Hashable {

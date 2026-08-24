@@ -10,10 +10,29 @@ struct DesignIcon: View {
     enum Glyph {
         case settings
         case keys
+        case sessions
+        case snippets
+        case files
 
-        /// Copied from the design's `<circle>` and `<path>` elements unchanged.
+        /// Copied from the design's `<rect>`, `<circle>` and `<path>` elements
+        /// unchanged.
         var elements: [Element] {
             switch self {
+            case .sessions:
+                return [
+                    .roundedRect(x: 2.5, y: 4, width: 19, height: 16, radius: 3.6),
+                    .path("M7 9.5l3 2.5-3 2.5"),
+                    .path("M12.5 15h4.5")
+                ]
+            case .snippets:
+                return [
+                    .path("M9 4.2H7.2A2.2 2.2 0 0 0 5 6.4v3.4A2.2 2.2 0 0 1 2.8 12 2.2 2.2 0 0 1 5 14.2v3.4a2.2 2.2 0 0 0 2.2 2.2H9"),
+                    .path("M15 4.2h1.8A2.2 2.2 0 0 1 19 6.4v3.4A2.2 2.2 0 0 0 21.2 12 2.2 2.2 0 0 0 19 14.2v3.4a2.2 2.2 0 0 1-2.2 2.2H15")
+                ]
+            case .files:
+                return [
+                    .path("M3 7.4a1.6 1.6 0 0 1 1.6-1.6h4.1l2 2.4h7.7A1.6 1.6 0 0 1 20 9.8v8.2a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 18z")
+                ]
             case .settings:
                 return [
                     .circle(x: 12, y: 12, radius: 3.2),
@@ -31,18 +50,21 @@ struct DesignIcon: View {
 
     enum Element {
         case circle(x: CGFloat, y: CGFloat, radius: CGFloat)
+        case roundedRect(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat, radius: CGFloat)
         case path(String)
     }
 
     let glyph: Glyph
     var size: CGFloat = 16
+    /// In the design's own units. The tab bar draws its glyphs at 1.9.
+    var strokeWidth: CGFloat = 2
     let color: Color
 
     var body: some View {
         GlyphShape(elements: glyph.elements)
-            // The design strokes 2 units of a 24-unit box drawn at 16 points, so
+            // The design strokes its units of a 24-unit box drawn at 16 points, so
             // the line is thinner on screen than the number in the SVG.
-            .stroke(color, style: StrokeStyle(lineWidth: 2 * size / 24, lineCap: .round))
+            .stroke(color, style: StrokeStyle(lineWidth: strokeWidth * size / 24, lineCap: .round, lineJoin: .round))
             .frame(width: size, height: size)
     }
 }
@@ -63,6 +85,12 @@ private struct GlyphShape: Shape {
                     width: radius * 2 * scale,
                     height: radius * 2 * scale
                 ))
+            case .roundedRect(let x, let y, let width, let height, let radius):
+                path.addRoundedRect(
+                    in: CGRect(x: x * scale, y: y * scale, width: width * scale, height: height * scale),
+                    cornerSize: CGSize(width: radius * scale, height: radius * scale),
+                    style: .continuous
+                )
             case .path(let d):
                 path.addPath(SVGPath.path(d, scale: scale))
             }

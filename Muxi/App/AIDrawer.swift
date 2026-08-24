@@ -9,6 +9,8 @@ struct AIDrawer: View {
     let send: ([UInt8]) -> Void
     let onClose: () -> Void
 
+    @Environment(\.languageMetrics) private var metrics
+    @Environment(\.locale) private var locale
     @State private var text = ""
     @State private var risen = false
 
@@ -36,8 +38,10 @@ struct AIDrawer: View {
 
                 Spacer(minLength: 0)
 
-                Button("Close", action: onClose)
-                    .font(Design.text(13))
+                // "Collapse", not "Close": the drawer folds away and the same word
+                // elsewhere closes a session, which is not what this does.
+                Button("Collapse", action: onClose)
+                    .font(Design.text(metrics.body))
                     .foregroundStyle(Color(theme.ink3))
                     .padding(4)
             }
@@ -46,8 +50,14 @@ struct AIDrawer: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 7) {
                     ForEach(Self.starters, id: \.self) { starter in
-                        Button(starter) {
-                            text = starter
+                        // The chip is the message: what it reads is what lands in
+                        // the field, so one lookup has to serve both. A prompt is
+                        // written to the tool in the language being read.
+                        let phrase = String(localized: String.LocalizationValue(starter), in: locale)
+                        Button {
+                            text = phrase
+                        } label: {
+                            Text(verbatim: phrase)
                         }
                         .font(Design.mono(11.5))
                         .foregroundStyle(Color(theme.ink2))
@@ -65,7 +75,7 @@ struct AIDrawer: View {
 
             HStack(alignment: .bottom, spacing: 8) {
                 TextField("Message", text: $text, axis: .vertical)
-                    .font(Design.text(12.5))
+                    .font(Design.text(metrics.segment))
                     .lineLimit(1...4)
                     // What is typed here is sent to a shell verbatim. Left to
                     // itself the keyboard capitalises the command and turns the

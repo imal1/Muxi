@@ -110,6 +110,16 @@ final class TerminalSession: ObservableObject, Identifiable {
         return Date().timeIntervalSince(lastOutputAt) > 2
     }
 
+    /// The directory the shell should start in, when the session was opened from
+    /// somewhere that knows one — the Files tab. Written once, on connection.
+    var openingDirectory: String?
+
+    /// The Runbook being walked through, and how many of its steps have been
+    /// written. Held by the session rather than the screen, so leaving the
+    /// terminal and coming back finds the run where it was left.
+    @Published private(set) var runbook: Runbook?
+    @Published private(set) var runbookStep = 0
+
     /// A transport is built per connection rather than held, because a transport
     /// that has been disconnected cannot be reused.
     init(
@@ -189,6 +199,30 @@ final class TerminalSession: ObservableObject, Identifiable {
         defer { TerminalSignposts.end("TerminalSession.transportWrite", signpost) }
 
         transport?.write(bytes)
+    }
+
+    // MARK: Runbooks
+
+    func startRunbook(_ runbook: Runbook) {
+        self.runbook = runbook
+        runbookStep = 0
+    }
+
+    /// Writes one step and then waits. Whether it worked is not something the app
+    /// can tell — a command's exit status is not on the wire and its output is on
+    /// the screen — so nothing here reports a step as succeeded or failed. The
+    /// user reads the terminal and taps again.
+    func advanceRunbook() {
+        guard let runbook, runbookStep < runbook.steps.count else { return }
+        write(Array((runbook.steps[runbookStep] + "\r").utf8))
+        runbookStep += 1
+    }
+
+    /// Ends the run and nothing else. What already ran, ran: the app has no idea
+    /// what those commands did and will not pretend to undo them.
+    func stopRunbook() {
+        runbook = nil
+        runbookStep = 0
     }
 
     func disconnect() {
@@ -334,8 +368,19 @@ final class TerminalSession: ObservableObject, Identifiable {
     /// `tmux -A -s`, which no tmux accepts — `-A` is an option of `new-session`,
     /// not of tmux itself, and a real host answers `unknown option -- A`.
     private func attachTmuxIfNeeded() {
-        guard profile.attachesTmux else { return }
-        write(Array("tmux new -A -s \(Self.shellQuoted(profile.tmuxSession))\n".utf8))
+        if profile.attachesTmux {
+            var command = "tmux new -A -s \(Self.shellQuoted(profile.tmuxSession))"
+            // Folded into tmux's own command rather than written after it: a `cd`
+            // sent straight afterwards would race the attach and land in whatever
+            // the terminal was showing at the time. `-A` ignores it when the
+            // session already exists, which is the same directory the user left.
+            if let openingDirectory {
+                command += " -c \(Self.shellQuoted(openingDirectory))"
+            }
+            write(Array((command + "\n").utf8))
+        } else if let openingDirectory {
+            write(Array("cd \(Self.shellQuoted(openingDirectory))\n".utf8))
+        }
     }
 
     /// The design's card footer counts tmux windows, and tmux is the only thing
