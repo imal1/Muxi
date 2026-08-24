@@ -73,21 +73,21 @@ struct TerminalScreen: View {
             }
         }
         .background(Color(theme.background))
-        // An overlay, not a sheet: the terminal you are switching away from stays
-        // visible behind it, which is what makes a tile recognisable.
-        .overlay {
-            if showingGrid {
-                SessionGridView(
-                    theme: theme,
-                    onSelect: { picked in
-                        showingGrid = false
-                        switchTo(picked)
-                    },
-                    onDone: { showingGrid = false }
-                )
-                .environmentObject(sessions)
-                .environmentObject(profiles)
-            }
+        // A sheet at a detent rather than a full cover: the terminal being
+        // switched away from stays visible behind it, which is what makes a tile
+        // recognisable, and the system draws the material and the separation.
+        .sheet(isPresented: $showingGrid) {
+            SessionGridView(
+                theme: theme,
+                onSelect: { picked in
+                    showingGrid = false
+                    switchTo(picked)
+                },
+                onDone: { showingGrid = false }
+            )
+            .environmentObject(sessions)
+            .environmentObject(profiles)
+            .presentationDetents([.medium, .large])
         }
         .task(id: session.id) {
             // Tapping a disconnected session is the reconnect gesture; nothing

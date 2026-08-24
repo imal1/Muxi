@@ -31,8 +31,6 @@ struct FilesView: View {
                 .navigationDestination(for: FileLocation.self) { location in
                     if let profile = profiles.profiles.first(where: { $0.id == location.profile }) {
                         FileListView(profile: profile, location: location, theme: theme, path: $path)
-                            .navigationBarBackButtonHidden()
-                            .toolbar(.hidden, for: .navigationBar)
                     }
                 }
         }
@@ -126,7 +124,6 @@ struct FileListView: View {
     @EnvironmentObject private var files: FilesStore
     @EnvironmentObject private var sessions: SessionStore
     @Environment(\.languageMetrics) private var metrics
-    @Environment(\.dismiss) private var dismiss
 
     @State private var directory = ""
     @State private var entries: [SFTPEntry] = []
@@ -135,7 +132,6 @@ struct FileListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
             pathRow
 
             ScrollView {
@@ -155,47 +151,20 @@ struct FileListView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(theme.paper))
+        // The host is the title and the endpoint is the subtitle: the bar has a
+        // slot for the second line, which is why the hand-built two-line header
+        // this screen used to draw could go rather than be reproduced.
+        .navigationTitle(Text(verbatim: profile.title))
+        .navigationSubtitle(Text(verbatim: "\(profile.endpoint) · sftp"))
         .task { await load() }
     }
 
     // MARK: Chrome
 
-    private var header: some View {
-        HStack(alignment: .bottom, spacing: 12) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: profile.title)
-                    .font(Design.text(metrics.title, .semibold))
-                    .tracking(-metrics.title * 0.015)
-                    .foregroundStyle(Color(theme.ink))
-                    .lineLimit(1)
-                Text(verbatim: "\(profile.endpoint) · sftp")
-                    .font(Design.mono(12))
-                    .foregroundStyle(Color(theme.ink3))
-                    .lineLimit(1)
-                    .padding(.top, 5)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 18)
-        .padding(.top, 2)
-        .padding(.bottom, 12)
-    }
-
-    /// The design's back button and sunken path field. Back leaves the tab's root
-    /// from the first level, which is the same gesture either way.
+    /// The sunken path field. Its back button is gone: the bar's own control and
+    /// the edge-swipe do the same thing, and this screen no longer hides the bar.
     private var pathRow: some View {
         HStack(spacing: 9) {
-            Button {
-                dismiss()
-            } label: {
-                Text(verbatim: "‹")
-                    .font(Design.text(17))
-                    .foregroundStyle(Color(theme.ink2))
-                    .frame(width: 30, height: 30)
-                    .background(Color(theme.keyGrad), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            }
-            .accessibilityLabel("Back")
-
             Text(verbatim: directory.isEmpty ? "…" : directory)
                 .font(Design.mono(11.5))
                 .foregroundStyle(Color(theme.ink2))

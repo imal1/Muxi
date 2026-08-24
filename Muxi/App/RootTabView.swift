@@ -61,15 +61,33 @@ struct RootTabView: View {
     @State private var snippetsRequest = false
 
     var body: some View {
-        ZStack {
-            switch tab {
-            case .sessions:
+        // The system's own floating tab bar: it draws its glass, its highlight and
+        // its shadow, and insets the scroll views underneath on its own. The old
+        // `safeAreaInset` that did that by hand is gone with it.
+        TabView(selection: $tab) {
+            Tab(value: AppTab.sessions) {
                 HomeView(theme: theme, editedProfile: $editedProfile)
-            case .snippets:
+            } label: {
+                slotLabel(.sessions)
+            }
+            // The design's `--warn` dot means a session is waiting on the user. The
+            // system badge is a count, not a dot, and a count says strictly more
+            // than the dot did; SwiftUI hides it at zero, so no branch is needed.
+            .badge(sessions.sessions.count(where: \.isAwaitingInput))
+
+            Tab(value: AppTab.snippets) {
                 SnippetsView(theme: theme)
-            case .files:
+            } label: {
+                slotLabel(.snippets)
+            }
+
+            Tab(value: AppTab.files) {
                 FilesView(theme: theme)
-            case .settings:
+            } label: {
+                slotLabel(.files)
+            }
+
+            Tab(value: AppTab.settings) {
                 NavigationStack(path: $settingsPath) {
                     SettingsView(theme: theme)
                         .navigationDestination(for: SettingsRoute.self) { route in
@@ -77,27 +95,14 @@ struct RootTabView: View {
                             case .keys:
                                 KnownHostsView(theme: theme)
                                     .environmentObject(profiles)
-                                    .navigationBarBackButtonHidden()
-                                    .toolbar(.hidden, for: .navigationBar)
                             case .font:
                                 FontSettingsView(theme: theme)
-                                    .navigationBarBackButtonHidden()
-                                    .toolbar(.hidden, for: .navigationBar)
                             }
                         }
                 }
+            } label: {
+                slotLabel(.settings)
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(theme.paper))
-        // An inset rather than an overlay: the bar floats, but the scroll views
-        // below it still get to know how much of themselves it covers.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            DesignTabBar(
-                selection: $tab,
-                theme: theme,
-                sessionsNeedAttention: sessions.sessions.contains(where: \.isAwaitingInput)
-            )
         }
         .sheet(item: $editedProfile) { profile in
             ProfileEditorView(profile: profile, theme: theme) { edited in
@@ -126,66 +131,37 @@ struct RootTabView: View {
             await sessions.refreshPreviews()
         }
     }
+
+    /// The design's own glyphs, handed to the system bar.
+    ///
+    /// A tab label's icon has to be an `Image`: the bar renders it as a template
+    /// through UIKit, and a drawn SwiftUI view handed to it silently disappears,
+    /// leaving the labels alone in the bar. `DesignIcon` is therefore rasterised
+    /// once and passed as a template image, so the system still owns the tint for
+    /// the selected and unselected states.
+    private func slotLabel(_ tab: AppTab) -> some View {
+        Label {
+            Text(localized: tab.title)
+        } icon: {
+            Image(uiImage: AppTab.barIcon(tab.glyph))
+        }
+    }
 }
 
-/// `bottom:12px`, a pill of pills: `gap:2px; padding:5px; border-radius:999px` over
-/// a heavy blur, each slot `min-width:74px; height:52px` with a 21pt glyph over a
-/// `600 10.5px` label. The selected slot takes `--accentSoft` and `--accent`; the
-/// rest are transparent in `--ink3`.
-struct DesignTabBar: View {
-    @Binding var selection: AppTab
-    let theme: TerminalTheme
-    /// The design draws a `--warn` dot on Sessions. It means a session is waiting
-    /// on the user, which is the one thing worth leaving another tab for.
-    var sessionsNeedAttention = false
+extension AppTab {
+    /// Rasterised at the design's 21 points with its 1.9 stroke. Cached because a
+    /// tab label is rebuilt on every selection change and `ImageRenderer` is not
+    /// cheap enough to run four times a tap.
+    @MainActor private static var icons: [DesignIcon.Glyph: UIImage] = [:]
 
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(AppTab.allCases) { tab in
-                Button { selection = tab } label: {
-                    slot(tab)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(localized: tab.title))
-                .accessibilityAddTraits(selection == tab ? [.isSelected, .isButton] : .isButton)
-            }
-        }
-        .padding(5)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color(theme.rule), lineWidth: 0.5))
-        .shadow(
-            color: Color(theme.glassShadow.color),
-            radius: theme.glassShadow.radius,
-            x: theme.glassShadow.x,
-            y: theme.glassShadow.y
+    @MainActor static func barIcon(_ glyph: DesignIcon.Glyph) -> UIImage {
+        if let cached = icons[glyph] { return cached }
+        let renderer = ImageRenderer(
+            content: DesignIcon(glyph: glyph, size: 21, strokeWidth: 1.9, color: .black)
         )
-        .padding(.bottom, 12)
-    }
-
-    private func slot(_ tab: AppTab) -> some View {
-        let selected = selection == tab
-        let tint = Color(selected ? theme.accent : theme.ink3)
-        return VStack(spacing: 4) {
-            DesignIcon(glyph: tab.glyph, size: 21, strokeWidth: 1.9, color: tint)
-                .overlay(alignment: .topTrailing) {
-                    if tab == .sessions, sessionsNeedAttention {
-                        Circle()
-                            .fill(Color(theme.warn))
-                            .frame(width: 6, height: 6)
-                            .offset(x: 4, y: -3)
-                    }
-                }
-            Text(localized: tab.title)
-                .font(Design.text(10.5, .semibold))
-                .tracking(-10.5 * 0.005)
-                .foregroundStyle(tint)
-        }
-        .padding(.horizontal, 10)
-        .frame(minWidth: 74, minHeight: 52)
-        .background(
-            selected ? Color(theme.accentSoft) : Color.clear,
-            in: Capsule()
-        )
-        .contentShape(Capsule())
+        renderer.scale = UIScreen.main.scale
+        let image = (renderer.uiImage ?? UIImage()).withRenderingMode(.alwaysTemplate)
+        icons[glyph] = image
+        return image
     }
 }

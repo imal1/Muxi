@@ -2,7 +2,12 @@ name: Muxi
 options:
   bundleIdPrefix: dev.imali
   deploymentTarget:
-    iOS: "17.0"
+    # Liquid Glass is iOS 26 or later, all of it: .glassEffect,
+    # GlassEffectContainer, the glass TabView, .buttonStyle(.glass),
+    # ConcentricRectangle. The design's principle — no component draws its own
+    # border or shadow — only holds on the real material, because the material is
+    # what draws them instead. See docs/adr/0006-system-materials-over-hand-built-ones.md.
+    iOS: "26.0"
 packages:
   swift-nio:
     url: https://github.com/apple/swift-nio.git

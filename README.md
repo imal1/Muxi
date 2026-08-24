@@ -61,7 +61,7 @@ Project generation and asset sanity:
 
 ```sh
 xcodegen generate
-jq empty Muxi/Resources/Assets.xcassets/Contents.json Muxi/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json
+jq empty Muxi/Resources/AppIcon.icon/icon.json
 ```
 
 With the toolchain above these should now also work, and the unit tests can run under XCTest:

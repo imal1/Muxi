@@ -29,71 +29,71 @@ struct ProfileEditorView: View {
     private var canSave: Bool { !profile.host.isEmpty && !profile.username.isEmpty }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScreenHeader(
-                title: profile.host.isEmpty ? "New host" : profile.title,
-                backTitle: "Sessions",
-                theme: theme,
-                back: { dismiss() }
-            ) {
-                Button("Save") { save() }
-                    .font(Design.text(metrics.button2, .semibold))
-                    .foregroundStyle(Color(theme.accent))
-                    .disabled(!canSave)
-                    .opacity(canSave ? 1 : 0.4)
-            }
+        NavigationStack {
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        fields
+                            .padding(.bottom, 20)
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    fields
-                        .padding(.bottom, 20)
-
-                    SectionHeader(title: "Credential", theme: theme)
+                        SectionHeader(title: "Credential", theme: theme)
+                            .padding(.bottom, 9)
+                        DesignSegmentedControl(
+                            theme: theme,
+                            selection: $profile.credential,
+                            options: CredentialKind.allCases.map { ($0, $0.label) },
+                            // Choosing a key when there is no key to choose would only
+                            // produce a profile that cannot connect.
+                            isEnabled: { $0.isAvailable && ($0 != .privateKey || !keys.isEmpty) }
+                        )
                         .padding(.bottom, 9)
-                    DesignSegmentedControl(
-                        theme: theme,
-                        selection: $profile.credential,
-                        options: CredentialKind.allCases.map { ($0, $0.label) },
-                        // Choosing a key when there is no key to choose would only
-                        // produce a profile that cannot connect.
-                        isEnabled: { $0.isAvailable && ($0 != .privateKey || !keys.isEmpty) }
-                    )
-                    .padding(.bottom, 9)
-                    .onChange(of: profile.credential) { _ in
-                        if profile.credential == .privateKey, profile.keyID == nil {
-                            profile.keyID = keys.first?.id
+                        .onChange(of: profile.credential) { _ in
+                            if profile.credential == .privateKey, profile.keyID == nil {
+                                profile.keyID = keys.first?.id
+                            }
                         }
+                        keyRow
+                            .padding(.bottom, 20)
+
+                        SectionHeader(title: "Transport", theme: theme)
+                            .padding(.bottom, 9)
+                        DesignSegmentedControl(
+                            theme: theme,
+                            selection: $profile.transportKind,
+                            options: TransportKind.allCases.map { ($0, $0.label) },
+                            monospaced: true,
+                            isEnabled: { $0.isAvailable }
+                        )
+                        .padding(.bottom, 8)
+                        note("Mosh takes its own transport, and it is not built yet. SSH is the only choice the app can honour.")
+                            .padding(.bottom, 20)
+
+                        tmux
+                            .padding(.bottom, 20)
+
+                        SectionHeader(title: "Environment", theme: theme)
+                            .padding(.bottom, 9)
+                        environment
+                            .padding(.bottom, 22)
                     }
-                    keyRow
-                        .padding(.bottom, 20)
-
-                    SectionHeader(title: "Transport", theme: theme)
-                        .padding(.bottom, 9)
-                    DesignSegmentedControl(
-                        theme: theme,
-                        selection: $profile.transportKind,
-                        options: TransportKind.allCases.map { ($0, $0.label) },
-                        monospaced: true,
-                        isEnabled: { $0.isAvailable }
-                    )
-                    .padding(.bottom, 8)
-                    note("Mosh takes its own transport, and it is not built yet. SSH is the only choice the app can honour.")
-                        .padding(.bottom, 20)
-
-                    tmux
-                        .padding(.bottom, 20)
-
-                    SectionHeader(title: "Environment", theme: theme)
-                        .padding(.bottom, 9)
-                    environment
-                        .padding(.bottom, 22)
+                    .padding(.horizontal, 18)
                 }
-                .padding(.horizontal, 18)
-            }
 
-            actions
+                actions
+            }
+            .background(Color(theme.paper))
+            .navigationTitle(Text(localized: profile.host.isEmpty ? "New host" : profile.title))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Sessions") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .disabled(!canSave)
+                }
+            }
         }
-        .background(Color(theme.paper))
     }
 
     // MARK: Cards

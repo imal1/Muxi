@@ -3,9 +3,9 @@ import SwiftUI
 /// Every session as a tile with a miniature of its own output, so switching is
 /// recognition rather than reading.
 ///
-/// It drops from the top of the terminal rather than covering it: a sheet takes the
-/// whole screen and loses the session you are switching away from, which is exactly
-/// the context that makes a tile recognisable.
+/// Presented as a system sheet at a detent, so the session being switched away from
+/// stays visible behind it — which is the context that makes a tile recognisable —
+/// and the sheet draws its own material, drag indicator and dismiss gesture.
 struct SessionGridView: View {
     let theme: TerminalTheme
     let onSelect: (TerminalSession) -> Void
@@ -15,25 +15,11 @@ struct SessionGridView: View {
     @EnvironmentObject private var profiles: ProfileStore
     @Environment(\.languageMetrics) private var metrics
     @State private var startingNew = false
-    @State private var risen = false
 
     private let columns = [GridItem(.flexible(), spacing: 9), GridItem(.flexible(), spacing: 9)]
 
     var body: some View {
-        ZStack(alignment: .top) {
-            Color(red: 20 / 255, green: 18 / 255, blue: 15 / 255, opacity: 0.5)
-                .background(.ultraThinMaterial)
-                .ignoresSafeArea()
-                .onTapGesture(perform: onDone)
-
-            panel
-                .padding(.top, 62)
-                .opacity(risen ? 1 : 0)
-                .offset(y: risen ? 0 : 5)
-        }
-        .onAppear {
-            withAnimation(.easeOut(duration: 0.22)) { risen = true }
-        }
+        panel
         .sheet(isPresented: $startingNew) {
             NewSessionPicker(theme: theme) { profile in
                 startingNew = false
@@ -90,12 +76,12 @@ struct SessionGridView: View {
                         Text("New session")
                             .font(Design.text(metrics.sub, .medium))
                     }
+                    // The dashed outline that used to say "not a session yet" was a
+                    // border. The tile says it with a fill instead: a session tile
+                    // is opaque surface, this one is the sunken well.
                     .foregroundStyle(Color(theme.ink3))
                     .frame(maxWidth: .infinity, minHeight: 98)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Color(theme.rule2), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                    )
+                    .background(Color(theme.sunken), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
@@ -103,12 +89,7 @@ struct SessionGridView: View {
         .padding(.top, 14)
         .padding(.horizontal, 16)
         .padding(.bottom, 18)
-        .frame(maxWidth: .infinity)
-        .background(Color(theme.paper))
-        .clipShape(
-            .rect(topLeadingRadius: 0, bottomLeadingRadius: 22, bottomTrailingRadius: 22, topTrailingRadius: 0)
-        )
-        .shadow(color: .black.opacity(0.25), radius: 25, x: 0, y: 20)
+        .frame(maxWidth: .infinity, alignment: .top)
     }
 }
 
@@ -162,12 +143,10 @@ private struct SessionTile: View {
             .clipped()
             .opacity(session.state == .disconnected ? 0.5 : 1)
         }
-        .background(Color(theme.surface))
+        // The active session used to be a thicker stroke. It is a fill now: the
+        // accent's own soft tint against the plain surface every other tile wears.
+        .background(Color(active ? theme.accentSoft : theme.surface))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color(active ? theme.accent : theme.rule), lineWidth: active ? 1.5 : 1)
-        )
         .task {
             session.refreshPreview()
         }
@@ -182,14 +161,7 @@ private struct NewSessionPicker: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScreenHeader(
-                title: "Start a session",
-                backTitle: "Cancel",
-                theme: theme,
-                back: { dismiss() }
-            )
-
+        NavigationStack {
             ScrollView {
                 DesignCard(theme: theme, padding: EdgeInsets()) {
                     VStack(spacing: 0) {
@@ -209,7 +181,14 @@ private struct NewSessionPicker: View {
                 .padding(.horizontal, 18)
                 .padding(.bottom, 24)
             }
+            .background(Color(theme.paper))
+            .navigationTitle(Text("Start a session"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
         }
-        .background(Color(theme.paper))
     }
 }

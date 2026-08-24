@@ -27,9 +27,6 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // A tab's root. There is nothing behind it to go back to.
-            ScreenHeader(title: "Settings", theme: theme)
-
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     // Language is the design's first group: a user who cannot
@@ -84,6 +81,10 @@ struct SettingsView: View {
             }
         }
         .background(Color(theme.paper))
+        // A tab's root: the bar carries the title, and has nothing behind it to
+        // offer a back control to.
+        .navigationTitle(Text("Settings"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var appearance: some View {

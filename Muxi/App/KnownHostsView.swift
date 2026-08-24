@@ -11,7 +11,6 @@ struct KnownHostsView: View {
     var keyStore = SSHKeyStore.shared
 
     @EnvironmentObject private var profiles: ProfileStore
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.languageMetrics) private var metrics
     @Environment(\.locale) private var locale
     @State private var hosts: [KnownHost] = []
@@ -25,8 +24,6 @@ struct KnownHostsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: "Keys and credentials", backTitle: "Settings", theme: theme, back: { dismiss() })
-
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     inventory
@@ -45,6 +42,8 @@ struct KnownHostsView: View {
             }
         }
         .background(Color(theme.paper))
+        .navigationTitle(Text("Keys and credentials"))
+        .navigationBarTitleDisplayMode(.inline)
         .alert(
             "Remove this host?",
             isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } })

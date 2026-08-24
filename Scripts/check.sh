@@ -380,11 +380,14 @@ else
 fi
 
 section "Resources"
+# The asset catalogue and its appiconset are gone: iOS 26 takes the icon from the
+# Icon Composer package, and the exported PNG set it replaced was generated from a
+# previous version of the icon. The manifest inside the package is what is worth
+# validating now.
 if command -v jq >/dev/null 2>&1; then
-  run_or_fail "asset catalog JSON is valid" \
+  run_or_fail "app icon manifest is valid" \
     jq empty \
-    "${ROOT_DIR}/Muxi/Resources/Assets.xcassets/Contents.json" \
-    "${ROOT_DIR}/Muxi/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json"
+    "${ROOT_DIR}/Muxi/Resources/AppIcon.icon/icon.json"
 fi
 
 section "Project"

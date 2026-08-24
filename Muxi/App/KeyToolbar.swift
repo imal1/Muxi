@@ -94,12 +94,11 @@ struct KeyToolbar: View {
             pills
         }
         .padding(.bottom, keyboardVisible ? 2 : 26)
-        .background(Color(theme.barGrad))
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(Color(theme.rule))
-                .frame(height: 1)
-        }
+        // The base is the one surface here that carries the floating. The keys
+        // are not glass of their own: a 44pt key samples a full screen of
+        // high-contrast characters live, and every one of them would shimmer
+        // while the user types. The base floats, the keys take the touch.
+        .glassEffect(.regular, in: .rect(cornerRadius: 0))
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             keyboardVisible = true
         }
@@ -369,17 +368,11 @@ private struct KeyButtonStyle: ButtonStyle {
                 in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             )
             .foregroundStyle(Color(foreground))
-            // `--keyEdge` and `--keyLift` are declared in the design and set to
-            // `transparent` and `none`, so these keys were a flat fill with
-            // nothing above or below them. A key is the one control here that is
-            // meant to read as a physical object.
-            .themeEdge(theme, cornerRadius: cornerRadius)
-            .shadow(
-                color: Color(theme.keyShadow.color),
-                radius: configuration.isPressed ? 0 : theme.keyShadow.radius,
-                x: theme.keyShadow.x,
-                y: configuration.isPressed ? 0 : theme.keyShadow.y
-            )
+            // No rim and no cast: the key stands on its fill difference against
+            // the glass behind it. Press is the fill change and the scale — the
+            // key does not sink, which is what a drop shadow going to zero read
+            // as before.
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeInOut(duration: 0.08), value: configuration.isPressed)
             // Control-C landing on the host is not something the eye can confirm
             // at 120Hz. Nothing in the app produced haptics, which is most of why

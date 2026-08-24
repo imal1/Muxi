@@ -63,10 +63,7 @@ struct AIDrawer: View {
                         .foregroundStyle(Color(theme.ink2))
                         .padding(.vertical, 8)
                         .padding(.horizontal, 10)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .strokeBorder(Color(theme.rule), lineWidth: 1)
-                        )
+                        .glassEffect(.regular, in: .rect(cornerRadius: 8, style: .continuous))
                         .buttonStyle(.plain)
                     }
                 }
@@ -85,10 +82,6 @@ struct AIDrawer: View {
                     .padding(.horizontal, 12)
                     .frame(minHeight: 42)
                     .background(Color(theme.sunken), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Color(theme.rule), lineWidth: 1)
-                    )
 
                 Button {
                     submit()
@@ -108,12 +101,9 @@ struct AIDrawer: View {
         .padding(.top, 9)
         .padding(.horizontal, 12)
         .padding(.bottom, 12)
-        .background(Color(theme.paper))
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(Color(theme.rule2))
-                .frame(height: 1)
-        }
+        // Glass rather than paper plus a hairline: the material separates the
+        // drawer from the terminal above it without the app drawing a rule.
+        .glassEffect(.regular, in: .rect(cornerRadius: 0))
         // `animation:mxRise .22s ease-out` — opacity 0 and 5pt below rest.
         .opacity(risen ? 1 : 0)
         .offset(y: risen ? 0 : 5)
