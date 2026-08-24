@@ -40,6 +40,10 @@ _Avoid_: script, macro, playbook, session
 A Runbook with exactly one step. Not a separate kind of thing — the same stored record, reached from the key toolbar and inserted into a Session in one tap. The word is the design's, and it names a use, not a type.
 _Avoid_: command, shortcut, alias
 
+**Procedure**:
+A Runbook with more than one step. The counterpart to a Snippet, and the same stored record: what distinguishes it is that its steps are advanced one at a time rather than written in a single tap. Promoting a Snippet to a Procedure is an append, not a migration.
+_Avoid_: multi-step snippet, script, batch
+
 **Transfer**:
 One file moving from a Host to the device over SFTP, on a connection the Files tab opened from a Profile — never on the Session's connection (ADR-0005). A Transfer outlives the screen that started it and resumes from its offset after a drop.
 _Avoid_: download, copy, sync
