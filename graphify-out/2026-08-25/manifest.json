@@ -1,0 +1,1117 @@
+{
+  "Benchmarks/CoreBenchmarks/Package.swift": {
+    "mtime": 1782804069.2416718,
+    "ast_hash": "eb2df793c6536f97f478f9b4c8619fe3",
+    "semantic_hash": "eb2df793c6536f97f478f9b4c8619fe3"
+  },
+  "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalBuffer.swift": {
+    "mtime": 1786300080.8591504,
+    "ast_hash": "4e4626da68be8e2c4a0f1c888e86952d",
+    "semantic_hash": ""
+  },
+  "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalCell.swift": {
+    "mtime": 1787566944.241808,
+    "ast_hash": "ceb1f0e4546d8958f151e46eb56c9d0a",
+    "semantic_hash": ""
+  },
+  "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalModes.swift": {
+    "mtime": 1782756732.833371,
+    "ast_hash": "80117cdb2d2b2ba0b7e02882cdefe91f",
+    "semantic_hash": "80117cdb2d2b2ba0b7e02882cdefe91f"
+  },
+  "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/VTParser.swift": {
+    "mtime": 1786285571.1302626,
+    "ast_hash": "4b7bec9e347fdc4b8ed60d4b9de15905",
+    "semantic_hash": ""
+  },
+  "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/main.swift": {
+    "mtime": 1782828779.5016594,
+    "ast_hash": "ae8e3dd8c1d15e1fa58e767d44d70a4b",
+    "semantic_hash": "ae8e3dd8c1d15e1fa58e767d44d70a4b"
+  },
+  "Muxi/App/MuxiApp.swift": {
+    "mtime": 1786285571.1239917,
+    "ast_hash": "6363307971c25f6608283734f6fd033b",
+    "semantic_hash": ""
+  },
+  "Muxi/Diagnostics/TerminalSignposts.swift": {
+    "mtime": 1782804852.8034077,
+    "ast_hash": "45519118174ce9aff8d9babf0e08dd3e",
+    "semantic_hash": "45519118174ce9aff8d9babf0e08dd3e"
+  },
+  "Muxi/Session/ConnectionProfile.swift": {
+    "mtime": 1787566944.241011,
+    "ast_hash": "2327451bf226733f2369a86a2382f2e7",
+    "semantic_hash": ""
+  },
+  "Muxi/Session/TerminalEngine.swift": {
+    "mtime": 1786290081.0662653,
+    "ast_hash": "71cdc39a8c42f5a73ea5173c10f88e96",
+    "semantic_hash": ""
+  },
+  "Muxi/Session/TerminalSession.swift": {
+    "mtime": 1787566944.2416608,
+    "ast_hash": "4d45fdf2f9f03be0457aba89efeee0d0",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalCore/TerminalBuffer.swift": {
+    "mtime": 1786300080.8591504,
+    "ast_hash": "4e4626da68be8e2c4a0f1c888e86952d",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalCore/TerminalCell.swift": {
+    "mtime": 1787566944.241808,
+    "ast_hash": "ceb1f0e4546d8958f151e46eb56c9d0a",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalCore/TerminalModes.swift": {
+    "mtime": 1782756732.833371,
+    "ast_hash": "80117cdb2d2b2ba0b7e02882cdefe91f",
+    "semantic_hash": "80117cdb2d2b2ba0b7e02882cdefe91f"
+  },
+  "Muxi/TerminalCore/VTParser.swift": {
+    "mtime": 1786285571.1302626,
+    "ast_hash": "4b7bec9e347fdc4b8ed60d4b9de15905",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalUI/TerminalHostView.swift": {
+    "mtime": 1786285571.1307392,
+    "ast_hash": "cc2f82e1cf2307d00c6a762b38cb78ab",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalUI/TerminalInputEncoder.swift": {
+    "mtime": 1786285571.1310391,
+    "ast_hash": "6b47a28450d706f0e4a2df308231444f",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalUI/TerminalView.swift": {
+    "mtime": 1787566944.2430773,
+    "ast_hash": "0eac2dcb27f4d50521c21800e9e809e6",
+    "semantic_hash": ""
+  },
+  "Muxi/Transport/SSHTransport.swift": {
+    "mtime": 1787566944.2438848,
+    "ast_hash": "5917d056bd6a3982168a2bea99902754",
+    "semantic_hash": ""
+  },
+  "Muxi/Transport/TerminalTransport.swift": {
+    "mtime": 1786305467.480439,
+    "ast_hash": "e0e90e8cf6f5b111822c028b5b0f7ccc",
+    "semantic_hash": ""
+  },
+  "MuxiTests/TerminalBufferTests.swift": {
+    "mtime": 1786290295.8313656,
+    "ast_hash": "a62f6c080c3a9e09c0903b1ddeb65078",
+    "semantic_hash": ""
+  },
+  "MuxiTests/TerminalInputEncoderTests.swift": {
+    "mtime": 1782785243.5357747,
+    "ast_hash": "dfe4b49789465993b4e67930469f42c8",
+    "semantic_hash": "dfe4b49789465993b4e67930469f42c8"
+  },
+  "MuxiTests/VTParserTests.swift": {
+    "mtime": 1786285571.1353111,
+    "ast_hash": "c62455cafff53c97e0034832f0b56a30",
+    "semantic_hash": ""
+  },
+  "Scripts/check.sh": {
+    "mtime": 1787580400.3467884,
+    "ast_hash": "95456e42fcbe483b1c2e7584d7fbe161",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1786090317.252792,
+    "ast_hash": "ba5625fe41a7a27a58b5c24aa021f7d0",
+    "semantic_hash": ""
+  },
+  ".codex/hooks.json": {
+    "mtime": 1786090336.2870052,
+    "ast_hash": "3332a4568d9b339293a5d7cde2cd5f0c",
+    "semantic_hash": ""
+  },
+  "docs/design/project/support.js": {
+    "mtime": 1787564907.0,
+    "ast_hash": "951ae391b8ae72ef12e671c2fad23353",
+    "semantic_hash": ""
+  },
+  ".serena/memories/memory_maintenance.md": {
+    "mtime": 1784775439.3242433,
+    "ast_hash": "5a2422d8355cb91f16402415a54e3c66",
+    "semantic_hash": ""
+  },
+  ".serena/project.local.yml": {
+    "mtime": 1784775403.7399504,
+    "ast_hash": "f136e7d47205d9a758913615074760e5",
+    "semantic_hash": ""
+  },
+  ".serena/project.yml": {
+    "mtime": 1784775403.7822168,
+    "ast_hash": "22d86321d450a038984a36ddb35776c1",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1786090336.2866213,
+    "ast_hash": "6a47d64fcc136324ca395065a707ef76",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1786095372.700684,
+    "ast_hash": "5ec231c32dd2b4513bbb955c57f415ed",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1787580473.3484335,
+    "ast_hash": "820dabb131b809d49d7ef39427520c77",
+    "semantic_hash": ""
+  },
+  "docs/ARCHITECTURE.md": {
+    "mtime": 1782785243.5369864,
+    "ast_hash": "797ca885673d568cf404b5a39e1d64b4",
+    "semantic_hash": ""
+  },
+  "docs/PERFORMANCE.md": {
+    "mtime": 1786285571.1356983,
+    "ast_hash": "837fa520d813801ace59d2ff814c38ac",
+    "semantic_hash": ""
+  },
+  "docs/design/README.md": {
+    "mtime": 1787564907.0,
+    "ast_hash": "311cd8b28fa36c32e703e28cc1266b7e",
+    "semantic_hash": ""
+  },
+  "docs/design/project/Muxi \u7ec8\u7aef.dc.html": {
+    "mtime": 1787592363.9274745,
+    "ast_hash": "79bab88690f5ce3a0ecc060c557e93d7",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-06-30-performance-baseline-implementation-plan.md": {
+    "mtime": 1782828953.0442314,
+    "ast_hash": "44d707da4ff67af9544e0a39559cc883",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-06-30-performance-baseline-design.md": {
+    "mtime": 1782802994.3216825,
+    "ast_hash": "7e3b41185ab4268893896524a027c9f1",
+    "semantic_hash": ""
+  },
+  "project.yml": {
+    "mtime": 1787578661.194187,
+    "ast_hash": "409f91b71303f43b63fa7a9a18ad9b52",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/01-shrink-terminal-cell.md": {
+    "mtime": 1786285571.115747,
+    "ast_hash": "f79be571fc4d7add96e20936a15e2077",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/02-inject-transport.md": {
+    "mtime": 1786285571.1160088,
+    "ast_hash": "627c6cb504fb5d3bd6e80b09a2039cb9",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/03-verify-host-keys.md": {
+    "mtime": 1786285571.1162667,
+    "ast_hash": "6edb7953ec0c11f136163d56fa9898f3",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/04-paper-theme-and-256-colours.md": {
+    "mtime": 1786285571.1168256,
+    "ast_hash": "f155b18f26b9ba9129a5d3da0001ee1f",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/05-persist-profiles-and-host-list.md": {
+    "mtime": 1786285571.1176393,
+    "ast_hash": "e699adc91853231c8a4dcab3f68fe3ba",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/06-multiple-sessions-and-grid.md": {
+    "mtime": 1786285571.1182508,
+    "ast_hash": "1fb7f35b5f63ab2df7a3b92fb32dceda",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/07-background-grace-and-reconnect.md": {
+    "mtime": 1786285571.118584,
+    "ast_hash": "11d67ac0ea87c3518c1c03f836b4a8d5",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/08-terminal-chrome-and-key-toolbar.md": {
+    "mtime": 1786285571.1188452,
+    "ast_hash": "7f2f7a53b3aedc8e2ec3ea1f21b7cafc",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/09-toolbar-navigation-and-tmux-pages.md": {
+    "mtime": 1786285571.119112,
+    "ast_hash": "36d0cf2a0bf86834041c1e2f0b292f87",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/10-connection-stages.md": {
+    "mtime": 1786285571.1194339,
+    "ast_hash": "dc8b1a14290aa1210ed80cd4b05712ff",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/11-failure-screen.md": {
+    "mtime": 1786285571.119757,
+    "ast_hash": "844a76644455ca21cfdbfa73e27d5dbe",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/12-settings-screen.md": {
+    "mtime": 1786285571.119962,
+    "ast_hash": "0f52c89b5cf9f48277bb1c787e73f9dc",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/13-font-and-size-picker.md": {
+    "mtime": 1786285571.120317,
+    "ast_hash": "f24dbb987fda6b1ef7f6dfd8c192e466",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/14-keys-and-known-hosts-screen.md": {
+    "mtime": 1786285571.120587,
+    "ast_hash": "631a3c89293ded0f6b6c1ae3c47b2fb7",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/issues/15-ai-drawer.md": {
+    "mtime": 1786285571.1209044,
+    "ast_hash": "bd2aeabe8ed13fe927085566738ab86a",
+    "semantic_hash": ""
+  },
+  ".scratch/design-landing/spec.md": {
+    "mtime": 1786109212.9848526,
+    "ast_hash": "ecf1b89c4ae5c635adc7cd6a03109310",
+    "semantic_hash": ""
+  },
+  ".scratch/transport-defects/issues/01-shell-request-wantreply-silent-failure.md": {
+    "mtime": 1786285571.1211782,
+    "ast_hash": "d30d88ad264617f1d84dd41b78934c97",
+    "semantic_hash": ""
+  },
+  ".scratch/transport-defects/issues/02-host-keys-accepted-unconditionally.md": {
+    "mtime": 1786285571.121358,
+    "ast_hash": "e05051317722176782c1aca3fcc83851",
+    "semantic_hash": ""
+  },
+  "CONTEXT.md": {
+    "mtime": 1787569933.2523654,
+    "ast_hash": "482e2a983c801f1e373ef793a6aecd46",
+    "semantic_hash": ""
+  },
+  "docs/adr/0001-session-boundary-and-liveness.md": {
+    "mtime": 1786109204.905663,
+    "ast_hash": "afa80063b120a89a4194dbb028d20d04",
+    "semantic_hash": ""
+  },
+  "docs/adr/0002-mosh-wraps-ssh.md": {
+    "mtime": 1786107009.507206,
+    "ast_hash": "f6919fe4ca41046297b675fd11a47550",
+    "semantic_hash": ""
+  },
+  "docs/adr/0003-stages-are-reported-not-declared.md": {
+    "mtime": 1786107018.2295299,
+    "ast_hash": "8130f17dbaaf018f8deb6db5dee3b142",
+    "semantic_hash": ""
+  },
+  "docs/adr/0004-toolbar-occupies-layout.md": {
+    "mtime": 1786107051.5952742,
+    "ast_hash": "7b285455beccb25d669e19eed70d3c2b",
+    "semantic_hash": ""
+  },
+  "docs/agents/domain.md": {
+    "mtime": 1786095357.849368,
+    "ast_hash": "c1bc7902e6ef9fa2902968cd97be8d49",
+    "semantic_hash": ""
+  },
+  "docs/agents/issue-tracker.md": {
+    "mtime": 1786095333.7264879,
+    "ast_hash": "8eef3dfb0cab4bf7e9e122ccad837f63",
+    "semantic_hash": ""
+  },
+  "docs/agents/triage-labels.md": {
+    "mtime": 1786285571.136126,
+    "ast_hash": "35560abfeeef4f422b680e648c2016ef",
+    "semantic_hash": ""
+  },
+  "MuxiTests/TerminalCellTests.swift": {
+    "mtime": 1786285571.1345303,
+    "ast_hash": "d437fd7685bcfc05e3d54f3dd679cbc7",
+    "semantic_hash": ""
+  },
+  "Muxi/Transport/KnownHostStore.swift": {
+    "mtime": 1786285571.131986,
+    "ast_hash": "7f78095631a23676276ed0c67f0a3e7a",
+    "semantic_hash": ""
+  },
+  "MuxiTests/FakeTransport.swift": {
+    "mtime": 1786330901.377089,
+    "ast_hash": "a1202cbb3c2df6aec18225f66088796a",
+    "semantic_hash": ""
+  },
+  "MuxiTests/KnownHostStoreTests.swift": {
+    "mtime": 1786285571.1340113,
+    "ast_hash": "123467156e756484c98cdbb355da2309",
+    "semantic_hash": ""
+  },
+  "MuxiTests/TerminalSessionTests.swift": {
+    "mtime": 1787566944.245139,
+    "ast_hash": "c33a4dcb16adb7c526a4f76509b54a8d",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalUI/TerminalTheme.swift": {
+    "mtime": 1787586776.01066,
+    "ast_hash": "316a8d9c61f3eaa9aa63d787d2b9fdab",
+    "semantic_hash": ""
+  },
+  "Muxi/App/AIDrawer.swift": {
+    "mtime": 1787581694.2995062,
+    "ast_hash": "3d494ab868b5a58bf88ce80562b27f30",
+    "semantic_hash": ""
+  },
+  "Muxi/App/ConnectingView.swift": {
+    "mtime": 1787566944.2376878,
+    "ast_hash": "9d49abc0848624d993bc93735a19dbd0",
+    "semantic_hash": ""
+  },
+  "Muxi/App/FailureView.swift": {
+    "mtime": 1787586776.009032,
+    "ast_hash": "36a7ef883c46d78fa34fd7e2132a047a",
+    "semantic_hash": ""
+  },
+  "Muxi/App/FontSettingsView.swift": {
+    "mtime": 1787586776.0094762,
+    "ast_hash": "da9daeeab6bde321e75b588c70befbf8",
+    "semantic_hash": ""
+  },
+  "Muxi/App/HomeView.swift": {
+    "mtime": 1787631138.809726,
+    "ast_hash": "ab24dd5a2ab160059ff6b299443a43bb",
+    "semantic_hash": ""
+  },
+  "Muxi/App/KeyToolbar.swift": {
+    "mtime": 1787581973.8972635,
+    "ast_hash": "09fac1c3ca10f5e92ba0ad062bb15416",
+    "semantic_hash": ""
+  },
+  "Muxi/App/KnownHostsView.swift": {
+    "mtime": 1787581426.2730508,
+    "ast_hash": "715a9c4110da49903c44bcc77f00ee3b",
+    "semantic_hash": ""
+  },
+  "Muxi/App/ProfileEditorView.swift": {
+    "mtime": 1787590450.7514398,
+    "ast_hash": "41bfa500a91ebf98fa970de549f63d05",
+    "semantic_hash": ""
+  },
+  "Muxi/App/RootView.swift": {
+    "mtime": 1787566944.239641,
+    "ast_hash": "a70fb9a70c4c3883ae76a69d51fc06c3",
+    "semantic_hash": ""
+  },
+  "Muxi/App/SessionGridView.swift": {
+    "mtime": 1787589825.588145,
+    "ast_hash": "b561c62afde095d701814e90d5c6b80b",
+    "semantic_hash": ""
+  },
+  "Muxi/App/Settings.swift": {
+    "mtime": 1787566944.2399352,
+    "ast_hash": "1f8761236ae05078799f39246a920783",
+    "semantic_hash": ""
+  },
+  "Muxi/App/SettingsView.swift": {
+    "mtime": 1787590442.9647253,
+    "ast_hash": "4e5fef1f04b2f385c4ba313b3373bef9",
+    "semantic_hash": ""
+  },
+  "Muxi/App/TerminalScreen.swift": {
+    "mtime": 1787590442.9654746,
+    "ast_hash": "2e79e8a90a322a0ff9292d9fdfe4cd0e",
+    "semantic_hash": ""
+  },
+  "Muxi/Session/ProfileStore.swift": {
+    "mtime": 1786305728.7432327,
+    "ast_hash": "ba5f62e1f924d5ac28efb77527265c14",
+    "semantic_hash": ""
+  },
+  "Muxi/Session/SessionStore.swift": {
+    "mtime": 1787566944.2414587,
+    "ast_hash": "f1fe0c2b4bda5ab12ce2a0db591cfad8",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalUI/TerminalFontFace.swift": {
+    "mtime": 1786290623.8404822,
+    "ast_hash": "f993b8fc215ccf265754fc979a6ce73d",
+    "semantic_hash": ""
+  },
+  "MuxiTests/ProfileStoreTests.swift": {
+    "mtime": 1787566944.2442234,
+    "ast_hash": "2d74d73ee765270102f64a11127fb592",
+    "semantic_hash": ""
+  },
+  "Muxi/App/ProfileRow.swift": {
+    "mtime": 1787566944.239423,
+    "ast_hash": "d7ef645c4677bce1174a9479807537ee",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/01-palette.md": {
+    "mtime": 1786289807.3658924,
+    "ast_hash": "8597857c4065cb41dd99c408e507fe2a",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/02-shared-shapes.md": {
+    "mtime": 1786289938.9557738,
+    "ast_hash": "a4dd2307de262391f30760d16ec57ecf",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/03-home-screen.md": {
+    "mtime": 1786374928.4995327,
+    "ast_hash": "4d30396270849aa2264d590ff61b864c",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/04-terminal-chrome.md": {
+    "mtime": 1786300199.1447506,
+    "ast_hash": "2a2128ffecb5519f855e8b7bb82f65d6",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/05-terminal-body.md": {
+    "mtime": 1786290985.0202787,
+    "ast_hash": "7444a6faada2d015024707311dd4b8df",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/06-key-toolbar.md": {
+    "mtime": 1786291315.3533647,
+    "ast_hash": "2343fd336f402594e592c5902fc8ecd9",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/07-ai-drawer.md": {
+    "mtime": 1786291315.3557978,
+    "ast_hash": "380a6b52c67abf193e14910a6f426e01",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/08-profile-editor.md": {
+    "mtime": 1786300158.4401517,
+    "ast_hash": "e75c83d920fdc32c03b2d6e5c3a83553",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/09-session-grid.md": {
+    "mtime": 1786291880.9491513,
+    "ast_hash": "646cbdcf64f0708eb09e44c491731466",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/10-connecting-screen.md": {
+    "mtime": 1786302555.0922396,
+    "ast_hash": "206556ca7b40736276fce90a8f02fe9b",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/11-failure-screen.md": {
+    "mtime": 1786299439.117629,
+    "ast_hash": "8b498c7436d76f39284abbc41ee427e3",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/12-settings-screen.md": {
+    "mtime": 1786300158.4332044,
+    "ast_hash": "e56d34ea38fc45faf11295862569074c",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/13-font-picker.md": {
+    "mtime": 1786299439.1245885,
+    "ast_hash": "7568c10b995cc9dbff04c42be490316f",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/issues/14-keys-screen.md": {
+    "mtime": 1786307347.5160127,
+    "ast_hash": "13fa7d297cd120cd223b8b37606e2b26",
+    "semantic_hash": ""
+  },
+  ".scratch/design-fidelity/spec.md": {
+    "mtime": 1786287681.0201807,
+    "ast_hash": "e1a9ad90fbfcec3e0243bb8c854e3843",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalUI/DesignSystem.swift": {
+    "mtime": 1787588797.6207035,
+    "ast_hash": "f963a7a617eefc3f60ae93a6d2c8edba",
+    "semantic_hash": ""
+  },
+  "MuxiTests/TerminalThemeTests.swift": {
+    "mtime": 1787588936.7607296,
+    "ast_hash": "72972132c16757dad09d69034408539a",
+    "semantic_hash": ""
+  },
+  "Muxi/Transport/SSHKeyStore.swift": {
+    "mtime": 1787566944.2434971,
+    "ast_hash": "f5c7684833e48ea1a0048f02e7dd21cb",
+    "semantic_hash": ""
+  },
+  "docs/design/project/App \u56fe\u6807.dc.html": {
+    "mtime": 1787564907.0,
+    "ast_hash": "7966cd621361757f6801f7ffc2cc7329",
+    "semantic_hash": ""
+  },
+  "docs/design/project/screenshots/icons.png": {
+    "mtime": 1787564907.0,
+    "ast_hash": "870ea641bf01782da888e25bdbd621c8",
+    "semantic_hash": ""
+  },
+  "docs/design/project/screenshots/icons2.png": {
+    "mtime": 1787564907.0,
+    "ast_hash": "836ff7268dc3ff18e55ab2a3ba7dcf5a",
+    "semantic_hash": ""
+  },
+  "Muxi/Resources/AppIcon.icon/icon.json": {
+    "mtime": 1787628835.9318523,
+    "ast_hash": "352dff314f6c78288012c916d03fbb67",
+    "semantic_hash": ""
+  },
+  "Muxi/TerminalUI/DesignIcon.swift": {
+    "mtime": 1787624376.9173903,
+    "ast_hash": "78b26c6c9ce4788163a9c670a4bfd7c2",
+    "semantic_hash": ""
+  },
+  "MuxiTests/DesignIconTests.swift": {
+    "mtime": 1786381713.1399043,
+    "ast_hash": "a780157ede083cc8e8a0051e015e868c",
+    "semantic_hash": ""
+  },
+  "Muxi/Resources/AppIcon.icon/Assets/chevron.svg": {
+    "mtime": 1787580347.2458963,
+    "ast_hash": "67e8446457fb936b5dd2f41b5de71263",
+    "semantic_hash": ""
+  },
+  "Muxi/Resources/AppIcon.icon/Assets/cursor.svg": {
+    "mtime": 1787580346.0060573,
+    "ast_hash": "82ddcb3d4587fc44d47fe94ce4ec7d44",
+    "semantic_hash": ""
+  },
+  "docs/design/project/Muxi Dark.icon/icon.json": {
+    "mtime": 1787566944.2456481,
+    "ast_hash": "58bc9fcc49b8ad5fe5d0f18ca8446510",
+    "semantic_hash": ""
+  },
+  "docs/design/project/Muxi.icon/icon.json": {
+    "mtime": 1787566944.2465355,
+    "ast_hash": "50cd5b0fa3e12d4c760db1a8fed7500e",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/Contents.json": {
+    "mtime": 1787566944.254282,
+    "ast_hash": "29a9ad092c4aa4b22e3ee8ee232f2812",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/issues/01-i18n-foundation.md": {
+    "mtime": 1787566944.2355075,
+    "ast_hash": "d7863ababacb9f248663f1b4fa341d26",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/issues/02-backfill-existing-screens.md": {
+    "mtime": 1787566944.2356474,
+    "ast_hash": "cae5632210ac2cef1027c0ff2a971337",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/issues/03-tab-bar-navigation.md": {
+    "mtime": 1787566944.2357426,
+    "ast_hash": "300803e751a21c8d357489fada5fcd25",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/issues/04-face-id-lock.md": {
+    "mtime": 1787566944.23584,
+    "ast_hash": "1a6bf39a6172ce312fd4f0b8fee486a6",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/issues/05-runbook-model-and-snippets.md": {
+    "mtime": 1787566944.2359428,
+    "ast_hash": "8ae013e585fe36891eb0296f596b8d7f",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/issues/06-sftp-client.md": {
+    "mtime": 1787566944.2361786,
+    "ast_hash": "af6eccecf1a1985638857e04365a955c",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/issues/07-files-tab.md": {
+    "mtime": 1787566944.2362974,
+    "ast_hash": "5635f449e477529450fcdd2f14910dd6",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/issues/08-key-generation-and-rotation.md": {
+    "mtime": 1787566944.236505,
+    "ast_hash": "8b29e6afa69384073a4fd218dd629bcb",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/issues/09-unconfirmed-renderer.md": {
+    "mtime": 1787566944.236597,
+    "ast_hash": "2949142cb65afec6e8e6c732e1e8f022",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/issues/10-runbook-execution.md": {
+    "mtime": 1787566944.236681,
+    "ast_hash": "3a0452816b57add36d78ac2ba730d644",
+    "semantic_hash": ""
+  },
+  ".scratch/design-v2/spec.md": {
+    "mtime": 1787566944.2368953,
+    "ast_hash": "7b53ccb5bbd56d5e5180ed224629c062",
+    "semantic_hash": ""
+  },
+  "docs/adr/0005-sftp-runs-on-its-own-connection.md": {
+    "mtime": 1787566944.2453218,
+    "ast_hash": "8fed9087719da3adb2674149184a02c1",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/svg/README.md": {
+    "mtime": 1787566944.2576847,
+    "ast_hash": "42500afe3babf94ab2e19f8fce2e1cf7",
+    "semantic_hash": ""
+  },
+  "docs/design/project/Muxi Dark.icon/Assets/chevron.svg": {
+    "mtime": 1787566944.2454984,
+    "ast_hash": "ea273454f52ae9cd6a65e8de2e87d172",
+    "semantic_hash": ""
+  },
+  "docs/design/project/Muxi Dark.icon/Assets/cursor.svg": {
+    "mtime": 1787566944.2455714,
+    "ast_hash": "3770757f29edac47c92817068be42cdc",
+    "semantic_hash": ""
+  },
+  "docs/design/project/Muxi.icon/Assets/chevron.svg": {
+    "mtime": 1787566944.2464008,
+    "ast_hash": "9307f81b0de077cb39fee6088746dc28",
+    "semantic_hash": ""
+  },
+  "docs/design/project/Muxi.icon/Assets/cursor.svg": {
+    "mtime": 1787566944.2464716,
+    "ast_hash": "433e0d3c2f6475c8c0dd342e1c17d23e",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/AppIcon-1024-dark.png": {
+    "mtime": 1787566944.2497017,
+    "ast_hash": "2811ec1328dfe56e8ffee2e619721740",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/AppIcon-1024-tinted.png": {
+    "mtime": 1787566944.2514675,
+    "ast_hash": "7c8f31a7f1fdacaaf0dfdc6c3bd3fe4b",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/AppIcon-1024.png": {
+    "mtime": 1787566944.2541652,
+    "ast_hash": "7b4dc88ad4d89cf0be1660c045d442f8",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-120-dark.png": {
+    "mtime": 1787566944.2544103,
+    "ast_hash": "a9acb032d0fdbb0d5cdc0f701b0832b7",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-152-dark.png": {
+    "mtime": 1787566944.2546468,
+    "ast_hash": "5bbf94a02401ad063651e57e1df81b03",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-167-dark.png": {
+    "mtime": 1787566944.2548096,
+    "ast_hash": "d88f35fb9f9807e33d6c71b7b9c277b0",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-180-dark.png": {
+    "mtime": 1787566944.2549849,
+    "ast_hash": "f23e395df1f54deeab3127250f08b4b6",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-20-dark.png": {
+    "mtime": 1787566944.2551484,
+    "ast_hash": "6c7ad58b5c69f668c96195051308a243",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-29-dark.png": {
+    "mtime": 1787566944.255215,
+    "ast_hash": "cc0dc86b45b84c6820cdf9dac670ddf7",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-40-dark.png": {
+    "mtime": 1787566944.255282,
+    "ast_hash": "7f7815338861b50593a113f3fbd8809a",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-58-dark.png": {
+    "mtime": 1787566944.255653,
+    "ast_hash": "7366da4c43297f8498d210c0ff4f0297",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-60-dark.png": {
+    "mtime": 1787566944.255751,
+    "ast_hash": "7711248c67094c5406bfbad806e11f4f",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-76-dark.png": {
+    "mtime": 1787566944.2558432,
+    "ast_hash": "e7522c5941048c92ecf03160769cfb7d",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-80-dark.png": {
+    "mtime": 1787566944.2559292,
+    "ast_hash": "b908f6d58670d2c40db17894905e41a9",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/dark/AppIcon-87-dark.png": {
+    "mtime": 1787566944.2560127,
+    "ast_hash": "092e27a7a1af1112c5ea82e63f0f707a",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-120.png": {
+    "mtime": 1787566944.256208,
+    "ast_hash": "17c96894239264dd26b9bad5847b4895",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-152.png": {
+    "mtime": 1787566944.2564304,
+    "ast_hash": "c44956e824ac66abb0fc3b55fc6bf7b5",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-167.png": {
+    "mtime": 1787566944.2566068,
+    "ast_hash": "a866a659843ab5622ad9c53cf3589600",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-180.png": {
+    "mtime": 1787566944.2568324,
+    "ast_hash": "4bb4098b75ad3c6e605d2bd7dc17e8f8",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-20.png": {
+    "mtime": 1787566944.2569354,
+    "ast_hash": "5a68badb021d6da95be77cf0053a100e",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-29.png": {
+    "mtime": 1787566944.2570257,
+    "ast_hash": "390e39dfc2f3dc03ac92eca813574989",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-40.png": {
+    "mtime": 1787566944.2571359,
+    "ast_hash": "25167c11bddaafb8b2116d1e1b684346",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-58.png": {
+    "mtime": 1787566944.25722,
+    "ast_hash": "09fca4a674243156f56b56c885989058",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-60.png": {
+    "mtime": 1787566944.2572947,
+    "ast_hash": "017f35bb8c7a5672e89bd6c61a7f37de",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-76.png": {
+    "mtime": 1787566944.2573767,
+    "ast_hash": "57bc3aae7d7416856c7bf3008c8b3b73",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-80.png": {
+    "mtime": 1787566944.2574623,
+    "ast_hash": "2d974e40dc3b72c8a2ca27d9abced394",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/light/AppIcon-87.png": {
+    "mtime": 1787566944.2575479,
+    "ast_hash": "7279b6d4775fe59f8606928d53a268b0",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/svg/bg-dark.svg": {
+    "mtime": 1787566944.2577684,
+    "ast_hash": "d4d5fdd4b1886b79c77796c60ef7f2a4",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/svg/bg-light.svg": {
+    "mtime": 1787566944.257929,
+    "ast_hash": "60dd0e9c8c640dcbc97e94f13a547795",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/svg/mark-chevron-dark.svg": {
+    "mtime": 1787566944.2580123,
+    "ast_hash": "ea273454f52ae9cd6a65e8de2e87d172",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/svg/mark-chevron-light.svg": {
+    "mtime": 1787566944.258103,
+    "ast_hash": "9307f81b0de077cb39fee6088746dc28",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/svg/mark-cursor-dark.svg": {
+    "mtime": 1787566944.2581873,
+    "ast_hash": "36f8d364c2d51c7f46b4cc9017009c72",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/svg/mark-cursor-light.svg": {
+    "mtime": 1787566944.2582657,
+    "ast_hash": "6b89b5dbc2a78761b6474e6d5a1ec928",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-120-tinted.png": {
+    "mtime": 1787566944.258442,
+    "ast_hash": "8ce0dd2e2a89106993407b9ecb7ec650",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-152-tinted.png": {
+    "mtime": 1787566944.2585852,
+    "ast_hash": "61eba385d6ab7651585ebad3512aaa97",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-167-tinted.png": {
+    "mtime": 1787566944.2587678,
+    "ast_hash": "526982609e149dac9be32247bb34f0ea",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-180-tinted.png": {
+    "mtime": 1787566944.2589147,
+    "ast_hash": "e1a112f3602f64cfa1ec62abe2002818",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-20-tinted.png": {
+    "mtime": 1787566944.2590454,
+    "ast_hash": "7f02b056b53020d83d230a64657e8bfc",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-29-tinted.png": {
+    "mtime": 1787566944.259171,
+    "ast_hash": "574a22e3439b74c229f2ea73be8396d1",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-40-tinted.png": {
+    "mtime": 1787566944.2592626,
+    "ast_hash": "458c7e03e9a7bda30e5aad6b82b64d09",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-58-tinted.png": {
+    "mtime": 1787566944.259358,
+    "ast_hash": "f65fb31cf99f10aa2433bb08ed7a377d",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-60-tinted.png": {
+    "mtime": 1787566944.2594402,
+    "ast_hash": "7c0340daefe2023935007f6b24107596",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-76-tinted.png": {
+    "mtime": 1787566944.2595427,
+    "ast_hash": "673d3190b710e033841b8886108b7603",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-80-tinted.png": {
+    "mtime": 1787566944.259617,
+    "ast_hash": "9bd8a9ec69d113259b339e36f21e5ac2",
+    "semantic_hash": ""
+  },
+  "docs/design/project/icons/tinted/AppIcon-87-tinted.png": {
+    "mtime": 1787566944.2597132,
+    "ast_hash": "3535855d6d7835271095a357857b7365",
+    "semantic_hash": ""
+  },
+  "docs/design/project/uploads/pasted-1785924741680-0.png": {
+    "mtime": 1787564907.0,
+    "ast_hash": "00e88cbf35518eab37e4b23df581e8a9",
+    "semantic_hash": ""
+  },
+  "docs/design/project/uploads/reference_shot-1785897761654.webp": {
+    "mtime": 1787564907.0,
+    "ast_hash": "7388980ed7bce724728083690bc290b8",
+    "semantic_hash": ""
+  },
+  "docs/design/project/uploads/reference_shot-1785897768743.png": {
+    "mtime": 1787564907.0,
+    "ast_hash": "aa7b2f0c9ab33c9932975aa9f70931bb",
+    "semantic_hash": ""
+  },
+  "MuxiTests/LanguageMetricsTests.swift": {
+    "mtime": 1787566944.2440588,
+    "ast_hash": "5516b596e787e5bef0cf2f983f89457e",
+    "semantic_hash": ""
+  },
+  "Muxi/App/RootTabView.swift": {
+    "mtime": 1787631347.1638722,
+    "ast_hash": "69dd0599efe17969f3c23a7cb980a26b",
+    "semantic_hash": ""
+  },
+  "MuxiTests/SessionStoreTests.swift": {
+    "mtime": 1787566944.2447681,
+    "ast_hash": "050c132ffe27c1940c72f4d2cdb77577",
+    "semantic_hash": ""
+  },
+  "MuxiTests/UnconfirmedRenderingTests.swift": {
+    "mtime": 1787566944.2452288,
+    "ast_hash": "b2e1ea8640d7812d6a74e921747b9ad7",
+    "semantic_hash": ""
+  },
+  "Muxi/App/AppLock.swift": {
+    "mtime": 1787566944.2375457,
+    "ast_hash": "be376523802e9cc70002abde9d79881a",
+    "semantic_hash": ""
+  },
+  "Muxi/App/SnippetsView.swift": {
+    "mtime": 1787624397.7668402,
+    "ast_hash": "9b292623239407be4a3530b7452cdaba",
+    "semantic_hash": ""
+  },
+  "Muxi/Session/RunbookStore.swift": {
+    "mtime": 1787566944.2412083,
+    "ast_hash": "4bc82f1fb06bb5e5fbaeaacb246353a1",
+    "semantic_hash": ""
+  },
+  "MuxiTests/RunbookStoreTests.swift": {
+    "mtime": 1787566944.244304,
+    "ast_hash": "969208adf4315f7879341de3e0496542",
+    "semantic_hash": ""
+  },
+  "Muxi/Transport/SFTPClient.swift": {
+    "mtime": 1787624483.8216875,
+    "ast_hash": "e77e0efbc0a39bb4b8d819d963666f32",
+    "semantic_hash": ""
+  },
+  "Muxi/Transport/SFTPConnection.swift": {
+    "mtime": 1787566944.2433484,
+    "ast_hash": "751add072a2ae5e1e2fd3b996ad5f6ab",
+    "semantic_hash": ""
+  },
+  "MuxiTests/SFTPClientTests.swift": {
+    "mtime": 1787566944.244404,
+    "ast_hash": "117b87513eac245f0126f6561f4f0d57",
+    "semantic_hash": ""
+  },
+  "Muxi/App/FilesView.swift": {
+    "mtime": 1787624501.693076,
+    "ast_hash": "5cbb256cc303d35e918c90b1352e0b3c",
+    "semantic_hash": ""
+  },
+  "Muxi/Session/FilesStore.swift": {
+    "mtime": 1787624483.8215132,
+    "ast_hash": "8e3d2ce42822a230217af8c6bfb194f2",
+    "semantic_hash": ""
+  },
+  "MuxiTests/FileTransferTests.swift": {
+    "mtime": 1787624596.5483735,
+    "ast_hash": "abd65ac6ae0ff3aeccb5bd1f92293ef9",
+    "semantic_hash": ""
+  },
+  "MuxiTests/SFTPHost.swift": {
+    "mtime": 1787624596.5482342,
+    "ast_hash": "b5d619299423c71021426aef9413c77d",
+    "semantic_hash": ""
+  },
+  "MuxiTests/SSHKeyImportTests.swift": {
+    "mtime": 1787566944.244687,
+    "ast_hash": "75d41f16fa78cfe40bfb2477b2c99441",
+    "semantic_hash": ""
+  },
+  "MuxiTests/StringCatalogueTests.swift": {
+    "mtime": 1787566944.2448533,
+    "ast_hash": "a47b3e21dec2abde4ada28a647c85d3d",
+    "semantic_hash": ""
+  },
+  "docs/design/project/AppIcon.icon/icon.json": {
+    "mtime": 1787564907.0,
+    "ast_hash": "70d982ce867b4f370d7356f8ad9a0999",
+    "semantic_hash": ""
+  },
+  "docs/design/project/ios-frame.js": {
+    "mtime": 1787564907.0,
+    "ast_hash": "bbf978a09b5e7772f34e4ae0c05e8574",
+    "semantic_hash": ""
+  },
+  ".scratch/plastic-feel/design-brief.md": {
+    "mtime": 1787542038.1654613,
+    "ast_hash": "ee9a717aa9f1553d804b6db1d2a236b7",
+    "semantic_hash": ""
+  },
+  ".scratch/plastic-feel/findings.md": {
+    "mtime": 1787541628.7654266,
+    "ast_hash": "965384840a2d910725aeffd80cf08b75",
+    "semantic_hash": ""
+  },
+  "docs/design/project/uploads/design-brief.md": {
+    "mtime": 1787564907.0,
+    "ast_hash": "ee9a717aa9f1553d804b6db1d2a236b7",
+    "semantic_hash": ""
+  },
+  "docs/design/project/\u8d44\u6e90\u76ee\u5f55.md": {
+    "mtime": 1787564907.0,
+    "ast_hash": "999737c555f845dfcc11a0349d74f1a8",
+    "semantic_hash": ""
+  },
+  "docs/design/project/AppIcon.icon/Assets/chevron.svg": {
+    "mtime": 1787564907.0,
+    "ast_hash": "23b32a49d4b9cb4b4250937a70cce15e",
+    "semantic_hash": ""
+  },
+  "docs/design/project/AppIcon.icon/Assets/cursor.svg": {
+    "mtime": 1787564907.0,
+    "ast_hash": "c012b05ff9bbc25051976b7a31520a3b",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/01-raise-the-deployment-floor.md": {
+    "mtime": 1787580075.3450372,
+    "ast_hash": "3e7be14d06efc5f6eb88e7eddacc368c",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/02-dual-rim-specular-highlight.md": {
+    "mtime": 1787590511.0365155,
+    "ast_hash": "1632870f3419dc53ee66097c6c3683ef",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/03-tab-bar-on-the-system-material.md": {
+    "mtime": 1787590511.036616,
+    "ast_hash": "19c550247fd64246830f9b5fdc920fad",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/04-screen-header-on-the-navigation-bar.md": {
+    "mtime": 1787590511.0368047,
+    "ast_hash": "08b03e6b5ca4ac5db866f1b10741c0ac",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/05-ai-drawer-as-a-sheet.md": {
+    "mtime": 1787589880.9663308,
+    "ast_hash": "5d413015948269f300b3e7a9ef16c576",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/06-session-grid-as-a-sheet.md": {
+    "mtime": 1787590511.03689,
+    "ast_hash": "0cb3b4c555d5e29f760cd129d7994dea",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/07-buttons-on-the-system-glass-style.md": {
+    "mtime": 1787590511.0369728,
+    "ast_hash": "5fc0a580d91956660e781b89934339d9",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/08-key-toolbar-base-on-glass.md": {
+    "mtime": 1787590511.0370624,
+    "ast_hash": "96b9108f7cfab83bfa4d0cacb2bd3033",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/09-decide-the-card-and-the-hairline.md": {
+    "mtime": 1787589010.7754455,
+    "ast_hash": "b0c8c50ca20902cfd77199123a354c1f",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/12-guard-the-invariant-in-tests.md": {
+    "mtime": 1787589086.8333836,
+    "ast_hash": "98723a4d51a5167790d1175f78cfc73e",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/13-app-icon-matches-the-design.md": {
+    "mtime": 1787590511.037255,
+    "ast_hash": "e10085daa113b970839fb6bcc3b55a3a",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/spec.md": {
+    "mtime": 1787590754.9534225,
+    "ast_hash": "661be46f38c5dc6c988e56a0db86eff8",
+    "semantic_hash": ""
+  },
+  "docs/adr/0006-system-materials-over-hand-built-ones.md": {
+    "mtime": 1787586776.0117128,
+    "ast_hash": "f867c5dd01779214cca983c0a8719034",
+    "semantic_hash": ""
+  },
+  ".scratch/system-materials/issues/14-icon-has-no-dark-appearance.md": {
+    "mtime": 1787628898.9964335,
+    "ast_hash": "ce6a43b6816eb644d7564107aad59398",
+    "semantic_hash": ""
+  }
+}

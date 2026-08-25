@@ -115,6 +115,8 @@ struct TerminalScreen: View {
                 Button("Reconnect") {
                     Task { await connect() }
                 }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color(theme.accent))
                 .padding(8)
                 .frame(maxWidth: .infinity)
                 .background(Color(theme.paper))
@@ -255,12 +257,11 @@ private struct RunbookBar: View {
         .padding(.leading, 12)
         .padding(.trailing, 4)
         .frame(height: 52)
-        .background(Color(theme.paper))
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(Color(theme.rule))
-                .frame(height: 1)
-        }
+        // Glass rather than paper plus a rule, like the toolbar below it and the
+        // drawer above: `--glassRule` is transparent, because what separates a
+        // chrome bar from the output it sits under is the material, not a line
+        // the app draws (ADR-0006).
+        .glassEffect(.regular, in: .rect(cornerRadius: 0))
     }
 }
 
@@ -331,11 +332,6 @@ private struct TerminalTopBar: View {
         .padding(.leading, 4)
         .padding(.trailing, 6)
         .frame(height: 38)
-        .background(Color(theme.paper))
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(Color(theme.rule))
-                .frame(height: 1)
-        }
+        .glassEffect(.regular, in: .rect(cornerRadius: 0))
     }
 }

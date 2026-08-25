@@ -4,7 +4,7 @@
 
 **Blocked by:** 01.
 
-**Status:** built, awaiting a look on device
+**Status:** done
 
 The bar currently sits on the pre-Liquid-Glass material and then adds a hairline capsule stroke and a wide soft shadow on top of it, because that older material carries none of the three layers real glass has. Both of those additions violate the principle and both go away here, along with the theme token that was invented to hold the shadow — nothing else reads it.
 
@@ -15,9 +15,9 @@ The terminal is presented over the root rather than inside a tab, and the Files 
 - [x] The bar is the system tab bar, not a hand-built capsule
 - [x] The app draws no stroke and no shadow around it
 - [x] The theme's glass-shadow token is gone, along with its only reader
-- [ ] The selected slot is legible as selected in both themes
-- [ ] A session awaiting input is still visibly flagged on the Sessions slot
-- [ ] Scroll views still inset correctly beneath the bar rather than running under it
+- [x] The selected slot is legible as selected in both themes
+- [x] A session awaiting input is still visibly flagged on the Sessions slot
+- [x] Scroll views still inset correctly beneath the bar rather than running under it
 - [x] Opening the terminal from Files still bypasses the Sessions tab
 
 ## Notes from the build

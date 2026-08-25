@@ -101,6 +101,7 @@ struct SnippetsView: View {
                     .frame(width: 44, height: 44)
                     .background(Color(theme.keyGrad), in: Circle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel("New snippet")
         }
         .padding(.horizontal, 18)
@@ -182,32 +183,59 @@ struct SnippetsView: View {
 
     private func row(_ entry: Runbook) -> some View {
         DesignCard(theme: theme, padding: EdgeInsets(top: 11, leading: 13, bottom: 11, trailing: 13)) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 7) {
-                    Text(verbatim: entry.name)
-                        .font(Design.text(metrics.card, .semibold))
-                        .foregroundStyle(Color(theme.ink))
-                        .lineLimit(1)
-                    // Nothing here belongs to a Host, and the design says so on
-                    // every row rather than leaving it to be inferred.
-                    DesignChip(text: String(localized: "Any host", in: locale), theme: theme, style: .bordered)
-                    if !entry.isSnippet {
-                        DesignChip(text: String(localized: "step by step", in: locale), theme: theme)
+            HStack(spacing: 11) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 7) {
+                        Text(verbatim: entry.name)
+                            .font(Design.text(metrics.card, .semibold))
+                            .foregroundStyle(Color(theme.ink))
+                            .lineLimit(1)
+                        // Nothing here belongs to a Host, and the design says so on
+                        // every row rather than leaving it to be inferred.
+                        DesignChip(text: String(localized: "Any host", in: locale), theme: theme, style: .bordered)
+                        if !entry.isSnippet {
+                            DesignChip(text: String(localized: "step by step", in: locale), theme: theme)
+                        }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
+
+                    if entry.isSnippet {
+                        Text(verbatim: entry.firstStep)
+                            .font(Design.mono(11.5))
+                            .foregroundStyle(Color(theme.ink2))
+                            .lineLimit(1)
+                            .padding(.top, 4)
+                    } else {
+                        steps(entry)
+                        HStack(spacing: 8) {
+                            // Tapping the card opens the editor too. The design
+                            // draws the button anyway, because the card it sits in
+                            // is a page of text and nothing about it says it is a
+                            // control until something is tapped and a sheet opens.
+                            Button("Edit") { edited = entry }
+                                .buttonStyle(DesignButtonStyle(kind: .secondary, theme: theme, fillsWidth: false))
+                                .frame(minWidth: 92)
+                            Button("Run \(entry.steps.count) steps") { starting = entry }
+                                .buttonStyle(DesignButtonStyle(kind: .primary, theme: theme))
+                        }
+                        .padding(.top, 9)
+                    }
                 }
 
+                // A one-step snippet is worth running without reading, so the
+                // design gives it a Run of its own and keeps the card's tap for
+                // editing. A Runbook has no such circle: its steps are the thing
+                // to read first, and its Run is the button under them.
                 if entry.isSnippet {
-                    Text(verbatim: entry.firstStep)
-                        .font(Design.mono(11.5))
-                        .foregroundStyle(Color(theme.ink2))
-                        .lineLimit(1)
-                        .padding(.top, 4)
-                } else {
-                    steps(entry)
-                    Button("Run \(entry.steps.count) steps") { starting = entry }
-                        .buttonStyle(DesignButtonStyle(kind: .primary, theme: theme))
-                        .padding(.top, 9)
+                    Button {
+                        starting = entry
+                    } label: {
+                        DesignIcon(glyph: .run, size: 12, color: Color(theme.accent))
+                            .frame(width: 32, height: 32)
+                            .background(Color(theme.accentSoft), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Run")
                 }
             }
         }

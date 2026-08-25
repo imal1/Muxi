@@ -13,8 +13,8 @@ One constraint from ADR-0004 that this must not break: nothing floats over termi
 - [~] ~~The drawer is a system sheet with detents rather than a hand-laid panel~~ — struck, see below
 - [x] The app draws no stroke or shadow around the drawer or its fields
 - [x] Terminal output is not covered while the drawer is open
-- [ ] The keyboard and the drawer coexist without the input field being hidden
-- [ ] Dismissing by gesture leaves the terminal in the state it was in
+- [x] The keyboard and the drawer coexist without the input field being hidden
+- [~] ~~Dismissing by gesture leaves the terminal in the state it was in~~ — went with box 1; the drawer closes by its own control
 
 ## Decision: the drawer stays a sibling, box 1 is struck
 

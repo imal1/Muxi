@@ -1,15 +1,21 @@
 import SwiftUI
 
-/// The four slots the design draws along the bottom.
+/// The slots the design draws along the bottom.
 ///
-/// The keys screen and the font picker are not tabs of their own: they are pushed
-/// inside Settings, which is where the design reaches them from, so the Settings
-/// pill stays lit while they are on screen.
+/// Settings is not one of them. It is the whole app's, not a place beside the
+/// three lists, so it is raised from the Sessions header instead — and the keys
+/// screen and the font picker are pushed inside it, which is where the design
+/// reaches them from.
 enum AppTab: String, CaseIterable, Identifiable {
     case sessions
     case snippets
     case files
-    case settings
+    /// Not a place of its own in the design's pills: the magnifier is drawn
+    /// as a pill of its own beside them, and only the system's search role puts
+    /// it there — the bar shrinks by exactly the width the pill takes. What the
+    /// role does *not* do is open a sheet, so this slot is never really selected:
+    /// `body` sends the selection back and raises the sheet instead.
+    case search
 
     var id: String { rawValue }
 
@@ -18,16 +24,21 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .sessions: return "Sessions"
         case .snippets: return "Snippets"
         case .files: return "Files"
-        case .settings: return "Settings"
+        case .search: return "Search"
         }
     }
 
-    var glyph: DesignIcon.Glyph {
+    /// SF Symbols, not the design's own glyphs. A tab bar icon is the system's
+    /// to draw: it is the symbol that morphs with the selection indicator, that
+    /// follows the bar when it shrinks on scroll, and that carries the weight and
+    /// optical size the bar asks for. A bitmap rasterised at one size does none of
+    /// those, and the design's glyphs are already SF Symbols in all but origin.
+    var symbol: String {
         switch self {
-        case .sessions: return .sessions
-        case .snippets: return .snippets
-        case .files: return .files
-        case .settings: return .settings
+        case .sessions: return "terminal"
+        case .snippets: return "curlybraces"
+        case .files: return "folder"
+        case .search: return "magnifyingglass"
         }
     }
 }
@@ -59,6 +70,17 @@ struct RootTabView: View {
     /// The toolbar's last slot asks for the Snippets tab, which is behind the
     /// terminal. Like `editRequest`, it is honoured once the cover is gone.
     @State private var snippetsRequest = false
+    /// The search sheet's field is the system's; the query it holds is the app's,
+    /// so it lives here rather than inside the list that reads it.
+    @State private var searchQuery = ""
+    @State private var isSearching = false
+    /// The field's own presentation, which is what focuses it. Raising the sheet
+    /// is not the same thing as putting the cursor in the field, and tapping a
+    /// magnifier is asking for both.
+    @State private var searchPresented = false
+    /// Settings is raised from the Sessions header rather than a pill of its own,
+    /// so its presentation lives with the rest of the root's sheets.
+    @State private var showSettings = false
 
     var body: some View {
         // The system's own floating tab bar: it draws its glass, its highlight and
@@ -66,7 +88,7 @@ struct RootTabView: View {
         // `safeAreaInset` that did that by hand is gone with it.
         TabView(selection: $tab) {
             Tab(value: AppTab.sessions) {
-                HomeView(theme: theme, editedProfile: $editedProfile)
+                HomeView(theme: theme, editedProfile: $editedProfile, showSettings: $showSettings)
             } label: {
                 slotLabel(.sessions)
             }
@@ -87,23 +109,24 @@ struct RootTabView: View {
                 slotLabel(.files)
             }
 
-            Tab(value: AppTab.settings) {
-                NavigationStack(path: $settingsPath) {
-                    SettingsView(theme: theme)
-                        .navigationDestination(for: SettingsRoute.self) { route in
-                            switch route {
-                            case .keys:
-                                KnownHostsView(theme: theme)
-                                    .environmentObject(profiles)
-                            case .font:
-                                FontSettingsView(theme: theme)
-                            }
-                        }
-                }
+            Tab(value: AppTab.search, role: .search) {
+                // Never shown. The selection is turned away in `onChange` before
+                // this can appear, because what the magnifier opens is the sheet.
+                Color.clear
             } label: {
-                slotLabel(.settings)
+                slotLabel(.search)
             }
         }
+        // Without this the bar turns itself into a search field on the tap, which
+        // is the one thing this slot is not for.
+        .tabViewSearchActivation(.searchTabSelection)
+        .onChange(of: tab) { previous, selected in
+            guard selected == .search else { return }
+            tab = previous
+            isSearching = true
+        }
+        .sheet(isPresented: $isSearching) { searchSheet }
+        .sheet(isPresented: $showSettings) { settingsSheet }
         .sheet(item: $editedProfile) { profile in
             ProfileEditorView(profile: profile, theme: theme) { edited in
                 profiles.save(edited)
@@ -132,36 +155,57 @@ struct RootTabView: View {
         }
     }
 
-    /// The design's own glyphs, handed to the system bar.
-    ///
-    /// A tab label's icon has to be an `Image`: the bar renders it as a template
-    /// through UIKit, and a drawn SwiftUI view handed to it silently disappears,
-    /// leaving the labels alone in the bar. `DesignIcon` is therefore rasterised
-    /// once and passed as a template image, so the system still owns the tint for
-    /// the selected and unselected states.
     private func slotLabel(_ tab: AppTab) -> some View {
         Label {
             Text(localized: tab.title)
         } icon: {
-            Image(uiImage: AppTab.barIcon(tab.glyph))
+            Image(systemName: tab.symbol)
+        }
+    }
+
+    /// The whole of Settings, raised rather than pushed. The keys screen and the
+    /// font picker are still pushed inside it, so `dismiss` stays a pop for them.
+    private var settingsSheet: some View {
+        NavigationStack(path: $settingsPath) {
+            SettingsView(theme: theme)
+                .navigationDestination(for: SettingsRoute.self) { route in
+                    switch route {
+                    case .keys:
+                        KnownHostsView(theme: theme)
+                            .environmentObject(profiles)
+                    case .font:
+                        FontSettingsView(theme: theme)
+                    }
+                }
+        }
+    }
+
+    // MARK: Search
+
+    /// The Sessions list again, filtered. A session is its profile, so one query
+    /// finds a live shell and the host it was dialled from, and there is nothing
+    /// else on that screen to search.
+    private var searchSheet: some View {
+        NavigationStack {
+            HomeView(theme: theme, editedProfile: $editedProfile, showSettings: $showSettings, search: $searchQuery)
+                .searchable(text: $searchQuery, isPresented: $searchPresented, prompt: Text("Search sessions and hosts"))
+                .navigationBarTitleDisplayMode(.inline)
+        }
+        .onAppear { searchPresented = true }
+        // Cancelling the field is cancelling the search, and there is nothing
+        // behind the field worth staying for.
+        .onChange(of: searchPresented) { _, presented in
+            if !presented { isSearching = false }
+        }
+        // The terminal and the editor are presented by the root, and a sheet
+        // cannot put either over itself. This one steps aside; the root's own
+        // presentation picks the session up once it has.
+        .onChange(of: sessions.presented?.id) { _, opened in
+            if opened != nil { isSearching = false }
+        }
+        .onChange(of: editedProfile?.id) { _, edited in
+            if edited != nil { isSearching = false }
         }
     }
 }
 
-extension AppTab {
-    /// Rasterised at the design's 21 points with its 1.9 stroke. Cached because a
-    /// tab label is rebuilt on every selection change and `ImageRenderer` is not
-    /// cheap enough to run four times a tap.
-    @MainActor private static var icons: [DesignIcon.Glyph: UIImage] = [:]
-
-    @MainActor static func barIcon(_ glyph: DesignIcon.Glyph) -> UIImage {
-        if let cached = icons[glyph] { return cached }
-        let renderer = ImageRenderer(
-            content: DesignIcon(glyph: glyph, size: 21, strokeWidth: 1.9, color: .black)
-        )
-        renderer.scale = UIScreen.main.scale
-        let image = (renderer.uiImage ?? UIImage()).withRenderingMode(.alwaysTemplate)
-        icons[glyph] = image
-        return image
-    }
-}

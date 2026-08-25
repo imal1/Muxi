@@ -13,6 +13,10 @@ struct DesignIcon: View {
         case sessions
         case snippets
         case files
+        case file
+        case download
+        case upload
+        case run
 
         /// Copied from the design's `<rect>`, `<circle>` and `<path>` elements
         /// unchanged.
@@ -26,17 +30,47 @@ struct DesignIcon: View {
                 ]
             case .snippets:
                 return [
-                    .path("M9 4.2H7.2A2.2 2.2 0 0 0 5 6.4v3.4A2.2 2.2 0 0 1 2.8 12 2.2 2.2 0 0 1 5 14.2v3.4a2.2 2.2 0 0 0 2.2 2.2H9"),
-                    .path("M15 4.2h1.8A2.2 2.2 0 0 1 19 6.4v3.4A2.2 2.2 0 0 0 21.2 12 2.2 2.2 0 0 0 19 14.2v3.4a2.2 2.2 0 0 1-2.2 2.2H15")
+                    .path("M9.5 4.5H6.5v15h3"),
+                    .path("M14.5 4.5h3v15h-3")
                 ]
             case .files:
                 return [
-                    .path("M3 7.4a1.6 1.6 0 0 1 1.6-1.6h4.1l2 2.4h7.7A1.6 1.6 0 0 1 20 9.8v8.2a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 18z")
+                    .path("M3.5 18.5v-12h5.5l2 2.5h9.5v9.5z")
                 ]
             case .settings:
+                // An aperture, not a cog: two rings and four ticks. The design's
+                // `<line>` elements are written as one-segment paths because a
+                // line is what they draw and the parser already reads that.
                 return [
-                    .circle(x: 12, y: 12, radius: 3.2),
-                    .path("M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-2.7 1.13V21a2 2 0 1 1-4 0v-.11a1.6 1.6 0 0 0-2.76-1.09l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.6 1.6 0 0 0 3 15.4a2 2 0 1 1 0-4h.11A1.6 1.6 0 0 0 4.2 8.64l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.6 1.6 0 0 0 9.6 3h.11a2 2 0 1 1 4 0v.11a1.6 1.6 0 0 0 2.7 1.13l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0 1.13 2.7H21a2 2 0 1 1 0 4h-.11a1.6 1.6 0 0 0-1.49 1.23z")
+                    .circle(x: 12, y: 12, radius: 2.1),
+                    .circle(x: 12, y: 12, radius: 7.2),
+                    .path("M12 2.4V4.8"),
+                    .path("M12 19.2V21.6"),
+                    .path("M2.4 12H4.8"),
+                    .path("M19.2 12H21.6")
+                ]
+            // A directory row wears the same folder the Files tab does, which is
+            // why there is no glyph of its own for one.
+            case .file:
+                return [
+                    .path("M6 3.5h7.5l4 4v13H6z"),
+                    .path("M13.5 3.5v4h4")
+                ]
+            case .download:
+                return [
+                    .path("M12 4v12"),
+                    .path("M7.5 11.5 12 16l4.5-4.5")
+                ]
+            case .upload:
+                return [
+                    .path("M12 16V4"),
+                    .path("M7.5 8.5 12 4l4.5 4.5"),
+                    .path("M4 16.5v1.9A1.6 1.6 0 0 0 5.6 20h12.8a1.6 1.6 0 0 0 1.6-1.6v-1.9")
+                ]
+            // The one glyph the design fills rather than strokes.
+            case .run:
+                return [
+                    .path("M7 4.5 19.5 12 7 19.5z")
                 ]
             case .keys:
                 return [
@@ -46,6 +80,9 @@ struct DesignIcon: View {
                 ]
             }
         }
+
+        /// `fill="currentColor"` in the design, where everything else is stroked.
+        var isFilled: Bool { self == .run }
     }
 
     enum Element {
@@ -61,11 +98,17 @@ struct DesignIcon: View {
     let color: Color
 
     var body: some View {
-        GlyphShape(elements: glyph.elements)
-            // The design strokes its units of a 24-unit box drawn at 16 points, so
-            // the line is thinner on screen than the number in the SVG.
-            .stroke(color, style: StrokeStyle(lineWidth: strokeWidth * size / 24, lineCap: .round, lineJoin: .round))
-            .frame(width: size, height: size)
+        Group {
+            if glyph.isFilled {
+                GlyphShape(elements: glyph.elements).fill(color)
+            } else {
+                // The design strokes its units of a 24-unit box drawn at 16 points,
+                // so the line is thinner on screen than the number in the SVG.
+                GlyphShape(elements: glyph.elements)
+                    .stroke(color, style: StrokeStyle(lineWidth: strokeWidth * size / 24, lineCap: .round, lineJoin: .round))
+            }
+        }
+        .frame(width: size, height: size)
     }
 }
 

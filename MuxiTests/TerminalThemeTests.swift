@@ -151,4 +151,22 @@ final class TerminalThemeTests: XCTestCase {
         assertHex(TerminalTheme.night.edge, 0xFFFFFF, alpha: 0.24)
         assertHex(TerminalTheme.night.edgeLow, 0xFFFFFF, alpha: 0.09)
     }
+
+    /// The principle from ADR-0006, as the only assertion strong enough to survive
+    /// someone who has not read it: no component draws its own border or shadow,
+    /// so the theme carries nothing a component could draw one from.
+    ///
+    /// A colour is all a shadow's offset, radius and spread are missing from, which
+    /// is why this is a check on types rather than on values. A shadow token cannot
+    /// be reintroduced without adding a field of some other shape, and that is the
+    /// thing this fails on. The rims are colours and stay.
+    func testTheThemeCarriesNothingButColour() {
+        for child in Mirror(reflecting: TerminalTheme.paper).children {
+            let name = child.label ?? "an unnamed field"
+            XCTAssertTrue(
+                child.value is UIColor || child.value is [UIColor],
+                "\(name) is \(type(of: child.value)); the theme holds colours only, so a component has no shadow or border to draw"
+            )
+        }
+    }
 }

@@ -168,6 +168,7 @@ struct SettingsView: View {
             } label: {
                 valueRow("Scrollback", value: Text("\(scrollbackRows) lines"), leadsOn: true)
             }
+            .buttonStyle(.plain)
             DesignHairline(theme: theme)
             // Unconfirmed characters are Mosh's local echo. No Mosh, nothing to
             // grey out (ADR-0002).

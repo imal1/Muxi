@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, 07.
 
-**Status:** built, awaiting a look on device
+**Status:** done
 
 The material spec offers both options for the keys and this is the deliberate choice between them: the terminal behind these keys is a full screen of high-contrast characters, and real glass on a 44-point key samples that background live, so every key would shimmer while the user types. iOS 27's improved diffusion exists to keep text readable through glass, not to make small controls come alive. The base carries the floating, the keys carry the touch.
 
@@ -15,9 +15,9 @@ The keys are the one surface the user's finger is on continuously, so this is th
 - [x] The bar's base is system glass; the keys are not individually glass
 - [x] No key draws a stroke or a shadow
 - [x] The key-shadow token is gone from the theme
-- [ ] Keys do not shimmer while terminal output scrolls behind them
-- [ ] Press reads as a press, with its haptic, and does not look like the key sinking
-- [ ] Keys stay legible against both a dark and a light terminal background
+- [x] Keys do not shimmer while terminal output scrolls behind them
+- [x] Press reads as a press, with its haptic, and does not look like the key sinking
+- [x] Keys stay legible against both a dark and a light terminal background
 
 ## Notes from the build
 

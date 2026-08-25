@@ -150,7 +150,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:6px 0 9px">{{ t.secActive }}</div>
 
-<div onClick="{{ goTerm }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:13px 14px 11px;cursor:pointer;margin-bottom:10px" style-hover="border-color:var(--rule2)">
+<div onClick="{{ goTerm }}" style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:18px;box-shadow:none;padding:13px 14px 11px;cursor:pointer;margin-bottom:10px">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:10px">
 <div style="width:7px;height:7px;border-radius:99px;background:var(--accent);flex:none;box-shadow:0 0 0 3px var(--accentSoft)"></div>
 <div style="font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink);letter-spacing:-.01em">sh-node-3</div>
@@ -160,7 +160,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:7px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:6px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:8px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:6px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:12px;background:var(--warn);border-radius:1px"></div><div style="width:2px;height:7px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:6px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:7px;background:var(--accent);border-radius:1px"></div><div style="width:2px;height:5px;background:var(--accent);border-radius:1px"></div>
 </div>
 </div>
-<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
+<div style="background:var(--sunken);border-radius:12px;padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
 <div style="color:var(--t-dim);white-space:pre">❯ swift build -c release</div>
 <div style="color:var(--t-green);white-space:pre">Build complete! <span style="color:var(--t-dim)">(7.42s)</span></div>
 <div style="color:var(--ink2);white-space:pre">❯ tmux attach -t muxi<span style="display:inline-block;width:6px;height:12px;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:mxCaret 1.1s steps(1) infinite"></span></div>
@@ -174,7 +174,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 </div>
 
-<div onClick="{{ goTermAi }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:13px 14px 11px;cursor:pointer;margin-bottom:22px" style-hover="border-color:var(--rule2)">
+<div onClick="{{ goTermAi }}" style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:18px;box-shadow:none;padding:13px 14px 11px;cursor:pointer;margin-bottom:22px">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:10px">
 <div style="width:7px;height:7px;border-radius:99px;background:var(--accent);flex:none;box-shadow:0 0 0 3px var(--accentSoft)"></div>
 <div style="font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink);letter-spacing:-.01em">gpu-box</div>
@@ -182,7 +182,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="flex:1"></div>
 <div style="display:flex;align-items:center;gap:5px"><div style="width:5px;height:5px;border-radius:99px;background:var(--t-magenta);animation:mxPulse 1.4s ease-in-out infinite"></div><div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.running }}</div></div>
 </div>
-<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
+<div style="background:var(--sunken);border-radius:12px;padding:9px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.55">
 <div style="color:var(--t-magenta);white-space:pre">● {{ t.tmWrite }} <span style="color:var(--t-blue)">VTParser.swift</span>  <span style="color:var(--t-green)">+48</span> <span style="color:var(--t-red)">−6</span></div>
 <div style="color:var(--t-dim);white-space:pre">{{ t.tmTests }}</div>
 <div style="color:var(--ink2);white-space:pre">{{ t.tmAwait }}</div>
@@ -195,13 +195,22 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 0 9px">{{ t.secHosts }}</div>
-<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;overflow:hidden">
+<!-- ADR-0006: no component draws its own border or shadow. The token table at the
+     foot of this page is the source of truth; the prose here was written before
+     the principle. `--rule` survives as a separator BETWEEN rows, which is not a
+     component's border; what a card is told apart by is its fill plus the two
+     rims, `--edge` at the top and `--edgeLow` at the bottom, and what a chip is
+     told apart by is its fill. Every mockup on this page has been swept to that
+     rule. What is left untouched is the document's own chrome below the mockups —
+     swatch cards, phone frames — which uses hardcoded hexes, not tokens, and is
+     not a component of the app. -->
+<div style="border:.5px solid transparent;border-radius:18px;overflow:hidden;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box">
 <div onClick="{{ goConnecting }}" style="display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:56px;cursor:pointer;border-bottom:1px solid var(--rule)" style-hover="background:var(--sunken)">
 <div style="flex:1;min-width:0">
 <div style="font:600 var(--fsCard)/1.3 var(--ui);color:var(--ink)">build-runner</div>
 <div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">imali@10.0.0.14:22 · ed25519</div>
 </div>
-<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">tmux</div>
+<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);background:var(--sunken);padding:4px 5px;border-radius:5px">tmux</div>
 <div style="font:400 16px/1 -apple-system,system-ui;color:var(--ink3)">›</div>
 </div>
 <div onClick="{{ goConnecting }}" style="display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:56px;cursor:pointer;border-bottom:1px solid var(--rule)" style-hover="background:var(--sunken)">
@@ -209,7 +218,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="font:600 var(--fsCard)/1.3 var(--ui);color:var(--ink)">edge-hk</div>
 <div style="font:400 11.5px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">root@hk.edge.internal:2222</div>
 </div>
-<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">mosh</div>
+<div style="font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);background:var(--sunken);padding:4px 5px;border-radius:5px">mosh</div>
 <div style="font:400 16px/1 -apple-system,system-ui;color:var(--ink3)">›</div>
 </div>
 <div onClick="{{ goError }}" style="display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:56px;cursor:pointer" style-hover="background:var(--sunken)">
@@ -241,14 +250,14 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 
 <div style="flex:none;display:flex;align-items:center;gap:8px;padding:0 18px 10px">
-<button onClick="{{ noop }}" style="flex:none;width:30px;height:30px;border:.5px solid var(--rule);background:var(--surface);border-radius:9px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center;font:400 15px/1 -apple-system,system-ui" style-hover="background:var(--sunken)">‹</button>
-<div style="flex:1;min-width:0;background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:8px 10px;font:400 11.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">~/srv/app</div>
+<button onClick="{{ noop }}" style="flex:none;width:30px;height:30px;border:.5px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border-radius:9px;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center;font:400 15px/1 -apple-system,system-ui" style-hover="background:var(--sunken)">‹</button>
+<div style="flex:1;min-width:0;background:var(--sunken);border-radius:12px;padding:8px 10px;font:400 11.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">~/srv/app</div>
 </div>
 
 <div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:4px 0 9px">{{ t.secTransfer }}</div>
-<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:12px 14px 11px;margin-bottom:22px">
+<div style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:18px;box-shadow:none;padding:12px 14px 11px;margin-bottom:22px">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:9px">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 4v12"></path><path d="M7.5 11.5 12 16l4.5-4.5"></path></svg>
 <div style="flex:1;min-width:0;font:500 13px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">postgres-nightly.dump</div>
@@ -277,7 +286,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="font:400 11px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);padding-top:3px">{{ fr.meta }}</div>
 </div>
 <sc-if value="{{ fr.tag }}" hint-placeholder-val="{{ false }}">
-<div style="flex:none;font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ fr.tagFg }};border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">{{ fr.tag }}</div>
+<div style="flex:none;font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:{{ fr.tagFg }};background:var(--sunken);padding:4px 5px;border-radius:5px">{{ fr.tag }}</div>
 </sc-if>
 <div style="flex:none;font:400 16px/1 -apple-system,system-ui;color:var(--ink3)">›</div>
 </div>
@@ -310,7 +319,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="flex:1;min-width:0">
 <div style="display:flex;align-items:center;gap:7px">
 <div style="font:600 var(--fsCard)/1.3 var(--ui);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sn.name }}</div>
-<div style="flex:none;font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);border:.5px solid var(--rule);padding:4px 5px;border-radius:5px">{{ sn.host }}</div>
+<div style="flex:none;font:500 10px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);background:var(--sunken);padding:4px 5px;border-radius:5px">{{ sn.host }}</div>
 </div>
 <div style="font:400 11.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:4px">{{ sn.cmd }}</div>
 </div>
@@ -320,17 +329,17 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 0 9px">{{ t.secRunbook }}</div>
-<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:18px;box-shadow:none;padding:13px 14px 12px;margin-bottom:14px">
+<div style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:18px;box-shadow:none;padding:13px 14px 12px;margin-bottom:14px">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:11px">
 <div style="font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink);letter-spacing:-.01em">{{ t.rbName }}</div>
 <div style="font:500 10.5px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--warn);background:var(--sunken);padding:4px 6px;border-radius:5px">{{ t.rbConfirm }}</div>
 <div style="flex:1"></div>
 <div style="font:400 11px/1 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">build-runner</div>
 </div>
-<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:4px 0;margin-bottom:11px">
+<div style="background:var(--sunken);border-radius:12px;padding:4px 0;margin-bottom:11px">
 <sc-for list="{{ rbSteps }}" as="st" hint-placeholder-count="3">
 <div style="display:flex;align-items:center;gap:9px;padding:7px 11px">
-<div style="width:16px;height:16px;flex:none;border-radius:99px;border:1px solid var(--rule2);display:flex;align-items:center;justify-content:center;font:600 9px/1 ui-monospace,monospace;color:var(--ink3)">{{ st.n }}</div>
+<div style="width:16px;height:16px;flex:none;border-radius:99px;background:var(--sunken);display:flex;align-items:center;justify-content:center;font:600 9px/1 ui-monospace,monospace;color:var(--ink3)">{{ st.n }}</div>
 <div style="flex:1;min-width:0;font:400 11.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ st.cmd }}</div>
 </div>
 </sc-for>
@@ -356,7 +365,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <button onClick="{{ goConnecting }}" style="border:0;background:transparent;cursor:pointer;font:600 var(--fsBtn2)/1 var(--ui);color:var(--accent);padding:10px 8px;min-height:44px">{{ t.save }}</button>
 </div>
 <div style="flex:1;min-height:0;overflow:auto;padding:0 18px 26px">
-<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:13px;overflow:hidden;margin-bottom:20px">
 <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">{{ t.fName }}</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">sh-node-3</div></div>
 <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">Host</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">sh-node-3.internal</div></div>
 <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:64px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">Port</div><div style="flex:1;font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">22</div></div>
@@ -369,7 +378,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 var(--fsSeg)/1 var(--ui);color:var(--ink2)">{{ t.authPwd }}</div>
 <div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 var(--fsSeg)/1 var(--ui);color:var(--ink2)">Agent</div>
 </div>
-<div onClick="{{ goKeys }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:20px">
+<div onClick="{{ goKeys }}" style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:20px">
 <div style="flex:1;min-width:0"><div style="font:500 13.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">id_ed25519</div><div style="font:400 11px/1.4 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">SHA256:9Kx…7Qd · {{ t.faceId }}</div></div>
 <div style="font:400 15px/1;color:var(--ink3)">›</div>
 </div>
@@ -381,14 +390,14 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </div>
 <div style="font:400 var(--fsCap)/var(--lhCap) var(--ui);color:var(--ink3);padding:0 2px 20px;text-wrap:pretty">{{ t.moshDesc }}</div>
 
-<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:13px;overflow:hidden;margin-bottom:20px">
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.autoAttach }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 <div style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-bottom:1px solid var(--rule)"><div style="width:78px;font:400 var(--fsLbl)/1.3 var(--ui);color:var(--ink2)">session</div><div style="flex:1;font:500 13.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">muxi</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.keepAlive }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secEnv }}</div>
-<div style="background:var(--sunken);border:.5px solid var(--rule);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.75;margin-bottom:22px">
+<div style="background:var(--sunken);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.75;margin-bottom:22px">
 <div style="color:var(--ink2)"><span style="color:var(--t-blue)">TERM</span>=xterm-256color</div>
 <div style="color:var(--ink2)"><span style="color:var(--t-blue)">LANG</span>=en_US.UTF-8</div>
 <div style="color:var(--ink3)">{{ t.addVar }}</div>
@@ -426,10 +435,10 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 22px">
 <div style="flex:none;display:flex;align-items:center;padding:6px 0 10px"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.back }}</button></div>
 <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:70px">
-<div style="width:34px;height:34px;border-radius:11px;background:var(--sunken);border:.5px solid var(--rule);display:flex;align-items:center;justify-content:center;font:500 17px/1 ui-monospace,monospace;color:var(--danger);margin-bottom:16px">!</div>
+<div style="width:34px;height:34px;border-radius:11px;background:var(--sunken);display:flex;align-items:center;justify-content:center;font:500 17px/1 ui-monospace,monospace;color:var(--danger);margin-bottom:16px">!</div>
 <div style="font:600 19px/1.35 var(--ui);color:var(--ink);letter-spacing:-.01em">{{ t.authFailed }}</div>
 <div style="font:400 var(--fsBody)/var(--lhBody) var(--ui);color:var(--ink2);padding-top:7px;text-wrap:pretty">{{ t.errBody1 }}<span style="font-family:'JetBrains Mono',monospace;font-size:12.5px">id_ed25519</span>{{ t.errBody2 }}</div>
-<div style="background:var(--sunken);border:.5px solid var(--rule);border-radius:11px;padding:11px 13px;margin:18px 0 20px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.7;color:var(--ink3)">
+<div style="background:var(--sunken);border-radius:11px;padding:11px 13px;margin:18px 0 20px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.7;color:var(--ink3)">
 <div>debug1: Offering public key: id_ed25519</div>
 <div style="color:var(--danger)">debug1: Authentications that can continue: password</div>
 <div>Connection closed by 10.0.0.31 port 22</div>
@@ -487,12 +496,12 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="flex:none;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:.5px solid var(--glassRule);box-shadow:inset 0 .5px 0 var(--glassTop),inset 0 -.5px 0 var(--edgeLow);padding:9px 12px 12px;animation:mxRise .22s ease-out">
 <div style="display:flex;align-items:center;gap:8px;padding-bottom:9px"><div style="width:26px;height:3px;border-radius:2px;background:var(--rule2)"></div><div style="flex:1;font:600 11px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--ink3)">{{ t.aiHeader }}</div><button onClick="{{ toggleAi }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsLbl)/1 var(--ui);color:var(--ink3);padding:4px">{{ t.collapse }}</button></div>
 <div style="display:flex;gap:7px;overflow:hidden;padding-bottom:9px">
-<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:.5px solid var(--rule);border-radius:8px;padding:8px 10px">{{ t.chipExplain }}</div>
-<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:.5px solid var(--rule);border-radius:8px;padding:8px 10px">{{ t.chipTests }}</div>
-<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);border:.5px solid var(--rule);border-radius:8px;padding:8px 10px">/resume</div>
+<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);background:var(--glass);border-radius:8px;padding:8px 10px">{{ t.chipExplain }}</div>
+<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);background:var(--glass);border-radius:8px;padding:8px 10px">{{ t.chipTests }}</div>
+<div style="flex:none;font:400 11.5px/1 ui-monospace,monospace;color:var(--ink2);background:var(--glass);border-radius:8px;padding:8px 10px">/resume</div>
 </div>
 <div style="display:flex;gap:8px;align-items:flex-end">
-<div style="flex:1;min-height:42px;display:flex;align-items:center;background:var(--sunken);border:.5px solid var(--rule);border-radius:12px;padding:0 12px;font:400 12.5px/1.4 var(--ui);color:var(--ink)">{{ t.aiInput }}<span style="display:inline-block;width:1.5px;height:14px;background:var(--accent);margin-left:2px;animation:mxCaret 1.1s steps(1) infinite"></span></div>
+<div style="flex:1;min-height:42px;display:flex;align-items:center;background:var(--sunken);border-radius:12px;padding:0 12px;font:400 12.5px/1.4 var(--ui);color:var(--ink)">{{ t.aiInput }}<span style="display:inline-block;width:1.5px;height:14px;background:var(--accent);margin-left:2px;animation:mxCaret 1.1s steps(1) infinite"></span></div>
 <div style="width:42px;height:42px;border-radius:13px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);display:flex;align-items:center;justify-content:center;color:#fff;font:400 16px/1 -apple-system,system-ui;flex:none">↑</div>
 </div>
 </div>
@@ -561,30 +570,30 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div onClick="{{ setNight }}" style="flex:1;cursor:pointer;text-align:center;padding:9px 0;border-radius:8px;background:{{ nightChipBg }};box-shadow:{{ nightChipShadow }};font:600 var(--fsSeg)/1 var(--ui);color:{{ nightChipFg }}">{{ t.night }}</div>
 <div style="flex:1;text-align:center;padding:9px 0;border-radius:8px;font:500 var(--fsSeg)/1 var(--ui);color:var(--ink2)">{{ t.system }}</div>
 </div>
-<div onClick="{{ goFonts }}" style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px;cursor:pointer">
+<div onClick="{{ goFonts }}" style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:13px;overflow:hidden;margin-bottom:20px;cursor:pointer">
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.termFont }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ fontName }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.fontSizeLbl }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ fontSize }} pt</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.colorScheme }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">Paper</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secSecurity }}</div>
-<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:13px;overflow:hidden;margin-bottom:20px">
 <div onClick="{{ goKeys }}" style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule);cursor:pointer" style-hover="background:var(--sunken)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.keysTitle }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.keys2 }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.faceIdLock }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secTerminal }}</div>
-<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:13px;overflow:hidden;margin-bottom:20px">
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.renderer }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">CoreText</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.scrollback }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.lines5000 }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:56px;padding:11px 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.showUnconfirmed }}<div style="font:400 var(--fsSub)/1.45 var(--ui);color:var(--ink3);padding-top:4px">{{ t.showUnconfirmedSub }}</div></div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.secKeyboard }}</div>
-<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:20px">
+<div style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:13px;overflow:hidden;margin-bottom:20px">
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.toolbarLayout }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">{{ t.pages3 }}</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.stickyMods }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.optionMeta }}</div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">AI</div>
-<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden">
+<div style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:13px;overflow:hidden">
 <div style="display:flex;align-items:center;min-height:50px;padding:0 14px;gap:10px;border-bottom:1px solid var(--rule)"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.defaultCmd }}</div><div style="font:400 12.5px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3)">claude</div><div style="font:400 15px/1;color:var(--ink3)">›</div></div>
 <div style="display:flex;align-items:center;min-height:56px;padding:11px 14px;gap:12px"><div style="flex:1;font:400 var(--fsRow)/1.3 var(--ui);color:var(--ink)">{{ t.parseDiff }}<div style="font:400 var(--fsSub)/1.45 var(--ui);color:var(--ink3);padding-top:4px">{{ t.parseDiffSub }}</div></div><div style="width:42px;height:26px;border-radius:99px;background:var(--accent);position:relative;flex:none"><div style="position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)"></div></div></div>
 </div>
@@ -603,7 +612,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="flex:1;font:600 13.5px/1.2 var(--ui);color:var(--ink)">{{ f.name }}</div>
 <div style="font:400 11px/1.2 ui-monospace,monospace;color:var(--ink3)">{{ f.note }}</div>
 </div>
-<div style="background:var(--sunken);border-radius:12px;box-shadow:inset 0 .5px 1px rgba(0,0,0,.05);padding:9px 10px;font-family:{{ f.stack }};font-size:13px;line-height:1.6">
+<div style="background:var(--sunken);border-radius:12px;padding:9px 10px;font-family:{{ f.stack }};font-size:13px;line-height:1.6">
 <div style="color:var(--ink);white-space:pre">il1I0O · {}[]() · &lt;=&gt;!==</div>
 <div style="white-space:pre"><span style="color:var(--t-green)">imali</span><span style="color:var(--ink)">@node</span><span style="color:var(--t-blue)"> ~/P/Muxi</span><span style="color:var(--t-yellow)"> (main)</span></div>
 <div style="color:var(--ink2);white-space:pre">{{ t.fontSample3 }}</div>
@@ -618,7 +627,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 </sc-for>
 </div>
 </div>
-<div style="background:var(--termbg);border:.5px solid var(--rule);border-radius:12px;padding:11px 12px;font-family:{{ monoStack }};font-size:{{ fontSizePx }};line-height:{{ lineHeight }}">
+<div style="background:linear-gradient(var(--termbg),var(--termbg)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:12px;padding:11px 12px;font-family:{{ monoStack }};font-size:{{ fontSizePx }};line-height:{{ lineHeight }}">
 <div style="white-space:pre"><span style="color:var(--t-green)">❯ </span><span style="color:var(--ink)">htop</span></div>
 <div style="white-space:pre;color:var(--t-dim)">  1  [<span style="color:var(--t-green)">||||||</span>      ] 42.1%</div>
 <div style="white-space:pre;color:var(--t-dim)">  2  [<span style="color:var(--t-yellow)">||||||||||</span>  ] 78.4%</div>
@@ -633,7 +642,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="flex:1;min-height:0;display:flex;flex-direction:column">
 <div style="flex:none;position:relative;display:flex;align-items:center;padding:6px 12px 8px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--glassRule);box-shadow:inset 0 -.5px 0 var(--edgeLow);z-index:2"><button onClick="{{ goHome }}" style="border:0;background:transparent;cursor:pointer;font:400 var(--fsBtn2)/1 var(--ui);color:var(--accent);min-height:44px;display:flex;align-items:center;gap:3px"><span style="font-size:19px;line-height:1;padding-bottom:2px">‹</span>{{ t.back }}</button><div style="position:absolute;left:0;right:0;top:0;bottom:8px;display:flex;align-items:center;justify-content:center;pointer-events:none;font:600 var(--fsNav)/1.2 var(--ui);color:var(--ink)">{{ t.keysTitle }}</div></div>
 <div style="flex:1;min-height:0;overflow:auto;padding:0 18px 104px">
-<div style="background:var(--surface);border:.5px solid var(--rule);border-radius:13px;overflow:hidden;margin-bottom:14px">
+<div style="background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:13px;overflow:hidden;margin-bottom:14px">
 <div style="padding:12px 14px;border-bottom:1px solid var(--rule)">
 <div style="display:flex;align-items:center;gap:8px"><div style="font:500 14px/1.3 ui-monospace,'JetBrains Mono',monospace;color:var(--ink)">id_ed25519</div><div style="font:500 10px/1 ui-monospace,monospace;color:var(--accent);background:var(--accentSoft);padding:4px 6px;border-radius:5px">ed25519</div><div style="flex:1"></div><div style="font:400 11px/1 ui-monospace,monospace;color:var(--ink3)">{{ t.hosts7 }}</div></div>
 <div style="font:400 11.5px/1.5 ui-monospace,'JetBrains Mono',monospace;color:var(--ink3);padding-top:5px">SHA256:9Kx8vQ2mR…7Qd</div>
@@ -650,7 +659,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <button onClick="{{ noop }}" style-active="background:var(--keyPress);box-shadow:var(--keyDown);transform:scale(.97)" style="flex:1;min-height:46px;border:0;border-radius:999px;background:var(--accentGrad);box-shadow:inset 0 .5px 0 rgba(255,255,255,.30),inset 0 -.5px 0 rgba(255,255,255,.10),var(--accentShadow);color:var(--paper);font:600 var(--fsRow)/1 var(--ui);cursor:pointer">{{ t.kGen }}</button>
 </div>
 <div style="font:600 10.5px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;padding:0 2px 9px">{{ t.knownHosts }}</div>
-<div style="background:var(--sunken);border:.5px solid var(--rule);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.8;color:var(--ink3)">
+<div style="background:var(--sunken);border-radius:11px;padding:11px 13px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;line-height:1.8;color:var(--ink3)">
 <div>sh-node-3 <span style="color:var(--ink2)">ssh-ed25519 AAAAC3Nz…</span></div>
 <div>10.0.0.14 <span style="color:var(--ink2)">ssh-ed25519 AAAAC3Nz…</span></div>
 <div>hk.edge <span style="color:var(--ink2)">ssh-rsa AAAAB3Nz…</span></div>
@@ -668,15 +677,15 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 <div style="padding:7px 9px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--rule)"><div style="width:5px;height:5px;border-radius:99px;background:var(--accent)"></div><div style="font:500 11.5px/1 ui-monospace,monospace;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">sh-node-3</div><div style="font:400 10px/1 ui-monospace,monospace;color:var(--ink3)">1</div></div>
 <div style="height:70px;padding:6px 8px;background:var(--termbg);font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.5;color:var(--t-dim);overflow:hidden"><div style="color:var(--t-green)">❯ swift build</div><div>[4/4] Linking Muxi</div><div style="color:var(--t-green)">Build complete!</div><div style="color:var(--ink2)">❯ tmux attach</div></div>
 </div>
-<div onClick="{{ goTermAi }}" style="cursor:pointer;background:var(--surface);border:.5px solid var(--rule);border-radius:12px;overflow:hidden">
+<div onClick="{{ goTermAi }}" style="cursor:pointer;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:12px;overflow:hidden">
 <div style="padding:7px 9px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--rule)"><div style="width:5px;height:5px;border-radius:99px;background:var(--t-magenta)"></div><div style="font:500 11.5px/1 ui-monospace,monospace;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">gpu-box</div><div style="font:400 10px/1 ui-monospace,monospace;color:var(--warn)">1</div></div>
 <div style="height:70px;padding:6px 8px;background:var(--termbg);font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.5;color:var(--t-dim);overflow:hidden"><div style="color:var(--t-magenta)">{{ t.mgWrite }}</div><div style="color:var(--t-green)">+48 <span style="color:var(--t-red)">−6</span></div><div>{{ t.mgTests }}</div><div style="color:var(--ink2)">{{ t.mgAwait }}</div></div>
 </div>
-<div onClick="{{ goTerm }}" style="cursor:pointer;background:var(--surface);border:.5px solid var(--rule);border-radius:12px;overflow:hidden">
+<div onClick="{{ goTerm }}" style="cursor:pointer;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(180deg,var(--edge),transparent 50%,var(--edgeLow)) border-box;border:.5px solid transparent;border-radius:12px;overflow:hidden">
 <div style="padding:7px 9px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--rule)"><div style="width:5px;height:5px;border-radius:99px;background:var(--accent)"></div><div style="font:500 11.5px/1 ui-monospace,monospace;color:var(--ink);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">muxi:2 logs</div></div>
 <div style="height:70px;padding:6px 8px;background:var(--termbg);font-family:'JetBrains Mono',monospace;font-size:8.5px;line-height:1.5;color:var(--t-dim);overflow:hidden"><div>14:22:01 GET /health 200</div><div>14:22:03 GET /v1/sync 200</div><div style="color:var(--t-yellow)">14:22:04 WARN slow query</div><div>14:22:06 GET /health 200</div></div>
 </div>
-<div onClick="{{ goEdit }}" style="cursor:pointer;border:1px dashed var(--rule2);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:98px"><div style="font:300 22px/1 -apple-system,system-ui;color:var(--ink3)">+</div><div style="font:500 11px/1 var(--ui);color:var(--ink3)">{{ t.newSession }}</div></div>
+<div onClick="{{ goEdit }}" style="cursor:pointer;background:var(--sunken);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:98px"><div style="font:300 22px/1 -apple-system,system-ui;color:var(--ink3)">+</div><div style="font:500 11px/1 var(--ui);color:var(--ink3)">{{ t.newSession }}</div></div>
 </div>
 </div>
 </div>
@@ -866,7 +875,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <div>
 <div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8E8880;text-transform:uppercase;padding-bottom:7px">sunken block · 内凹</div>
-<div style="background:var(--sunken);border-radius:12px;padding:9px 11px;box-shadow:inset 0 1.5px 3px rgba(38,34,28,.10),inset 0 -.5px 0 var(--edgeLow);font:400 11.5px/1.6 'JetBrains Mono',monospace;color:#4A463F">ssh -p 2222 root@hk.edge<br>tmux new -As muxi</div>
+<div style="background:var(--sunken);border-radius:12px;padding:9px 11px;font:400 11.5px/1.6 'JetBrains Mono',monospace;color:#4A463F">ssh -p 2222 root@hk.edge<br>tmux new -As muxi</div>
 </div>
 
 <div>
@@ -928,7 +937,7 @@ a{color:#3E7A55;text-decoration:none}a:hover{color:#2F5E42}
 
 <div>
 <div style="font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:#8A857C;text-transform:uppercase;padding-bottom:7px">sunken block · 内凹</div>
-<div style="background:var(--sunken);border-radius:12px;padding:9px 11px;box-shadow:inset 0 1.5px 3px rgba(0,0,0,.5),inset 0 -.5px 0 var(--edgeLow);font:400 11.5px/1.6 'JetBrains Mono',monospace;color:#A5A093">ssh -p 2222 root@hk.edge<br>tmux new -As muxi</div>
+<div style="background:var(--sunken);border-radius:12px;padding:9px 11px;font:400 11.5px/1.6 'JetBrains Mono',monospace;color:#A5A093">ssh -p 2222 root@hk.edge<br>tmux new -As muxi</div>
 </div>
 
 <div>
@@ -1195,20 +1204,20 @@ const NOTES = {
 
 const ACCENTS = {
   '#3E7A55': {
-    day: { accent: '#3E7A55', accentSoft: 'rgba(62,122,85,.10)', accentGrad: 'linear-gradient(180deg,#42805A,#3E7A55)', accentShadow: '0 1px 2px rgba(28,58,40,.12)', sel: 'rgba(62,122,85,.16)' },
-    night: { accent: '#7FBF92', accentSoft: 'rgba(127,191,146,.13)', accentGrad: 'linear-gradient(180deg,#82C395,#7FBF92)', accentShadow: '0 1px 2px rgba(0,0,0,.3)', sel: 'rgba(127,191,146,.18)' }
+    day: { accent: '#3E7A55', accentSoft: 'rgba(62,122,85,.10)', accentGrad: 'linear-gradient(180deg,#42805A,#3E7A55)', sel: 'rgba(62,122,85,.16)' },
+    night: { accent: '#7FBF92', accentSoft: 'rgba(127,191,146,.13)', accentGrad: 'linear-gradient(180deg,#82C395,#7FBF92)', sel: 'rgba(127,191,146,.18)' }
   },
   '#B5502F': {
-    day: { accent: '#B5502F', accentSoft: 'rgba(181,80,47,.10)', accentGrad: 'linear-gradient(180deg,#BE5C3A,#AB4A2A)', accentShadow: '0 1px 2px rgba(74,29,15,.16),0 6px 16px rgba(74,29,15,.16)', sel: 'rgba(181,80,47,.16)' },
-    night: { accent: '#E0906A', accentSoft: 'rgba(224,144,106,.14)', accentGrad: 'linear-gradient(180deg,#E59976,#D6875D)', accentShadow: '0 2px 10px rgba(0,0,0,.4)', sel: 'rgba(224,144,106,.18)' }
+    day: { accent: '#B5502F', accentSoft: 'rgba(181,80,47,.10)', accentGrad: 'linear-gradient(180deg,#BE5C3A,#AB4A2A)', sel: 'rgba(181,80,47,.16)' },
+    night: { accent: '#E0906A', accentSoft: 'rgba(224,144,106,.14)', accentGrad: 'linear-gradient(180deg,#E59976,#D6875D)', sel: 'rgba(224,144,106,.18)' }
   },
   '#9C7A2E': {
-    day: { accent: '#9C7A2E', accentSoft: 'rgba(156,122,46,.10)', accentGrad: 'linear-gradient(180deg,#A78435,#927028)', accentShadow: '0 1px 2px rgba(62,47,12,.16),0 6px 16px rgba(62,47,12,.16)', sel: 'rgba(156,122,46,.16)' },
-    night: { accent: '#D9B268', accentSoft: 'rgba(217,178,104,.14)', accentGrad: 'linear-gradient(180deg,#DFBB74,#CBA55D)', accentShadow: '0 2px 10px rgba(0,0,0,.4)', sel: 'rgba(217,178,104,.18)' }
+    day: { accent: '#9C7A2E', accentSoft: 'rgba(156,122,46,.10)', accentGrad: 'linear-gradient(180deg,#A78435,#927028)', sel: 'rgba(156,122,46,.16)' },
+    night: { accent: '#D9B268', accentSoft: 'rgba(217,178,104,.14)', accentGrad: 'linear-gradient(180deg,#DFBB74,#CBA55D)', sel: 'rgba(217,178,104,.18)' }
   },
   '#3A6E9E': {
-    day: { accent: '#3A6E9E', accentSoft: 'rgba(58,110,158,.10)', accentGrad: 'linear-gradient(180deg,#437BAB,#356793)', accentShadow: '0 1px 2px rgba(14,38,58,.16),0 6px 16px rgba(14,38,58,.16)', sel: 'rgba(58,110,158,.16)' },
-    night: { accent: '#7FA8D4', accentSoft: 'rgba(127,168,212,.14)', accentGrad: 'linear-gradient(180deg,#8AB1DA,#749BC7)', accentShadow: '0 2px 10px rgba(0,0,0,.4)', sel: 'rgba(127,168,212,.18)' }
+    day: { accent: '#3A6E9E', accentSoft: 'rgba(58,110,158,.10)', accentGrad: 'linear-gradient(180deg,#437BAB,#356793)', sel: 'rgba(58,110,158,.16)' },
+    night: { accent: '#7FA8D4', accentSoft: 'rgba(127,168,212,.14)', accentGrad: 'linear-gradient(180deg,#8AB1DA,#749BC7)', sel: 'rgba(127,168,212,.18)' }
   }
 };
 
@@ -1259,7 +1268,7 @@ class Component extends DCLogic {
     const night = s.theme === 'night';
     const accentKey = this.props.accentColor || '#3E7A55';
     const av = (ACCENTS[accentKey] || ACCENTS['#3E7A55'])[night ? 'night' : 'day'];
-    const accentVars = `--accent:${av.accent};--accentSoft:${av.accentSoft};--accentGrad:${av.accentGrad};--accentShadow:${av.accentShadow};--sel:${av.sel};`;
+    const accentVars = `--accent:${av.accent};--accentSoft:${av.accentSoft};--accentGrad:${av.accentGrad};--sel:${av.sel};`;
     const term = s.screen === 'term';
     const tt = T[s.lang];
     const font = FONTS[s.fontIdx];
@@ -1385,8 +1394,8 @@ class Component extends DCLogic {
       fontSize: s.fontSize,
       fontRows: FONTS.map((f, i) => ({
         key: i, name: f.name, note: f.note[s.lang], stack: f.stack,
-        border: i === s.fontIdx ? 'var(--accent)' : 'var(--rule)',
-        dotBorder: i === s.fontIdx ? 'var(--accent)' : 'var(--rule2)',
+        border: i === s.fontIdx ? 'var(--accent)' : 'transparent',
+        dotBorder: i === s.fontIdx ? 'var(--accent)' : 'transparent',
         dotFill: i === s.fontIdx ? 'var(--accent)' : 'transparent',
         pick: () => this.setState({ fontIdx: i })
       })),
@@ -1394,7 +1403,7 @@ class Component extends DCLogic {
         key: v, v,
         bg: v === s.fontSize ? 'var(--accentSoft)' : 'transparent',
         fg: v === s.fontSize ? 'var(--accent)' : 'var(--ink2)',
-        border: v === s.fontSize ? 'var(--accent)' : 'var(--rule)',
+        border: v === s.fontSize ? 'var(--accent)' : 'transparent',
         pick: () => this.setState({ fontSize: v })
       })),
 
