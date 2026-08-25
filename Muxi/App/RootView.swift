@@ -11,11 +11,41 @@ struct RootView: View {
     @AppStorage(SettingsKey.theme) private var themeChoice = SettingsDefault.theme
     @AppStorage(SettingsKey.language) private var language = SettingsDefault.language
 
+    /// The three lists' selection, and the two sheets the front door raises as
+    /// well as the tabs do. All four are the root's because the front door is a
+    /// sibling of the tab view rather than a screen inside it.
+    @State private var tab: AppTab = .sessions
+    @State private var showSettings = false
+    @State private var editedProfile: ConnectionProfile?
+    /// Read from the setting once, at launch, rather than observed: choosing a
+    /// destination decides where the next cold start lands, not where the user
+    /// changing it is standing.
+    @State private var showWelcome = LaunchDestination.stored == .welcome
+
     private var theme: TerminalTheme { themeChoice.resolved(for: systemColorScheme) }
 
     var body: some View {
         ZStack {
-            RootTabView(theme: theme)
+            RootTabView(
+                theme: theme,
+                tab: $tab,
+                showSettings: $showSettings,
+                editedProfile: $editedProfile
+            )
+            // The front door, covering the tab bar rather than occupying a slot in
+            // it: it is the layer the three lists sit inside, not a fourth peer.
+            // ADR-0007.
+            if showWelcome {
+                WelcomeView(
+                    theme: theme,
+                    tab: $tab,
+                    showSettings: $showSettings,
+                    editedProfile: $editedProfile
+                ) {
+                    showWelcome = false
+                }
+                .transition(.opacity)
+            }
             // Over the app rather than instead of it: the sessions underneath keep
             // their connections while the check is outstanding.
             if lock.isLocked {
@@ -24,10 +54,15 @@ struct RootView: View {
                 }
             }
         }
+            .animation(.easeInOut(duration: 0.22), value: showWelcome)
             .environmentObject(profiles)
             .environmentObject(sessions)
             .environmentObject(runbooks)
             .environmentObject(files)
+            // The way back, for the three lists buried inside the tab view. A
+            // closure rather than four more initialiser parameters: only the lists
+            // that draw the pull-down row need it.
+            .environment(\.openWelcome) { showWelcome = true }
             // The language is the app's, not the phone's: injected once here, so
             // every view below resolves its strings and its metrics the ordinary
             // way rather than reading the setting itself.

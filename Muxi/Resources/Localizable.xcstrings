@@ -193,6 +193,38 @@
         }
       }
     },
+    "%lld sessions alive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sessions alive"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个会话还活着"
+          }
+        }
+      }
+    },
+    "%lld snippets · %lld runbooks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld snippets · %lld runbooks"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 条片段 · %lld 个运行簿"
+          }
+        }
+      }
+    },
     "+ Add variable": {
       "localizations": {
         "en": {
@@ -253,6 +285,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 个密钥"
+          }
+        }
+      }
+    },
+    "1 session alive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 session alive"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 个会话还活着"
           }
         }
       }
@@ -465,6 +513,22 @@
         }
       }
     },
+    "Browse and transfer over SFTP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse and transfer over SFTP"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览与传输 · SFTP"
+          }
+        }
+      }
+    },
     "CLAUDE · OUTPUT STAYS IN THE TERMINAL": {
       "localizations": {
         "en": {
@@ -641,6 +705,22 @@
         }
       }
     },
+    "Could not add that file": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not add that file"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法添加这个文件"
+          }
+        }
+      }
+    },
     "Could not add the key": {
       "localizations": {
         "en": {
@@ -669,22 +749,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法连接到 %@"
-          }
-        }
-      }
-    },
-    "Could not add that file": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not add that file"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法添加这个文件"
           }
         }
       }
@@ -1025,6 +1089,22 @@
         }
       }
     },
+    "Keep pulling for the welcome screen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep pulling for the welcome screen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续下拉回到欢迎页"
+          }
+        }
+      }
+    },
     "Keep the connection in the background": {
       "localizations": {
         "en": {
@@ -1149,6 +1229,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "稍后"
+          }
+        }
+      }
+    },
+    "Launch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动"
           }
         }
       }
@@ -1505,6 +1601,22 @@
         }
       }
     },
+    "Nothing running": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing running"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有会话在跑"
+          }
+        }
+      }
+    },
     "Nothing saved yet": {
       "localizations": {
         "en": {
@@ -1709,6 +1821,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新连接"
+          }
+        }
+      }
+    },
+    "Release for the welcome screen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release for the welcome screen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松手回到欢迎页"
           }
         }
       }
@@ -2749,6 +2877,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "等待输入"
+          }
+        }
+      }
+    },
+    "Welcome": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎页"
+          }
+        }
+      }
+    },
+    "Welcome back": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome back"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎回来"
+          }
+        }
+      }
+    },
+    "Welcome: a cold start lands on the front door, where the live sessions and the hosts are visible at a glance. Sessions: skip it and land in the list — the front door is still one pull-down away.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome: a cold start lands on the front door, where the live sessions and the hosts are visible at a glance. Sessions: skip it and land in the list — the front door is still one pull-down away."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选「欢迎页」：冷启动落在大门，一眼看到还活着的会话和主机。选「会话」：跳过大门直接落在列表，欢迎页仍可从列表顶部下拉取回。"
           }
         }
       }

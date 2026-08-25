@@ -3,9 +3,9 @@ import SwiftUI
 /// The slots the design draws along the bottom.
 ///
 /// Settings is not one of them. It is the whole app's, not a place beside the
-/// three lists, so it is raised from the Sessions header instead — and the keys
-/// screen and the font picker are pushed inside it, which is where the design
-/// reaches them from.
+/// three lists, so it is raised from the front door one layer above them instead
+/// (ADR-0007) — and the keys screen and the font picker are pushed inside it,
+/// which is where the design reaches them from.
 enum AppTab: String, CaseIterable, Identifiable {
     case sessions
     case snippets
@@ -60,9 +60,13 @@ struct RootTabView: View {
     @EnvironmentObject private var sessions: SessionStore
     @EnvironmentObject private var runbooks: RunbookStore
 
-    @State private var tab: AppTab = .sessions
+    /// The selection, and the two sheets below, are the root's: the front door is
+    /// a sibling of this view and raises the same two.
+    @Binding var tab: AppTab
+    @Binding var showSettings: Bool
+    @Binding var editedProfile: ConnectionProfile?
+
     @State private var settingsPath: [SettingsRoute] = []
-    @State private var editedProfile: ConnectionProfile?
     /// A failure screen can send the user to the profile that needs changing; the
     /// editor opens once the terminal is gone, which is why it is held here rather
     /// than opened from under the cover.
@@ -78,9 +82,6 @@ struct RootTabView: View {
     /// is not the same thing as putting the cursor in the field, and tapping a
     /// magnifier is asking for both.
     @State private var searchPresented = false
-    /// Settings is raised from the Sessions header rather than a pill of its own,
-    /// so its presentation lives with the rest of the root's sheets.
-    @State private var showSettings = false
 
     var body: some View {
         // The system's own floating tab bar: it draws its glass, its highlight and
@@ -88,7 +89,7 @@ struct RootTabView: View {
         // `safeAreaInset` that did that by hand is gone with it.
         TabView(selection: $tab) {
             Tab(value: AppTab.sessions) {
-                HomeView(theme: theme, editedProfile: $editedProfile, showSettings: $showSettings)
+                HomeView(theme: theme, editedProfile: $editedProfile)
             } label: {
                 slotLabel(.sessions)
             }
@@ -187,7 +188,7 @@ struct RootTabView: View {
     /// else on that screen to search.
     private var searchSheet: some View {
         NavigationStack {
-            HomeView(theme: theme, editedProfile: $editedProfile, showSettings: $showSettings, search: $searchQuery)
+            HomeView(theme: theme, editedProfile: $editedProfile, search: $searchQuery)
                 .searchable(text: $searchQuery, isPresented: $searchPresented, prompt: Text("Search sessions and hosts"))
                 .navigationBarTitleDisplayMode(.inline)
         }

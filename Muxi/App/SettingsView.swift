@@ -19,6 +19,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.optionAsMeta) private var optionAsMeta = SettingsDefault.optionAsMeta
     @AppStorage(SettingsKey.appLock) private var appLock = SettingsDefault.appLock
     @AppStorage(SettingsKey.keyPresence) private var keyPresence = SettingsDefault.keyPresence
+    @AppStorage(SettingsKey.launch) private var launch = SettingsDefault.launch
     @State private var securityError: String?
 
     /// Read once a screen rather than held: the keys screen is where they are
@@ -40,6 +41,20 @@ struct SettingsView: View {
                         options: AppLanguage.allCases.map { ($0, $0.label) }
                     )
                     Text("Switching re-words every screen and retunes the type — English runs a larger body size, looser leading and roomier controls.")
+                        .font(Design.text(metrics.caption))
+                        .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
+                        .foregroundStyle(Color(theme.ink3))
+                        .padding(.top, 9)
+                        .padding(.bottom, 20)
+
+                    SectionHeader(title: "Launch", theme: theme)
+                        .padding(.bottom, 9)
+                    DesignSegmentedControl(
+                        theme: theme,
+                        selection: $launch,
+                        options: LaunchDestination.allCases.map { ($0, $0.label) }
+                    )
+                    Text("Welcome: a cold start lands on the front door, where the live sessions and the hosts are visible at a glance. Sessions: skip it and land in the list — the front door is still one pull-down away.")
                         .font(Design.text(metrics.caption))
                         .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
                         .foregroundStyle(Color(theme.ink3))

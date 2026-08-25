@@ -38,7 +38,9 @@ final class StringCatalogueTests: XCTestCase {
             "Run %lld steps",                         // snippets
             "^b prefix",                              // key toolbar
             "Run step",                               // runbook bar
-            "Known hosts"                             // keys and credentials
+            "Known hosts",                            // keys and credentials
+            "Welcome back",                           // welcome
+            "Keep pulling for the welcome screen"     // the way back, on all three lists
         ]
 
         for key in keys {
