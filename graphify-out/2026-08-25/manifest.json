@@ -380,8 +380,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/HomeView.swift": {
-    "mtime": 1787593236.0491874,
-    "ast_hash": "275d10383e691566bcfb6e380cfccced",
+    "mtime": 1787631138.809726,
+    "ast_hash": "ab24dd5a2ab160059ff6b299443a43bb",
     "semantic_hash": ""
   },
   "Muxi/App/KeyToolbar.swift": {
@@ -925,8 +925,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/RootTabView.swift": {
-    "mtime": 1787627528.8079648,
-    "ast_hash": "3012a9166831a9dd188f0245465d407f",
+    "mtime": 1787631347.1638722,
+    "ast_hash": "69dd0599efe17969f3c23a7cb980a26b",
     "semantic_hash": ""
   },
   "MuxiTests/SessionStoreTests.swift": {

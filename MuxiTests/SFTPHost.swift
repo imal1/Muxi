@@ -117,4 +117,11 @@ final class SFTPHost {
         _ = try? reader.uint64()
         return try? reader.uint32()
     }
+
+    /// The payload of an `SSH_FXP_WRITE`, which sits where a read's length does.
+    static func writtenBytes(_ packet: [UInt8]) -> [UInt8]? {
+        var reader = readBody(packet)
+        _ = try? reader.uint64()
+        return try? reader.string()
+    }
 }

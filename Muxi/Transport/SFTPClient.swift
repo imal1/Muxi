@@ -57,7 +57,8 @@ enum SFTPError: LocalizedError, Equatable {
     }
 }
 
-/// The read-only half of SFTP version 3, with no transport underneath it: packets
+/// The part of SFTP version 3 this app uses — list, read, write — with no transport
+/// underneath it: packets
 /// go out through `send` and come back through `receive`, so the whole protocol
 /// can be driven from a test without a socket.
 ///
@@ -85,6 +86,11 @@ final class SFTPClient: @unchecked Sendable {
     /// `SSH_FX_EOF`. It ends a listing and ends a read, and is not a failure in
     /// either place.
     private static let eof: UInt32 = 1
+
+    /// `SSH_FXF_READ`, `SSH_FXF_WRITE` and `SSH_FXF_CREAT`.
+    private static let read: UInt32 = 0x1
+    private static let write: UInt32 = 0x2
+    private static let create: UInt32 = 0x8
 
     init(send: @escaping ([UInt8]) -> Void) {
         self.send = send
@@ -145,7 +151,31 @@ final class SFTPClient: @unchecked Sendable {
     /// 32 kB pieces is thousands of round trips, and opening the file for each one
     /// would double them.
     func open(_ path: String) async throws -> [UInt8] {
-        try await openHandle(.open, path: path)
+        try await openHandle(.open, path: path, flags: Self.read)
+    }
+
+    /// The same handle, opened to write. No `SSH_FXF_TRUNC`: an upload that was cut
+    /// off resumes by writing at the offset the host already has, and truncating
+    /// would throw away the bytes that got there.
+    func create(_ path: String) async throws -> [UInt8] {
+        try await openHandle(.open, path: path, flags: Self.write | Self.create)
+    }
+
+    func write(_ handle: [UInt8], offset: UInt64, bytes: [UInt8]) async throws {
+        let response = try await request(.write) { writer in
+            writer.string(handle)
+            writer.uint64(offset)
+            writer.string(bytes)
+        }
+        switch response {
+        // `SSH_FX_OK`. A write reports nothing else on success.
+        case .status(0, _):
+            return
+        case .status(let code, let message):
+            throw SFTPError.status(code: code, message: message)
+        default:
+            throw SFTPError.malformedPacket
+        }
     }
 
     func read(_ handle: [UInt8], offset: UInt64, length: UInt32 = 32_768) async throws -> [UInt8] {
@@ -195,11 +225,15 @@ final class SFTPClient: @unchecked Sendable {
         }
     }
 
-    private func openHandle(_ type: SFTPPacketType, path: String) async throws -> [UInt8] {
+    private func openHandle(
+        _ type: SFTPPacketType,
+        path: String,
+        flags: UInt32 = 0
+    ) async throws -> [UInt8] {
         let response = try await request(type) { writer in
             writer.string(path)
             if type == .open {
-                writer.uint32(0x1)  // SSH_FXF_READ. This client never opens to write.
+                writer.uint32(flags)
                 writer.uint32(0)    // No attributes to set on the way in.
             }
         }
@@ -367,6 +401,7 @@ enum SFTPPacketType: UInt8 {
     case open = 3
     case close = 4
     case read = 5
+    case write = 6
     case opendir = 11
     case readdir = 12
     case realpath = 16

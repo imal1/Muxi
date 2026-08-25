@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Where a directory listing came from. The path is empty until the host has said
 /// what its home directory is, because `~` is the shell's and SFTP has no shell.
@@ -129,6 +130,10 @@ struct FileListView: View {
     @State private var entries: [SFTPEntry] = []
     @State private var failure: String?
     @State private var isLoading = true
+    @State private var isPicking = false
+    /// Why a picked file never became a transfer. Separate from `failure`, which is
+    /// the directory listing's and would say the wrong thing about this.
+    @State private var pickFailure: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -156,6 +161,34 @@ struct FileListView: View {
         // this screen used to draw could go rather than be reproduced.
         .navigationTitle(Text(verbatim: profile.title))
         .navigationSubtitle(Text(verbatim: "\(profile.endpoint) · sftp"))
+        // The design's 44pt circle in the Files header. This screen's header is the
+        // navigation bar, so the button goes where the bar puts one and wears the
+        // bar's material instead of `--keyGrad`.
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    isPicking = true
+                } label: {
+                    DesignIcon(glyph: .upload, size: 18, strokeWidth: 2.1, color: Color(theme.ink2))
+                }
+                .disabled(directory.isEmpty)
+                .accessibilityLabel("Upload a file")
+            }
+        }
+        .fileImporter(isPresented: $isPicking, allowedContentTypes: [.item]) { result in
+            switch result {
+            case .success(let picked): upload(picked)
+            case .failure(let error): pickFailure = error.localizedDescription
+            }
+        }
+        .alert(
+            Text("Could not add that file"),
+            isPresented: Binding(get: { pickFailure != nil }, set: { if !$0 { pickFailure = nil } })
+        ) {
+            Button("OK", role: .cancel) { pickFailure = nil }
+        } message: {
+            Text(verbatim: pickFailure ?? "")
+        }
         .task { await load() }
     }
 
@@ -293,6 +326,29 @@ struct FileListView: View {
         files.download(entry, at: child(entry), from: profile)
     }
 
+    /// Copied out of the picker's sandbox before anything is sent. An upload runs
+    /// for as long as the file is big, and the security-scoped URL the picker hands
+    /// over is not something to hold open for that; a copy in this app's own
+    /// temporary directory has no such lifetime.
+    private func upload(_ picked: URL) {
+        let scoped = picked.startAccessingSecurityScopedResource()
+        defer { if scoped { picked.stopAccessingSecurityScopedResource() } }
+        let copy = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+            .appendingPathComponent(picked.lastPathComponent)
+        do {
+            try FileManager.default.createDirectory(
+                at: copy.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+            try FileManager.default.copyItem(at: picked, to: copy)
+        } catch {
+            pickFailure = error.localizedDescription
+            return
+        }
+        files.upload(copy, to: directory, on: profile)
+    }
+
     /// A file's directory is the one on screen; a directory's is itself.
     private func openInTerminal(_ entry: SFTPEntry) {
         let target = entry.isDirectory ? child(entry) : directory
@@ -321,10 +377,15 @@ struct FileRow: View {
             minHeight: 54,
             padding: EdgeInsets(top: 11, leading: 14, bottom: 11, trailing: 14)
         ) {
-            Image(systemName: entry.isDirectory ? "folder" : "doc")
-                .font(.system(size: 17, weight: .regular))
-                .foregroundStyle(Color(entry.isDirectory ? theme.accent : theme.ink3))
-                .frame(width: 22)
+            // The design's own folder and document, not the nearest SF Symbol:
+            // the folder is the one the Files tab wears, at the row's 17 points.
+            DesignIcon(
+                glyph: entry.isDirectory ? .files : .file,
+                size: 17,
+                strokeWidth: 1.9,
+                color: Color(entry.isDirectory ? theme.accent : theme.ink3)
+            )
+            .frame(width: 22)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry.name)
@@ -389,9 +450,23 @@ struct TransferCard: View {
         DesignCard(theme: theme) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 9) {
-                    Image(systemName: transfer.state == .finished ? "checkmark.circle" : "arrow.down.circle")
-                        .font(.system(size: 14))
-                        .foregroundStyle(Color(theme.accent))
+                    // The design draws a bare down-arrow at 14, and the same arrow
+                    // the other way up is what an upload is. A finished transfer is
+                    // the one state it does not draw, and a tick is what says so.
+                    Group {
+                        if transfer.state == .finished {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 12, weight: .semibold))
+                        } else {
+                            DesignIcon(
+                                glyph: transfer.direction == .upload ? .upload : .download,
+                                size: 14,
+                                strokeWidth: 2.2,
+                                color: Color(theme.accent)
+                            )
+                        }
+                    }
+                    .foregroundStyle(Color(theme.accent))
                     Text(verbatim: transfer.name)
                         .font(Design.mono(13))
                         .foregroundStyle(Color(theme.ink))
@@ -425,6 +500,7 @@ struct TransferCard: View {
                     Button(action: cancel) {
                         Text(localized: transfer.state == .finished ? "Done" : "Cancel")
                     }
+                    .buttonStyle(.plain)
                     .font(Design.text(metrics.caption, .semibold))
                         .foregroundStyle(Color(theme.accent))
                 }

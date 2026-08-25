@@ -81,6 +81,60 @@ final class FileTransferTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
     }
 
+    /// The same resumption story the other way up: the host is asked how much it
+    /// already has, and only the rest is sent.
+    func testAnUploadSendsOnlyWhatTheHostDoesNotAlreadyHave() async throws {
+        try await client.start()
+        let contents = Array("0123456789abcdef".utf8)
+        try Data(contents).write(to: destination)
+
+        var written: [UInt8] = []
+        host.reply = { type, id, packet in
+            switch type {
+            case .stat:
+                return [SFTPHost.attributes(id: id, size: 5, permissions: 0o100_644, modified: 0)]
+            case .open:
+                return [SFTPHost.handle(id: id)]
+            case .write:
+                written += SFTPHost.writtenBytes(packet) ?? []
+                return [SFTPHost.status(id: id, code: 0)]
+            default:
+                return []
+            }
+        }
+
+        let transfer = FileTransfer(
+            name: "api.log",
+            path: "/srv/api.log",
+            total: UInt64(contents.count),
+            direction: .upload,
+            destination: destination,
+            client: { [client] in client! }
+        )
+        await transfer.run()
+
+        XCTAssertEqual(written, Array(contents.dropFirst(5)), "the five bytes the host has must not be sent again")
+        XCTAssertEqual(transfer.state, .finished)
+        XCTAssertEqual(transfer.received, UInt64(contents.count))
+    }
+
+    /// A cancelled upload leaves the user's own file where it is.
+    func testCancellingAnUploadKeepsTheLocalFile() throws {
+        try Data("half".utf8).write(to: destination)
+        let transfer = FileTransfer(
+            name: "api.log",
+            path: "/srv/api.log",
+            total: 16,
+            direction: .upload,
+            destination: destination,
+            client: { [client] in client! }
+        )
+
+        transfer.cancel()
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: destination.path))
+    }
+
     /// Four bytes a read, from the offset the client asks for.
     private func serve(_ contents: [UInt8], failingAfter chunks: Int = .max) {
         var served = 0
