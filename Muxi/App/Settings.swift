@@ -12,6 +12,7 @@ enum SettingsKey {
     static let optionAsMeta = "settings.optionAsMeta"
     static let appLock = "settings.appLock"
     static let keyPresence = "settings.keyPresence"
+    static let launch = "settings.launch"
 }
 
 enum SettingsDefault {
@@ -32,6 +33,40 @@ enum SettingsDefault {
     static let scrollbackChoices = [1000, 5000, 10_000, 50_000]
     /// The five the design offers, not a slider's eleven.
     static let fontSizeChoices = [12, 13, 14, 16, 18]
+    /// The front door. A cold start lands on the layer the three lists sit
+    /// inside rather than inside one of them.
+    static let launch = LaunchDestination.welcome
+}
+
+/// Which layer a cold start lands on.
+///
+/// A destination rather than a bool: `showWelcome = false` would name the front
+/// door by its own absence, and the setting is a choice between two places.
+///
+/// See `docs/adr/0007-a-front-door-above-the-tab-bar.md` — the setting lives in
+/// settings, which is itself behind the front door, and that circularity is
+/// deliberate: skipping the door does not lock it, because the pull-down on any
+/// of the three lists still opens it.
+enum LaunchDestination: String, CaseIterable, Identifiable {
+    case welcome
+    case sessions
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .welcome: return "Home"
+        case .sessions: return "Sessions"
+        }
+    }
+
+    /// Read once, at launch, rather than observed: changing the setting decides
+    /// where the *next* cold start lands, and must not pull the layer up under
+    /// the user who is changing it.
+    static var stored: LaunchDestination {
+        UserDefaults.standard.string(forKey: SettingsKey.launch)
+            .flatMap(LaunchDestination.init(rawValue:)) ?? SettingsDefault.launch
+    }
 }
 
 /// The app's language, chosen here rather than inherited from the phone. A user

@@ -11,9 +11,6 @@ struct HomeView: View {
     /// The editor's sheet is presented by the root, so that a failure screen can
     /// hand a profile back after the terminal has closed over any tab.
     @Binding var editedProfile: ConnectionProfile?
-    /// Settings has no pill of its own along the bottom, so its way in is the
-    /// header's second button. The root owns the sheet.
-    @Binding var showSettings: Bool
     /// Non-nil when this is the search tab's copy of the list rather than the
     /// Sessions tab's. The query belongs to the system's search field, and the
     /// title header goes with the magnifier the design took out of it.
@@ -22,6 +19,7 @@ struct HomeView: View {
     @EnvironmentObject private var profiles: ProfileStore
     @EnvironmentObject private var sessions: SessionStore
     @Environment(\.languageMetrics) private var metrics
+    @Environment(\.openWelcome) private var openWelcome
     @State private var passwordPrompt: ConnectionProfile?
     @State private var typedPassword = ""
 
@@ -63,6 +61,9 @@ struct HomeView: View {
                 .padding(.horizontal, 18)
                 .padding(.bottom, 24)
             }
+            // Not in the search sheet's copy: pulling down there would dismiss
+            // into a layer behind the sheet the list is inside.
+            .pullToWelcome(theme: theme, isActive: search == nil, open: openWelcome)
         }
         .background(Color(theme.paper))
         .alert("Password", isPresented: passwordPromptBinding) {
@@ -87,34 +88,8 @@ struct HomeView: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .bottom, spacing: 2) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Sessions")
-                    .font(Design.text(metrics.title, .semibold))
-                    .tracking(-metrics.title * 0.015)
-                    .foregroundStyle(Color(theme.ink))
-                meta
-                    .font(Design.mono(12))
-                    .foregroundStyle(Color(theme.ink3))
-                    .padding(.top, 5)
-            }
-
-            Spacer(minLength: 0)
-
-            // The app's own settings, not this screen's, so it is drawn as the
-            // quieter of the two: an icon in the ink the header's meta line uses,
-            // with no fill behind it. Only `+` is filled, because only `+` is
-            // what this screen is for.
-            Button {
-                showSettings = true
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 19, weight: .medium))
-                    .foregroundStyle(Color(theme.ink2))
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Settings")
+        HStack(spacing: 11) {
+            ScreenTitle(title: "Sessions", meta: meta, theme: theme)
 
             Button {
                 editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
@@ -135,7 +110,7 @@ struct HomeView: View {
         }
         .padding(.top, 2)
         .padding(.horizontal, 18)
-        .padding(.bottom, 12)
+        .padding(.bottom, 16)
     }
 
     /// A `Text` rather than a `String`, so the counts go through the catalogue and

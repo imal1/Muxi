@@ -15,6 +15,7 @@ struct SnippetsView: View {
     @EnvironmentObject private var profiles: ProfileStore
     @Environment(\.languageMetrics) private var metrics
     @Environment(\.locale) private var locale
+    @Environment(\.openWelcome) private var openWelcome
     @State private var edited: Runbook?
     /// The Runbook waiting for a session to run in.
     @State private var starting: Runbook?
@@ -24,7 +25,7 @@ struct SnippetsView: View {
             header
 
             if runbooks.runbooks.isEmpty {
-                empty
+                empty.pullableEmptyState(theme: theme, open: openWelcome)
             } else {
                 list
             }
@@ -69,19 +70,12 @@ struct SnippetsView: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .bottom, spacing: 12) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Snippets")
-                    .font(Design.text(metrics.title, .semibold))
-                    .tracking(-metrics.title * 0.015)
-                    .foregroundStyle(Color(theme.ink))
-                Text("\(runbooks.runbooks.count) saved · run in any session")
-                    .font(Design.mono(12))
-                    .foregroundStyle(Color(theme.ink3))
-                    .padding(.top, 5)
-            }
-
-            Spacer(minLength: 0)
+        HStack(spacing: 11) {
+            ScreenTitle(
+                title: "Snippets",
+                meta: Text("\(runbooks.runbooks.count) saved · run in any session"),
+                theme: theme
+            )
 
             // Reordering needs a mode, and the system's own control is the one a
             // user has already learnt. It is hidden while there is nothing to
@@ -106,7 +100,7 @@ struct SnippetsView: View {
         }
         .padding(.horizontal, 18)
         .padding(.top, 2)
-        .padding(.bottom, 12)
+        .padding(.bottom, 16)
     }
 
     private var empty: some View {
@@ -146,6 +140,8 @@ struct SnippetsView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 0)
+        // A `List` reports its scroll geometry the same way a `ScrollView` does.
+        .pullToWelcome(theme: theme, open: openWelcome)
     }
 
     @ViewBuilder

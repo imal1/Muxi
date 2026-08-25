@@ -20,6 +20,7 @@ struct FilesView: View {
     @EnvironmentObject private var files: FilesStore
     @EnvironmentObject private var sessions: SessionStore
     @Environment(\.languageMetrics) private var metrics
+    @Environment(\.openWelcome) private var openWelcome
     @State private var path: [FileLocation] = []
 
     private func isRunning(_ profile: ConnectionProfile) -> Bool {
@@ -40,24 +41,14 @@ struct FilesView: View {
     private var root: some View {
         VStack(spacing: 0) {
             // The design's own header rather than the pushed screens' bar: this is
-            // a tab root, and the other roots wear a 27pt title.
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Files")
-                    .font(Design.text(metrics.title, .semibold))
-                    .tracking(-metrics.title * 0.015)
-                    .foregroundStyle(Color(theme.ink))
-                hostCount
-                    .font(Design.mono(12))
-                    .foregroundStyle(Color(theme.ink3))
-                    .padding(.top, 5)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 18)
-            .padding(.top, 2)
-            .padding(.bottom, 12)
+            // a tab root, and the roots share one title.
+            ScreenTitle(title: "Files", meta: hostCount, theme: theme)
+                .padding(.horizontal, 18)
+                .padding(.top, 2)
+                .padding(.bottom, 16)
 
             if profiles.profiles.isEmpty {
-                empty
+                empty.pullableEmptyState(theme: theme, open: openWelcome)
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -82,6 +73,7 @@ struct FilesView: View {
                     .padding(.horizontal, 18)
                     .padding(.bottom, 26)
                 }
+                .pullToWelcome(theme: theme, open: openWelcome)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
