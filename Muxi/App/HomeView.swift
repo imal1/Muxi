@@ -22,8 +22,6 @@ struct HomeView: View {
     @Environment(\.openWelcome) private var openWelcome
     @State private var passwordPrompt: ConnectionProfile?
     @State private var typedPassword = ""
-    /// The pull-back's one stage. The row reads it; the modifier writes it.
-    @State private var pastPullThreshold = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,10 +31,6 @@ struct HomeView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if search == nil {
-                        PullToWelcomeRow(past: pastPullThreshold, theme: theme, open: openWelcome)
-                    }
-
                     if !shownSessions.isEmpty {
                         SectionHeader(title: "Active", theme: theme)
                             .padding(.top, 6)
@@ -69,7 +63,7 @@ struct HomeView: View {
             }
             // Not in the search sheet's copy: pulling down there would dismiss
             // into a layer behind the sheet the list is inside.
-            .pullToWelcome(past: $pastPullThreshold, isActive: search == nil, open: openWelcome)
+            .pullToWelcome(theme: theme, isActive: search == nil, open: openWelcome)
         }
         .background(Color(theme.paper))
         .alert("Password", isPresented: passwordPromptBinding) {

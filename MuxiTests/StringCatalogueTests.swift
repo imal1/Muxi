@@ -40,7 +40,7 @@ final class StringCatalogueTests: XCTestCase {
             "Run step",                               // runbook bar
             "Known hosts",                            // keys and credentials
             "Welcome back",                           // welcome
-            "Keep pulling for the welcome screen"     // the way back, on all three lists
+            "Keep pulling for the home screen"     // the way back, on all three lists
         ]
 
         for key in keys {

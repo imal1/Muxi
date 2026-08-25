@@ -94,7 +94,7 @@ struct WelcomeView: View {
                     .foregroundStyle(dim.opacity(0.7))
             }
 
-            HStack(alignment: .bottom, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 // Deliberately not the lists' large title: the front door should
                 // be recognisable as a different layer at a glance, not as a
                 // fourth list.
@@ -102,7 +102,11 @@ struct WelcomeView: View {
                     .font(Design.text(34, .bold))
                     .tracking(-34 * 0.03)
                     .foregroundStyle(Color(theme.ink))
+                // A cursor sits on the baseline, not on the bottom of the line
+                // box: aligning the block's own bottom to the text's baseline is
+                // what puts it where the terminal would draw it.
                 caret
+                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
             }
 
             VStack(alignment: .leading, spacing: 6) {
@@ -238,17 +242,27 @@ struct WelcomeView: View {
     private var more: some View {
         VStack(spacing: 10) {
             if moreOpen {
-                circle(size: 52, symbol: "gearshape", label: "Settings") {
+                circle(size: 52, label: "Settings", action: {
                     moreOpen = false
                     showSettings = true
+                }) {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 52 * 0.36, weight: .medium))
                 }
-                circle(size: 52, symbol: "plus", label: "New host") {
+                circle(size: 52, label: "New host", action: {
                     moreOpen = false
                     editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
+                }) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 52 * 0.36, weight: .medium))
                 }
             }
-            circle(size: 58, symbol: "ellipsis", label: "More") {
-                moreOpen.toggle()
+            circle(size: 58, label: "More", action: { moreOpen.toggle() }) {
+                // The design's own character, blown up, rather than SF Symbols'
+                // `ellipsis`: the symbol's dots are small and sit on the
+                // baseline, and this control is a glyph the design chose.
+                Text(verbatim: "\u{22EF}")
+                    .font(.system(size: 30, weight: .semibold))
             }
         }
         .padding(.trailing, 20)
@@ -256,10 +270,14 @@ struct WelcomeView: View {
         .animation(.spring(response: 0.28, dampingFraction: 0.82), value: moreOpen)
     }
 
-    private func circle(size: CGFloat, symbol: String, label: String, action: @escaping () -> Void) -> some View {
+    private func circle(
+        size: CGFloat,
+        label: String,
+        action: @escaping () -> Void,
+        @ViewBuilder icon: () -> some View
+    ) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: size * 0.36, weight: .medium))
+            icon()
                 .foregroundStyle(Color(moreOpen ? theme.ink : theme.ink2))
                 .frame(width: size, height: size)
                 // The material draws its own highlight, shadow and illumination;

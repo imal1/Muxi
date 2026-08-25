@@ -22,8 +22,6 @@ struct FilesView: View {
     @Environment(\.languageMetrics) private var metrics
     @Environment(\.openWelcome) private var openWelcome
     @State private var path: [FileLocation] = []
-    /// The pull-back's one stage. The row reads it; the modifier writes it.
-    @State private var pastPullThreshold = false
 
     private func isRunning(_ profile: ConnectionProfile) -> Bool {
         sessions.sessions.contains { $0.profile.id == profile.id && $0.state == .connected }
@@ -60,12 +58,10 @@ struct FilesView: View {
             .padding(.bottom, 12)
 
             if profiles.profiles.isEmpty {
-                empty
+                empty.pullableEmptyState(theme: theme, open: openWelcome)
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        PullToWelcomeRow(past: pastPullThreshold, theme: theme, open: openWelcome)
-
                         DesignCard(theme: theme, cornerRadius: 13, padding: EdgeInsets()) {
                             ForEach(Array(profiles.profiles.enumerated()), id: \.element.id) { index, profile in
                                 if index > 0 { DesignHairline(theme: theme) }
@@ -87,7 +83,7 @@ struct FilesView: View {
                     .padding(.horizontal, 18)
                     .padding(.bottom, 26)
                 }
-                .pullToWelcome(past: $pastPullThreshold, open: openWelcome)
+                .pullToWelcome(theme: theme, open: openWelcome)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

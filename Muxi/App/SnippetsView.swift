@@ -17,8 +17,6 @@ struct SnippetsView: View {
     @Environment(\.locale) private var locale
     @Environment(\.openWelcome) private var openWelcome
     @State private var edited: Runbook?
-    /// The pull-back's one stage. The row reads it; the modifier writes it.
-    @State private var pastPullThreshold = false
     /// The Runbook waiting for a session to run in.
     @State private var starting: Runbook?
 
@@ -27,7 +25,7 @@ struct SnippetsView: View {
             header
 
             if runbooks.runbooks.isEmpty {
-                empty
+                empty.pullableEmptyState(theme: theme, open: openWelcome)
             } else {
                 list
             }
@@ -135,11 +133,6 @@ struct SnippetsView: View {
 
     private var list: some View {
         List {
-            PullToWelcomeRow(past: pastPullThreshold, theme: theme, open: openWelcome)
-                .listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 0, trailing: 18))
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
-
             section(title: "Pinned", entries: runbooks.snippets)
             section(title: "Runbooks", entries: runbooks.procedures)
 
@@ -155,7 +148,7 @@ struct SnippetsView: View {
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 0)
         // A `List` reports its scroll geometry the same way a `ScrollView` does.
-        .pullToWelcome(past: $pastPullThreshold, open: openWelcome)
+        .pullToWelcome(theme: theme, open: openWelcome)
     }
 
     @ViewBuilder

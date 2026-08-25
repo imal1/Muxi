@@ -55,7 +55,7 @@ enum LaunchDestination: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .welcome: return "Welcome"
+        case .welcome: return "Home"
         case .sessions: return "Sessions"
         }
     }

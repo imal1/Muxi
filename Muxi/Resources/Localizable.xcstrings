@@ -1041,6 +1041,38 @@
         }
       }
     },
+    "Home": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主页"
+          }
+        }
+      }
+    },
+    "Home: a cold start lands on the front door, where the live sessions and the hosts are visible at a glance. Sessions: skip it and land in the list — the front door is still one pull-down away.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home: a cold start lands on the front door, where the live sessions and the hosts are visible at a glance. Sessions: skip it and land in the list — the front door is still one pull-down away."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选「主页」：冷启动落在大门，一眼看到还活着的会话和主机。选「会话」：跳过大门直接落在列表，主页仍可从列表顶部下拉取回。"
+          }
+        }
+      }
+    },
     "Host": {
       "localizations": {
         "en": {
@@ -1089,18 +1121,18 @@
         }
       }
     },
-    "Keep pulling for the welcome screen": {
+    "Keep pulling for the home screen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep pulling for the welcome screen"
+            "value": "Keep pulling for the home screen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "继续下拉回到欢迎页"
+            "value": "继续下拉回到主页"
           }
         }
       }
@@ -1825,18 +1857,18 @@
         }
       }
     },
-    "Release for the welcome screen": {
+    "Release for the home screen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Release for the welcome screen"
+            "value": "Release for the home screen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "松手回到欢迎页"
+            "value": "松手回到主页"
           }
         }
       }
@@ -2881,22 +2913,6 @@
         }
       }
     },
-    "Welcome": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Welcome"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "欢迎页"
-          }
-        }
-      }
-    },
     "Welcome back": {
       "localizations": {
         "en": {
@@ -2909,22 +2925,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "欢迎回来"
-          }
-        }
-      }
-    },
-    "Welcome: a cold start lands on the front door, where the live sessions and the hosts are visible at a glance. Sessions: skip it and land in the list — the front door is still one pull-down away.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Welcome: a cold start lands on the front door, where the live sessions and the hosts are visible at a glance. Sessions: skip it and land in the list — the front door is still one pull-down away."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选「欢迎页」：冷启动落在大门，一眼看到还活着的会话和主机。选「会话」：跳过大门直接落在列表，欢迎页仍可从列表顶部下拉取回。"
           }
         }
       }

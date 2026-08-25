@@ -44,7 +44,10 @@ struct RootView: View {
                 ) {
                     showWelcome = false
                 }
-                .transition(.opacity)
+                // In from the top, because that is the direction the pull-down
+                // asks for it from: the layer comes down over the list rather
+                // than fading in on top of it.
+                .transition(.move(edge: .top))
             }
             // Over the app rather than instead of it: the sessions underneath keep
             // their connections while the check is outstanding.
@@ -54,7 +57,7 @@ struct RootView: View {
                 }
             }
         }
-            .animation(.easeInOut(duration: 0.22), value: showWelcome)
+            .animation(.spring(response: 0.34, dampingFraction: 0.86), value: showWelcome)
             .environmentObject(profiles)
             .environmentObject(sessions)
             .environmentObject(runbooks)
