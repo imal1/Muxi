@@ -70,19 +70,12 @@ struct SnippetsView: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .bottom, spacing: 12) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Snippets")
-                    .font(Design.text(metrics.title, .semibold))
-                    .tracking(-metrics.title * 0.015)
-                    .foregroundStyle(Color(theme.ink))
-                Text("\(runbooks.runbooks.count) saved · run in any session")
-                    .font(Design.mono(12))
-                    .foregroundStyle(Color(theme.ink3))
-                    .padding(.top, 5)
-            }
-
-            Spacer(minLength: 0)
+        HStack(spacing: 11) {
+            ScreenTitle(
+                title: "Snippets",
+                meta: Text("\(runbooks.runbooks.count) saved · run in any session"),
+                theme: theme
+            )
 
             // Reordering needs a mode, and the system's own control is the one a
             // user has already learnt. It is hidden while there is nothing to
@@ -107,7 +100,7 @@ struct SnippetsView: View {
         }
         .padding(.horizontal, 18)
         .padding(.top, 2)
-        .padding(.bottom, 12)
+        .padding(.bottom, 16)
     }
 
     private var empty: some View {

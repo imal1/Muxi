@@ -380,8 +380,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/HomeView.swift": {
-    "mtime": 1787666722.004449,
-    "ast_hash": "c97f3b3b7a959f8de2cfe86a3b873fc7",
+    "mtime": 1787667813.279992,
+    "ast_hash": "29cb3fb14421dacc9de2af2c29373432",
     "semantic_hash": ""
   },
   "Muxi/App/KeyToolbar.swift": {
@@ -525,8 +525,8 @@
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/DesignSystem.swift": {
-    "mtime": 1787588797.6207035,
-    "ast_hash": "f963a7a617eefc3f60ae93a6d2c8edba",
+    "mtime": 1787667799.2462556,
+    "ast_hash": "becaca04330a917736ef184bb6fb072e",
     "semantic_hash": ""
   },
   "MuxiTests/TerminalThemeTests.swift": {
@@ -655,8 +655,8 @@
     "semantic_hash": ""
   },
   "MuxiTests/LanguageMetricsTests.swift": {
-    "mtime": 1787566944.2440588,
-    "ast_hash": "5516b596e787e5bef0cf2f983f89457e",
+    "mtime": 1787667848.1353934,
+    "ast_hash": "9d0a96edc5e3d260fca5ff538a93ad9a",
     "semantic_hash": ""
   },
   "Muxi/App/RootTabView.swift": {
@@ -680,8 +680,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/SnippetsView.swift": {
-    "mtime": 1787667062.5999093,
-    "ast_hash": "34dbfbdea78b7c362d4574194ec395ea",
+    "mtime": 1787667813.2806456,
+    "ast_hash": "f1fc3d074b4ae3cfceff542a5a256f8a",
     "semantic_hash": ""
   },
   "Muxi/Session/RunbookStore.swift": {
@@ -710,8 +710,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/FilesView.swift": {
-    "mtime": 1787667062.5991948,
-    "ast_hash": "efb97c073c34fd0f0b981fa4520234f2",
+    "mtime": 1787667813.2809374,
+    "ast_hash": "2b98fcf1602e056d53276e81bd7a79af",
     "semantic_hash": ""
   },
   "Muxi/Session/FilesStore.swift": {
@@ -855,8 +855,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/WelcomeView.swift": {
-    "mtime": 1787666652.7218373,
-    "ast_hash": "4e8ee4adf336bc3d01462bfabb85eb48",
+    "mtime": 1787667848.1349072,
+    "ast_hash": "7da6bf27946e55559e2cf308a7b6297e",
     "semantic_hash": ""
   },
   "MuxiTests/LaunchDestinationTests.swift": {

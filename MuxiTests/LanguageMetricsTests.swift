@@ -34,6 +34,13 @@ final class LanguageMetricsTests: XCTestCase {
         XCTAssertEqual(LanguageMetrics.chinese.buttonHeight, 48)
     }
 
+    /// `--fsTitle` is 34px in both `LANGVARS` blocks: the tab roots' title is one
+    /// of the few sizes the design does not swap with the language.
+    func testTitleIsTheDesignsOwnSizeInBothLanguages() {
+        XCTAssertEqual(LanguageMetrics.chinese.title, 34)
+        XCTAssertEqual(LanguageMetrics.english.title, 34)
+    }
+
     func testLanguageCarriesItsOwnLocale() {
         XCTAssertEqual(AppLanguage.chinese.locale.identifier, "zh-Hans")
         XCTAssertEqual(AppLanguage.english.locale.identifier, "en")

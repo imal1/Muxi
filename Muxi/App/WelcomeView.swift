@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The app's front door: the layer the three lists sit inside, rather than a
 /// fourth peer beside them.
@@ -94,19 +95,16 @@ struct WelcomeView: View {
                     .foregroundStyle(dim.opacity(0.7))
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                // Deliberately not the lists' large title: the front door should
-                // be recognisable as a different layer at a glance, not as a
-                // fourth list.
+            HStack(alignment: .bottom, spacing: 6) {
                 Text("Welcome back")
-                    .font(Design.text(34, .bold))
-                    .tracking(-34 * 0.03)
+                    .font(Design.text(greeting, .bold))
+                    .tracking(-greeting * 0.03)
                     .foregroundStyle(Color(theme.ink))
-                // A cursor sits on the baseline, not on the bottom of the line
-                // box: aligning the block's own bottom to the text's baseline is
-                // what puts it where the terminal would draw it.
-                caret
-                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+                // `align-items:flex-end` on a 1.05 line box. SwiftUI hands the
+                // caret the font's own line height instead, which is taller, so
+                // the bottoms only meet once half that difference is given back.
+                BlinkingCaret(theme: theme, width: 9, height: 26, color: green)
+                    .padding(.bottom, greetingHalfLeading)
             }
 
             VStack(alignment: .leading, spacing: 6) {
@@ -119,16 +117,12 @@ struct WelcomeView: View {
         .background(Color(theme.termbg), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
-    /// `steps(1)`: a cursor is on or off, never between. A timeline rather than a
-    /// repeating animation, so there is no state to start, stop or restore.
-    private var caret: some View {
-        TimelineView(.periodic(from: .now, by: 0.55)) { context in
-            Rectangle()
-                .fill(green)
-                .frame(width: 9, height: 26)
-                .opacity(Int(context.date.timeIntervalSinceReferenceDate / 0.55) % 2 == 0 ? 1 : 0)
-        }
-        .frame(width: 9, height: 26)
+    /// `font:700 34px/1.05` — its own size, not the lists' `--fsTitle`, even now
+    /// that the two happen to agree.
+    private let greeting: CGFloat = 34
+
+    private var greetingHalfLeading: CGFloat {
+        max(0, (UIFont.systemFont(ofSize: greeting, weight: .bold).lineHeight - greeting * 1.05) / 2)
     }
 
     private func statusLine(_ text: Text, colour: Color) -> some View {
@@ -257,12 +251,13 @@ struct WelcomeView: View {
                         .font(.system(size: 52 * 0.36, weight: .medium))
                 }
             }
-            circle(size: 58, label: "More", action: { moreOpen.toggle() }) {
+            circle(size: 52, label: "More", action: { moreOpen.toggle() }) {
                 // The design's own character, blown up, rather than SF Symbols'
                 // `ellipsis`: the symbol's dots are small and sit on the
-                // baseline, and this control is a glyph the design chose.
+                // baseline, and this control is a glyph the design chose. 24pt
+                // puts the three dots on the design's own 17pt span.
                 Text(verbatim: "\u{22EF}")
-                    .font(.system(size: 30, weight: .semibold))
+                    .font(.system(size: 24, weight: .semibold))
             }
         }
         .padding(.trailing, 20)

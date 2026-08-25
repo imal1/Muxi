@@ -69,13 +69,13 @@ struct LanguageMetrics: Equatable {
     var segmentPadding: CGFloat { 9 + (segment - 12.5) }
 
     static let chinese = LanguageMetrics(
-        title: 27, nav: 15, row: 13.5, label: 13, card: 14,
+        title: 34, nav: 15, row: 13.5, label: 13, card: 14,
         button: 14.5, button2: 14, segment: 12.5, sub: 11,
         body: 13, bodyLineHeight: 1.65, caption: 11.5, captionLineHeight: 1.6
     )
 
     static let english = LanguageMetrics(
-        title: 28, nav: 16, row: 14.5, label: 13.5, card: 15,
+        title: 34, nav: 16, row: 14.5, label: 13.5, card: 15,
         button: 15, button2: 14.5, segment: 13, sub: 11.5,
         body: 14, bodyLineHeight: 1.55, caption: 12, captionLineHeight: 1.5
     )
@@ -448,6 +448,9 @@ struct BlinkingCaret: View {
     let theme: TerminalTheme
     var width: CGFloat = 6
     var height: CGFloat = 12
+    /// The terminal's own caret is the accent; the front door's greeting blinks in
+    /// the palette's green, which is what the design draws there.
+    var color: Color?
 
     static let period: TimeInterval = 1.1
     static let onFraction = 0.48
@@ -458,7 +461,7 @@ struct BlinkingCaret: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: Self.tick)) { context in
             Rectangle()
-                .fill(Color(theme.accent))
+                .fill(color ?? Color(theme.accent))
                 .frame(width: width, height: height)
                 .opacity(Self.opacity(at: context.date))
         }
@@ -539,6 +542,39 @@ struct LatencyBars: View {
         guard !values.isEmpty else { return 0 }
         let sorted = values.sorted()
         return sorted[sorted.count / 2]
+    }
+}
+
+// MARK: - Screen title
+
+/// A tab root's own name: `font:700 var(--fsTitle)/1; letter-spacing:-.024em`, with
+/// its meta on the same baseline 9pt away — `font:400 12px mono; color:var(--ink3)`,
+/// one line, clipped.
+///
+/// The three roots draw the identical header in the design, so they share one here:
+/// three copies is how the size and the stacked layout drifted from it in the first
+/// place.
+struct ScreenTitle: View {
+    let title: String
+    let meta: Text
+    let theme: TerminalTheme
+
+    @Environment(\.languageMetrics) private var metrics
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 9) {
+            Text(localized: title)
+                .font(Design.text(metrics.title, .bold))
+                .tracking(-metrics.title * 0.024)
+                .foregroundStyle(Color(theme.ink))
+                .fixedSize()
+            meta
+                .font(Design.mono(12))
+                .foregroundStyle(Color(theme.ink3))
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 

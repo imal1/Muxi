@@ -88,19 +88,8 @@ struct HomeView: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .bottom, spacing: 2) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Sessions")
-                    .font(Design.text(metrics.title, .semibold))
-                    .tracking(-metrics.title * 0.015)
-                    .foregroundStyle(Color(theme.ink))
-                meta
-                    .font(Design.mono(12))
-                    .foregroundStyle(Color(theme.ink3))
-                    .padding(.top, 5)
-            }
-
-            Spacer(minLength: 0)
+        HStack(spacing: 11) {
+            ScreenTitle(title: "Sessions", meta: meta, theme: theme)
 
             Button {
                 editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
@@ -121,7 +110,7 @@ struct HomeView: View {
         }
         .padding(.top, 2)
         .padding(.horizontal, 18)
-        .padding(.bottom, 12)
+        .padding(.bottom, 16)
     }
 
     /// A `Text` rather than a `String`, so the counts go through the catalogue and
