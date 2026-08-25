@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// The app's front door: the layer the three lists sit inside, rather than a
 /// fourth peer beside them.
@@ -95,16 +94,18 @@ struct WelcomeView: View {
                     .foregroundStyle(dim.opacity(0.7))
             }
 
-            HStack(alignment: .bottom, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("Welcome back")
                     .font(Design.text(greeting, .bold))
                     .tracking(-greeting * 0.03)
                     .foregroundStyle(Color(theme.ink))
-                // `align-items:flex-end` on a 1.05 line box. SwiftUI hands the
-                // caret the font's own line height instead, which is taller, so
-                // the bottoms only meet once half that difference is given back.
+                // Measured on a device rather than derived. The design's
+                // `align-items:flex-end` puts the caret's bottom a Latin
+                // descender lower than the Chinese glyphs end, which reads as
+                // sunk; the baseline alone reads as floating. .1em below the
+                // baseline is where the glyphs themselves stop.
                 BlinkingCaret(theme: theme, width: 9, height: 26, color: green)
-                    .padding(.bottom, greetingHalfLeading)
+                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - greeting * 0.1 }
             }
 
             VStack(alignment: .leading, spacing: 6) {
@@ -120,10 +121,6 @@ struct WelcomeView: View {
     /// `font:700 34px/1.05` — its own size, not the lists' `--fsTitle`, even now
     /// that the two happen to agree.
     private let greeting: CGFloat = 34
-
-    private var greetingHalfLeading: CGFloat {
-        max(0, (UIFont.systemFont(ofSize: greeting, weight: .bold).lineHeight - greeting * 1.05) / 2)
-    }
 
     private func statusLine(_ text: Text, colour: Color) -> some View {
         HStack(spacing: 8) {

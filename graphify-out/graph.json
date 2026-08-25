@@ -52,7 +52,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer",
-      "community": 56,
+      "community": 109,
       "norm_label": "terminalbuffer"
     },
     {
@@ -82,7 +82,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "mousetrackingmode",
-      "community": 116,
+      "community": 109,
       "norm_label": "mousetrackingmode"
     },
     {
@@ -92,7 +92,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_swift_string",
-      "community": 116,
+      "community": 109,
       "norm_label": "string"
     },
     {
@@ -142,7 +142,7 @@
       "source_location": "L122",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_movecursor",
-      "community": 56,
+      "community": 150,
       "norm_label": ".movecursor()"
     },
     {
@@ -152,7 +152,7 @@
       "source_location": "L128",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_movecursorby",
-      "community": 56,
+      "community": 150,
       "norm_label": ".movecursorby()"
     },
     {
@@ -262,7 +262,7 @@
       "source_location": "L281",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_setscrollregion",
-      "community": 56,
+      "community": 150,
       "norm_label": ".setscrollregion()"
     },
     {
@@ -272,7 +272,7 @@
       "source_location": "L289",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_resetscrollregion",
-      "community": 56,
+      "community": 150,
       "norm_label": ".resetscrollregion()"
     },
     {
@@ -282,7 +282,7 @@
       "source_location": "L294",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_usealternatescreen",
-      "community": 56,
+      "community": 150,
       "norm_label": ".usealternatescreen()"
     },
     {
@@ -292,7 +292,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_swift_bool",
-      "community": 56,
+      "community": 150,
       "norm_label": "bool"
     },
     {
@@ -302,7 +302,7 @@
       "source_location": "L327",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_savecursor",
-      "community": 56,
+      "community": 109,
       "norm_label": ".savecursor()"
     },
     {
@@ -312,7 +312,7 @@
       "source_location": "L331",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_restorecursor",
-      "community": 56,
+      "community": 150,
       "norm_label": ".restorecursor()"
     },
     {
@@ -322,7 +322,7 @@
       "source_location": "L336",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_setbracketedpaste",
-      "community": 56,
+      "community": 150,
       "norm_label": ".setbracketedpaste()"
     },
     {
@@ -332,7 +332,7 @@
       "source_location": "L340",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_setfocusreporting",
-      "community": 56,
+      "community": 150,
       "norm_label": ".setfocusreporting()"
     },
     {
@@ -342,7 +342,7 @@
       "source_location": "L344",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_setmousetrackingmode",
-      "community": 116,
+      "community": 109,
       "norm_label": ".setmousetrackingmode()"
     },
     {
@@ -352,7 +352,7 @@
       "source_location": "L348",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_setsgrmouse",
-      "community": 56,
+      "community": 150,
       "norm_label": ".setsgrmouse()"
     },
     {
@@ -362,7 +362,7 @@
       "source_location": "L352",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_requestclipboardwrite",
-      "community": 116,
+      "community": 109,
       "norm_label": ".requestclipboardwrite()"
     },
     {
@@ -372,7 +372,7 @@
       "source_location": "L356",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_settitle",
-      "community": 116,
+      "community": 109,
       "norm_label": ".settitle()"
     },
     {
@@ -402,7 +402,7 @@
       "source_location": "L416",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalbuffer_takedirtysnapshot",
-      "community": 116,
+      "community": 163,
       "norm_label": ".takedirtysnapshot()"
     },
     {
@@ -412,7 +412,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_swift_cellsnapshotmode",
-      "community": 116,
+      "community": 163,
       "norm_label": "cellsnapshotmode"
     },
     {
@@ -422,7 +422,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_swift_scrollbacksnapshotmode",
-      "community": 116,
+      "community": 163,
       "norm_label": "scrollbacksnapshotmode"
     },
     {
@@ -432,7 +432,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_swift_terminalsnapshot",
-      "community": 116,
+      "community": 163,
       "norm_label": "terminalsnapshot"
     },
     {
@@ -662,7 +662,7 @@
       "source_location": "L637",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_terminalsnapshot",
-      "community": 116,
+      "community": 56,
       "norm_label": "terminalsnapshot"
     },
     {
@@ -672,7 +672,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalcore_terminalbuffer_swift_indexset",
-      "community": 116,
+      "community": 56,
       "norm_label": "indexset"
     },
     {
@@ -802,7 +802,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "hashable",
-      "community": 150,
+      "community": 0,
       "norm_label": "hashable"
     },
     {
@@ -1563,7 +1563,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "muxi_app_applock",
-      "community": 117,
+      "community": 114,
       "norm_label": "applock.swift"
     },
     {
@@ -1574,7 +1574,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "localauthentication",
-      "community": 117,
+      "community": 114,
       "norm_label": "localauthentication"
     },
     {
@@ -1584,7 +1584,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "muxi_app_applock_applock",
-      "community": 117,
+      "community": 114,
       "norm_label": "applock"
     },
     {
@@ -1604,7 +1604,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_applock_swift_bool",
-      "community": 117,
+      "community": 114,
       "norm_label": "bool"
     },
     {
@@ -1614,7 +1614,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_applock_swift_string",
-      "community": 117,
+      "community": 114,
       "norm_label": "string"
     },
     {
@@ -1624,7 +1624,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "lapolicy",
-      "community": 117,
+      "community": 114,
       "norm_label": "lapolicy"
     },
     {
@@ -1634,7 +1634,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "muxi_app_applock_applock_init",
-      "community": 117,
+      "community": 114,
       "norm_label": ".init()"
     },
     {
@@ -1644,7 +1644,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "muxi_app_applock_applock_enterbackground",
-      "community": 117,
+      "community": 114,
       "norm_label": ".enterbackground()"
     },
     {
@@ -1654,7 +1654,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "muxi_app_applock_applock_unlockifneeded",
-      "community": 117,
+      "community": 114,
       "norm_label": ".unlockifneeded()"
     },
     {
@@ -1664,7 +1664,7 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "muxi_app_applock_lockscreenview",
-      "community": 117,
+      "community": 114,
       "norm_label": "lockscreenview"
     },
     {
@@ -1674,7 +1674,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_applock_swift_void",
-      "community": 117,
+      "community": 114,
       "norm_label": "void"
     },
     {
@@ -1815,7 +1815,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "uniformtypeidentifiers",
-      "community": 114,
+      "community": 154,
       "norm_label": "uniformtypeidentifiers"
     },
     {
@@ -2095,7 +2095,7 @@
       "source_location": "L180",
       "_origin": "ast",
       "id": "muxi_app_fontsettingsview_fontsample",
-      "community": 117,
+      "community": 89,
       "norm_label": "fontsample"
     },
     {
@@ -2185,7 +2185,7 @@
       "source_location": "L209",
       "_origin": "ast",
       "id": "muxi_app_homeview_homeview_open",
-      "community": 162,
+      "community": 63,
       "norm_label": ".open()"
     },
     {
@@ -2205,7 +2205,7 @@
       "source_location": "L237",
       "_origin": "ast",
       "id": "muxi_app_homeview_sessioncard",
-      "community": 89,
+      "community": 105,
       "norm_label": "sessioncard"
     },
     {
@@ -2335,7 +2335,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "muxi_app_keytoolbar_page",
-      "community": 27,
+      "community": 141,
       "norm_label": "page"
     },
     {
@@ -2365,7 +2365,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "identifiable",
-      "community": 27,
+      "community": 7,
       "norm_label": "identifiable"
     },
     {
@@ -2375,7 +2375,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "muxi_app_keytoolbar_page_modifiers",
-      "community": 27,
+      "community": 141,
       "norm_label": "modifiers"
     },
     {
@@ -2385,7 +2385,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "muxi_app_keytoolbar_page_navigation",
-      "community": 27,
+      "community": 141,
       "norm_label": "navigation"
     },
     {
@@ -2395,7 +2395,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "muxi_app_keytoolbar_page_tmux",
-      "community": 27,
+      "community": 141,
       "norm_label": "tmux"
     },
     {
@@ -2405,7 +2405,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "muxi_app_keytoolbar_page_snippets",
-      "community": 27,
+      "community": 141,
       "norm_label": "snippets"
     },
     {
@@ -2595,7 +2595,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "muxi_app_knownhostsview",
-      "community": 114,
+      "community": 154,
       "norm_label": "knownhostsview.swift"
     },
     {
@@ -2616,7 +2616,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "muxi_app_knownhostsview_knownhostsview",
-      "community": 114,
+      "community": 154,
       "norm_label": "knownhostsview"
     },
     {
@@ -2626,7 +2626,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_knownhostsview_swift_string",
-      "community": 114,
+      "community": 154,
       "norm_label": "string"
     },
     {
@@ -2636,7 +2636,7 @@
       "source_location": "L142",
       "_origin": "ast",
       "id": "muxi_app_knownhostsview_knownhostsview_keyrow",
-      "community": 114,
+      "community": 89,
       "norm_label": ".keyrow()"
     },
     {
@@ -2646,7 +2646,7 @@
       "source_location": "L190",
       "_origin": "ast",
       "id": "muxi_app_knownhostsview_knownhostsview_shorttype",
-      "community": 114,
+      "community": 154,
       "norm_label": ".shorttype()"
     },
     {
@@ -2656,7 +2656,7 @@
       "source_location": "L198",
       "_origin": "ast",
       "id": "muxi_app_knownhostsview_knownhostsview_hostcount",
-      "community": 114,
+      "community": 154,
       "norm_label": ".hostcount()"
     },
     {
@@ -3166,7 +3166,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "muxi_app_rootview",
-      "community": 117,
+      "community": 114,
       "norm_label": "rootview.swift"
     },
     {
@@ -3176,7 +3176,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "muxi_app_rootview_rootview",
-      "community": 117,
+      "community": 114,
       "norm_label": "rootview"
     },
     {
@@ -3186,7 +3186,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_rootview_swift_connectionprofile",
-      "community": 117,
+      "community": 114,
       "norm_label": "connectionprofile"
     },
     {
@@ -3206,7 +3206,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "muxi_app_sessiongridview_sessiongridview",
-      "community": 63,
+      "community": 105,
       "norm_label": "sessiongridview"
     },
     {
@@ -3746,17 +3746,17 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "muxi_app_welcomeview",
-      "community": 53,
+      "community": 113,
       "norm_label": "welcomeview.swift"
     },
     {
       "label": "WelcomeView",
       "file_type": "code",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L11",
+      "source_location": "L10",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_welcomeview",
-      "community": 89,
+      "community": 113,
       "norm_label": "welcomeview"
     },
     {
@@ -3766,7 +3766,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_swift_bool",
-      "community": 89,
+      "community": 113,
       "norm_label": "bool"
     },
     {
@@ -3776,7 +3776,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_swift_connectionprofile",
-      "community": 89,
+      "community": 113,
       "norm_label": "connectionprofile"
     },
     {
@@ -3786,7 +3786,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_swift_void",
-      "community": 89,
+      "community": 113,
       "norm_label": "void"
     },
     {
@@ -3796,14 +3796,14 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_swift_color",
-      "community": 89,
+      "community": 113,
       "norm_label": "color"
     },
     {
       "label": ".go()",
       "file_type": "code",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L73",
+      "source_location": "L72",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_welcomeview_go",
       "community": 112,
@@ -3816,14 +3816,14 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_swift_cgfloat",
-      "community": 89,
+      "community": 113,
       "norm_label": "cgfloat"
     },
     {
       "label": ".statusLine()",
       "file_type": "code",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L128",
+      "source_location": "L125",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_welcomeview_statusline",
       "community": 89,
@@ -3833,10 +3833,10 @@
       "label": ".card()",
       "file_type": "code",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L192",
+      "source_location": "L189",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_welcomeview_card",
-      "community": 89,
+      "community": 113,
       "norm_label": ".card()"
     },
     {
@@ -3846,27 +3846,27 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_swift_string",
-      "community": 89,
+      "community": 113,
       "norm_label": "string"
     },
     {
       "label": ".icon()",
       "file_type": "code",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L222",
+      "source_location": "L219",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_welcomeview_icon",
-      "community": 89,
+      "community": 113,
       "norm_label": ".icon()"
     },
     {
       "label": ".circle()",
       "file_type": "code",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L268",
+      "source_location": "L265",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_welcomeview_circle",
-      "community": 89,
+      "community": 113,
       "norm_label": ".circle()"
     },
     {
@@ -4657,7 +4657,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "muxi_session_profilestore",
-      "community": 120,
+      "community": 5,
       "norm_label": "profilestore.swift"
     },
     {
@@ -4997,7 +4997,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "muxi_session_sessionstore_sessionstore_present",
-      "community": 162,
+      "community": 63,
       "norm_label": ".present()"
     },
     {
@@ -5017,7 +5017,7 @@
       "source_location": "L61",
       "_origin": "ast",
       "id": "muxi_session_sessionstore_sessionstore_refreshpreviews",
-      "community": 63,
+      "community": 162,
       "norm_label": ".refreshpreviews()"
     },
     {
@@ -5697,7 +5697,7 @@
       "source_location": "L390",
       "_origin": "ast",
       "id": "muxi_session_terminalsession_terminalsession_refreshtmuxwindows",
-      "community": 4,
+      "community": 162,
       "norm_label": ".refreshtmuxwindows()"
     },
     {
@@ -5727,7 +5727,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "muxi_terminalui_designicon_designicon",
-      "community": 89,
+      "community": 113,
       "norm_label": "designicon"
     },
     {
@@ -5907,7 +5907,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_designicon_swift_color",
-      "community": 89,
+      "community": 113,
       "norm_label": "color"
     },
     {
@@ -6237,7 +6237,7 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "muxi_terminalui_designsystem_text_init",
-      "community": 159,
+      "community": 59,
       "norm_label": ".init()"
     },
     {
@@ -6247,7 +6247,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_designsystem_swift_string",
-      "community": 159,
+      "community": 59,
       "norm_label": "string"
     },
     {
@@ -6677,7 +6677,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalfontface_terminalfontface",
-      "community": 113,
+      "community": 153,
       "norm_label": "terminalfontface"
     },
     {
@@ -6687,7 +6687,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalfontface_terminalfontface_system",
-      "community": 113,
+      "community": 153,
       "norm_label": "system"
     },
     {
@@ -6697,7 +6697,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalfontface_terminalfontface_jetbrainsmono",
-      "community": 113,
+      "community": 153,
       "norm_label": "jetbrainsmono"
     },
     {
@@ -6707,7 +6707,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalfontface_terminalfontface_ibmplexmono",
-      "community": 113,
+      "community": 153,
       "norm_label": "ibmplexmono"
     },
     {
@@ -6717,7 +6717,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalfontface_terminalfontface_spacemono",
-      "community": 113,
+      "community": 153,
       "norm_label": "spacemono"
     },
     {
@@ -6727,7 +6727,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalfontface_swift_bool",
-      "community": 113,
+      "community": 153,
       "norm_label": "bool"
     },
     {
@@ -6737,7 +6737,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalfontface_terminalfontface_font",
-      "community": 113,
+      "community": 153,
       "norm_label": ".font()"
     },
     {
@@ -6747,7 +6747,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalfontface_swift_cgfloat",
-      "community": 113,
+      "community": 153,
       "norm_label": "cgfloat"
     },
     {
@@ -6757,7 +6757,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "uifont",
-      "community": 113,
+      "community": 153,
       "norm_label": "uifont"
     },
     {
@@ -7197,7 +7197,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "muxi_terminalui_terminaltheme",
-      "community": 111,
+      "community": 53,
       "norm_label": "terminaltheme.swift"
     },
     {
@@ -7207,7 +7207,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "muxi_terminalui_terminaltheme_terminaltheme",
-      "community": 59,
+      "community": 105,
       "norm_label": "terminaltheme"
     },
     {
@@ -7217,7 +7217,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminaltheme_swift_uicolor",
-      "community": 157,
+      "community": 105,
       "norm_label": "uicolor"
     },
     {
@@ -7307,7 +7307,7 @@
       "source_location": "L198",
       "_origin": "ast",
       "id": "muxi_terminalui_terminaltheme_terminaltheme_hex",
-      "community": 157,
+      "community": 105,
       "norm_label": ".hex()"
     },
     {
@@ -7317,7 +7317,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminaltheme_swift_uint32",
-      "community": 157,
+      "community": 105,
       "norm_label": "uint32"
     },
     {
@@ -7327,7 +7327,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminaltheme_swift_cgfloat",
-      "community": 157,
+      "community": 105,
       "norm_label": "cgfloat"
     },
     {
@@ -7337,7 +7337,7 @@
       "source_location": "L213",
       "_origin": "ast",
       "id": "muxi_terminalui_terminaltheme_terminaltheme_makepalette",
-      "community": 157,
+      "community": 105,
       "norm_label": ".makepalette()"
     },
     {
@@ -7427,7 +7427,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_swift_cgfloat",
-      "community": 18,
+      "community": 143,
       "norm_label": "cgfloat"
     },
     {
@@ -7437,7 +7437,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_swift_terminalcolor",
-      "community": 150,
+      "community": 143,
       "norm_label": "terminalcolor"
     },
     {
@@ -7447,7 +7447,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_swift_uicolor",
-      "community": 150,
+      "community": 143,
       "norm_label": "uicolor"
     },
     {
@@ -7457,7 +7457,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "nsattributedstring",
-      "community": 150,
+      "community": 143,
       "norm_label": "nsattributedstring"
     },
     {
@@ -7507,7 +7507,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_originx",
-      "community": 18,
+      "community": 143,
       "norm_label": ".originx()"
     },
     {
@@ -7517,7 +7517,7 @@
       "source_location": "L88",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_originy",
-      "community": 18,
+      "community": 143,
       "norm_label": ".originy()"
     },
     {
@@ -7527,7 +7527,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_col",
-      "community": 18,
+      "community": 86,
       "norm_label": ".col()"
     },
     {
@@ -7537,7 +7537,7 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_row",
-      "community": 18,
+      "community": 86,
       "norm_label": ".row()"
     },
     {
@@ -7627,7 +7627,7 @@
       "source_location": "L138",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_apply",
-      "community": 0,
+      "community": 18,
       "norm_label": ".apply()"
     },
     {
@@ -7637,7 +7637,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_swift_terminalsnapshot",
-      "community": 0,
+      "community": 18,
       "norm_label": "terminalsnapshot"
     },
     {
@@ -7747,7 +7747,7 @@
       "source_location": "L256",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_layoutsubviews",
-      "community": 150,
+      "community": 0,
       "norm_label": ".layoutsubviews()"
     },
     {
@@ -7817,7 +7817,7 @@
       "source_location": "L328",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_draw",
-      "community": 18,
+      "community": 61,
       "norm_label": ".draw()"
     },
     {
@@ -7827,7 +7827,7 @@
       "source_location": "L352",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_drawrow",
-      "community": 18,
+      "community": 143,
       "norm_label": ".drawrow()"
     },
     {
@@ -7837,7 +7837,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "cgcontext",
-      "community": 18,
+      "community": 143,
       "norm_label": "cgcontext"
     },
     {
@@ -7847,7 +7847,7 @@
       "source_location": "L405",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_fillbackground",
-      "community": 18,
+      "community": 143,
       "norm_label": ".fillbackground()"
     },
     {
@@ -7857,7 +7857,7 @@
       "source_location": "L417",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_backgroundcolor",
-      "community": 150,
+      "community": 143,
       "norm_label": ".backgroundcolor()"
     },
     {
@@ -7867,7 +7867,7 @@
       "source_location": "L421",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_textattributeskey",
-      "community": 150,
+      "community": 0,
       "norm_label": ".textattributeskey()"
     },
     {
@@ -7877,7 +7877,7 @@
       "source_location": "L430",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_textattributes",
-      "community": 150,
+      "community": 143,
       "norm_label": ".textattributes()"
     },
     {
@@ -7887,7 +7887,7 @@
       "source_location": "L454",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_drawcursor",
-      "community": 18,
+      "community": 61,
       "norm_label": ".drawcursor()"
     },
     {
@@ -7937,7 +7937,7 @@
       "source_location": "L500",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_setneedsdisplayforcursormove",
-      "community": 0,
+      "community": 18,
       "norm_label": ".setneedsdisplayforcursormove()"
     },
     {
@@ -7947,7 +7947,7 @@
       "source_location": "L508",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_rowrect",
-      "community": 0,
+      "community": 18,
       "norm_label": ".rowrect()"
     },
     {
@@ -7957,7 +7957,7 @@
       "source_location": "L512",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_applyfont",
-      "community": 150,
+      "community": 0,
       "norm_label": ".applyfont()"
     },
     {
@@ -7967,7 +7967,7 @@
       "source_location": "L527",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_recalculatemetrics",
-      "community": 150,
+      "community": 0,
       "norm_label": ".recalculatemetrics()"
     },
     {
@@ -7977,7 +7977,7 @@
       "source_location": "L534",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_cachedcolor",
-      "community": 150,
+      "community": 143,
       "norm_label": ".cachedcolor()"
     },
     {
@@ -7987,7 +7987,7 @@
       "source_location": "L544",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_reportresizeifneeded",
-      "community": 150,
+      "community": 0,
       "norm_label": ".reportresizeifneeded()"
     },
     {
@@ -7997,7 +7997,7 @@
       "source_location": "L551",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_applyvisiblesnapshot",
-      "community": 0,
+      "community": 18,
       "norm_label": ".applyvisiblesnapshot()"
     },
     {
@@ -8007,7 +8007,7 @@
       "source_location": "L576",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_mergevisibledelta",
-      "community": 0,
+      "community": 18,
       "norm_label": ".mergevisibledelta()"
     },
     {
@@ -8017,7 +8017,7 @@
       "source_location": "L592",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_applyscrollbacksnapshot",
-      "community": 0,
+      "community": 18,
       "norm_label": ".applyscrollbacksnapshot()"
     },
     {
@@ -8087,7 +8087,7 @@
       "source_location": "L691",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_cellposition",
-      "community": 18,
+      "community": 86,
       "norm_label": ".cellposition()"
     },
     {
@@ -8107,7 +8107,7 @@
       "source_location": "L703",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_selectedcolumns",
-      "community": 18,
+      "community": 143,
       "norm_label": ".selectedcolumns()"
     },
     {
@@ -8117,7 +8117,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "closedrange",
-      "community": 18,
+      "community": 143,
       "norm_label": "closedrange"
     },
     {
@@ -8237,7 +8237,7 @@
       "source_location": "L805",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_clampselectiontosnapshot",
-      "community": 0,
+      "community": 18,
       "norm_label": ".clampselectiontosnapshot()"
     },
     {
@@ -8297,7 +8297,7 @@
       "source_location": "L839",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_cellposition_clamped",
-      "community": 0,
+      "community": 18,
       "norm_label": ".clamped()"
     },
     {
@@ -8337,7 +8337,7 @@
       "source_location": "L870",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_textattributeskey",
-      "community": 150,
+      "community": 0,
       "norm_label": "textattributeskey"
     },
     {
@@ -8347,7 +8347,7 @@
       "source_location": "L880",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_backgroundfillkey",
-      "community": 150,
+      "community": 143,
       "norm_label": "backgroundfillkey"
     },
     {
@@ -8690,7 +8690,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "localizederror",
-      "community": 14,
+      "community": 156,
       "norm_label": "localizederror"
     },
     {
@@ -9351,7 +9351,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "nioposix",
-      "community": 48,
+      "community": 120,
       "norm_label": "nioposix"
     },
     {
@@ -9451,7 +9451,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "muxi_transport_sshkeystore",
-      "community": 14,
+      "community": 120,
       "norm_label": "sshkeystore.swift"
     },
     {
@@ -9462,7 +9462,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "security",
-      "community": 14,
+      "community": 120,
       "norm_label": "security"
     },
     {
@@ -9502,7 +9502,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_transport_sshkeystore_swift_date",
-      "community": 9,
+      "community": 7,
       "norm_label": "date"
     },
     {
@@ -9512,7 +9512,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "muxi_transport_sshkeystore_sshkeystoreerror",
-      "community": 14,
+      "community": 156,
       "norm_label": "sshkeystoreerror"
     },
     {
@@ -9542,7 +9542,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "muxi_transport_sshkeystore_sshkeystoreerror_presencerefused",
-      "community": 14,
+      "community": 156,
       "norm_label": "presencerefused"
     },
     {
@@ -9552,7 +9552,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "muxi_transport_sshkeystore_sshkeystoreerror_missing",
-      "community": 14,
+      "community": 156,
       "norm_label": "missing"
     },
     {
@@ -9562,7 +9562,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "muxi_transport_sshkeystore_sshkeystoreerror_unreadable",
-      "community": 14,
+      "community": 156,
       "norm_label": "unreadable"
     },
     {
@@ -9572,7 +9572,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "muxi_transport_sshkeystore_sshkeystoreerror_encrypted",
-      "community": 14,
+      "community": 156,
       "norm_label": "encrypted"
     },
     {
@@ -9582,7 +9582,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "muxi_transport_sshkeystore_sshkeystoreerror_unsupportedtype",
-      "community": 14,
+      "community": 156,
       "norm_label": "unsupportedtype"
     },
     {
@@ -9702,7 +9702,7 @@
       "source_location": "L142",
       "_origin": "ast",
       "id": "muxi_transport_sshkeystore_storedkey",
-      "community": 9,
+      "community": 7,
       "norm_label": "storedkey"
     },
     {
@@ -9992,7 +9992,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "muxi_transport_sshtransport",
-      "community": 48,
+      "community": 120,
       "norm_label": "sshtransport.swift"
     },
     {
@@ -10542,7 +10542,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "muxi_transport_terminaltransport_terminaltransport",
-      "community": 2,
+      "community": 162,
       "norm_label": "terminaltransport"
     },
     {
@@ -10552,7 +10552,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "anyobject",
-      "community": 2,
+      "community": 162,
       "norm_label": "anyobject"
     },
     {
@@ -10624,7 +10624,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "xctestcase",
-      "community": 124,
+      "community": 108,
       "norm_label": "xctestcase"
     },
     {
@@ -11324,7 +11324,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "muxitests_profilestoretests_profilestoretests_testdeletingremovestheprofile",
-      "community": 55,
+      "community": 5,
       "norm_label": ".testdeletingremovestheprofile()"
     },
     {
@@ -11904,7 +11904,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "muxitests_sshkeyimporttests_sshkeyimporttests_setup",
-      "community": 82,
+      "community": 9,
       "norm_label": ".setup()"
     },
     {
@@ -12634,7 +12634,7 @@
       "source_location": "L228",
       "_origin": "ast",
       "id": "muxitests_terminalsessiontests_terminalsessiontests_testrefreshingthelistaskseveryconnectedsession",
-      "community": 63,
+      "community": 4,
       "norm_label": ".testrefreshingthelistaskseveryconnectedsession()"
     },
     {
@@ -24310,7 +24310,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L236",
+      "source_location": "L233",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -24321,7 +24321,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L192",
+      "source_location": "L189",
       "weight": 1.0,
       "context": "return_type",
       "source": "muxi_app_welcomeview_welcomeview_card",
@@ -24332,7 +24332,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L268",
+      "source_location": "L265",
       "weight": 1.0,
       "context": "return_type",
       "source": "muxi_app_welcomeview_welcomeview_circle",
@@ -24343,7 +24343,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L222",
+      "source_location": "L219",
       "weight": 1.0,
       "context": "return_type",
       "source": "muxi_app_welcomeview_welcomeview_icon",
@@ -24354,7 +24354,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L128",
+      "source_location": "L125",
       "weight": 1.0,
       "context": "return_type",
       "source": "muxi_app_welcomeview_welcomeview_statusline",
@@ -27442,17 +27442,6 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L2",
-      "weight": 1.0,
-      "source": "muxi_app_welcomeview",
-      "target": "uikit",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
       "source_file": "Muxi/Session/TerminalSession.swift",
       "source_location": "L2",
       "weight": 1.0,
@@ -28528,7 +28517,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L13",
+      "source_location": "L12",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -28539,7 +28528,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L73",
+      "source_location": "L72",
       "weight": 1.0,
       "context": "parameter_type",
       "source": "muxi_app_welcomeview_welcomeview_go",
@@ -30109,7 +30098,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L11",
+      "source_location": "L10",
       "weight": 1.0,
       "source": "muxi_app_welcomeview",
       "target": "muxi_app_welcomeview_welcomeview",
@@ -30119,7 +30108,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L14",
+      "source_location": "L13",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -30130,7 +30119,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L124",
+      "source_location": "L123",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -30141,7 +30130,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L30",
+      "source_location": "L29",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -30152,7 +30141,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L15",
+      "source_location": "L14",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -30163,7 +30152,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L17",
+      "source_location": "L16",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -30174,7 +30163,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L192",
+      "source_location": "L189",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview",
       "target": "muxi_app_welcomeview_welcomeview_card",
@@ -30184,7 +30173,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L268",
+      "source_location": "L265",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview",
       "target": "muxi_app_welcomeview_welcomeview_circle",
@@ -30194,7 +30183,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L73",
+      "source_location": "L72",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview",
       "target": "muxi_app_welcomeview_welcomeview_go",
@@ -30204,7 +30193,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L222",
+      "source_location": "L219",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview",
       "target": "muxi_app_welcomeview_welcomeview_icon",
@@ -30214,7 +30203,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L128",
+      "source_location": "L125",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview",
       "target": "muxi_app_welcomeview_welcomeview_statusline",
@@ -30224,7 +30213,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L19",
+      "source_location": "L18",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -30235,7 +30224,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L21",
+      "source_location": "L20",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -30246,7 +30235,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L20",
+      "source_location": "L19",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -30257,7 +30246,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L149",
+      "source_location": "L146",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -30268,7 +30257,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L12",
+      "source_location": "L11",
       "weight": 1.0,
       "context": "field",
       "source": "muxi_app_welcomeview_welcomeview",
@@ -30279,7 +30268,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L192",
+      "source_location": "L189",
       "weight": 1.0,
       "context": "parameter_type",
       "source": "muxi_app_welcomeview_welcomeview_card",
@@ -30290,7 +30279,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L268",
+      "source_location": "L265",
       "weight": 1.0,
       "context": "parameter_type",
       "source": "muxi_app_welcomeview_welcomeview_circle",
@@ -30302,7 +30291,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L192",
+      "source_location": "L189",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_card",
       "target": "muxi_app_welcomeview_swift_color",
@@ -30313,7 +30302,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L276",
+      "source_location": "L273",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_circle",
       "target": "muxi_app_welcomeview_swift_color",
@@ -30323,7 +30312,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L222",
+      "source_location": "L219",
       "weight": 1.0,
       "context": "parameter_type",
       "source": "muxi_app_welcomeview_welcomeview_icon",
@@ -30334,7 +30323,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L128",
+      "source_location": "L125",
       "weight": 1.0,
       "context": "parameter_type",
       "source": "muxi_app_welcomeview_welcomeview_statusline",
@@ -30347,7 +30336,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L75",
+      "source_location": "L74",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_go",
       "target": "muxi_terminalui_terminalinputencoder_key_enter"
@@ -30356,7 +30345,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L268",
+      "source_location": "L265",
       "weight": 1.0,
       "context": "parameter_type",
       "source": "muxi_app_welcomeview_welcomeview_circle",
@@ -30369,7 +30358,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L134",
+      "source_location": "L131",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_statusline",
       "target": "muxi_terminalui_designsystem_design_mono"
@@ -30378,7 +30367,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L128",
+      "source_location": "L125",
       "weight": 1.0,
       "context": "parameter_type",
       "source": "muxi_app_welcomeview_welcomeview_statusline",
@@ -30391,7 +30380,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L212",
+      "source_location": "L209",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_card",
       "target": "edgeinsets"
@@ -30400,7 +30389,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L192",
+      "source_location": "L189",
       "weight": 1.0,
       "context": "parameter_type",
       "source": "muxi_app_welcomeview_welcomeview_card",
@@ -30412,7 +30401,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L201",
+      "source_location": "L198",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_card",
       "target": "muxi_app_welcomeview_welcomeview_icon",
@@ -30422,7 +30411,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L192",
+      "source_location": "L189",
       "weight": 1.0,
       "context": "parameter_type",
       "source": "muxi_app_welcomeview_welcomeview_card",
@@ -30435,7 +30424,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L208",
+      "source_location": "L205",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_card",
       "target": "muxi_terminalui_designsystem_design_mono"
@@ -30446,7 +30435,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L204",
+      "source_location": "L201",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_card",
       "target": "muxi_terminalui_designsystem_design_text"
@@ -30456,7 +30445,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L192",
+      "source_location": "L189",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_card",
       "target": "muxi_terminalui_designsystem_text",
@@ -30466,7 +30455,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L268",
+      "source_location": "L265",
       "weight": 1.0,
       "context": "parameter_type",
       "source": "muxi_app_welcomeview_welcomeview_circle",
@@ -30478,7 +30467,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L275",
+      "source_location": "L272",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_circle",
       "target": "muxi_app_welcomeview_welcomeview_icon",
@@ -30489,7 +30478,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L222",
+      "source_location": "L219",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_icon",
       "target": "muxi_terminalui_designicon_designicon",
@@ -30500,7 +30489,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L286",
+      "source_location": "L283",
       "weight": 1.0,
       "source": "muxi_app_welcomeview_welcomeview_circle",
       "target": "muxi_terminalui_designsystem_text",
@@ -59573,5 +59562,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "00c8815f264d353bb609c07a6901ec2a741a68e1"
+  "built_at_commit": "b456c3eca5447f7140f64f72216c09f8373fcea5"
 }
