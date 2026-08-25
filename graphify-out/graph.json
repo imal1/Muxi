@@ -592,7 +592,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "equatable",
-      "community": 104,
+      "community": 18,
       "norm_label": "equatable"
     },
     {
@@ -802,7 +802,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "hashable",
-      "community": 0,
+      "community": 112,
       "norm_label": "hashable"
     },
     {
@@ -3036,7 +3036,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "muxi_app_roottabview",
-      "community": 112,
+      "community": 104,
       "norm_label": "roottabview.swift"
     },
     {
@@ -3046,7 +3046,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "muxi_app_roottabview_apptab",
-      "community": 112,
+      "community": 104,
       "norm_label": "apptab"
     },
     {
@@ -3056,7 +3056,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "muxi_app_roottabview_apptab_sessions",
-      "community": 112,
+      "community": 104,
       "norm_label": "sessions"
     },
     {
@@ -3066,7 +3066,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "muxi_app_roottabview_apptab_snippets",
-      "community": 112,
+      "community": 104,
       "norm_label": "snippets"
     },
     {
@@ -3076,7 +3076,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "muxi_app_roottabview_apptab_files",
-      "community": 112,
+      "community": 104,
       "norm_label": "files"
     },
     {
@@ -3086,7 +3086,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "muxi_app_roottabview_apptab_search",
-      "community": 112,
+      "community": 104,
       "norm_label": "search"
     },
     {
@@ -3096,7 +3096,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "muxi_app_roottabview_settingsroute",
-      "community": 112,
+      "community": 104,
       "norm_label": "settingsroute"
     },
     {
@@ -3106,7 +3106,7 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "muxi_app_roottabview_settingsroute_keys",
-      "community": 112,
+      "community": 104,
       "norm_label": "keys"
     },
     {
@@ -3116,7 +3116,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "muxi_app_roottabview_settingsroute_font",
-      "community": 112,
+      "community": 104,
       "norm_label": "font"
     },
     {
@@ -3126,7 +3126,7 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "muxi_app_roottabview_roottabview",
-      "community": 112,
+      "community": 104,
       "norm_label": "roottabview"
     },
     {
@@ -3136,7 +3136,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_roottabview_swift_bool",
-      "community": 112,
+      "community": 104,
       "norm_label": "bool"
     },
     {
@@ -3146,7 +3146,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_app_roottabview_swift_connectionprofile",
-      "community": 112,
+      "community": 104,
       "norm_label": "connectionprofile"
     },
     {
@@ -3156,7 +3156,7 @@
       "source_location": "L159",
       "_origin": "ast",
       "id": "muxi_app_roottabview_roottabview_slotlabel",
-      "community": 112,
+      "community": 104,
       "norm_label": ".slotlabel()"
     },
     {
@@ -3806,7 +3806,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "muxi_app_welcomeview_welcomeview_go",
-      "community": 112,
+      "community": 104,
       "norm_label": ".go()"
     },
     {
@@ -4757,7 +4757,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "muxi_session_profilestore_profilestore_rememberpassword",
-      "community": 5,
+      "community": 122,
       "norm_label": ".rememberpassword()"
     },
     {
@@ -4767,7 +4767,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_session_profilestore_swift_string",
-      "community": 5,
+      "community": 122,
       "norm_label": "string"
     },
     {
@@ -6967,7 +6967,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalinputencoder_key_enter",
-      "community": 112,
+      "community": 104,
       "norm_label": "enter"
     },
     {
@@ -7407,7 +7407,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_swift_int",
-      "community": 18,
+      "community": 143,
       "norm_label": "int"
     },
     {
@@ -7437,7 +7437,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_swift_terminalcolor",
-      "community": 143,
+      "community": 112,
       "norm_label": "terminalcolor"
     },
     {
@@ -7447,7 +7447,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_swift_uicolor",
-      "community": 143,
+      "community": 112,
       "norm_label": "uicolor"
     },
     {
@@ -7457,7 +7457,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "nsattributedstring",
-      "community": 143,
+      "community": 112,
       "norm_label": "nsattributedstring"
     },
     {
@@ -7477,7 +7477,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_swift_terminalcell",
-      "community": 18,
+      "community": 143,
       "norm_label": "terminalcell"
     },
     {
@@ -7527,7 +7527,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_col",
-      "community": 86,
+      "community": 143,
       "norm_label": ".col()"
     },
     {
@@ -7537,7 +7537,7 @@
       "source_location": "L94",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_row",
-      "community": 86,
+      "community": 143,
       "norm_label": ".row()"
     },
     {
@@ -7627,7 +7627,7 @@
       "source_location": "L138",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_apply",
-      "community": 18,
+      "community": 0,
       "norm_label": ".apply()"
     },
     {
@@ -7637,7 +7637,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_swift_terminalsnapshot",
-      "community": 18,
+      "community": 0,
       "norm_label": "terminalsnapshot"
     },
     {
@@ -7747,7 +7747,7 @@
       "source_location": "L256",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_layoutsubviews",
-      "community": 0,
+      "community": 112,
       "norm_label": ".layoutsubviews()"
     },
     {
@@ -7857,7 +7857,7 @@
       "source_location": "L417",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_backgroundcolor",
-      "community": 143,
+      "community": 112,
       "norm_label": ".backgroundcolor()"
     },
     {
@@ -7867,7 +7867,7 @@
       "source_location": "L421",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_textattributeskey",
-      "community": 0,
+      "community": 112,
       "norm_label": ".textattributeskey()"
     },
     {
@@ -7877,7 +7877,7 @@
       "source_location": "L430",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_textattributes",
-      "community": 143,
+      "community": 112,
       "norm_label": ".textattributes()"
     },
     {
@@ -7937,7 +7937,7 @@
       "source_location": "L500",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_setneedsdisplayforcursormove",
-      "community": 18,
+      "community": 0,
       "norm_label": ".setneedsdisplayforcursormove()"
     },
     {
@@ -7947,7 +7947,7 @@
       "source_location": "L508",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_rowrect",
-      "community": 18,
+      "community": 0,
       "norm_label": ".rowrect()"
     },
     {
@@ -7957,7 +7957,7 @@
       "source_location": "L512",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_applyfont",
-      "community": 0,
+      "community": 112,
       "norm_label": ".applyfont()"
     },
     {
@@ -7967,7 +7967,7 @@
       "source_location": "L527",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_recalculatemetrics",
-      "community": 0,
+      "community": 112,
       "norm_label": ".recalculatemetrics()"
     },
     {
@@ -7977,7 +7977,7 @@
       "source_location": "L534",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_cachedcolor",
-      "community": 143,
+      "community": 112,
       "norm_label": ".cachedcolor()"
     },
     {
@@ -7987,7 +7987,7 @@
       "source_location": "L544",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_reportresizeifneeded",
-      "community": 0,
+      "community": 112,
       "norm_label": ".reportresizeifneeded()"
     },
     {
@@ -7997,7 +7997,7 @@
       "source_location": "L551",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_applyvisiblesnapshot",
-      "community": 18,
+      "community": 0,
       "norm_label": ".applyvisiblesnapshot()"
     },
     {
@@ -8007,7 +8007,7 @@
       "source_location": "L576",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_mergevisibledelta",
-      "community": 18,
+      "community": 0,
       "norm_label": ".mergevisibledelta()"
     },
     {
@@ -8017,7 +8017,7 @@
       "source_location": "L592",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_applyscrollbacksnapshot",
-      "community": 18,
+      "community": 0,
       "norm_label": ".applyscrollbacksnapshot()"
     },
     {
@@ -8087,7 +8087,7 @@
       "source_location": "L691",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_cellposition",
-      "community": 86,
+      "community": 143,
       "norm_label": ".cellposition()"
     },
     {
@@ -8177,7 +8177,7 @@
       "source_location": "L764",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_cellforglobalrow",
-      "community": 18,
+      "community": 143,
       "norm_label": ".cellforglobalrow()"
     },
     {
@@ -8187,7 +8187,7 @@
       "source_location": "L771",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_cachedcellsforglobalrow",
-      "community": 18,
+      "community": 143,
       "norm_label": ".cachedcellsforglobalrow()"
     },
     {
@@ -8197,7 +8197,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_swift_arrayslice",
-      "community": 18,
+      "community": 143,
       "norm_label": "arrayslice"
     },
     {
@@ -8207,7 +8207,7 @@
       "source_location": "L791",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_visiblecell",
-      "community": 18,
+      "community": 143,
       "norm_label": ".visiblecell()"
     },
     {
@@ -8217,7 +8217,7 @@
       "source_location": "L795",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_historycell",
-      "community": 18,
+      "community": 143,
       "norm_label": ".historycell()"
     },
     {
@@ -8237,7 +8237,7 @@
       "source_location": "L805",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_terminalview_clampselectiontosnapshot",
-      "community": 18,
+      "community": 0,
       "norm_label": ".clampselectiontosnapshot()"
     },
     {
@@ -8297,7 +8297,7 @@
       "source_location": "L839",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_cellposition_clamped",
-      "community": 18,
+      "community": 0,
       "norm_label": ".clamped()"
     },
     {
@@ -8337,7 +8337,7 @@
       "source_location": "L870",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_textattributeskey",
-      "community": 0,
+      "community": 112,
       "norm_label": "textattributeskey"
     },
     {
@@ -8347,7 +8347,7 @@
       "source_location": "L880",
       "_origin": "ast",
       "id": "muxi_terminalui_terminalview_backgroundfillkey",
-      "community": 143,
+      "community": 112,
       "norm_label": "backgroundfillkey"
     },
     {
@@ -8600,7 +8600,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient",
-      "community": 104,
+      "community": 18,
       "norm_label": "sftpclient.swift"
     },
     {
@@ -8610,7 +8610,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpentry",
-      "community": 104,
+      "community": 18,
       "norm_label": "sftpentry"
     },
     {
@@ -8630,7 +8630,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_swift_uint64",
-      "community": 104,
+      "community": 18,
       "norm_label": "uint64"
     },
     {
@@ -8640,7 +8640,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_swift_date",
-      "community": 104,
+      "community": 18,
       "norm_label": "date"
     },
     {
@@ -8650,7 +8650,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_swift_bool",
-      "community": 104,
+      "community": 18,
       "norm_label": "bool"
     },
     {
@@ -8660,7 +8660,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpattributes",
-      "community": 104,
+      "community": 18,
       "norm_label": "sftpattributes"
     },
     {
@@ -8680,7 +8680,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftperror",
-      "community": 104,
+      "community": 18,
       "norm_label": "sftperror"
     },
     {
@@ -8700,7 +8700,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftperror_unsupportedversion",
-      "community": 104,
+      "community": 18,
       "norm_label": "unsupportedversion"
     },
     {
@@ -8710,7 +8710,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftperror_status",
-      "community": 104,
+      "community": 18,
       "norm_label": "status"
     },
     {
@@ -8720,7 +8720,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftperror_malformedpacket",
-      "community": 104,
+      "community": 18,
       "norm_label": "malformedpacket"
     },
     {
@@ -8730,7 +8730,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftperror_subsystemrefused",
-      "community": 104,
+      "community": 18,
       "norm_label": "subsystemrefused"
     },
     {
@@ -8740,7 +8740,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftperror_disconnected",
-      "community": 104,
+      "community": 18,
       "norm_label": "disconnected"
     },
     {
@@ -8970,7 +8970,7 @@
       "source_location": "L324",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpclient_handle",
-      "community": 104,
+      "community": 18,
       "norm_label": ".handle()"
     },
     {
@@ -8980,7 +8980,7 @@
       "source_location": "L360",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpclient_response",
-      "community": 104,
+      "community": 18,
       "norm_label": ".response()"
     },
     {
@@ -8990,7 +8990,7 @@
       "source_location": "L388",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpresponse",
-      "community": 104,
+      "community": 18,
       "norm_label": "sftpresponse"
     },
     {
@@ -9000,7 +9000,7 @@
       "source_location": "L389",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpresponse_handle",
-      "community": 104,
+      "community": 18,
       "norm_label": "handle"
     },
     {
@@ -9010,7 +9010,7 @@
       "source_location": "L390",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpresponse_data",
-      "community": 104,
+      "community": 18,
       "norm_label": "data"
     },
     {
@@ -9030,7 +9030,7 @@
       "source_location": "L392",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpresponse_attributes",
-      "community": 104,
+      "community": 18,
       "norm_label": "attributes"
     },
     {
@@ -9040,7 +9040,7 @@
       "source_location": "L393",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpresponse_status",
-      "community": 104,
+      "community": 18,
       "norm_label": "status"
     },
     {
@@ -9210,7 +9210,7 @@
       "source_location": "L419",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpreader",
-      "community": 104,
+      "community": 18,
       "norm_label": "sftpreader"
     },
     {
@@ -9220,7 +9220,7 @@
       "source_location": "L423",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpreader_init",
-      "community": 104,
+      "community": 18,
       "norm_label": ".init()"
     },
     {
@@ -9230,7 +9230,7 @@
       "source_location": "L429",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpreader_uint8",
-      "community": 104,
+      "community": 18,
       "norm_label": ".uint8()"
     },
     {
@@ -9270,7 +9270,7 @@
       "source_location": "L454",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpreader_text",
-      "community": 104,
+      "community": 18,
       "norm_label": ".text()"
     },
     {
@@ -9280,7 +9280,7 @@
       "source_location": "L458",
       "_origin": "ast",
       "id": "muxi_transport_sftpclient_sftpreader_attributes",
-      "community": 104,
+      "community": 18,
       "norm_label": ".attributes()"
     },
     {
@@ -11234,7 +11234,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "muxitests_profilestoretests_swift_userdefaults",
-      "community": 55,
+      "community": 5,
       "norm_label": "userdefaults"
     },
     {
@@ -11254,7 +11254,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "muxitests_profilestoretests_profilestoretests_setup",
-      "community": 55,
+      "community": 5,
       "norm_label": ".setup()"
     },
     {
@@ -11394,7 +11394,7 @@
       "source_location": "L135",
       "_origin": "ast",
       "id": "muxitests_profilestoretests_sshkeystoretests_setupwitherror",
-      "community": 55,
+      "community": 5,
       "norm_label": ".setupwitherror()"
     },
     {
@@ -59562,5 +59562,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "616b9e07784f60cffbc38ffc3742ac2d733e683c"
+  "built_at_commit": "789b0c649ee56febe8d92b5a1d7b07513375b685"
 }
