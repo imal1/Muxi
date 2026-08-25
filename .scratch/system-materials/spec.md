@@ -1,6 +1,6 @@
 # Moving the interface onto system materials
 
-Status: ready-for-agent
+Status: done — 01-13 all closed; 14 filed from a device look and deferred
 
 ## Problem Statement
 

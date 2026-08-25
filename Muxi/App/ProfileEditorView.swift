@@ -159,6 +159,7 @@ struct ProfileEditorView: View {
                 }
                 .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .disabled(keys.isEmpty)
         }
         // A key that is not being used should not look like a live choice, and
@@ -280,12 +281,9 @@ struct ProfileEditorView: View {
         .padding(.horizontal, 18)
         .padding(.top, 10)
         .padding(.bottom, 12)
-        .background(Color(theme.paper))
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(Color(theme.rule))
-                .frame(height: 1)
-        }
+        // The action bar is chrome over the form scrolling beneath it, so it takes
+        // the material the rest of the app's bars take rather than a hairline.
+        .glassEffect(.regular, in: .rect(cornerRadius: 0))
     }
 
     private func note(_ text: LocalizedStringKey) -> some View {

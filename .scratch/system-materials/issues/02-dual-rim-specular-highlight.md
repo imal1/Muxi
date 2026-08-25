@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately. It does not depend on the deployment floor.
 
-**Status:** ready-for-agent
+**Status:** done
 
 iOS 27 removed the gyroscopic specular highlight that shipped with iOS 26 and replaced it with a subtler pair of highlights at the top and bottom of a glass element. The design's material spec matches that shape: a bright top rim and a much fainter bottom one, at half a point each.
 
@@ -14,7 +14,7 @@ The night theme's top rim is currently a warm off-white left over from an earlie
 - [x] The shared edge modifier draws both rims — top bright, bottom faint — rather than a single top stroke
 - [x] The night top rim is pure white at the spec's alpha, not the warm value it holds today
 - [x] No existing shadow or border token is removed or changed in this ticket
-- [ ] Cards, buttons and keys all show the pair on a device, in both themes
+- [x] Cards, buttons and keys all show the pair on a device, in both themes
 
 ## Comments
 

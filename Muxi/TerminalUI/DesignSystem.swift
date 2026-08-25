@@ -172,15 +172,18 @@ extension View {
     ///
     /// Half a point each. A full point is a border, and a border is the thing this
     /// exists to avoid.
-    func themeEdge(_ theme: TerminalTheme, cornerRadius: CGFloat) -> some View {
+    /// The theme is optional so a caller with a surface that is only sometimes
+    /// raised — the segmented control's selected chip — can ask for the rims
+    /// without a second copy of the gradient.
+    func themeEdge(_ theme: TerminalTheme?, cornerRadius: CGFloat) -> some View {
         overlay(
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(
                     LinearGradient(
                         stops: [
-                            .init(color: Color(theme.edge), location: 0),
+                            .init(color: Color(theme?.edge ?? .clear), location: 0),
                             .init(color: .clear, location: 0.5),
-                            .init(color: Color(theme.edgeLow), location: 1)
+                            .init(color: Color(theme?.edgeLow ?? .clear), location: 1)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
@@ -246,7 +249,10 @@ struct DesignChip: View {
     enum Style {
         /// On `--accentSoft` in `--accent`: the transport badge.
         case filled
-        /// `1px solid var(--rule)` in `--ink2`: the profile row badge.
+        /// On `--sunken` in `--ink2`: the profile row badge. The design draws it as
+        /// a hairline box, which was the whole of it; under ADR-0006 a chip is told
+        /// apart by its fill like every other surface, so the outline became the
+        /// well the filled chip's accent tint sits opposite.
         case bordered
         /// The legacy key's warning badge.
         case warn
@@ -266,10 +272,6 @@ struct DesignChip: View {
             .padding(.vertical, 4)
             .padding(.horizontal, style == .bordered ? 5 : 6)
             .background(Color(background), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .strokeBorder(Color(style == .bordered ? theme.rule : .clear), lineWidth: 1)
-            )
     }
 
     private var foreground: UIColor {
@@ -283,7 +285,7 @@ struct DesignChip: View {
     private var background: UIColor {
         switch style {
         case .filled: return theme.accentSoft
-        case .bordered: return .clear
+        case .bordered: return theme.sunken
         case .warn: return theme.warn.withAlphaComponent(0.12)
         }
     }
@@ -388,10 +390,14 @@ struct DesignSegmentedControl<Value: Hashable>: View {
                         .foregroundStyle(Color(selected ? theme.accent : theme.ink2))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, metrics.segmentPadding)
+                        // `--segLift` is `0 0 0 transparent`: the selection is a
+                        // raised surface like any other, so it is a fill difference
+                        // and the two rims, and nothing is lifted off the track.
                         .background(
                             Color(selected ? theme.paper : .clear),
                             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
                         )
+                        .themeEdge(selected ? theme : nil, cornerRadius: 8)
                 }
                 .buttonStyle(.plain)
                 .disabled(!isEnabled(option.value))

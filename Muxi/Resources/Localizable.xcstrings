@@ -513,22 +513,6 @@
         }
       }
     },
-    "Close search": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close search"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "关闭搜索"
-          }
-        }
-      }
-    },
     "Collapse": {
       "localizations": {
         "en": {
@@ -685,6 +669,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法连接到 %@"
+          }
+        }
+      }
+    },
+    "Could not add that file": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not add that file"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法添加这个文件"
           }
         }
       }
@@ -2701,6 +2701,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "解锁 SSH 密钥以连接"
+          }
+        }
+      }
+    },
+    "Upload a file": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload a file"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上传文件"
           }
         }
       }

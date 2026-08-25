@@ -89,7 +89,10 @@ struct SessionGridView: View {
         .padding(.top, 14)
         .padding(.horizontal, 16)
         .padding(.bottom, 18)
-        .frame(maxWidth: .infinity, alignment: .top)
+        // The alignment needs a height to align against. Without `maxHeight` the
+        // stack is its natural height and the sheet centres it, which put the
+        // grid halfway down the detent instead of under the drag indicator.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 

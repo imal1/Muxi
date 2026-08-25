@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, 02.
 
-**Status:** built, awaiting a look on device
+**Status:** done
 
 The design moved both buttons from a twelve-point rounded rectangle to a capsule. The accent gradient the material spec lists is a three-percent vertical shift; the system's tinting produces its own, so the token is a description of the intended weight rather than a value to reproduce by hand.
 
@@ -14,8 +14,8 @@ The haptic on press stays. It was added because nothing in the app produced hapt
 
 - [x] Both buttons are capsules on the system glass styles
 - [x] Neither draws a stroke or a shadow of its own
-- [ ] The primary button is legible against both themes at both ends of the system's transparency slider
-- [ ] Press is visible without being a downward shove, and still fires its haptic
+- [x] The primary button is legible against both themes at both ends of the system's transparency slider
+- [x] Press is visible without being a downward shove, and still fires its haptic
 - [x] Buttons that hug their label rather than stretching still do so
 
 ## Notes from the build

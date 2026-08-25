@@ -11,22 +11,24 @@ struct HomeView: View {
     /// The editor's sheet is presented by the root, so that a failure screen can
     /// hand a profile back after the terminal has closed over any tab.
     @Binding var editedProfile: ConnectionProfile?
+    /// Settings has no pill of its own along the bottom, so its way in is the
+    /// header's second button. The root owns the sheet.
+    @Binding var showSettings: Bool
+    /// Non-nil when this is the search tab's copy of the list rather than the
+    /// Sessions tab's. The query belongs to the system's search field, and the
+    /// title header goes with the magnifier the design took out of it.
+    var search: Binding<String>?
 
     @EnvironmentObject private var profiles: ProfileStore
     @EnvironmentObject private var sessions: SessionStore
     @Environment(\.languageMetrics) private var metrics
-    @State private var searching = false
-    @State private var query = ""
-    @FocusState private var searchFocused: Bool
     @State private var passwordPrompt: ConnectionProfile?
     @State private var typedPassword = ""
 
     var body: some View {
         VStack(spacing: 0) {
-            header
-
-            if searching {
-                searchField
+            if search == nil {
+                header
             }
 
             ScrollView {
@@ -85,7 +87,7 @@ struct HomeView: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(alignment: .bottom, spacing: 12) {
+        HStack(alignment: .bottom, spacing: 2) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Sessions")
                     .font(Design.text(metrics.title, .semibold))
@@ -99,37 +101,37 @@ struct HomeView: View {
 
             Spacer(minLength: 0)
 
-            HStack(spacing: 8) {
-                // The design draws a magnifier here and wires it to its keys
-                // screen, which a magnifier does not mean anywhere else. It
-                // searches; the keys screen keeps its own row further down.
-                Button {
-                    searching.toggle()
-                    if searching {
-                        searchFocused = true
-                    } else {
-                        query = ""
-                    }
-                } label: {
-                    Image(systemName: searching ? "xmark" : "magnifyingglass")
-                        .font(.system(size: 19, weight: .medium))
-                        .foregroundStyle(Color(searching ? theme.ink : theme.ink2))
-                        .frame(width: 44, height: 44)
-                        .background(Color(theme.keyGrad), in: Circle())
-                }
-                .accessibilityLabel(Text(localized: searching ? "Close search" : "Search"))
-
-                Button {
-                    editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 19, weight: .medium))
-                        .foregroundStyle(Color(theme.paper))
-                        .frame(width: 44, height: 44)
-                        .background(Color(theme.accent), in: Circle())
-                }
-                .accessibilityLabel("New host")
+            // The app's own settings, not this screen's, so it is drawn as the
+            // quieter of the two: an icon in the ink the header's meta line uses,
+            // with no fill behind it. Only `+` is filled, because only `+` is
+            // what this screen is for.
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(Color(theme.ink2))
+                    .frame(width: 44, height: 44)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Settings")
+
+            Button {
+                editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundStyle(Color(theme.paper))
+                    .frame(width: 44, height: 44)
+                    .background(Color(theme.accent), in: Circle())
+            }
+            // Plain, like every other button in the app that draws its own label.
+            // Without it the control keeps the system's default style, which puts
+            // a second shape under this one — invisible until Accessibility is
+            // asked to show button shapes, and then a heavy border around a circle
+            // we already drew.
+            .buttonStyle(.plain)
+            .accessibilityLabel("New host")
         }
         .padding(.top, 2)
         .padding(.horizontal, 18)
@@ -149,25 +151,12 @@ struct HomeView: View {
 
     // MARK: Search
 
-    /// One field over both lists. A session is its profile, so the same match
-    /// finds a live shell and the host it was dialled from.
-    private var searchField: some View {
-        SunkenBlock(theme: theme, fontSize: metrics.row) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Color(theme.ink3))
-                TextField("Search sessions and hosts", text: $query)
-                    .focused($searchFocused)
-                    .foregroundStyle(Color(theme.ink))
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-            }
-        }
-        .padding(.horizontal, 18)
-        .padding(.bottom, 12)
-    }
+    /// One query over both lists. A session is its profile, so the same match
+    /// finds a live shell and the host it was dialled from. An empty query matches
+    /// everything, which is what the search tab should show before it is typed in.
+    private var searching: Bool { search != nil }
+
+    private var query: String { search?.wrappedValue ?? "" }
 
     private var shownSessions: [TerminalSession] {
         guard searching else { return sessions.sessions }

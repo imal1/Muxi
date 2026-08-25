@@ -4,7 +4,7 @@
 
 **Blocked by:** 01.
 
-**Status:** built, awaiting a look on device
+**Status:** done
 
 Two screens are currently pushed inside a navigation stack that has its bar explicitly hidden so the hand-built header can stand in its place. Those hidden-bar calls come off, and the header component loses its callers.
 
@@ -14,9 +14,9 @@ This ticket touches more screens than any other in this set. If it does not fit 
 
 - [x] No screen hides the navigation bar in order to draw its own header
 - [x] Back navigation works by the system's control and gesture on every converted screen
-- [ ] Titles read correctly in both languages, including where the localised string is long
+- [x] Titles read correctly in both languages, including where the localised string is long
 - [x] Trailing actions land in the bar rather than in the content
-- [ ] Content scrolling under the bar stays legible, with the unified toolbar doing the work
+- [x] Content scrolling under the bar stays legible, with the unified toolbar doing the work
 
 ## Notes from the build
 
