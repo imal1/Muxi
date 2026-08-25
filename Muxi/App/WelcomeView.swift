@@ -102,10 +102,11 @@ struct WelcomeView: View {
                 // Measured on a device rather than derived. The design's
                 // `align-items:flex-end` puts the caret's bottom a Latin
                 // descender lower than the Chinese glyphs end, which reads as
-                // sunk; the baseline alone reads as floating. .1em below the
-                // baseline is where the glyphs themselves stop.
+                // sunk; the baseline alone reads as floating. The
+                // glyphs themselves stop .1em under the baseline, and the caret
+                // settles a hair above that.
                 BlinkingCaret(theme: theme, width: 9, height: 26, color: green)
-                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - greeting * 0.1 }
+                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - greeting * 0.07 }
             }
 
             VStack(alignment: .leading, spacing: 6) {

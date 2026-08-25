@@ -1,7 +1,7 @@
 # Graph Report - Muxi  (2026-08-25)
 
 ## Corpus Check
-- 169 files · ~143,446 words
+- 169 files · ~143,453 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b456c3ec`
+- Built from commit: `616b9e07`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -170,9 +170,9 @@
 - Content
 - .apply
 - SSHKeyStoreTests
+- FileTransferTests
 - SSHKeyStoreError
 - MuxiApp
-- .takeDirtySnapshot
 - SFTPPacketType
 - ProfileStoreTests.swift
 - ConnectionProfile
@@ -359,7 +359,7 @@ Cohesion: 0.15
 Nodes (12): 1. 先读这些，不要凭印象, 2. 当前设计状态（代码侧）, 3.1 设计稿本身有问题，代码是对的, 3.2 代码有意偏离设计，按用户指令, 3.3 已知未闭合, 3. 代码与设计不符的地方（按「谁对」分类）, 4. 用户的硬性要求（不要重新讨论）, 5. 建议调用的 skill (+4 more)
 
 ### Community 61 - "TerminalScreen.swift"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (8): StaticString, TerminalSignposts, UInt8, String, UIPress, os, OSSignpostID, UIPressesEvent
 
 ### Community 62 - "SessionState"
@@ -519,7 +519,7 @@ Cohesion: 0.18
 Nodes (9): ButtonStyle, KeyButtonStyle, Page, modifiers, navigation, snippets, tmux, Configuration (+1 more)
 
 ### Community 143 - "SnippetsView"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (7): CGContext, ClosedRange, BackgroundFillKey, CGFloat, TerminalColor, UIColor, NSAttributedString
 
 ### Community 148 - "State"
@@ -542,6 +542,10 @@ Nodes (8): Bool, CGFloat, TerminalFontFace, ibmPlexMono, jetBrainsMono, spaceMon
 Cohesion: 0.47
 Nodes (3): KnownHostsView, String, UniformTypeIdentifiers
 
+### Community 155 - "FileTransferTests"
+Cohesion: 0.50
+Nodes (3): CellSnapshotMode, ScrollbackSnapshotMode, TerminalSnapshot
+
 ### Community 156 - "SSHKeyStoreError"
 Cohesion: 0.29
 Nodes (7): LocalizedError, SSHKeyStoreError, encrypted, missing, presenceRefused, unreadable, unsupportedType
@@ -549,10 +553,6 @@ Nodes (7): LocalizedError, SSHKeyStoreError, encrypted, missing, presenceRefused
 ### Community 162 - "MuxiApp"
 Cohesion: 0.10
 Nodes (16): AnyObject, ConnectionProfile, Date, Double, Duration, Int, Never, PreviewLine (+8 more)
-
-### Community 163 - ".takeDirtySnapshot"
-Cohesion: 0.50
-Nodes (3): CellSnapshotMode, ScrollbackSnapshotMode, TerminalSnapshot
 
 ### Community 167 - "SFTPPacketType"
 Cohesion: 0.14
@@ -574,7 +574,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.099) - this node is a cross-community bridge._
 - **Why does `TerminalView` connect `TerminalView` to `MuxiApp`, `SessionStore`, `.begin`, `TerminalSnapshot`, `UnconfirmedRenderingTests`, `SnippetsView`, `ios-frame.jsx`, `.sendMouse`, `.apply`, `TerminalHostView`, `TerminalScreen.swift`?**
   _High betweenness centrality (0.072) - this node is a cross-community bridge._
-- **Why does `TerminalTheme` connect `Identifiable` to `SFTPConnection`, `UInt8`, `Content`, `SSHKeyStoreTests`, `.connect`, `SSHKey`, `ConnectionProfile`, `HomeView`, `TerminalScreen.swift`, `.init`, `SSHKey`, `ProfileStore`, `Runbook`, `DesignButtonStyle`, `SessionPreview`, `.resolve`, `SessionGridView`, `FailureView`, `.put`, `LatencyBars`?**
+- **Why does `TerminalTheme` connect `Identifiable` to `SFTPConnection`, `SnippetsView`, `UInt8`, `Content`, `SSHKeyStoreTests`, `.connect`, `SSHKey`, `ConnectionProfile`, `HomeView`, `TerminalScreen.swift`, `.init`, `SSHKey`, `ProfileStore`, `Runbook`, `DesignButtonStyle`, `SessionPreview`, `.resolve`, `SessionGridView`, `FailureView`, `.put`, `LatencyBars`?**
   _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **Are the 30 inferred relationships involving `TerminalBuffer` (e.g. with `parseWorkload()` and `scrollbackCOWAfterSnapshot()`) actually correct?**
   _`TerminalBuffer` has 30 INFERRED edges - model-reasoned connections that need verification._

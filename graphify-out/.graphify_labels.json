@@ -154,9 +154,9 @@
   "152": "Content",
   "153": ".apply",
   "154": "SSHKeyStoreTests",
+  "155": "FileTransferTests",
   "156": "SSHKeyStoreError",
   "162": "MuxiApp",
-  "163": ".takeDirtySnapshot",
   "167": "SFTPPacketType",
   "175": "ProfileStoreTests.swift",
   "183": "ConnectionProfile"
