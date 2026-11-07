@@ -57,13 +57,16 @@ final class TerminalCellTests: XCTestCase {
         XCTAssertEqual(cell.backgroundColor, .ansi(10))
     }
 
-    func testTruecolourParametersAreSkippedRatherThanMisread() {
+    /// A cell holds a palette index, so a truecolour triplet becomes the nearest
+    /// entry of the 256-colour palette — and the parameters after it are still
+    /// read as their own.
+    func testTruecolourParametersMapToNearestPaletteEntryRatherThanMisread() {
         let buffer = TerminalBuffer(cols: 4, rows: 1)
         let parser = VTParser()
         parser.parse(Array("\u{1b}[38;2;10;20;30;1mX".utf8), into: buffer)
 
         let cell = buffer.takeDirtySnapshot().cell(row: 0, col: 0)
         XCTAssertTrue(cell.bold, "the bold parameter after a truecolour triplet must still apply")
-        XCTAssertEqual(cell.foregroundColor, .defaultForeground)
+        XCTAssertEqual(cell.foregroundColor, .ansi(233))
     }
 }

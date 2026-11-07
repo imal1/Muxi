@@ -1,5 +1,12 @@
 import Foundation
 
+/// Which glyphs the printable ASCII range shows. DEC line drawing is how
+/// ncurses draws boxes on a terminal that declares `acsc`, as xterm does.
+enum TerminalCharset: Equatable, Sendable {
+    case ascii
+    case decSpecialGraphics
+}
+
 final class TerminalBuffer {
     private(set) var cols: Int
     private(set) var rows: Int
@@ -11,7 +18,21 @@ final class TerminalBuffer {
     private var pendingScrollbackCells: [TerminalCell] = []
     private var pendingScrollbackDroppedRows = 0
     private var mainCells: [TerminalCell]?
-    private var savedCursor: (row: Int, col: Int)?
+
+    /// What DECSC keeps. xterm keeps one per screen, so a program that saves the
+    /// cursor inside the alternate screen cannot move the shell's cursor.
+    private struct SavedCursor {
+        var row: Int
+        var col: Int
+        var style: TerminalCell
+        var pendingWrap: Bool
+        var originMode: Bool
+        var charsets: [TerminalCharset]
+        var activeCharset: Int
+    }
+
+    private var savedCursorMain: SavedCursor?
+    private var savedCursorAlternate: SavedCursor?
     private var dirtyRows = IndexSet()
     private var pendingWrap = false
     private(set) var usesAlternateScreen = false
@@ -19,12 +40,37 @@ final class TerminalBuffer {
     private(set) var focusReportingEnabled = false
     private(set) var mouseTrackingMode: MouseTrackingMode = .off
     private(set) var sgrMouseEnabled = false
+    /// DECCKM. When set, the cursor keys are sent as `ESC O A` rather than
+    /// `ESC [ A` — what a full-screen program that turned it on is listening for.
+    private(set) var applicationCursorKeys = false
+    /// IRM: printed characters push the rest of the line right.
+    private(set) var insertMode = false
+    /// DECAWM. Off, a character written in the last column overwrites it.
+    private(set) var autowrap = true
+    /// DECTCEM. Full-screen programs hide the cursor while they repaint.
+    private(set) var cursorVisible = true
+    /// DECOM: cursor addressing is relative to the scroll region.
+    private(set) var originMode = false
+    /// Bytes the terminal owes the host — answers to its queries. Collected here
+    /// and handed out with the next snapshot for the session to write back.
+    private var pendingReplies: [UInt8] = []
     private var pendingClipboardWrite: String?
     /// What the remote program last set as the window title — the terminal top
     /// bar shows it as the path, rather than guessing one.
     private(set) var title: String?
     private var scrollTop = 0
     private var scrollBottom: Int
+    private var tabStops: [Bool]
+    private var charsets: [TerminalCharset] = [.ascii, .ascii, .ascii, .ascii] {
+        didSet { lineDrawingActive = charsets[activeCharset] == .decSpecialGraphics }
+    }
+    private var activeCharset = 0 {
+        didSet { lineDrawingActive = charsets[activeCharset] == .decSpecialGraphics }
+    }
+    /// Read for every character printed, so kept rather than looked up.
+    private var lineDrawingActive = false
+    /// For REP: the last graphic character printed.
+    private var lastPrinted: UnicodeScalar?
     var currentStyle = TerminalCell()
 
     init(cols: Int = 80, rows: Int = 24, maxScrollbackRows: Int = 5000) {
@@ -33,7 +79,12 @@ final class TerminalBuffer {
         self.maxScrollbackRows = max(0, maxScrollbackRows)
         self.cells = Array(repeating: TerminalCell(), count: cols * rows)
         self.scrollBottom = max(0, rows - 1)
+        self.tabStops = Self.defaultTabStops(cols: cols)
         dirtyRows.insert(integersIn: 0..<rows)
+    }
+
+    private static func defaultTabStops(cols: Int) -> [Bool] {
+        (0..<max(cols, 0)).map { $0 > 0 && $0 % 8 == 0 }
     }
 
     func resize(cols: Int, rows: Int) {
@@ -61,20 +112,26 @@ final class TerminalBuffer {
             self.mainCells = resizedMain
         }
         resizeScrollback(from: oldCols, to: cols)
+        if cols > oldCols {
+            tabStops += (oldCols..<cols).map { $0 % 8 == 0 }
+        } else {
+            tabStops = Array(tabStops.prefix(cols))
+        }
         cursorCol = min(cursorCol, cols - 1)
         cursorRow = min(cursorRow, rows - 1)
+        pendingWrap = false
         resetScrollRegion()
         dirtyRows.insert(integersIn: 0..<rows)
     }
 
-    /// Convenience for callers holding a `Character`; the parser writes scalars
-    /// directly. A multi-scalar grapheme lands one cell per scalar — combining
-    /// mark handling is a separate piece of work.
+    // MARK: Printing
+
+    /// Convenience for callers holding a `Character`. A CR LF pair is one
+    /// `Character` in Swift, so it is taken apart here.
     func put(_ char: Character) {
         let scalars = Array(char.unicodeScalars)
         if scalars.count == 2, scalars[0].value == 0x0d, scalars[1].value == 0x0a {
-            pendingWrap = false
-            cursorCol = 0
+            carriageReturn()
             lineFeed()
             return
         }
@@ -83,41 +140,192 @@ final class TerminalBuffer {
         }
     }
 
+    /// Kept for callers that write controls and text through one door; the parser
+    /// calls the operations directly.
     func put(scalar: UnicodeScalar) {
         switch scalar.value {
         case 0x0a:
-            pendingWrap = false
             lineFeed()
-            return
         case 0x0d:
-            pendingWrap = false
-            cursorCol = 0
-            return
+            carriageReturn()
         case 0x08:
-            pendingWrap = false
-            cursorCol = max(0, cursorCol - 1)
-            return
+            backspace()
         default:
-            break
+            print(scalar)
         }
+    }
+
+    /// Writes one graphic character at the cursor and advances it.
+    func print(_ incoming: UnicodeScalar) {
         guard rows > 0, cols > 0 else { return }
+        var scalar = incoming
+        if lineDrawingActive, let mapped = Self.decSpecialGraphics(scalar) {
+            scalar = mapped
+        }
+        let width = scalar.value < 0x300 ? 1 : Self.displayWidth(of: scalar)
+        if width == 0 {
+            combine(scalar)
+            return
+        }
+        lastPrinted = scalar
+
         if pendingWrap {
+            if autowrap {
+                cursorCol = 0
+                lineFeed()
+            }
+            pendingWrap = false
+        }
+        // A wide character that does not fit in the last column goes to the next
+        // line whole, as it does on the host that measured it.
+        if width == 2, cursorCol == cols - 1 {
+            guard autowrap, cols > 1 else { return }
+            setCell(row: cursorRow, col: cursorCol, TerminalCell())
             cursorCol = 0
             lineFeed()
-            pendingWrap = false
+        }
+        if insertMode {
+            shiftRight(row: cursorRow, from: cursorCol, by: width)
+        }
+        detachWideCharacter(row: cursorRow, col: cursorCol)
+        if width == 2 {
+            detachWideCharacter(row: cursorRow, col: cursorCol + 1)
         }
         cells[index(row: cursorRow, col: cursorCol)] = styledCell(scalar)
-        dirtyRows.insert(cursorRow)
-        let width = displayWidth(of: scalar)
         if width == 2, cursorCol + 1 < cols {
-            cells[index(row: cursorRow, col: cursorCol + 1)] = TerminalCell()
+            var continuation = TerminalCell()
+            continuation.backgroundColor = currentStyle.backgroundColor
+            continuation.flags.formUnion(currentStyle.flags.intersection([.inverse, .underline]))
+            cells[index(row: cursorRow, col: cursorCol + 1)] = continuation
+            if cursorCol + 2 < cols, isContinuation(row: cursorRow, col: cursorCol + 2) {
+                cells[index(row: cursorRow, col: cursorCol + 2)] = blankCell()
+            }
         }
+        dirtyRows.insert(cursorRow)
         cursorCol += width
         if cursorCol >= cols {
             cursorCol = cols - 1
-            pendingWrap = true
+            pendingWrap = autowrap
         }
     }
+
+    /// A combining mark or other zero-width character belongs to the character
+    /// before it and takes no column. A cell holds one scalar, so the pair is
+    /// composed when Unicode has a single character for it, and otherwise the
+    /// mark is dropped — the line keeps its geometry either way.
+    private func combine(_ mark: UnicodeScalar) {
+        var col = pendingWrap ? cursorCol : cursorCol - 1
+        guard col >= 0 else { return }
+        if isContinuation(row: cursorRow, col: col) {
+            col -= 1
+        }
+        let base = cells[index(row: cursorRow, col: col)]
+        guard base.scalar != 0x20 else { return }
+        let composed = (String(base.unicodeScalar) + String(mark)).precomposedStringWithCanonicalMapping.unicodeScalars
+        guard composed.count == 1, let scalar = composed.first else { return }
+        cells[index(row: cursorRow, col: col)].scalar = scalar.value
+        dirtyRows.insert(cursorRow)
+    }
+
+    func repeatLastCharacter(_ count: Int) {
+        guard let lastPrinted else { return }
+        for _ in 0..<min(count, cols * rows) {
+            print(lastPrinted)
+        }
+    }
+
+    // MARK: Controls
+
+    func carriageReturn() {
+        pendingWrap = false
+        cursorCol = 0
+    }
+
+    func backspace() {
+        pendingWrap = false
+        cursorCol = max(0, cursorCol - 1)
+    }
+
+    /// LF, VT and FF. At the bottom of the scroll region the region scrolls;
+    /// below the region, at the bottom of the screen, nothing moves at all.
+    func lineFeed() {
+        pendingWrap = false
+        if cursorRow == scrollBottom {
+            scrollRegionUp(1)
+        } else if cursorRow < rows - 1 {
+            cursorRow += 1
+        }
+    }
+
+    func index() {
+        lineFeed()
+    }
+
+    func nextLine() {
+        lineFeed()
+        cursorCol = 0
+    }
+
+    /// ESC M. Steps up a line, and scrolls the region down when the cursor is
+    /// already at its top — which is how a pager moves backwards.
+    func reverseIndex() {
+        pendingWrap = false
+        if cursorRow == scrollTop {
+            scrollRegionDown(1)
+        } else if cursorRow > 0 {
+            cursorRow -= 1
+        }
+    }
+
+    /// Tabs move the cursor and paint nothing. ncurses uses them as cursor
+    /// motion, so a tab that wrote spaces wiped what it moved over.
+    func tab(count: Int = 1) {
+        pendingWrap = false
+        for _ in 0..<count {
+            var col = cursorCol + 1
+            while col < cols - 1, !tabStops[col] {
+                col += 1
+            }
+            cursorCol = min(col, cols - 1)
+        }
+    }
+
+    func backTab(count: Int = 1) {
+        pendingWrap = false
+        for _ in 0..<count {
+            var col = cursorCol - 1
+            while col > 0, !tabStops[col] {
+                col -= 1
+            }
+            cursorCol = max(col, 0)
+        }
+    }
+
+    func setTabStop() {
+        guard cursorCol < tabStops.count else { return }
+        tabStops[cursorCol] = true
+    }
+
+    func clearTabStops(mode: Int) {
+        switch mode {
+        case 0:
+            if cursorCol < tabStops.count { tabStops[cursorCol] = false }
+        case 3:
+            tabStops = Array(repeating: false, count: cols)
+        default:
+            break
+        }
+    }
+
+    func shiftOut() { activeCharset = 1 }
+    func shiftIn() { activeCharset = 0 }
+
+    func designateCharset(_ slot: Int, _ charset: TerminalCharset) {
+        guard charsets.indices.contains(slot) else { return }
+        charsets[slot] = charset
+    }
+
+    // MARK: Cursor
 
     func moveCursor(row: Int, col: Int) {
         cursorRow = min(max(row, 0), rows - 1)
@@ -129,6 +337,81 @@ final class TerminalBuffer {
         moveCursor(row: cursorRow + rowDelta, col: cursorCol + colDelta)
     }
 
+    /// CUP. In origin mode the row counts from the top of the scroll region and
+    /// cannot leave it.
+    func setCursorPosition(row: Int, col: Int) {
+        if originMode {
+            moveCursor(row: min(scrollTop + max(row, 0), scrollBottom), col: col)
+        } else {
+            moveCursor(row: row, col: col)
+        }
+    }
+
+    func setCursorRow(_ row: Int) {
+        setCursorPosition(row: row, col: cursorCol)
+    }
+
+    func setCursorColumn(_ col: Int) {
+        moveCursor(row: cursorRow, col: col)
+    }
+
+    /// CUU and CUD stop at the scroll region's edge when they start inside it.
+    func cursorUp(_ count: Int) {
+        let limit = cursorRow >= scrollTop ? scrollTop : 0
+        moveCursor(row: max(cursorRow - count, limit), col: cursorCol)
+    }
+
+    func cursorDown(_ count: Int) {
+        let limit = cursorRow <= scrollBottom ? scrollBottom : rows - 1
+        moveCursor(row: min(cursorRow + count, limit), col: cursorCol)
+    }
+
+    func cursorForward(_ count: Int) {
+        moveCursor(row: cursorRow, col: cursorCol + count)
+    }
+
+    func cursorBackward(_ count: Int) {
+        moveCursor(row: cursorRow, col: cursorCol - count)
+    }
+
+    func saveCursor() {
+        let saved = SavedCursor(
+            row: cursorRow,
+            col: cursorCol,
+            style: currentStyle,
+            pendingWrap: pendingWrap,
+            originMode: originMode,
+            charsets: charsets,
+            activeCharset: activeCharset
+        )
+        if usesAlternateScreen {
+            savedCursorAlternate = saved
+        } else {
+            savedCursorMain = saved
+        }
+    }
+
+    /// With nothing saved, xterm restores the power-on state: home, plain.
+    func restoreCursor() {
+        let saved = usesAlternateScreen ? savedCursorAlternate : savedCursorMain
+        guard let saved else {
+            moveCursor(row: 0, col: 0)
+            currentStyle = TerminalCell()
+            originMode = false
+            charsets = [.ascii, .ascii, .ascii, .ascii]
+            activeCharset = 0
+            return
+        }
+        moveCursor(row: saved.row, col: saved.col)
+        currentStyle = saved.style
+        originMode = saved.originMode
+        charsets = saved.charsets
+        activeCharset = saved.activeCharset
+        pendingWrap = saved.pendingWrap && cursorCol == cols - 1
+    }
+
+    // MARK: Erasing
+
     func eraseDisplay() {
         eraseDisplay(mode: 2)
     }
@@ -136,23 +419,27 @@ final class TerminalBuffer {
     func eraseDisplay(mode: Int) {
         switch mode {
         case 0:
-            eraseLineFromCursor()
+            eraseLine(mode: 0)
             if cursorRow + 1 < rows {
                 for row in (cursorRow + 1)..<rows {
-                    eraseRow(row)
+                    fillRow(row, with: blankCell())
                 }
             }
         case 1:
             if cursorRow > 0 {
                 for row in 0..<cursorRow {
-                    eraseRow(row)
+                    fillRow(row, with: blankCell())
                 }
             }
-            eraseLineToCursor()
-        case 2, 3:
+            eraseLine(mode: 1)
+        case 2:
             for row in 0..<rows {
-                eraseRow(row)
+                fillRow(row, with: blankCell())
             }
+        case 3:
+            // The scrollback only; what is on screen stays. `clear` sends this
+            // after erasing the screen itself.
+            clearScrollback()
         default:
             break
         }
@@ -164,25 +451,29 @@ final class TerminalBuffer {
 
     func eraseLine(mode: Int) {
         guard cursorRow < rows else { return }
-        let range: Range<Int>
         switch mode {
         case 1:
-            range = 0..<(cursorCol + 1)
+            fill(row: cursorRow, from: 0, to: cursorCol + 1)
         case 2:
-            range = 0..<cols
+            fill(row: cursorRow, from: 0, to: cols)
         default:
-            range = cursorCol..<cols
-        }
-        for col in range {
-            cells[index(row: cursorRow, col: col)] = TerminalCell()
+            fill(row: cursorRow, from: cursorCol, to: cols)
         }
         pendingWrap = false
-        dirtyRows.insert(cursorRow)
     }
 
     func eraseLineToCursor() {
         eraseLine(mode: 1)
     }
+
+    /// Blanks cells in place, leaving everything after them where it is.
+    func eraseCharacters(_ count: Int) {
+        guard cursorRow < rows else { return }
+        fill(row: cursorRow, from: cursorCol, to: min(cols, cursorCol + count))
+        pendingWrap = false
+    }
+
+    // MARK: Inserting and deleting
 
     /// Insert and delete lines inside the scroll region. A full-screen program
     /// repaints one changed line by shifting the rest rather than rewriting the
@@ -197,7 +488,7 @@ final class TerminalBuffer {
             row -= 1
         }
         for row in cursorRow..<(cursorRow + moved) {
-            clearRowCells(row)
+            fillRow(row, with: blankCell())
         }
         pendingWrap = false
         dirtyRows.insert(integersIn: cursorRow...scrollBottom)
@@ -213,7 +504,7 @@ final class TerminalBuffer {
             row += 1
         }
         for row in (scrollBottom - moved + 1)...scrollBottom {
-            clearRowCells(row)
+            fillRow(row, with: blankCell())
         }
         pendingWrap = false
         dirtyRows.insert(integersIn: cursorRow...scrollBottom)
@@ -222,68 +513,69 @@ final class TerminalBuffer {
     /// The same idea within a line: shift the tail rather than rewrite it.
     func insertCharacters(_ count: Int) {
         guard cursorRow < rows else { return }
-        let moved = min(count, cols - cursorCol)
-        guard moved > 0 else { return }
-        let rowStart = cursorRow * cols
-        var col = cols - 1
-        while col >= cursorCol + moved {
-            cells[rowStart + col] = cells[rowStart + col - moved]
-            col -= 1
-        }
-        for col in cursorCol..<(cursorCol + moved) {
-            cells[rowStart + col] = TerminalCell()
-        }
+        detachWideCharacter(row: cursorRow, col: cursorCol)
+        shiftRight(row: cursorRow, from: cursorCol, by: count)
         pendingWrap = false
-        dirtyRows.insert(cursorRow)
     }
 
     func deleteCharacters(_ count: Int) {
         guard cursorRow < rows else { return }
         let moved = min(count, cols - cursorCol)
         guard moved > 0 else { return }
+        detachWideCharacter(row: cursorRow, col: cursorCol)
+        detachWideCharacter(row: cursorRow, col: cursorCol + moved)
         let rowStart = cursorRow * cols
         var col = cursorCol
         while col + moved < cols {
             cells[rowStart + col] = cells[rowStart + col + moved]
             col += 1
         }
+        let blank = blankCell()
         for col in (cols - moved)..<cols {
-            cells[rowStart + col] = TerminalCell()
+            cells[rowStart + col] = blank
         }
         pendingWrap = false
         dirtyRows.insert(cursorRow)
     }
 
-    /// Blanks cells in place, leaving everything after them where it is.
-    func eraseCharacters(_ count: Int) {
-        guard cursorRow < rows else { return }
-        let erased = min(count, cols - cursorCol)
-        guard erased > 0 else { return }
-        let rowStart = cursorRow * cols
-        for col in cursorCol..<(cursorCol + erased) {
-            cells[rowStart + col] = TerminalCell()
+    private func shiftRight(row: Int, from start: Int, by count: Int) {
+        let moved = min(count, cols - start)
+        guard moved > 0 else { return }
+        let rowStart = row * cols
+        var col = cols - 1
+        while col >= start + moved {
+            cells[rowStart + col] = cells[rowStart + col - moved]
+            col -= 1
         }
-        pendingWrap = false
-        dirtyRows.insert(cursorRow)
+        let blank = blankCell()
+        for col in start..<(start + moved) {
+            cells[rowStart + col] = blank
+        }
+        // A wide character pushed into the last column has lost its other half.
+        if Self.isWide(cells[rowStart + cols - 1].scalar) {
+            cells[rowStart + cols - 1] = blank
+        }
+        dirtyRows.insert(row)
     }
 
-    /// ESC M. Steps up a line, and scrolls the region down when the cursor is
-    /// already at its top — which is how a pager moves backwards.
-    func reverseIndex() {
-        if cursorRow == scrollTop {
-            scrollDown(top: scrollTop, bottom: scrollBottom)
-        } else if cursorRow > 0 {
-            cursorRow -= 1
-        }
-        pendingWrap = false
+    // MARK: Scrolling
+
+    func scrollUp(_ count: Int) {
+        scrollRegionUp(count)
+    }
+
+    func scrollDown(_ count: Int) {
+        scrollRegionDown(count)
     }
 
     func setScrollRegion(top: Int, bottom: Int) {
-        let clampedTop = min(max(top, 0), rows - 1)
-        let clampedBottom = min(max(bottom, clampedTop), rows - 1)
+        let clampedTop = max(top, 0)
+        let clampedBottom = min(bottom, rows - 1)
+        // A region must be at least two lines; anything else is ignored.
+        guard clampedTop < clampedBottom else { return }
         scrollTop = clampedTop
         scrollBottom = clampedBottom
-        moveCursor(row: 0, col: 0)
+        setCursorPosition(row: 0, col: 0)
     }
 
     func resetScrollRegion() {
@@ -291,46 +583,61 @@ final class TerminalBuffer {
         scrollBottom = max(0, rows - 1)
     }
 
+    private func scrollRegionUp(_ count: Int) {
+        for _ in 0..<min(count, scrollBottom - scrollTop + 1) {
+            scrollUp(top: scrollTop, bottom: scrollBottom)
+        }
+    }
+
+    private func scrollRegionDown(_ count: Int) {
+        for _ in 0..<min(count, scrollBottom - scrollTop + 1) {
+            scrollDown(top: scrollTop, bottom: scrollBottom)
+        }
+    }
+
+    // MARK: Screens and modes
+
     func useAlternateScreen(_ enabled: Bool, clear: Bool) {
         guard enabled != usesAlternateScreen else {
             if clear {
-                eraseDisplay(mode: 2)
-                moveCursor(row: 0, col: 0)
+                for row in 0..<rows { fillRow(row, with: TerminalCell()) }
             }
             return
         }
 
         if enabled {
             mainCells = cells
-            savedCursor = (cursorRow, cursorCol)
             cells = Array(repeating: TerminalCell(), count: cols * rows)
             usesAlternateScreen = true
-            resetScrollRegion()
-            moveCursor(row: 0, col: 0)
+            savedCursorAlternate = nil
         } else {
             if let mainCells {
                 cells = mainCells
             }
             mainCells = nil
             usesAlternateScreen = false
-            resetScrollRegion()
-            if let savedCursor {
-                moveCursor(row: savedCursor.row, col: savedCursor.col)
-            } else {
-                moveCursor(row: 0, col: 0)
-            }
-            savedCursor = nil
+            // The view drops the scrollback while the alternate screen is up and
+            // deltas only carry new rows, so without this the history the user
+            // had before opening an editor was gone from the view for good.
+            pendingScrollbackCells = scrollbackCells
+            pendingScrollbackDroppedRows = 0
         }
+        pendingWrap = false
         dirtyRows.insert(integersIn: 0..<rows)
     }
 
-    func saveCursor() {
-        savedCursor = (cursorRow, cursorCol)
+    func setApplicationCursorKeys(_ enabled: Bool) { applicationCursorKeys = enabled }
+    func setInsertMode(_ enabled: Bool) { insertMode = enabled }
+    func setCursorVisible(_ enabled: Bool) { cursorVisible = enabled }
+
+    func setAutowrap(_ enabled: Bool) {
+        autowrap = enabled
+        if !enabled { pendingWrap = false }
     }
 
-    func restoreCursor() {
-        guard let savedCursor else { return }
-        moveCursor(row: savedCursor.row, col: savedCursor.col)
+    func setOriginMode(_ enabled: Bool) {
+        originMode = enabled
+        setCursorPosition(row: 0, col: 0)
     }
 
     func setBracketedPaste(_ enabled: Bool) {
@@ -357,18 +664,122 @@ final class TerminalBuffer {
         title = text
     }
 
+    /// DECSTR: the modes and attributes back to their defaults, the screen left
+    /// as it is.
+    func softReset() {
+        insertMode = false
+        originMode = false
+        autowrap = true
+        cursorVisible = true
+        applicationCursorKeys = false
+        resetScrollRegion()
+        currentStyle = TerminalCell()
+        charsets = [.ascii, .ascii, .ascii, .ascii]
+        activeCharset = 0
+        savedCursorMain = nil
+        savedCursorAlternate = nil
+        pendingWrap = false
+    }
+
+    /// RIS: everything back to power-on, the scrollback excepted.
+    func fullReset() {
+        if usesAlternateScreen {
+            useAlternateScreen(false, clear: false)
+        }
+        softReset()
+        bracketedPasteEnabled = false
+        focusReportingEnabled = false
+        mouseTrackingMode = .off
+        sgrMouseEnabled = false
+        tabStops = Self.defaultTabStops(cols: cols)
+        lastPrinted = nil
+        for row in 0..<rows { fillRow(row, with: TerminalCell()) }
+        moveCursor(row: 0, col: 0)
+    }
+
+    /// DECALN: the screen filled with E, the test pattern for alignment.
+    func screenAlignment() {
+        resetScrollRegion()
+        var cell = TerminalCell()
+        cell.scalar = UInt32(UInt8(ascii: "E"))
+        for row in 0..<rows { fillRow(row, with: cell) }
+        moveCursor(row: 0, col: 0)
+    }
+
+    // MARK: Reports
+
+    func deviceStatusReport(_ request: Int) {
+        switch request {
+        case 5:
+            reply("\u{1b}[0n")
+        case 6:
+            let row = originMode ? cursorRow - scrollTop : cursorRow
+            reply("\u{1b}[\(row + 1);\(cursorCol + 1)R")
+        default:
+            break
+        }
+    }
+
+    /// DA1. A VT220 with ANSI colour — what a program asking needs to know.
+    func reportPrimaryAttributes() {
+        reply("\u{1b}[?62;22c")
+    }
+
+    private func reply(_ text: String) {
+        pendingReplies.append(contentsOf: text.utf8)
+    }
+
+    // MARK: Attributes
+
+    /// The plain form, for callers with no colon sub-parameters.
     func setSGR(_ params: [Int]) {
-        let values = params.isEmpty ? [0] : params
+        setSGR(params, subParameterMask: 0)
+    }
+
+    /// Bit `i` of the mask is set when `params[i]` followed a colon and so
+    /// belongs to the parameter before it: `38:5:196` is one colour, and `4:3`
+    /// is a curly underline rather than underline-then-yellow.
+    func setSGR(_ params: [Int], subParameterMask: UInt32) {
+        guard !params.isEmpty else {
+            currentStyle = TerminalCell()
+            return
+        }
         var index = 0
-        while index < values.count {
-            let value = values[index]
+        while index < params.count {
+            let value = params[index]
+            var groupEnd = index + 1
+            while groupEnd < params.count, groupEnd < 32, subParameterMask & (1 << UInt32(groupEnd)) != 0 {
+                groupEnd += 1
+            }
+            let hasSubParameters = groupEnd > index + 1
             switch value {
             case 0:
                 currentStyle = TerminalCell()
             case 1:
-                currentStyle.bold = true
+                currentStyle.flags.insert(.bold)
+            case 2:
+                currentStyle.flags.insert(.dim)
+            case 3:
+                currentStyle.flags.insert(.italic)
+            case 4:
+                if hasSubParameters, params[index + 1] == 0 {
+                    currentStyle.flags.remove(.underline)
+                } else {
+                    currentStyle.flags.insert(.underline)
+                }
+            case 7:
+                currentStyle.flags.insert(.inverse)
+            case 21:
+                currentStyle.flags.insert(.underline)
             case 22:
-                currentStyle.bold = false
+                currentStyle.flags.remove(.bold)
+                currentStyle.flags.remove(.dim)
+            case 23:
+                currentStyle.flags.remove(.italic)
+            case 24:
+                currentStyle.flags.remove(.underline)
+            case 27:
+                currentStyle.flags.remove(.inverse)
             case 30...37:
                 currentStyle.foregroundColor = .ansi(value - 30)
             case 40...47:
@@ -377,9 +788,23 @@ final class TerminalBuffer {
                 currentStyle.foregroundColor = .ansi(value - 90 + 8)
             case 100...107:
                 currentStyle.backgroundColor = .ansi(value - 100 + 8)
-            case 38, 48:
-                let consumed = applyExtendedColor(values, from: index, isForeground: value == 38)
-                index += consumed
+            case 38, 48, 58:
+                let color: TerminalColor?
+                if hasSubParameters {
+                    color = Self.extendedColor(Array(params[(index + 1)..<groupEnd]), colonForm: true)
+                } else {
+                    let (parsed, consumed) = Self.extendedColor(params, after: index)
+                    color = parsed
+                    groupEnd = index + 1 + consumed
+                }
+                if let color {
+                    if value == 38 {
+                        currentStyle.foregroundColor = color
+                    } else if value == 48 {
+                        currentStyle.backgroundColor = color
+                    }
+                    // 58 is the underline colour, which this cell does not hold.
+                }
             case 39:
                 currentStyle.foregroundColor = .defaultForeground
             case 49:
@@ -387,30 +812,59 @@ final class TerminalBuffer {
             default:
                 break
             }
-            index += 1
+            index = groupEnd
         }
     }
 
-    /// Handles `38;5;n` / `48;5;n` and skips over `38;2;r;g;b`, which the
-    /// palette-indexed cell cannot represent. Returns how many parameters past
-    /// the selector were consumed.
-    private func applyExtendedColor(_ values: [Int], from index: Int, isForeground: Bool) -> Int {
-        guard index + 1 < values.count else { return 0 }
+    /// `38;5;n` and `38;2;r;g;b`, read from the semicolon form. Returns the colour
+    /// and how many parameters after the selector it used.
+    private static func extendedColor(_ values: [Int], after index: Int) -> (TerminalColor?, Int) {
+        guard index + 1 < values.count else { return (nil, 0) }
         switch values[index + 1] {
         case 5:
-            guard index + 2 < values.count else { return 1 }
-            let color = TerminalColor.ansi(values[index + 2])
-            if isForeground {
-                currentStyle.foregroundColor = color
-            } else {
-                currentStyle.backgroundColor = color
-            }
-            return 2
+            guard index + 2 < values.count else { return (nil, 1) }
+            return (.ansi(min(max(values[index + 2], 0), 255)), 2)
         case 2:
-            return min(4, values.count - index - 1)
+            guard index + 4 < values.count else { return (nil, values.count - index - 1) }
+            return (.ansi(nearestPaletteIndex(red: values[index + 2], green: values[index + 3], blue: values[index + 4])), 4)
         default:
-            return 1
+            return (nil, 1)
         }
+    }
+
+    /// The colon form: `5:n`, `2:r:g:b` or `2:space:r:g:b`.
+    private static func extendedColor(_ sub: [Int], colonForm: Bool) -> TerminalColor? {
+        guard let kind = sub.first else { return nil }
+        switch kind {
+        case 5 where sub.count >= 2:
+            return .ansi(min(max(sub[1], 0), 255))
+        case 2 where sub.count >= 4:
+            let rgb = Array(sub.suffix(3))
+            return .ansi(nearestPaletteIndex(red: rgb[0], green: rgb[1], blue: rgb[2]))
+        default:
+            return nil
+        }
+    }
+
+    /// A cell holds a palette index, so 24-bit colour becomes the nearest entry
+    /// of the xterm 256-colour cube or grey ramp. An editor scheme written for
+    /// `termguicolors` keeps its look instead of losing every colour.
+    static func nearestPaletteIndex(red: Int, green: Int, blue: Int) -> Int {
+        let levels = [0, 95, 135, 175, 215, 255]
+        func cubeIndex(_ v: Int) -> Int {
+            var best = 0
+            for (i, level) in levels.enumerated() where abs(level - v) < abs(levels[best] - v) { best = i }
+            return best
+        }
+        func distance(_ r: Int, _ g: Int, _ b: Int) -> Int {
+            (red - r) * (red - r) + (green - g) * (green - g) + (blue - b) * (blue - b)
+        }
+        let r = cubeIndex(red), g = cubeIndex(green), b = cubeIndex(blue)
+        let cube = 16 + 36 * r + 6 * g + b
+        let cubeDistance = distance(levels[r], levels[g], levels[b])
+        let greyIndex = min(23, max(0, ((red + green + blue) / 3 - 3) / 10))
+        let grey = 8 + greyIndex * 10
+        return distance(grey, grey, grey) < cubeDistance ? 232 + greyIndex : cube
     }
 
     func takeDirtySnapshot(
@@ -441,8 +895,10 @@ final class TerminalBuffer {
             scrollbackSnapshotCells = pendingScrollbackCells
             scrollbackDroppedRows = pendingScrollbackDroppedRows
         }
+        let replies = pendingReplies
         dirtyRows.removeAll()
         pendingClipboardWrite = nil
+        pendingReplies.removeAll(keepingCapacity: true)
         pendingScrollbackCells.removeAll(keepingCapacity: true)
         pendingScrollbackDroppedRows = 0
         return TerminalSnapshot(
@@ -463,7 +919,12 @@ final class TerminalBuffer {
             mouseTrackingMode: mouseTrackingMode,
             sgrMouseEnabled: sgrMouseEnabled,
             clipboardWrite: clipboardWrite,
-            title: title
+            title: title,
+            applicationCursorKeys: applicationCursorKeys,
+            insertMode: insertMode,
+            autowrap: autowrap,
+            cursorVisible: cursorVisible,
+            replies: replies
         )
     }
 
@@ -508,14 +969,6 @@ final class TerminalBuffer {
         return lines.reversed()
     }
 
-    private func lineFeed() {
-        cursorRow += 1
-        if cursorRow > scrollBottom {
-            scrollUp(top: scrollTop, bottom: scrollBottom)
-            cursorRow = scrollBottom
-        }
-    }
-
     private func scrollUp(top: Int, bottom: Int) {
         guard top <= bottom else { return }
         if top == 0, bottom == rows - 1, !usesAlternateScreen {
@@ -530,7 +983,7 @@ final class TerminalBuffer {
                 with: cells[sourceStart..<(sourceStart + cellsToMove)]
             )
         }
-        clearRowCells(bottom)
+        fillRow(bottom, with: blankCell())
         dirtyRows.insert(integersIn: top...(bottom))
     }
 
@@ -541,7 +994,7 @@ final class TerminalBuffer {
             copyRow(from: row - 1, to: row)
             row -= 1
         }
-        clearRowCells(top)
+        fillRow(top, with: blankCell())
         dirtyRows.insert(integersIn: top...bottom)
     }
 
@@ -583,14 +1036,59 @@ final class TerminalBuffer {
         pendingScrollbackDroppedRows = oldRows
     }
 
-    private func eraseRow(_ row: Int) {
-        clearRowCells(row)
+    /// ED 3. The view learns of it as every row it holds being dropped.
+    private func clearScrollback() {
+        guard cols > 0 else { return }
+        pendingScrollbackDroppedRows += scrollbackCells.count / cols
+        scrollbackCells.removeAll(keepingCapacity: true)
+        pendingScrollbackCells.removeAll(keepingCapacity: true)
+    }
+
+    /// What erasing leaves behind. xterm-256color declares `bce`, so a program
+    /// paints a coloured background by erasing with that colour set, and the
+    /// erased cells must keep it.
+    private func blankCell() -> TerminalCell {
+        var cell = TerminalCell()
+        cell.backgroundColor = currentStyle.backgroundColor
+        return cell
+    }
+
+    private func fillRow(_ row: Int, with cell: TerminalCell) {
+        let start = row * cols
+        cells.replaceSubrange(start..<(start + cols), with: repeatElement(cell, count: cols))
         dirtyRows.insert(row)
     }
 
-    private func clearRowCells(_ row: Int) {
-        let start = row * cols
-        cells.replaceSubrange(start..<(start + cols), with: Array(repeating: TerminalCell(), count: cols))
+    private func fill(row: Int, from start: Int, to end: Int) {
+        let start = max(0, start)
+        let end = min(cols, end)
+        guard start < end else { return }
+        detachWideCharacter(row: row, col: start)
+        detachWideCharacter(row: row, col: end)
+        let blank = blankCell()
+        let rowStart = row * cols
+        for col in start..<end {
+            cells[rowStart + col] = blank
+        }
+        dirtyRows.insert(row)
+    }
+
+    private func setCell(row: Int, col: Int, _ cell: TerminalCell) {
+        cells[index(row: row, col: col)] = cell
+        dirtyRows.insert(row)
+    }
+
+    private func isContinuation(row: Int, col: Int) -> Bool {
+        guard col > 0, col < cols else { return false }
+        return Self.isWide(cells[index(row: row, col: col - 1)].scalar)
+    }
+
+    /// Writing into either half of a wide character destroys the whole of it,
+    /// as on the host: the half that is not overwritten becomes a blank.
+    private func detachWideCharacter(row: Int, col: Int) {
+        guard col > 0, col < cols, isContinuation(row: row, col: col) else { return }
+        cells[index(row: row, col: col - 1)] = blankCell()
+        dirtyRows.insert(row)
     }
 
     private func styledCell(_ scalar: UnicodeScalar) -> TerminalCell {
@@ -599,24 +1097,107 @@ final class TerminalBuffer {
         return cell
     }
 
-    private func displayWidth(of scalar: UnicodeScalar) -> Int {
-        if scalar.value == 0xfffd {
+    private static func decSpecialGraphics(_ scalar: UnicodeScalar) -> UnicodeScalar? {
+        switch scalar {
+        case "`": return "◆"
+        case "a": return "▒"
+        case "f": return "°"
+        case "g": return "±"
+        case "j": return "┘"
+        case "k": return "┐"
+        case "l": return "┌"
+        case "m": return "└"
+        case "n": return "┼"
+        case "o": return "⎺"
+        case "p": return "⎻"
+        case "q": return "─"
+        case "r": return "⎼"
+        case "s": return "⎽"
+        case "t": return "├"
+        case "u": return "┤"
+        case "v": return "┴"
+        case "w": return "┬"
+        case "x": return "│"
+        case "y": return "≤"
+        case "z": return "≥"
+        case "{": return "π"
+        case "|": return "≠"
+        case "}": return "£"
+        case "~": return "·"
+        default: return nil
+        }
+    }
+
+    /// Columns a scalar occupies, as the host's `wcwidth` counts them: what
+    /// every program there used to lay out the line. Not private: the
+    /// end-to-end bench lays Muxi's cells out in columns with it.
+    static func displayWidth(of scalar: UnicodeScalar) -> Int {
+        let value = scalar.value
+        if value < 0x300 {
             return 1
         }
-        switch scalar.value {
-        case 0x1100...0x115f,
-             0x2329...0x232a,
-             0x2e80...0xa4cf,
-             0xac00...0xd7a3,
-             0xf900...0xfaff,
-             0xfe10...0xfe19,
-             0xfe30...0xfe6f,
-             0xff00...0xff60,
-             0xffe0...0xffe6:
+        // The wide ranges are a short binary search; most non-ASCII text a
+        // terminal sees is CJK, so they are tried before the category lookup.
+        if isWide(value) {
             return 2
+        }
+        if (0x300...0x36f).contains(value) || (0x1160...0x11ff).contains(value)
+            || (0x200b...0x200f).contains(value) || (0xfe00...0xfe0f).contains(value) {
+            return 0
+        }
+        if value < 0x483 || value == 0xfffd {
+            return 1
+        }
+        switch scalar.properties.generalCategory {
+        case .nonspacingMark, .enclosingMark, .format:
+            return 0
         default:
             return 1
         }
+    }
+
+    private static let wideRanges: [ClosedRange<UInt32>] = [
+        0x1100...0x115f, 0x231a...0x231b, 0x2329...0x232a, 0x23e9...0x23ec, 0x23f0...0x23f0,
+        0x23f3...0x23f3, 0x25fd...0x25fe, 0x2614...0x2615, 0x2648...0x2653, 0x267f...0x267f,
+        0x2693...0x2693, 0x26a1...0x26a1, 0x26aa...0x26ab, 0x26bd...0x26be, 0x26c4...0x26c5,
+        0x26ce...0x26ce, 0x26d4...0x26d4, 0x26ea...0x26ea, 0x26f2...0x26f3, 0x26f5...0x26f5,
+        0x26fa...0x26fa, 0x26fd...0x26fd, 0x2705...0x2705, 0x270a...0x270b, 0x2728...0x2728,
+        0x274c...0x274c, 0x274e...0x274e, 0x2753...0x2755, 0x2757...0x2757, 0x2795...0x2797,
+        0x27b0...0x27b0, 0x27bf...0x27bf, 0x2b1b...0x2b1c, 0x2b50...0x2b50, 0x2b55...0x2b55,
+        0x2e80...0x303e, 0x3041...0x33ff, 0x3400...0x4dbf, 0x4e00...0x9fff, 0xa000...0xa4cf,
+        0xa960...0xa97f, 0xac00...0xd7a3, 0xf900...0xfaff, 0xfe10...0xfe19, 0xfe30...0xfe6f,
+        0xff00...0xff60, 0xffe0...0xffe6, 0x16fe0...0x16fe4, 0x17000...0x18aff, 0x1b000...0x1b2ff,
+        0x1f004...0x1f004, 0x1f0cf...0x1f0cf, 0x1f18e...0x1f18e, 0x1f191...0x1f19a, 0x1f200...0x1f202,
+        0x1f210...0x1f23b, 0x1f240...0x1f248, 0x1f250...0x1f251, 0x1f260...0x1f265, 0x1f300...0x1f320,
+        0x1f32d...0x1f335, 0x1f337...0x1f37c, 0x1f37e...0x1f393, 0x1f3a0...0x1f3ca, 0x1f3cf...0x1f3d3,
+        0x1f3e0...0x1f3f0, 0x1f3f4...0x1f3f4, 0x1f3f8...0x1f43e, 0x1f440...0x1f440, 0x1f442...0x1f4fc,
+        0x1f4ff...0x1f53d, 0x1f54b...0x1f54e, 0x1f550...0x1f567, 0x1f57a...0x1f57a, 0x1f595...0x1f596,
+        0x1f5a4...0x1f5a4, 0x1f5fb...0x1f64f, 0x1f680...0x1f6c5, 0x1f6cc...0x1f6cc, 0x1f6d0...0x1f6d2,
+        0x1f6d5...0x1f6d7, 0x1f6dc...0x1f6df, 0x1f6eb...0x1f6ec, 0x1f6f4...0x1f6fc, 0x1f7e0...0x1f7eb,
+        0x1f7f0...0x1f7f0, 0x1f90c...0x1f93a, 0x1f93c...0x1f945, 0x1f947...0x1f9ff, 0x1fa70...0x1faff,
+        0x20000...0x2fffd, 0x30000...0x3fffd,
+    ]
+
+    static func isWide(_ value: UInt32) -> Bool {
+        guard value >= 0x1100 else { return false }
+        // Kana, CJK ideographs and Hangul syllables: most of the wide text there
+        // is, answered without the search.
+        if (0x3041...0x9fff).contains(value) || (0xac00...0xd7a3).contains(value) {
+            return true
+        }
+        var low = 0
+        var high = wideRanges.count - 1
+        while low <= high {
+            let mid = (low + high) / 2
+            if value < wideRanges[mid].lowerBound {
+                high = mid - 1
+            } else if value > wideRanges[mid].upperBound {
+                low = mid + 1
+            } else {
+                return true
+            }
+        }
+        return false
     }
 
     private func index(row: Int, col: Int) -> Int {
@@ -653,6 +1234,12 @@ struct TerminalSnapshot: Sendable {
     var sgrMouseEnabled = false
     var clipboardWrite: String?
     var title: String?
+    var applicationCursorKeys = false
+    var insertMode = false
+    var autowrap = true
+    var cursorVisible = true
+    /// Answers to the host's queries, to be written back to it in order.
+    var replies: [UInt8] = []
 
     func cell(row: Int, col: Int) -> TerminalCell {
         switch cellMode {

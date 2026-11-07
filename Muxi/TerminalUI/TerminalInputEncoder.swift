@@ -1,4 +1,7 @@
+import Foundation
+#if canImport(UIKit)
 import UIKit
+#endif
 
 enum TerminalInputEncoder {
     static let deleteBackwardBytes: [UInt8] = [0x7f]
@@ -144,6 +147,51 @@ enum TerminalInputEncoder {
         }
     }
 
+    /// What the view sends for text the system keyboard inserted. A modifier
+    /// latched in the toolbar composes with the next key, wherever that key comes
+    /// from; `consumedLatch` tells the view to release it.
+    ///
+    /// The system keyboard's return key arrives as `"\n"`, and a terminal's
+    /// return key is CR. LF is ctrl-J, which programs bind to something else:
+    /// nano justifies the paragraph, vim moves down a line without going to its
+    /// first character, and a raw-mode prompt does not see Enter at all.
+    static func insertedTextBytes(
+        _ text: String,
+        latchedControl: Bool = false,
+        latchedAlt: Bool = false
+    ) -> (bytes: [UInt8], consumedLatch: Bool) {
+        var consumed = false
+        if let character = text.first, latchedControl || latchedAlt {
+            if latchedAlt, !latchedControl, character == "\n" {
+                return ([0x1b, 0x0d], true)
+            }
+            let bytes = latchedControl
+                ? Self.bytes(for: .control(character))
+                : Self.bytes(for: .meta(character))
+            consumed = true
+            if !bytes.isEmpty {
+                return (bytes, consumed)
+            }
+        }
+        return (Array(text.utf8).map { $0 == 0x0a ? 0x0d : $0 }, consumed)
+    }
+
+    /// DECCKM. A program that switched on application cursor keys — vim, less,
+    /// nano, anything using the terminal's keypad mode — reads the cursor keys
+    /// as `ESC O A` and the `ESC [ A` form as an escape followed by letters: in
+    /// vim's insert mode that leaves the mode and types `A`. Applied where every
+    /// key leaves the app, and only to a write that is exactly one of these keys,
+    /// so text that happens to contain one is left alone.
+    static func applyingCursorKeyMode(_ bytes: [UInt8], applicationCursorKeys: Bool) -> [UInt8] {
+        guard applicationCursorKeys, bytes.count == 3, bytes[0] == 0x1b, bytes[1] == 0x5b else { return bytes }
+        switch bytes[2] {
+        case 0x41, 0x42, 0x43, 0x44, 0x46, 0x48:
+            return [0x1b, 0x4f, bytes[2]]
+        default:
+            return bytes
+        }
+    }
+
     static func bracketedPasteBytes(for text: String, enabled: Bool) -> [UInt8] {
         var bytes: [UInt8] = []
         if enabled {
@@ -181,6 +229,7 @@ enum TerminalInputEncoder {
         focused ? focusInBytes : focusOutBytes
     }
 
+    #if canImport(UIKit)
     static func bytes(for press: UIPress, optionAsMeta: Bool = true) -> [UInt8]? {
         guard let key = press.key else { return nil }
 
@@ -252,4 +301,5 @@ enum TerminalInputEncoder {
             return nil
         }
     }
+    #endif
 }

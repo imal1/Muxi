@@ -78,6 +78,11 @@ struct TerminalCellFlags: OptionSet, Hashable, Sendable {
     static let unconfirmed = TerminalCellFlags(rawValue: 1 << 2)
     static let defaultForeground = TerminalCellFlags(rawValue: 1 << 3)
     static let defaultBackground = TerminalCellFlags(rawValue: 1 << 4)
+    /// SGR 7: foreground and background swapped when drawn. Editors draw their
+    /// status lines, selections and search hits this way.
+    static let inverse = TerminalCellFlags(rawValue: 1 << 5)
+    static let underline = TerminalCellFlags(rawValue: 1 << 6)
+    static let italic = TerminalCellFlags(rawValue: 1 << 7)
 }
 
 enum TerminalColor: Hashable, Sendable {

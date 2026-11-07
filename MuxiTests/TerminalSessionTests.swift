@@ -65,6 +65,66 @@ final class TerminalSessionTests: XCTestCase {
         XCTAssertTrue(failure.summary.contains("key has changed"), "got \(failure.summary)")
     }
 
+    /// A real transport both throws from `connect` and reports the connection
+    /// ending, in either order. The end must not overwrite the reason: it used
+    /// to turn a changed host key into a plain "Disconnected".
+    func testTheEndOfAFailedConnectionDoesNotHideWhyItFailed() async {
+        let transport = FakeTransport()
+        let changed = SSHTransportError.hostKeyChanged(expected: "SHA256:aaa", actual: "SHA256:bbb")
+        transport.connectError = changed
+        let session = makeSession(transport)
+
+        await session.connect()
+        transport.emit(.disconnected(changed))
+        try? await Task.sleep(for: .milliseconds(50))
+
+        guard case .failed(let failure) = session.state else {
+            return XCTFail("expected the failure to survive the disconnect, got \(session.state)")
+        }
+        XCTAssertEqual(failure.kind, .hostKeyChanged)
+    }
+
+    /// The host's output used to reach the view without passing through the
+    /// session, so the drawer never learned bracketed paste was on.
+    func testHostOutputUpdatesBracketedPasteForTheDrawer() async {
+        let transport = FakeTransport()
+        let session = makeSession(transport)
+
+        await session.connect()
+        transport.emit(.connected)
+        transport.emit(.data(Array("\u{1b}[?2004h".utf8)))
+        await settle { session.bracketedPasteEnabled }
+    }
+
+    func testTheTerminalAnswersACursorPositionQuery() async {
+        let transport = FakeTransport()
+        let session = makeSession(transport)
+
+        await session.connect()
+        transport.emit(.connected)
+        transport.emit(.data(Array("\u{1b}[3;5H\u{1b}[6n".utf8)))
+        await settle { transport.writes.contains(Array("\u{1b}[3;5R".utf8)) }
+    }
+
+    /// vim and less switch on application cursor keys and then read an arrow as
+    /// `ESC O A`; the `ESC [ A` form in vim's insert mode leaves the mode and
+    /// types a letter.
+    func testCursorKeysFollowApplicationCursorMode() async {
+        let transport = FakeTransport()
+        let session = makeSession(transport)
+
+        await session.connect()
+        transport.emit(.connected)
+        // The position report is the sign the snapshot carrying the mode arrived.
+        transport.emit(.data(Array("\u{1b}[?1h\u{1b}[6n".utf8)))
+        await settle { transport.writes.contains(Array("\u{1b}[1;1R".utf8)) }
+
+        session.write(TerminalInputEncoder.bytes(for: .up))
+        XCTAssertEqual(transport.writes.last, [0x1b, 0x4f, 0x41])
+        session.write(Array("\u{1b}[Ax".utf8))
+        XCTAssertEqual(transport.writes.last, Array("\u{1b}[Ax".utf8), "only an exact key is rewritten")
+    }
+
     func testABurstOfSizeChangesReachesTheTransportOnce() async {
         let transport = FakeTransport()
         let session = makeSession(transport, resizeDebounce: .milliseconds(20))

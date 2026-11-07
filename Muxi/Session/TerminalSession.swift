@@ -99,6 +99,9 @@ final class TerminalSession: ObservableObject, Identifiable {
     /// Set by the remote program. Multi-line text written from the AI drawer is
     /// bracketed when it is on, so the shell does not run each line as it lands.
     @Published private(set) var bracketedPasteEnabled = false
+    /// Set by the remote program (DECCKM); decides what the cursor keys send.
+    /// Not published, for the same reason as `lastOutputAt`.
+    private var applicationCursorKeys = false
 
     /// A shell that has stopped writing is sitting at a prompt. Read when the
     /// grid refreshes rather than on a timer — being told is worth less than not
@@ -198,7 +201,7 @@ final class TerminalSession: ObservableObject, Identifiable {
         let signpost = TerminalSignposts.begin("TerminalSession.transportWrite")
         defer { TerminalSignposts.end("TerminalSession.transportWrite", signpost) }
 
-        transport?.write(bytes)
+        transport?.write(TerminalInputEncoder.applyingCursorKeyMode(bytes, applicationCursorKeys: applicationCursorKeys))
     }
 
     // MARK: Runbooks
@@ -326,8 +329,21 @@ final class TerminalSession: ObservableObject, Identifiable {
         return "\(seconds / 3600)h \((seconds % 3600) / 60)m"
     }
 
+    /// Every snapshot comes through here, the host's output included. That path
+    /// used to hand snapshots straight to the view, so the drawer never learned
+    /// that a program had switched bracketed paste on.
     private func deliver(_ snapshot: TerminalSnapshot) {
-        bracketedPasteEnabled = snapshot.bracketedPasteEnabled
+        // Assigning a published property announces a change even when the value
+        // is the same, and this runs for every chunk the host writes.
+        if bracketedPasteEnabled != snapshot.bracketedPasteEnabled {
+            bracketedPasteEnabled = snapshot.bracketedPasteEnabled
+        }
+        applicationCursorKeys = snapshot.applicationCursorKeys
+        // The terminal's answers to the host's queries — cursor position, device
+        // attributes — go back as they are, not through the keyboard's rewriting.
+        if !snapshot.replies.isEmpty {
+            transport?.write(snapshot.replies)
+        }
         terminalView?.apply(snapshot)
     }
 
@@ -344,13 +360,18 @@ final class TerminalSession: ObservableObject, Identifiable {
             lastOutputAt = Date()
             engine.feed(bytes) { [weak self] snapshot in
                 Task { @MainActor [weak self] in
-                    self?.terminalView?.apply(snapshot)
+                    self?.deliver(snapshot)
                 }
             }
         case .disconnected(let error):
             connectedAt = nil
             tmuxWindows = nil
             terminalView?.isDimmed = true
+            // `connect` may already have said why — a changed host key — and the
+            // end of the connection that follows must not overwrite it.
+            if state.isFailure {
+                break
+            }
             if let error, state == .connecting {
                 state = .failed(SessionFailure(error))
             } else {

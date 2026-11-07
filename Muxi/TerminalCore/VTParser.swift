@@ -1,26 +1,49 @@
 import Foundation
 
+/// Bytes from the host in, buffer operations out. The states follow the DEC
+/// parser every xterm-compatible terminal is built on, so a sequence the parser
+/// does not act on is still consumed whole: what a terminal must never do is
+/// print the body of a sequence it did not understand.
 final class VTParser {
     private enum State {
         case ground
         case escape
         case escapeIntermediate
         case csi
+        /// A malformed CSI: read to its final byte and dropped.
+        case csiIgnore
         case osc
         case oscEscape
+        /// DCS, SOS, PM and APC: strings this terminal swallows unread.
+        case string
+        case stringEscape
     }
 
     private var state = State.ground
     private var utf8CodePoint: UInt32 = 0
     private var utf8Remaining = 0
     private var utf8MinValue: UInt32 = 0
-    private var csiPrivate = false
+
+    /// `?`, `>`, `<` or `=` before the parameters, or zero.
+    private var csiPrefix: UInt8 = 0
+    /// The last intermediate byte (0x20...0x2f) of a CSI or escape, or zero.
+    private var intermediate: UInt8 = 0
     private var csiParams: [Int] = []
+    /// Bit `i` set when parameter `i` followed a colon, which makes it a
+    /// sub-parameter of the one before (`38:5:196`, `4:3`). A mask rather than a
+    /// second array: there are at most `maxParams` parameters, and this is the
+    /// parser's hot path.
+    private var csiSubParamMask: UInt32 = 0
     private var csiCurrentParam = 0
     private var csiHasCurrentParam = false
+    private var csiCurrentIsSub = false
     private var csiLastByteWasSeparator = false
     private var oscBytes: [UInt8] = []
     private let maxOSCBytes = 1 << 20
+    /// A parameter is clamped rather than allowed to overflow: the host chooses
+    /// these numbers, and an overflow traps.
+    private let maxParamValue = 65_535
+    private let maxParams = 32
 
     func parse(_ bytes: [UInt8], into buffer: TerminalBuffer) {
         for byte in bytes {
@@ -30,45 +53,69 @@ final class VTParser {
             case .escape:
                 consumeEscape(byte, buffer)
             case .escapeIntermediate:
-                consumeEscapeIntermediate(byte)
+                consumeEscapeIntermediate(byte, buffer)
             case .csi:
                 consumeCSI(byte, buffer)
+            case .csiIgnore:
+                consumeCSIIgnore(byte, buffer)
             case .osc:
                 consumeOSC(byte, buffer)
             case .oscEscape:
                 consumeOSCEscape(byte, buffer)
+            case .string:
+                consumeString(byte, buffer)
+            case .stringEscape:
+                consumeStringEscape(byte, buffer)
             }
         }
     }
 
+    // MARK: Ground
+
     private func consumeGround(_ byte: UInt8, _ buffer: TerminalBuffer) {
-        if byte == 0x1b {
-            emitPendingReplacementIfNeeded(buffer)
-            resetUTF8()
-            state = .escape
-            return
-        }
         switch byte {
-        case 0x00...0x06, 0x0e...0x1a, 0x1c...0x1f:
+        case 0x1b:
             emitPendingReplacementIfNeeded(buffer)
             resetUTF8()
-        case 0x08, 0x0a, 0x0d:
+            enterEscape()
+        case 0x00...0x1f:
             emitPendingReplacementIfNeeded(buffer)
             resetUTF8()
-            buffer.put(scalar: UnicodeScalar(byte))
-        case 0x09:
-            emitPendingReplacementIfNeeded(buffer)
-            resetUTF8()
-            let spaces = 8 - (buffer.cursorCol % 8)
-            for _ in 0..<spaces {
-                buffer.put(scalar: UnicodeScalar(0x20 as UInt8))
-            }
+            execute(byte, buffer)
         case 0x20...0x7e:
             emitPendingReplacementIfNeeded(buffer)
             resetUTF8()
-            buffer.put(scalar: UnicodeScalar(byte))
+            buffer.print(UnicodeScalar(byte))
+        case 0x7f:
+            emitPendingReplacementIfNeeded(buffer)
+            resetUTF8()
         default:
             consumeUTF8(byte, buffer)
+        }
+    }
+
+    /// The C0 controls. They act wherever they appear — in the middle of an
+    /// escape sequence too — which is how a program's cursor motion survives
+    /// being interleaved with its other output.
+    private func execute(_ byte: UInt8, _ buffer: TerminalBuffer) {
+        switch byte {
+        case 0x08:
+            buffer.backspace()
+        case 0x09:
+            buffer.tab()
+        case 0x0a, 0x0b, 0x0c:
+            // VT and FF are line feeds; a terminal does not print them.
+            buffer.lineFeed()
+        case 0x0d:
+            buffer.carriageReturn()
+        case 0x0e:
+            buffer.shiftOut()
+        case 0x0f:
+            buffer.shiftIn()
+        default:
+            // BEL, NUL and the rest: nothing to draw. A bell printed as a glyph
+            // put junk on the line every time a completion failed.
+            break
         }
     }
 
@@ -110,7 +157,7 @@ final class VTParser {
            scalarValue <= 0x10ffff,
            !isSurrogate,
            let scalar = UnicodeScalar(scalarValue) {
-            buffer.put(scalar: scalar)
+            buffer.print(scalar)
         } else {
             emitReplacement(buffer)
         }
@@ -124,7 +171,7 @@ final class VTParser {
     }
 
     private func emitReplacement(_ buffer: TerminalBuffer) {
-        buffer.put(scalar: UnicodeScalar(0xfffd)!)
+        buffer.print(UnicodeScalar(0xfffd)!)
     }
 
     private func emitPendingReplacementIfNeeded(_ buffer: TerminalBuffer) {
@@ -133,31 +180,63 @@ final class VTParser {
         }
     }
 
-    private func consumeEscape(_ byte: UInt8, _ buffer: TerminalBuffer) {
+    // MARK: Escape
+
+    private func enterEscape() {
+        intermediate = 0
+        state = .escape
+    }
+
+    /// What every state does with ESC, CAN and SUB, and with the other C0
+    /// controls. Returns true when the byte was one of them.
+    private func handleControlInSequence(_ byte: UInt8, _ buffer: TerminalBuffer) -> Bool {
         switch byte {
+        case 0x1b:
+            enterEscape()
+            return true
+        case 0x18, 0x1a:
+            state = .ground
+            return true
+        case 0x00...0x1f:
+            execute(byte, buffer)
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func consumeEscape(_ byte: UInt8, _ buffer: TerminalBuffer) {
+        if handleControlInSequence(byte, buffer) { return }
+        state = .ground
+        switch byte {
+        case 0x20...0x2f:
+            intermediate = byte
+            state = .escapeIntermediate
         case UInt8(ascii: "["):
             resetCSI()
             state = .csi
         case UInt8(ascii: "]"):
             resetOSC()
             state = .osc
+        case UInt8(ascii: "P"), UInt8(ascii: "X"), UInt8(ascii: "^"), UInt8(ascii: "_"):
+            state = .string
         case UInt8(ascii: "7"):
             buffer.saveCursor()
-            state = .ground
         case UInt8(ascii: "8"):
             buffer.restoreCursor()
-            state = .ground
+        case UInt8(ascii: "D"):
+            buffer.index()
+        case UInt8(ascii: "E"):
+            buffer.nextLine()
+        case UInt8(ascii: "H"):
+            buffer.setTabStop()
         case UInt8(ascii: "M"):
             buffer.reverseIndex()
-            state = .ground
         case UInt8(ascii: "c"):
-            buffer.eraseDisplay()
-            buffer.moveCursor(row: 0, col: 0)
-            state = .ground
-        case 0x20...0x2f:
-            state = .escapeIntermediate
+            buffer.fullReset()
         default:
-            state = .ground
+            // ESC = and ESC > (keypad modes) and anything unknown.
+            break
         }
     }
 
@@ -165,22 +244,46 @@ final class VTParser {
     /// to it belongs to the sequence. Dropping the intermediate alone left the
     /// final to be printed: tmux redraws with ESC ( B, and a stray B landed on
     /// screen and scrolled the row it landed on out of place.
-    private func consumeEscapeIntermediate(_ byte: UInt8) {
-        if (0x20...0x2f).contains(byte) { return }
+    private func consumeEscapeIntermediate(_ byte: UInt8, _ buffer: TerminalBuffer) {
+        if handleControlInSequence(byte, buffer) { return }
+        if (0x20...0x2f).contains(byte) {
+            intermediate = byte
+            return
+        }
         state = .ground
+        guard (0x30...0x7e).contains(byte) else { return }
+        switch intermediate {
+        case UInt8(ascii: "("), UInt8(ascii: ")"), UInt8(ascii: "*"), UInt8(ascii: "+"):
+            let slot = Int(intermediate - UInt8(ascii: "("))
+            buffer.designateCharset(slot, byte == UInt8(ascii: "0") ? .decSpecialGraphics : .ascii)
+        case UInt8(ascii: "#") where byte == UInt8(ascii: "8"):
+            buffer.screenAlignment()
+        default:
+            break
+        }
     }
 
+    // MARK: Strings
+
     private func consumeOSC(_ byte: UInt8, _ buffer: TerminalBuffer) {
-        if byte == 0x07 {
+        switch byte {
+        case 0x07:
             finishOSC(buffer)
             state = .ground
-        } else if byte == 0x1b {
+        case 0x1b:
             state = .oscEscape
-        } else if oscBytes.count < maxOSCBytes {
-            oscBytes.append(byte)
-        } else {
+        case 0x18, 0x1a:
             resetOSC()
             state = .ground
+        case 0x00...0x1f:
+            break
+        default:
+            if oscBytes.count < maxOSCBytes {
+                oscBytes.append(byte)
+            } else {
+                resetOSC()
+                state = .string
+            }
         }
     }
 
@@ -189,55 +292,170 @@ final class VTParser {
             finishOSC(buffer)
             state = .ground
         } else {
-            if oscBytes.count + 1 < maxOSCBytes {
-                oscBytes.append(0x1b)
-                oscBytes.append(byte)
-                state = .osc
+            // An escape that is not a string terminator ends the string and starts
+            // a sequence of its own, rather than becoming part of the title.
+            finishOSC(buffer)
+            enterEscape()
+            consumeEscape(byte, buffer)
+        }
+    }
+
+    private func consumeString(_ byte: UInt8, _ buffer: TerminalBuffer) {
+        switch byte {
+        case 0x1b:
+            state = .stringEscape
+        case 0x18, 0x1a:
+            state = .ground
+        default:
+            break
+        }
+    }
+
+    private func consumeStringEscape(_ byte: UInt8, _ buffer: TerminalBuffer) {
+        if byte == UInt8(ascii: "\\") {
+            state = .ground
+        } else {
+            enterEscape()
+            consumeEscape(byte, buffer)
+        }
+    }
+
+    // MARK: CSI
+
+    private func consumeCSI(_ byte: UInt8, _ buffer: TerminalBuffer) {
+        switch byte {
+        case 0x40...0x7e:
+            finishCurrentCSIParamIfNeeded()
+            dispatchCSI(final: byte, buffer)
+            state = .ground
+        case UInt8(ascii: "0")...UInt8(ascii: "9"):
+            guard intermediate == 0 else {
+                state = .csiIgnore
+                return
+            }
+            csiCurrentParam = min(csiCurrentParam * 10 + Int(byte - UInt8(ascii: "0")), maxParamValue)
+            csiHasCurrentParam = true
+            csiLastByteWasSeparator = false
+        case UInt8(ascii: ";"), UInt8(ascii: ":"):
+            guard intermediate == 0 else {
+                state = .csiIgnore
+                return
+            }
+            appendParam(csiHasCurrentParam ? csiCurrentParam : 0)
+            csiCurrentParam = 0
+            csiHasCurrentParam = false
+            csiCurrentIsSub = byte == UInt8(ascii: ":")
+            csiLastByteWasSeparator = true
+        case 0x3c...0x3f:
+            if csiParams.isEmpty, !csiHasCurrentParam, !csiLastByteWasSeparator, csiPrefix == 0, intermediate == 0 {
+                csiPrefix = byte
             } else {
-                resetOSC()
-                state = .ground
+                state = .csiIgnore
+            }
+        case 0x20...0x2f:
+            intermediate = byte
+        case 0x7f:
+            break
+        default:
+            if !handleControlInSequence(byte, buffer) {
+                state = .csiIgnore
             }
         }
     }
 
-    private func consumeCSI(_ byte: UInt8, _ buffer: TerminalBuffer) {
+    private func consumeCSIIgnore(_ byte: UInt8, _ buffer: TerminalBuffer) {
         if (0x40...0x7e).contains(byte) {
-            finishCurrentCSIParamIfNeeded()
-            handleCSI(final: byte, isPrivate: csiPrivate, params: csiParams, buffer)
             state = .ground
-        } else if byte == UInt8(ascii: "?"), csiParams.isEmpty, !csiHasCurrentParam {
-            csiPrivate = true
-        } else if byte == UInt8(ascii: ";") {
-            csiParams.append(csiHasCurrentParam ? csiCurrentParam : 0)
-            csiCurrentParam = 0
-            csiHasCurrentParam = false
-            csiLastByteWasSeparator = true
-        } else if (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte) {
-            csiCurrentParam = csiCurrentParam * 10 + Int(byte - UInt8(ascii: "0"))
-            csiHasCurrentParam = true
-            csiLastByteWasSeparator = false
-        } else {
-            // Intermediate bytes are ignored for now; keep parsing to the final byte.
+        } else if byte < 0x20 {
+            _ = handleControlInSequence(byte, buffer)
         }
     }
 
-    private func handleCSI(final: UInt8, isPrivate: Bool, params numbers: [Int], _ buffer: TerminalBuffer) {
+    private func appendParam(_ value: Int) {
+        let index = csiParams.count
+        guard index < maxParams else { return }
+        csiParams.append(value)
+        if csiCurrentIsSub {
+            csiSubParamMask |= 1 << UInt32(index)
+        }
+    }
+
+    private func finishCurrentCSIParamIfNeeded() {
+        if csiHasCurrentParam {
+            appendParam(csiCurrentParam)
+        } else if csiLastByteWasSeparator {
+            appendParam(0)
+        }
+    }
+
+    private func resetCSI() {
+        csiPrefix = 0
+        intermediate = 0
+        csiParams.removeAll(keepingCapacity: true)
+        csiSubParamMask = 0
+        csiCurrentParam = 0
+        csiHasCurrentParam = false
+        csiCurrentIsSub = false
+        csiLastByteWasSeparator = false
+    }
+
+    private func dispatchCSI(final: UInt8, _ buffer: TerminalBuffer) {
+        if intermediate != 0 {
+            dispatchCSIWithIntermediate(final: final, buffer)
+            return
+        }
+        switch csiPrefix {
+        case 0:
+            dispatchStandardCSI(final: final, buffer)
+        case UInt8(ascii: "?"):
+            dispatchPrivateCSI(final: final, buffer)
+        default:
+            // `>`, `<` and `=`: xterm's key modifiers, kitty's keyboard protocol,
+            // secondary and tertiary attributes, version queries. All are
+            // requests this terminal declines by not answering.
+            break
+        }
+    }
+
+    private func dispatchCSIWithIntermediate(final: UInt8, _ buffer: TerminalBuffer) {
+        if intermediate == UInt8(ascii: "!"), final == UInt8(ascii: "p"), csiPrefix == 0 {
+            buffer.softReset()
+        }
+        // Cursor style (` q`), mode requests (`$p`) and the rest are dropped.
+    }
+
+    private func dispatchStandardCSI(final: UInt8, _ buffer: TerminalBuffer) {
+        let numbers = csiParams
+        /// The parameter, with 0 and absence both meaning the default.
         func value(_ index: Int, default fallback: Int) -> Int {
             guard index < numbers.count, numbers[index] > 0 else { return fallback }
             return numbers[index]
         }
-
         switch final {
         case UInt8(ascii: "A"):
-            buffer.moveCursorBy(rows: -value(0, default: 1), cols: 0)
-        case UInt8(ascii: "B"):
-            buffer.moveCursorBy(rows: value(0, default: 1), cols: 0)
-        case UInt8(ascii: "C"):
-            buffer.moveCursorBy(rows: 0, cols: value(0, default: 1))
+            buffer.cursorUp(value(0, default: 1))
+        case UInt8(ascii: "B"), UInt8(ascii: "e"):
+            buffer.cursorDown(value(0, default: 1))
+        case UInt8(ascii: "C"), UInt8(ascii: "a"):
+            buffer.cursorForward(value(0, default: 1))
         case UInt8(ascii: "D"):
-            buffer.moveCursorBy(rows: 0, cols: -value(0, default: 1))
+            buffer.cursorBackward(value(0, default: 1))
+        case UInt8(ascii: "E"):
+            buffer.cursorDown(value(0, default: 1))
+            buffer.carriageReturn()
+        case UInt8(ascii: "F"):
+            buffer.cursorUp(value(0, default: 1))
+            buffer.carriageReturn()
+        case UInt8(ascii: "G"), UInt8(ascii: "`"):
+            buffer.setCursorColumn(value(0, default: 1) - 1)
         case UInt8(ascii: "H"), UInt8(ascii: "f"):
-            buffer.moveCursor(row: value(0, default: 1) - 1, col: value(1, default: 1) - 1)
+            buffer.setCursorPosition(row: value(0, default: 1) - 1, col: value(1, default: 1) - 1)
+        case UInt8(ascii: "d"):
+            buffer.setCursorRow(value(0, default: 1) - 1)
+        case UInt8(ascii: "I"):
+            buffer.tab(count: value(0, default: 1))
+        case UInt8(ascii: "Z"):
+            buffer.backTab(count: value(0, default: 1))
         case UInt8(ascii: "J"):
             buffer.eraseDisplay(mode: numbers.first ?? 0)
         case UInt8(ascii: "K"):
@@ -252,54 +470,87 @@ final class VTParser {
             buffer.deleteCharacters(value(0, default: 1))
         case UInt8(ascii: "X"):
             buffer.eraseCharacters(value(0, default: 1))
+        case UInt8(ascii: "S"):
+            buffer.scrollUp(value(0, default: 1))
+        case UInt8(ascii: "T"):
+            // With five parameters this is xterm's mouse highlight tracking.
+            if numbers.count <= 1 {
+                buffer.scrollDown(value(0, default: 1))
+            }
+        case UInt8(ascii: "b"):
+            buffer.repeatLastCharacter(value(0, default: 1))
+        case UInt8(ascii: "g"):
+            buffer.clearTabStops(mode: numbers.first ?? 0)
         case UInt8(ascii: "m"):
-            buffer.setSGR(numbers)
+            buffer.setSGR(numbers, subParameterMask: csiSubParamMask)
         case UInt8(ascii: "r"):
             if numbers.isEmpty {
-                buffer.resetScrollRegion()
+                buffer.setScrollRegion(top: 0, bottom: buffer.rows - 1)
             } else {
-                let top = value(0, default: 1) - 1
-                let bottom = value(1, default: buffer.rows) - 1
-                buffer.setScrollRegion(top: top, bottom: bottom)
+                buffer.setScrollRegion(top: value(0, default: 1) - 1, bottom: value(1, default: buffer.rows) - 1)
             }
         case UInt8(ascii: "s"):
             buffer.saveCursor()
         case UInt8(ascii: "u"):
             buffer.restoreCursor()
         case UInt8(ascii: "h"):
-            if isPrivate {
-                setPrivateModes(numbers, enabled: true, buffer)
-            }
+            setANSIModes(numbers, enabled: true, buffer)
         case UInt8(ascii: "l"):
-            if isPrivate {
-                setPrivateModes(numbers, enabled: false, buffer)
+            setANSIModes(numbers, enabled: false, buffer)
+        case UInt8(ascii: "n"):
+            buffer.deviceStatusReport(numbers.first ?? 0)
+        case UInt8(ascii: "c"):
+            if (numbers.first ?? 0) == 0 {
+                buffer.reportPrimaryAttributes()
             }
         default:
+            // Window operations (`t`) and the rest.
             break
         }
     }
 
-    private func resetCSI() {
-        csiPrivate = false
-        csiParams.removeAll(keepingCapacity: true)
-        csiCurrentParam = 0
-        csiHasCurrentParam = false
-        csiLastByteWasSeparator = false
+    private func dispatchPrivateCSI(final: UInt8, _ buffer: TerminalBuffer) {
+        switch final {
+        case UInt8(ascii: "h"):
+            setPrivateModes(csiParams, enabled: true, buffer)
+        case UInt8(ascii: "l"):
+            setPrivateModes(csiParams, enabled: false, buffer)
+        case UInt8(ascii: "J"):
+            // Selective erase: nothing here is protected, so it erases all.
+            buffer.eraseDisplay(mode: csiParams.first ?? 0)
+        case UInt8(ascii: "K"):
+            buffer.eraseLine(mode: csiParams.first ?? 0)
+        default:
+            // `?s`/`?r` save and restore modes, not the cursor; `?u` is kitty's
+            // keyboard query; `?n` and `?$p` are requests.
+            break
+        }
     }
 
-    private func finishCurrentCSIParamIfNeeded() {
-        if csiHasCurrentParam {
-            csiParams.append(csiCurrentParam)
-        } else if csiLastByteWasSeparator {
-            csiParams.append(0)
+    private func setANSIModes(_ modes: [Int], enabled: Bool, _ buffer: TerminalBuffer) {
+        for mode in modes where mode == 4 {
+            buffer.setInsertMode(enabled)
         }
     }
 
     private func setPrivateModes(_ modes: [Int], enabled: Bool, _ buffer: TerminalBuffer) {
         for mode in modes {
             switch mode {
-            case 47, 1047:
-                buffer.useAlternateScreen(enabled, clear: enabled)
+            case 1:
+                buffer.setApplicationCursorKeys(enabled)
+            case 6:
+                buffer.setOriginMode(enabled)
+            case 7:
+                buffer.setAutowrap(enabled)
+            case 25:
+                buffer.setCursorVisible(enabled)
+            case 47:
+                buffer.useAlternateScreen(enabled, clear: false)
+            case 1047:
+                if !enabled, buffer.usesAlternateScreen {
+                    buffer.eraseDisplay(mode: 2)
+                }
+                buffer.useAlternateScreen(enabled, clear: false)
             case 1048:
                 if enabled {
                     buffer.saveCursor()

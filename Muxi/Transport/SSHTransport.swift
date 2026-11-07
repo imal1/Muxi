@@ -24,18 +24,40 @@ final class SSHTransport: TerminalTransport {
         let group = MultiThreadedEventLoopGroup(numberOfThreads: 1)
         self.group = group
 
+        // Why the connection ended, if it ended while being established. The
+        // channel requests that were waiting on it fail with no more than "end of
+        // file", and that is what the failure screen used to show for a changed
+        // host key — the one failure whose reason the user must see.
+        let cause = FirstError()
         let channel = try await Self.openConnection(
             profile: profile,
             group: group,
             keys: keys,
             knownHosts: knownHosts,
             stage: { [weak self] stage in self?.continuation.yield(.stage(stage)) },
-            onEnd: { [weak self] error in self?.continuation.yield(.disconnected(error)) }
+            onEnd: { [weak self] error in
+                if let error { cause.record(error) }
+                self?.continuation.yield(.disconnected(error))
+            }
         )
         rootChannel = channel
-        try await openShell(on: channel, profile: profile, window: window)
+        do {
+            try await openShell(on: channel, profile: profile, window: window)
+        } catch {
+            throw cause.error ?? error
+        }
         continuation.yield(.connected)
     }
+
+    /// Sent with the pseudo-terminal request. IUTF8 (RFC 8160) tells the host's
+    /// line discipline that a character can be several bytes, so a backspace in
+    /// cooked mode — `cat`, `read`, a password prompt — erases a whole Chinese
+    /// character rather than its last byte. VERASE says the erase key is DEL,
+    /// which is what the keyboard sends.
+    static let terminalModes = SSHTerminalModes([
+        .VERASE: SSHTerminalModes.OpcodeValue(rawValue: 0x7f),
+        SSHTerminalModes.Opcode(rawValue: 42): SSHTerminalModes.OpcodeValue(rawValue: 1),
+    ])
 
     /// An authenticated SSH connection and nothing on it yet. Shared with
     /// `SFTPConnection`, which needs the same host-key checking and the same
@@ -233,7 +255,7 @@ final class SSHTransport: TerminalTransport {
                 terminalRowHeight: window.rows,
                 terminalPixelWidth: 0,
                 terminalPixelHeight: 0,
-                terminalModes: SSHTerminalModes([:])
+                terminalModes: Self.terminalModes
             ),
             on: child,
             failure: .pseudoTerminalRefused
@@ -295,6 +317,24 @@ enum SSHTransportError: LocalizedError {
             Known hosts only if you know why it changed.
             """
         }
+    }
+}
+
+/// The first error a connection reported, kept for whoever is waiting on it.
+private final class FirstError: @unchecked Sendable {
+    private let lock = NSLock()
+    private var first: Error?
+
+    func record(_ error: Error) {
+        lock.lock()
+        defer { lock.unlock() }
+        if first == nil { first = error }
+    }
+
+    var error: Error? {
+        lock.lock()
+        defer { lock.unlock() }
+        return first
     }
 }
 
