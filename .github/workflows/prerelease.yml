@@ -1,0 +1,42 @@
+name: Prerelease
+
+# Publishes a GitHub prerelease for a tag with a pre-release suffix, such as
+# v0.1.0-beta.1. The tag's annotation is the release: its first line the title,
+# the rest the notes. Nothing is built here — the app is built and signed in
+# Xcode — so a prerelease marks source that passed the end-to-end bench
+# (Scripts/e2e.sh) and is ready to be tried on a device.
+on:
+  push:
+    tags:
+      - "v*-*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read the tag's annotation
+        id: notes
+        run: |
+          # Checkout leaves an annotated tag as a plain ref; fetch the tag object.
+          git fetch --force --tags origin
+          title="$(git for-each-ref "refs/tags/${GITHUB_REF_NAME}" --format='%(contents:subject)')"
+          git for-each-ref "refs/tags/${GITHUB_REF_NAME}" --format='%(contents:body)' > notes.md
+          echo "title=${title:-${GITHUB_REF_NAME}}" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.notes.outputs.title }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --verify-tag \
+            --prerelease \
+            --title "${TITLE}" \
+            --notes-file notes.md
