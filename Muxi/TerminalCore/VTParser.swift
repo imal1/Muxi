@@ -46,7 +46,41 @@ final class VTParser {
     private let maxParams = 32
 
     func parse(_ bytes: [UInt8], into buffer: TerminalBuffer) {
-        for byte in bytes {
+        bytes.withUnsafeBufferPointer { input in
+            parse(input, into: buffer)
+        }
+    }
+
+    func parse(_ input: UnsafeBufferPointer<UInt8>, into buffer: TerminalBuffer) {
+        let count = input.count
+        var index = 0
+        while index < count {
+            let byte = input[index]
+            // Printable ASCII in the ground state is most of any stream; the
+            // whole run goes to the buffer in one call.
+            if state == .ground, utf8Remaining == 0, byte >= 0x20, byte < 0x7f {
+                var end = index + 1
+                while end < count {
+                    let next = input[end]
+                    guard next >= 0x20, next < 0x7f else { break }
+                    end += 1
+                }
+                buffer.printASCII(UnsafeBufferPointer(rebasing: input[index..<end]))
+                index = end
+                continue
+            }
+            // A whole, valid UTF-8 sequence decoded in place. Anything short or
+            // malformed falls through to the byte-at-a-time decoder, which owns
+            // the replacement-character rules.
+            if state == .ground, utf8Remaining == 0, byte >= 0xc2, byte <= 0xf4 {
+                let trailing = byte < 0xe0 ? 1 : (byte < 0xf0 ? 2 : 3)
+                if index + trailing < count, let scalar = Self.decode(input, at: index, lead: byte, trailing: trailing) {
+                    buffer.print(scalar)
+                    index += trailing + 1
+                    continue
+                }
+            }
+            index += 1
             switch state {
             case .ground:
                 consumeGround(byte, buffer)
@@ -68,6 +102,30 @@ final class VTParser {
                 consumeStringEscape(byte, buffer)
             }
         }
+    }
+
+    @inline(__always)
+    private static func decode(_ input: UnsafeBufferPointer<UInt8>, at index: Int, lead: UInt8, trailing: Int) -> UnicodeScalar? {
+        var value: UInt32
+        let minimum: UInt32
+        switch trailing {
+        case 1:
+            value = UInt32(lead & 0x1f)
+            minimum = 0x80
+        case 2:
+            value = UInt32(lead & 0x0f)
+            minimum = 0x800
+        default:
+            value = UInt32(lead & 0x07)
+            minimum = 0x10000
+        }
+        for offset in 1...trailing {
+            let next = input[index + offset]
+            guard next & 0xc0 == 0x80 else { return nil }
+            value = (value << 6) | UInt32(next & 0x3f)
+        }
+        guard value >= minimum, value <= 0x10ffff, !(0xd800...0xdfff).contains(value) else { return nil }
+        return UnicodeScalar(value)
     }
 
     // MARK: Ground
@@ -538,6 +596,8 @@ final class VTParser {
             switch mode {
             case 1:
                 buffer.setApplicationCursorKeys(enabled)
+            case 3:
+                buffer.columnModeChanged()
             case 6:
                 buffer.setOriginMode(enabled)
             case 7:

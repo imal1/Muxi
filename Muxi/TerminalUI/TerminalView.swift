@@ -57,7 +57,6 @@ final class TerminalView: UIView, UIKeyInput {
     private var cachedVisibleCells: [TerminalCell] { gridCache.visibleCells }
     private var cachedVisibleRows: Int { gridCache.visibleRows }
     private var cachedVisibleCols: Int { gridCache.visibleCols }
-    private var cachedScrollbackCells: [TerminalCell] { gridCache.scrollbackCells }
     private var cachedScrollbackRows: Int { gridCache.scrollbackRows }
     private var cachedScrollbackCols: Int { gridCache.scrollbackCols }
     private var lastReportedSize = TerminalWindowSize(cols: 0, rows: 0)
@@ -725,23 +724,16 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func cachedCellsForGlobalRow(_ row: Int) -> ArraySlice<TerminalCell>? {
-        let sourceCells: [TerminalCell]
-        let sourceCols: Int
-        let sourceRow: Int
         if row < cachedScrollbackRows {
-            sourceCells = cachedScrollbackCells
-            sourceCols = cachedScrollbackCols
-            sourceRow = row
-        } else {
-            sourceCells = cachedVisibleCells
-            sourceCols = cachedVisibleCols
-            sourceRow = row - cachedScrollbackRows
+            guard cachedScrollbackCols == snapshot.cols else { return nil }
+            return gridCache.scrollbackRowCells(row)
         }
-        guard sourceCols == snapshot.cols, sourceRow >= 0 else { return nil }
-        let start = sourceRow * sourceCols
-        let end = start + sourceCols
-        guard end <= sourceCells.count else { return nil }
-        return sourceCells[start..<end]
+        let sourceRow = row - cachedScrollbackRows
+        guard cachedVisibleCols == snapshot.cols, sourceRow >= 0 else { return nil }
+        let start = sourceRow * cachedVisibleCols
+        let end = start + cachedVisibleCols
+        guard end <= cachedVisibleCells.count else { return nil }
+        return cachedVisibleCells[start..<end]
     }
 
     private func visibleCell(row: Int, col: Int) -> TerminalCell {
@@ -749,7 +741,7 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func historyCell(row: Int, col: Int) -> TerminalCell {
-        cachedScrollbackCells[row * cachedScrollbackCols + col]
+        gridCache.scrollbackCell(row: row, col: col)
     }
 
     /// Presented whether or not anything is selected: with no selection there is

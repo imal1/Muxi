@@ -12,9 +12,32 @@ struct TerminalGridCache {
     private(set) var visibleCells: [TerminalCell] = []
     private(set) var visibleRows = 24
     private(set) var visibleCols = 80
-    private(set) var scrollbackCells: [TerminalCell] = []
+    /// History, oldest first, from `scrollbackStart` on. Rows the engine drops
+    /// off the front are skipped by moving the start; the storage is compacted
+    /// once in a while. A `removeFirst` per snapshot moved the whole history on
+    /// the main thread for every frame of a long log.
+    private var scrollbackStorage: [TerminalCell] = []
+    private var scrollbackStart = 0
     private(set) var scrollbackRows = 0
     private(set) var scrollbackCols = 80
+
+    /// The history as one array. A copy: for tests, not for drawing.
+    var scrollbackCells: [TerminalCell] {
+        Array(scrollbackStorage[scrollbackStart...])
+    }
+
+    /// One history row, oldest row 0, without copying.
+    func scrollbackRowCells(_ row: Int) -> ArraySlice<TerminalCell>? {
+        guard row >= 0, row < scrollbackRows else { return nil }
+        let start = scrollbackStart + row * scrollbackCols
+        let end = start + scrollbackCols
+        guard end <= scrollbackStorage.count else { return nil }
+        return scrollbackStorage[start..<end]
+    }
+
+    func scrollbackCell(row: Int, col: Int) -> TerminalCell {
+        scrollbackStorage[scrollbackStart + row * scrollbackCols + col]
+    }
 
     mutating func apply(_ snapshot: TerminalSnapshot) {
         applyVisible(snapshot)
@@ -64,41 +87,52 @@ struct TerminalGridCache {
 
     mutating func applyScrollback(_ snapshot: TerminalSnapshot) {
         guard !snapshot.usesAlternateScreen, snapshot.scrollbackRows > 0 else {
-            scrollbackCells.removeAll(keepingCapacity: true)
-            scrollbackRows = 0
-            scrollbackCols = snapshot.cols
+            clearScrollback(cols: snapshot.cols)
             return
         }
 
         let expectedCells = snapshot.scrollbackRows * snapshot.cols
         let deltaContainsCompleteHistory = snapshot.scrollbackMode == .delta && snapshot.scrollbackCells.count == expectedCells
         if snapshot.scrollbackMode == .full || deltaContainsCompleteHistory {
-            scrollbackCells = snapshot.scrollbackCells
+            scrollbackStorage = snapshot.scrollbackCells
+            scrollbackStart = 0
             scrollbackRows = snapshot.scrollbackRows
             scrollbackCols = snapshot.cols
             return
         }
 
         guard scrollbackCols == snapshot.cols else {
-            scrollbackCells.removeAll(keepingCapacity: true)
-            scrollbackRows = 0
-            scrollbackCols = snapshot.cols
+            clearScrollback(cols: snapshot.cols)
             return
         }
 
-        let droppedCells = min(snapshot.scrollbackDroppedRows * snapshot.cols, scrollbackCells.count)
-        if droppedCells > 0 {
-            scrollbackCells.removeFirst(droppedCells)
-        }
+        var liveCells = scrollbackStorage.count - scrollbackStart
+        let droppedCells = min(snapshot.scrollbackDroppedRows * snapshot.cols, liveCells)
+        scrollbackStart += droppedCells
+        liveCells -= droppedCells
         if !snapshot.scrollbackCells.isEmpty {
-            scrollbackCells.append(contentsOf: snapshot.scrollbackCells)
+            scrollbackStorage.append(contentsOf: snapshot.scrollbackCells)
+            liveCells += snapshot.scrollbackCells.count
+        }
+        if liveCells > expectedCells {
+            scrollbackStart += liveCells - expectedCells
+            liveCells = expectedCells
+        }
+        // Compact when the skipped front outgrows what is kept, so the slack
+        // never exceeds the history itself and the move happens rarely.
+        if scrollbackStart > 0, scrollbackStart >= max(liveCells, 64 * snapshot.cols) {
+            scrollbackStorage.removeFirst(scrollbackStart)
+            scrollbackStart = 0
         }
 
-        if scrollbackCells.count > expectedCells {
-            scrollbackCells.removeFirst(scrollbackCells.count - expectedCells)
-        }
-
-        scrollbackRows = scrollbackCells.count / snapshot.cols
+        scrollbackRows = liveCells / snapshot.cols
         scrollbackCols = snapshot.cols
+    }
+
+    private mutating func clearScrollback(cols: Int) {
+        scrollbackStorage.removeAll(keepingCapacity: true)
+        scrollbackStart = 0
+        scrollbackRows = 0
+        scrollbackCols = cols
     }
 }

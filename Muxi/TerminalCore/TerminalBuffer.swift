@@ -14,8 +14,15 @@ final class TerminalBuffer {
     private(set) var cursorRow = 0
     private let maxScrollbackRows: Int
     private var cells: [TerminalCell]
+    /// History rows, oldest first, from `scrollbackStartRow` on. Rows past the
+    /// limit are dropped by moving the start rather than the storage, and the
+    /// storage is compacted once in a while: a `removeFirst` on every line of a
+    /// long log moved the whole history — megabytes — for each line.
     private var scrollbackCells: [TerminalCell] = []
-    private var pendingScrollbackCells: [TerminalCell] = []
+    private var scrollbackStartRow = 0
+    /// The newest rows the view has not been sent yet — always a suffix of the
+    /// history, so a count is all that needs keeping.
+    private var pendingScrollbackRows = 0
     private var pendingScrollbackDroppedRows = 0
     private var mainCells: [TerminalCell]?
 
@@ -33,7 +40,9 @@ final class TerminalBuffer {
 
     private var savedCursorMain: SavedCursor?
     private var savedCursorAlternate: SavedCursor?
-    private var dirtyRows = IndexSet()
+    /// One flag per row. Set on every write, so a store rather than an
+    /// `IndexSet` insertion; the set the snapshot carries is built from it.
+    private var dirtyFlags: [Bool]
     private var pendingWrap = false
     private(set) var usesAlternateScreen = false
     private(set) var bracketedPasteEnabled = false
@@ -80,7 +89,7 @@ final class TerminalBuffer {
         self.cells = Array(repeating: TerminalCell(), count: cols * rows)
         self.scrollBottom = max(0, rows - 1)
         self.tabStops = Self.defaultTabStops(cols: cols)
-        dirtyRows.insert(integersIn: 0..<rows)
+        self.dirtyFlags = Array(repeating: true, count: max(rows, 0))
     }
 
     private static func defaultTabStops(cols: Int) -> [Bool] {
@@ -121,7 +130,7 @@ final class TerminalBuffer {
         cursorRow = min(cursorRow, rows - 1)
         pendingWrap = false
         resetScrollRegion()
-        dirtyRows.insert(integersIn: 0..<rows)
+        dirtyFlags = Array(repeating: true, count: rows)
     }
 
     // MARK: Printing
@@ -153,6 +162,46 @@ final class TerminalBuffer {
         default:
             print(scalar)
         }
+    }
+
+    /// A run of printable ASCII — most of what a terminal is ever sent — written
+    /// in one pass: the style copied once, the cells stored through a pointer,
+    /// the row marked dirty once per row rather than once per character. The
+    /// modes that change what a character does take the general path.
+    func printASCII(_ bytes: UnsafeBufferPointer<UInt8>) {
+        guard rows > 0, cols > 0, let last = bytes.last else { return }
+        guard !lineDrawingActive, !insertMode, autowrap else {
+            for byte in bytes {
+                print(UnicodeScalar(byte))
+            }
+            return
+        }
+        var cell = currentStyle
+        var offset = 0
+        let total = bytes.count
+        while offset < total {
+            if pendingWrap {
+                cursorCol = 0
+                lineFeed()
+            }
+            detachWideCharacter(row: cursorRow, col: cursorCol)
+            let run = min(cols - cursorCol, total - offset)
+            let start = cursorRow * cols + cursorCol
+            cells.withUnsafeMutableBufferPointer { storage in
+                for k in 0..<run {
+                    cell.scalar = UInt32(bytes[offset + k])
+                    storage[start + k] = cell
+                }
+            }
+            markDirty(cursorRow)
+            offset += run
+            cursorCol += run
+            if cursorCol >= cols {
+                cursorCol = cols - 1
+                pendingWrap = true
+            }
+        }
+        lastPrinted = UnicodeScalar(last)
     }
 
     /// Writes one graphic character at the cursor and advances it.
@@ -188,20 +237,28 @@ final class TerminalBuffer {
             shiftRight(row: cursorRow, from: cursorCol, by: width)
         }
         detachWideCharacter(row: cursorRow, col: cursorCol)
+        let start = cursorRow * cols + cursorCol
+        var cell = currentStyle
+        cell.scalar = scalar.value
         if width == 2 {
             detachWideCharacter(row: cursorRow, col: cursorCol + 1)
-        }
-        cells[index(row: cursorRow, col: cursorCol)] = styledCell(scalar)
-        if width == 2, cursorCol + 1 < cols {
             var continuation = TerminalCell()
             continuation.backgroundColor = currentStyle.backgroundColor
             continuation.flags.formUnion(currentStyle.flags.intersection([.inverse, .underline]))
-            cells[index(row: cursorRow, col: cursorCol + 1)] = continuation
-            if cursorCol + 2 < cols, isContinuation(row: cursorRow, col: cursorCol + 2) {
-                cells[index(row: cursorRow, col: cursorCol + 2)] = blankCell()
+            let hasRoom = cursorCol + 1 < cols
+            let orphan = cursorCol + 2 < cols && isContinuation(row: cursorRow, col: cursorCol + 2)
+            let blank = orphan ? blankCell() : continuation
+            cells.withUnsafeMutableBufferPointer { storage in
+                storage[start] = cell
+                if hasRoom { storage[start + 1] = continuation }
+                if orphan { storage[start + 2] = blank }
+            }
+        } else {
+            cells.withUnsafeMutableBufferPointer { storage in
+                storage[start] = cell
             }
         }
-        dirtyRows.insert(cursorRow)
+        markDirty(cursorRow)
         cursorCol += width
         if cursorCol >= cols {
             cursorCol = cols - 1
@@ -224,7 +281,7 @@ final class TerminalBuffer {
         let composed = (String(base.unicodeScalar) + String(mark)).precomposedStringWithCanonicalMapping.unicodeScalars
         guard composed.count == 1, let scalar = composed.first else { return }
         cells[index(row: cursorRow, col: col)].scalar = scalar.value
-        dirtyRows.insert(cursorRow)
+        markDirty(cursorRow)
     }
 
     func repeatLastCharacter(_ count: Int) {
@@ -457,6 +514,11 @@ final class TerminalBuffer {
         case 2:
             fill(row: cursorRow, from: 0, to: cols)
         default:
+            // With a wrap pending the cursor is past the last character, not on
+            // it: tmux, VTE and xterm.js erase nothing. top writes its reverse
+            // header to the full width and then erases to the end of the line,
+            // and erasing the last cell cut its bar short.
+            guard !pendingWrap else { return }
             fill(row: cursorRow, from: cursorCol, to: cols)
         }
         pendingWrap = false
@@ -468,7 +530,7 @@ final class TerminalBuffer {
 
     /// Blanks cells in place, leaving everything after them where it is.
     func eraseCharacters(_ count: Int) {
-        guard cursorRow < rows else { return }
+        guard cursorRow < rows, !pendingWrap else { return }
         fill(row: cursorRow, from: cursorCol, to: min(cols, cursorCol + count))
         pendingWrap = false
     }
@@ -491,7 +553,7 @@ final class TerminalBuffer {
             fillRow(row, with: blankCell())
         }
         pendingWrap = false
-        dirtyRows.insert(integersIn: cursorRow...scrollBottom)
+        markDirty(cursorRow...scrollBottom)
     }
 
     func deleteLines(_ count: Int) {
@@ -507,7 +569,7 @@ final class TerminalBuffer {
             fillRow(row, with: blankCell())
         }
         pendingWrap = false
-        dirtyRows.insert(integersIn: cursorRow...scrollBottom)
+        markDirty(cursorRow...scrollBottom)
     }
 
     /// The same idea within a line: shift the tail rather than rewrite it.
@@ -535,7 +597,7 @@ final class TerminalBuffer {
             cells[rowStart + col] = blank
         }
         pendingWrap = false
-        dirtyRows.insert(cursorRow)
+        markDirty(cursorRow)
     }
 
     private func shiftRight(row: Int, from start: Int, by count: Int) {
@@ -555,7 +617,7 @@ final class TerminalBuffer {
         if Self.isWide(cells[rowStart + cols - 1].scalar) {
             cells[rowStart + cols - 1] = blank
         }
-        dirtyRows.insert(row)
+        markDirty(row)
     }
 
     // MARK: Scrolling
@@ -619,11 +681,11 @@ final class TerminalBuffer {
             // The view drops the scrollback while the alternate screen is up and
             // deltas only carry new rows, so without this the history the user
             // had before opening an editor was gone from the view for good.
-            pendingScrollbackCells = scrollbackCells
+            pendingScrollbackRows = liveScrollbackRows
             pendingScrollbackDroppedRows = 0
         }
         pendingWrap = false
-        dirtyRows.insert(integersIn: 0..<rows)
+        markAllDirty()
     }
 
     func setApplicationCursorKeys(_ enabled: Bool) { applicationCursorKeys = enabled }
@@ -695,6 +757,16 @@ final class TerminalBuffer {
         lastPrinted = nil
         for row in 0..<rows { fillRow(row, with: TerminalCell()) }
         moveCursor(row: 0, col: 0)
+    }
+
+    /// DECCOLM. Switching between 80 and 132 columns clears the screen, resets
+    /// the margins and homes the cursor; the width itself is the app's to
+    /// choose, so only that part is honoured. `reset` and `tput init` send it,
+    /// and rely on it to clear.
+    func columnModeChanged() {
+        resetScrollRegion()
+        for row in 0..<rows { fillRow(row, with: blankCell()) }
+        setCursorPosition(row: 0, col: 0)
     }
 
     /// DECALN: the screen filled with E, the test pattern for alignment.
@@ -871,7 +943,7 @@ final class TerminalBuffer {
         cellMode: CellSnapshotMode = .full,
         scrollbackMode: ScrollbackSnapshotMode = .full
     ) -> TerminalSnapshot {
-        let rowsToCopy = dirtyRows
+        let rowsToCopy = takeDirtyRows()
         let clipboardWrite = pendingClipboardWrite
         let snapshotCells: [TerminalCell]
         switch cellMode {
@@ -889,17 +961,22 @@ final class TerminalBuffer {
         let scrollbackDroppedRows: Int
         switch scrollbackMode {
         case .full:
-            scrollbackSnapshotCells = scrollbackCells
+            scrollbackSnapshotCells = scrollbackStartRow == 0
+                ? scrollbackCells
+                : Array(scrollbackCells[(scrollbackStartRow * cols)...])
             scrollbackDroppedRows = 0
         case .delta:
-            scrollbackSnapshotCells = pendingScrollbackCells
+            scrollbackSnapshotCells = pendingScrollbackRows == 0
+                ? []
+                : Array(scrollbackCells.suffix(pendingScrollbackRows * cols))
             scrollbackDroppedRows = pendingScrollbackDroppedRows
         }
         let replies = pendingReplies
-        dirtyRows.removeAll()
         pendingClipboardWrite = nil
-        pendingReplies.removeAll(keepingCapacity: true)
-        pendingScrollbackCells.removeAll(keepingCapacity: true)
+        if !pendingReplies.isEmpty {
+            pendingReplies.removeAll(keepingCapacity: true)
+        }
+        pendingScrollbackRows = 0
         pendingScrollbackDroppedRows = 0
         return TerminalSnapshot(
             cols: cols,
@@ -910,7 +987,7 @@ final class TerminalBuffer {
             cursorCol: cursorCol,
             cellMode: cellMode,
             scrollbackCells: scrollbackSnapshotCells,
-            scrollbackRows: scrollbackCells.count / cols,
+            scrollbackRows: liveScrollbackRows,
             scrollbackDroppedRows: scrollbackDroppedRows,
             scrollbackMode: scrollbackMode,
             usesAlternateScreen: usesAlternateScreen,
@@ -972,19 +1049,24 @@ final class TerminalBuffer {
     private func scrollUp(top: Int, bottom: Int) {
         guard top <= bottom else { return }
         if top == 0, bottom == rows - 1, !usesAlternateScreen {
-            appendScrollbackRow(cells[0..<cols])
+            appendScrollbackRow()
         }
         if top < bottom {
-            let destinationStart = top * cols
-            let sourceStart = (top + 1) * cols
-            let cellsToMove = (bottom - top) * cols
-            cells.replaceSubrange(
-                destinationStart..<(destinationStart + cellsToMove),
-                with: cells[sourceStart..<(sourceStart + cellsToMove)]
-            )
+            // In place. `replaceSubrange(with: cells[...])` held a slice of the
+            // same storage while writing to it, which copied the whole screen on
+            // every line feed.
+            moveCells(from: (top + 1) * cols, to: top * cols, count: (bottom - top) * cols)
         }
         fillRow(bottom, with: blankCell())
-        dirtyRows.insert(integersIn: top...(bottom))
+        markDirty(top...bottom)
+    }
+
+    private func moveCells(from source: Int, to destination: Int, count: Int) {
+        guard count > 0 else { return }
+        cells.withUnsafeMutableBufferPointer { storage in
+            guard let base = storage.baseAddress else { return }
+            memmove(base + destination, base + source, count * MemoryLayout<TerminalCell>.stride)
+        }
     }
 
     private func scrollDown(top: Int, bottom: Int) {
@@ -995,53 +1077,96 @@ final class TerminalBuffer {
             row -= 1
         }
         fillRow(top, with: blankCell())
-        dirtyRows.insert(integersIn: top...bottom)
+        markDirty(top...bottom)
     }
 
     private func copyRow(from source: Int, to destination: Int) {
-        let sourceStart = source * cols
-        let destinationStart = destination * cols
-        cells.replaceSubrange(
-            destinationStart..<(destinationStart + cols),
-            with: cells[sourceStart..<(sourceStart + cols)]
-        )
+        moveCells(from: source * cols, to: destination * cols, count: cols)
     }
 
-    private func appendScrollbackRow(_ row: ArraySlice<TerminalCell>) {
+    private var liveScrollbackRows: Int {
+        cols > 0 ? scrollbackCells.count / cols - scrollbackStartRow : 0
+    }
+
+    /// The top row of the screen, into the history.
+    private func appendScrollbackRow() {
         guard maxScrollbackRows > 0 else { return }
-        scrollbackCells.append(contentsOf: row)
-        pendingScrollbackCells.append(contentsOf: row)
-        let overflow = (scrollbackCells.count / cols) - maxScrollbackRows
-        if overflow > 0 {
-            scrollbackCells.removeFirst(overflow * cols)
-            pendingScrollbackDroppedRows += overflow
-            let maxPendingCells = scrollbackCells.count
-            if pendingScrollbackCells.count > maxPendingCells {
-                pendingScrollbackCells.removeFirst(pendingScrollbackCells.count - maxPendingCells)
-            }
+        scrollbackCells.append(contentsOf: cells[0..<cols])
+        pendingScrollbackRows += 1
+        let overflow = liveScrollbackRows - maxScrollbackRows
+        guard overflow > 0 else { return }
+        scrollbackStartRow += overflow
+        pendingScrollbackDroppedRows += overflow
+        pendingScrollbackRows = min(pendingScrollbackRows, maxScrollbackRows)
+        // Compacting a quarter of the limit at a time keeps the cost of a line
+        // constant and the slack bounded.
+        if scrollbackStartRow >= max(64, maxScrollbackRows / 4) {
+            scrollbackCells.removeFirst(scrollbackStartRow * cols)
+            scrollbackStartRow = 0
         }
     }
 
     private func resizeScrollback(from oldCols: Int, to newCols: Int) {
-        guard oldCols > 0, newCols > 0, oldCols != newCols, !scrollbackCells.isEmpty else { return }
-        let oldRows = scrollbackCells.count / oldCols
+        let oldRows = oldCols > 0 ? scrollbackCells.count / oldCols - scrollbackStartRow : 0
+        guard oldCols > 0, newCols > 0, oldCols != newCols, oldRows > 0 else { return }
+        let first = scrollbackStartRow
         var resized = Array(repeating: TerminalCell(), count: oldRows * newCols)
         for row in 0..<oldRows {
             for col in 0..<min(oldCols, newCols) {
-                resized[row * newCols + col] = scrollbackCells[row * oldCols + col]
+                resized[row * newCols + col] = scrollbackCells[(first + row) * oldCols + col]
             }
         }
         scrollbackCells = resized
-        pendingScrollbackCells = resized
+        scrollbackStartRow = 0
+        pendingScrollbackRows = oldRows
         pendingScrollbackDroppedRows = oldRows
     }
 
     /// ED 3. The view learns of it as every row it holds being dropped.
     private func clearScrollback() {
         guard cols > 0 else { return }
-        pendingScrollbackDroppedRows += scrollbackCells.count / cols
+        pendingScrollbackDroppedRows += liveScrollbackRows
         scrollbackCells.removeAll(keepingCapacity: true)
-        pendingScrollbackCells.removeAll(keepingCapacity: true)
+        scrollbackStartRow = 0
+        pendingScrollbackRows = 0
+    }
+
+    private func markDirty(_ row: Int) {
+        dirtyFlags[row] = true
+    }
+
+    private func markDirty(_ range: ClosedRange<Int>) {
+        dirtyFlags.withUnsafeMutableBufferPointer { flags in
+            for row in range { flags[row] = true }
+        }
+    }
+
+    private func markAllDirty() {
+        guard rows > 0 else { return }
+        markDirty(0...(rows - 1))
+    }
+
+    /// The dirty rows as the snapshot carries them, cleared as they are read.
+    private func takeDirtyRows() -> IndexSet {
+        var set = IndexSet()
+        dirtyFlags.withUnsafeMutableBufferPointer { flags in
+            var row = 0
+            let count = flags.count
+            while row < count {
+                guard flags[row] else {
+                    row += 1
+                    continue
+                }
+                var end = row
+                while end < count, flags[end] {
+                    flags[end] = false
+                    end += 1
+                }
+                set.insert(integersIn: row..<end)
+                row = end
+            }
+        }
+        return set
     }
 
     /// What erasing leaves behind. xterm-256color declares `bce`, so a program
@@ -1055,8 +1180,12 @@ final class TerminalBuffer {
 
     private func fillRow(_ row: Int, with cell: TerminalCell) {
         let start = row * cols
-        cells.replaceSubrange(start..<(start + cols), with: repeatElement(cell, count: cols))
-        dirtyRows.insert(row)
+        let count = cols
+        cells.withUnsafeMutableBufferPointer { storage in
+            guard let base = storage.baseAddress else { return }
+            (base + start).update(repeating: cell, count: count)
+        }
+        markDirty(row)
     }
 
     private func fill(row: Int, from start: Int, to end: Int) {
@@ -1070,12 +1199,12 @@ final class TerminalBuffer {
         for col in start..<end {
             cells[rowStart + col] = blank
         }
-        dirtyRows.insert(row)
+        markDirty(row)
     }
 
     private func setCell(row: Int, col: Int, _ cell: TerminalCell) {
         cells[index(row: row, col: col)] = cell
-        dirtyRows.insert(row)
+        markDirty(row)
     }
 
     private func isContinuation(row: Int, col: Int) -> Bool {
@@ -1088,7 +1217,7 @@ final class TerminalBuffer {
     private func detachWideCharacter(row: Int, col: Int) {
         guard col > 0, col < cols, isContinuation(row: row, col: col) else { return }
         cells[index(row: row, col: col - 1)] = blankCell()
-        dirtyRows.insert(row)
+        markDirty(row)
     }
 
     private func styledCell(_ scalar: UnicodeScalar) -> TerminalCell {
@@ -1101,8 +1230,14 @@ final class TerminalBuffer {
         switch scalar {
         case "`": return "◆"
         case "a": return "▒"
+        case "b": return "␉"
+        case "c": return "␌"
+        case "d": return "␍"
+        case "e": return "␊"
         case "f": return "°"
         case "g": return "±"
+        case "h": return "␤"
+        case "i": return "␋"
         case "j": return "┘"
         case "k": return "┐"
         case "l": return "┌"

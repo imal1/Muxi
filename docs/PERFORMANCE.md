@@ -221,6 +221,13 @@ The local quick check compiles and runs the non-UIKit `TerminalEngine` signpost 
 - `TerminalView.draw(_:)` now resolves each visible/history row once and reuses a row-local selected-column range, reducing per-cell cached-row lookup and selection-boundary branching during CoreGraphics drawing.
 - `TerminalCell` shrank from a measured 48 bytes to 8: a `UInt32` scalar plus three `UInt8` fields for foreground, background and flags, with a stride assertion in `TerminalCellTests` to keep it there. Per-session scrollback for 5000 rows at 120 columns falls from about 29 MB to under 5 MB. The parser writes scalars straight into the buffer, so the `Character` conversion — a heap allocation on combining sequences, on the engine queue — is gone; the parse-heavy scenarios below moved most.
 
+- Scrolling moves cells in place with `memmove`. The "one contiguous range replacement" above passed `replaceSubrange` a slice of the array it was writing to; the slice held a second reference to the storage, so every line feed copied the whole screen before moving it. Inserting and deleting lines did the same per row.
+- The scrollback drops its oldest rows by moving a start offset and compacts a quarter of the limit at a time. `removeFirst` on every line moved the entire history — 3 MB at 5000×80 — for each line of a log longer than the limit; `seq 1 100000` spent seconds there. The pending rows for the next delta are a count, since they are always the newest suffix of the history, rather than a second copy of every row appended.
+- The view's grid cache drops history the same way, and `TerminalView` reads history rows as slices of its storage. Its per-snapshot `removeFirst` ran on the main thread.
+- Dirty rows are a flag per row, turned into the snapshot's `IndexSet` once per snapshot. Every printed character used to insert into an `IndexSet` — on Darwin, an `NSMutableIndexSet` call.
+- The parser hands runs of printable ASCII to `TerminalBuffer.printASCII`, which copies the style once, stores the cells through a pointer and marks the row dirty once. Valid UTF-8 sequences are decoded in place; only short or malformed ones go through the byte-at-a-time decoder.
+- Character width tries the CJK, kana and Hangul blocks first, then the wide-range table, and only then the Unicode category lookup. Colon sub-parameters are a bitmask, not a second array.
+
 ## Benchmark Scenarios
 
 Core benchmarks should include:
@@ -234,6 +241,18 @@ Core benchmarks should include:
 - Scrollback pressure workload.
 - Visible-cell copy-on-write pressure after a retained snapshot.
 - Scrollback copy-on-write pressure after a retained snapshot.
+- A log longer than the scrollback limit (`scrollback_overflow`).
+- An editor scrolling inside a region with its status line repainted (`editor_region_scroll`).
+- Syntax-highlighted repaint, a colour change per word (`syntax_highlight_repaint`).
+- Insert-line/delete-line churn (`insert_delete_lines`).
+- CJK text lines (`cjk_text_lines`).
+
+To compare the core at any git ref with the working tree — both built with
+today's workloads, runs alternating, medians compared:
+
+```sh
+docker run --rm -v "$PWD:/muxi" -w /muxi muxi-e2e:latest Scripts/bench-compare.sh <ref> 9
+```
 
 Run benchmarks with:
 
@@ -242,6 +261,30 @@ Scripts/check.sh --bench
 ```
 
 If the benchmark harness is not available yet, the script should report an actionable failure in benchmark mode.
+
+## Before and after the end-to-end fixes
+
+The core as it was before the end-to-end bench (`2cfd9c4`) against the core
+with every fix the bench prompted, 2026-11-08, Linux x86_64 container, Swift
+6.1.3, release build, median of 9 alternating runs of `Scripts/bench-compare.sh`.
+Lower is faster; every workload is faster.
+
+| Scenario | Before (us/iter) | After (us/iter) | Change |
+| --- | ---: | ---: | ---: |
+| plain_log_output | 2673.028 | 360.379 | −86.5% |
+| tui_full_repaint | 116.994 | 9.233 | −92.1% |
+| utf8_mixed_scalars | 1095.028 | 627.677 | −42.7% |
+| csi_osc_mixed_stream | 231.895 | 110.343 | −52.4% |
+| dirty_snapshot_small_update | 0.996 | 0.508 | −49.0% |
+| dirty_snapshot_large_update | 115.334 | 8.986 | −92.2% |
+| scrollback_pressure | 1574.328 | 237.985 | −84.9% |
+| visible_cow_after_snapshot | 1.093 | 0.602 | −44.9% |
+| scrollback_cow_after_snapshot | 14.352 | 2.402 | −83.3% |
+| scrollback_overflow | 1874048.090 | 9211.062 | −99.5% |
+| editor_region_scroll | 1987.844 | 459.883 | −76.9% |
+| syntax_highlight_repaint | 123.491 | 80.100 | −35.1% |
+| insert_delete_lines | 2945.338 | 562.324 | −80.9% |
+| cjk_text_lines | 1009.850 | 757.781 | −25.0% |
 
 ## Baseline Results
 
