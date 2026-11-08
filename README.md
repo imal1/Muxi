@@ -82,6 +82,13 @@ Scripts/e2e.sh                 # in Docker: the toolchain, sshd, vim, nano, less
 Scripts/e2e.sh --local         # on this machine (needs tmux)
 ```
 
+Throughput of the terminal core against any earlier commit — see
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md):
+
+```sh
+docker run --rm -v "$PWD:/muxi" -w /muxi muxi-e2e:latest Scripts/bench-compare.sh <ref> 9
+```
+
 ## Current scope
 
 Implemented:

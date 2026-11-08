@@ -36,6 +36,12 @@ final class CursorAndEraseTests: XCTestCase {
     func testEraseLineRight() throws { try assertRendersLikeOracle(grid + "\(CSI)2;6H\(CSI)K") }
     func testEraseLineLeft() throws { try assertRendersLikeOracle(grid + "\(CSI)2;6H\(CSI)1K") }
     func testEraseWholeLine() throws { try assertRendersLikeOracle(grid + "\(CSI)2;6H\(CSI)2K") }
+    // A full-width line, then an erase: the wrap is pending, the cursor is past
+    // the last character, and nothing is erased. top's header bar does this.
+    func testEraseLineInPendingWrap() throws { try assertRendersLikeOracle("\(CSI)7m" + String(repeating: "x", count: 24) + "\(CSI)m\(CSI)K\r\nnext") }
+    func testEraseCharactersInPendingWrap() throws { try assertRendersLikeOracle(String(repeating: "y", count: 24) + "\(CSI)3X") }
+    func testEraseBelowInPendingWrap() throws { try assertRendersLikeOracle(grid + "\(CSI)3;1H" + String(repeating: "z", count: 24) + "\(CSI)J") }
+    func testColumnModeClearsAndHomes() throws { try assertRendersLikeOracle(grid + "\(CSI)2;5r\(CSI)5;5H\(CSI)?3lX") }
     func testEraseCharacters() throws { try assertRendersLikeOracle(grid + "\(CSI)1;3H\(CSI)4X") }
     func testEraseCharactersPastMargin() throws { try assertRendersLikeOracle(grid + "\(CSI)1;20H\(CSI)99X") }
 

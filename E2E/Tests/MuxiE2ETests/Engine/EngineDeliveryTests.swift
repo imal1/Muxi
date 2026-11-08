@@ -57,6 +57,50 @@ final class EngineDeliveryTests: XCTestCase {
         XCTAssertEqual(t.screen.history.first, "row 87")
     }
 
+    /// Far past the limit, many times over, in random pieces: the buffer and the
+    /// view both drop rows by moving a start and compact now and then, and both
+    /// must still hold exactly the newest rows.
+    func testHistoryStaysExactThroughManyCompactions() {
+        let t = MuxiTerminal(cols: 30, rows: 5, scrollback: 300)
+        for batch in 0..<20 {
+            t.feed((0..<700).map { "b\(batch) line \($0)" }.joined(separator: "\r\n") + "\r\n", chunking: .random(maxChunk: 900))
+            XCTAssertEqual(t.screen.history.count, 300)
+            XCTAssertEqual(t.screen.history, t.modelScreen.history, "after batch \(batch)")
+        }
+        // Lines 696 to 699 and the empty cursor row are still on screen.
+        XCTAssertEqual(t.screen.history.last, "b19 line 695")
+    }
+
+    /// The view draws history a row at a time, straight from the grid's storage,
+    /// past a moving start — the rows it reads must be the ones the user scrolled
+    /// to, cell for cell.
+    func testViewReadsHistoryRowsInPlace() {
+        let t = MuxiTerminal(cols: 12, rows: 3, scrollback: 50)
+        t.feed((0..<400).map { "r\($0)" }.joined(separator: "\r\n"), chunking: .random(maxChunk: 60))
+        let grid = t.viewGrid
+        let history = t.modelScreen.history
+        XCTAssertEqual(grid.scrollbackRows, history.count)
+        for row in 0..<grid.scrollbackRows {
+            guard let cells = grid.scrollbackRowCells(row) else { return XCTFail("row \(row) unreadable") }
+            let text = String(String.UnicodeScalarView(cells.map(\.unicodeScalar))).replacingOccurrences(of: " +$", with: "", options: .regularExpression)
+            XCTAssertEqual(text, history[row], "row \(row)")
+            XCTAssertEqual(grid.scrollbackCell(row: row, col: 0).unicodeScalar, cells.first?.unicodeScalar)
+        }
+        XCTAssertNil(grid.scrollbackRowCells(grid.scrollbackRows))
+        XCTAssertNil(grid.scrollbackRowCells(-1))
+    }
+
+    func testClearingHistoryAfterCompaction() {
+        let t = MuxiTerminal(cols: 20, rows: 4, scrollback: 100)
+        t.feed((0..<1000).map { "row \($0)" }.joined(separator: "\r\n"))
+        t.feed("\(CSI)3J")
+        XCTAssertEqual(t.screen.history, [])
+        t.feed("\r\nafter\r\nmore\r\nlines\r\nnow")
+        XCTAssertEqual(t.screen.history, t.modelScreen.history)
+        // What was on screen when the history was cleared scrolls into it next.
+        XCTAssertEqual(t.screen.history, ["row 996", "row 997", "row 998", "row 999"])
+    }
+
     func testAlternateScreenHidesAndRestoresHistory() {
         let t = MuxiTerminal(cols: 20, rows: 4)
         t.feed((1...10).map { "main \($0)" }.joined(separator: "\r\n"))

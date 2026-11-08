@@ -121,10 +121,11 @@ final class XtermPolicyTests: XCTestCase {
     }
 
     func testSoftResetClearsAttributesAndModes() {
-        let t = muxi("\(CSI)7m\(CSI)4h\(CSI)?7l\(CSI)!pplain")
+        let t = muxi("\(CSI)7m\(CSI)4h\(CSI)?7l\(CSI)?1h\(CSI)!pplain")
         XCTAssertFalse(t.screen.lines[0][0].style.reverse)
         XCTAssertEqual(t.screen.modes.insertMode, false)
         XCTAssertEqual(t.screen.modes.autowrap, true)
+        XCTAssertEqual(t.screen.modes.applicationCursorKeys, false, "the cursor keys go back to normal mode")
     }
 
     func testInsertLinesOutsideTheRegionIsIgnored() {

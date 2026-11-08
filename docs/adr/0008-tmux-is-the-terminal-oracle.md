@@ -8,6 +8,8 @@ So tmux is the oracle. A program's raw output is captured with `pipe-pane`, fed 
 
 Where tmux knowingly differs from xterm, xterm wins, because it is what the terminfo entry Muxi advertises describes and what programs on the host were written against. Those cases are taken out of the oracle suites and asserted explicitly in `XtermPolicyTests`, each with the reason: the cursor's column after a pending wrap, `CHT`/`HPR`/`VPR`/`REP` which tmux does not implement, `DECSTR` clearing attributes, mode 1048, insert-line outside the scroll region, invalid UTF-8 shown as U+FFFD rather than dropped, and the replies to queries, which tmux makes on the program's behalf.
 
+One case runs the other way. With a wrap pending — the last column just written — erase-to-end-of-line and erase-characters erase nothing in tmux, VTE and xterm.js, which treat the cursor as past the last character, and erase that last cell in xterm and Alacritty. top writes its reverse header bar to the full width and then erases to the end of the line, so the xterm behaviour cuts the bar short. Muxi follows tmux and the majority there, and the oracle suites check it (`testEraseLineInPendingWrap`).
+
 ## Consequences
 
 A new case is one line and needs no expected value: whatever tmux shows is the answer. The bench needs tmux on the machine running it, which is why it ships with a Docker image, and why the oracle suites skip rather than fail without it.

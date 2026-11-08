@@ -64,23 +64,26 @@ or a UTF-8 character is split.
 | Engine → view | `EngineDeliveryTests` | delta snapshots, coalescing, scrollback deltas and limits, resize, the alternate screen: the view's grid never drifts from the buffer |
 | Keyboard | `KeyboardInputTests` | every key the user can press puts the right bytes on the wire, in both cursor-key modes |
 | Editors | `VimScenarioTests`, `NanoScenarioTests`, `ShellScenarioTests` | real programs, typed at through Muxi's keyboard path; the screen matches at every step and the saved file is what was typed |
+| Terminfo | `TerminfoCapabilityTests` | every output capability of the host's `xterm-256color` entry, spelled by the host's own `tput`, against a full screen with a colour set: what ncurses programs — htop, mc, dialog, nano, less, top — emit and nothing else |
+| Everyday commands | `OutputCommandTests`, `PagerCommandTests`, `MonitorAndProgressCommandTests`, `InteractiveProgramTests`, `PromptAndShellCommandTests` | the commands most likely to break a terminal, run for real: colour output (`ls`, `grep`, `diff`, `git`, `jq`, `tree`, `column`), pagers (`man`, git's pager, `less -S`/`+F`, `tail -f`, `--More--`), monitors (`top`, `htop`, `watch`, `ncdu`, resize), progress bars (`\r` bars, multi-line bars, `pv`, `curl`, dialog gauges), TUIs (`dialog`, `whiptail`, `mc`, `fzf`, `emacs`, `vimdiff`, GNU `screen`, Ctrl-Z and `fg`), REPLs and prompts (`python3`, `bc`, `sqlite3`, `read -s`, `stty -echo`, reverse search, vi mode, zsh, fish), and `reset` after binary garbage |
 | SSH, all the way | `LiveSSHTests` | Muxi's own `SSHTransport` to OpenSSH: stages, auth, host-key pinning, the PTY (size, TERM, env, IUTF8), editing in vim and nano over the wire, a 20 000-line burst, terminal queries answered, the side channel, disconnect |
+| Commands over SSH | `LiveSSHCommandTests` | `top`, `htop`, `mc`, `emacs`, `python3`, a password prompt, Ctrl-Z/`fg`, `less` and colour listings with Muxi as the only terminal — nothing answers a program's queries for it — including how long each takes to put its first screen up |
 | App unit tests | `MuxiUnitTests` | the app's existing tests for these layers, symlinked from `MuxiTests`, build and pass here unchanged |
 
-Counts as of this writing: **305 new test methods** in the bench — 177
-oracle-checked sequence cases (each fed three ways), 24 xterm-policy cases, 10
-engine-to-view, 21 keyboard, 8 harness self-checks, 49 editor scenarios with 77
-screen checkpoints and 26 checks of what was saved, and 16 live SSH tests.
-**35** of the app's existing unit tests run alongside, and **4** new session
-tests in `MuxiTests` need UIKit and run in Xcode.
+Counts as of this writing: **444 new test methods** in the bench — 181
+oracle-checked sequence cases (each fed three ways), 74 terminfo capabilities,
+24 xterm-policy cases, 13 engine-to-view, 21 keyboard, 8 harness self-checks,
+49 editor scenarios, 49 everyday-command scenarios, 16 live SSH tests and 9
+commands over SSH. **35** of the app's existing unit tests run alongside, 479
+in all, and **4** new session tests in `MuxiTests` need UIKit and run in Xcode.
 
 Line coverage of the app sources the bench compiles, from `Scripts/e2e.sh`:
 
 | File | Lines | Covered |
 |---|---:|---:|
-| `VTParser.swift` | 556 | 91.2% |
-| `TerminalBuffer.swift` | 1024 | 93.6% |
-| `TerminalGridCache.swift` | 94 | 88.3% |
+| `VTParser.swift` | 616 | 92.9% |
+| `TerminalBuffer.swift` | 1175 | 94.7% |
+| `TerminalGridCache.swift` | 118 | 91.5% |
 | `TerminalEngine.swift` | 90 | 88.9% |
 | `TerminalCell.swift` | 45 | 86.7% |
 | `TerminalInputEncoder.swift` | 148 | 97.3% |
@@ -88,7 +91,7 @@ Line coverage of the app sources the bench compiles, from `Scripts/e2e.sh`:
 | `KnownHostStore.swift` | 68 | 95.6% |
 | `ConnectionProfile.swift` | 74 | 33.8% |
 | `TerminalSignposts.swift` | 3 | 66.7% |
-| **Total** | **2542** | **89.6%** |
+| **Total** | **2777** | **90.8%** |
 
 That is coverage of the terminal pipeline below the UIKit boundary, not of the
 app: the SwiftUI screens and `TerminalView`'s drawing do not build on Linux and
@@ -143,10 +146,12 @@ typed, escaped, so it can be replayed.
 ## What the bench found
 
 Run against the code before this change — same harness, original parser,
-buffer, encoder and transport — **144 of the 305 new tests failed**, one of them
+buffer, encoder and transport — **221 of 443 new tests failed** (the 444th came later), one of them
 by crashing the test process outright (one long number in an escape sequence
-overflowed). 24 of 25 vim scenarios, all 9 nano scenarios and 6 of 16 live SSH
-tests failed. After the fixes all 340 pass. The faults:
+overflowed). 24 of 25 vim scenarios, all 9 nano scenarios, 41 of the 74 terminfo
+capabilities, and top, htop, man, git's pager, less, watch, mc, dialog,
+whiptail, emacs, vimdiff, screen, zsh's prompt and Ctrl-Z/`fg` all failed. After
+the fixes all 479 pass. The faults:
 
 | Area | Fault | What the user saw |
 |---|---|---|
@@ -171,16 +176,36 @@ tests failed. After the fixes all 340 pass. The faults:
 | Session | host output bypassed the session | the AI drawer never knew bracketed paste was on; cursor-key mode and replies had nowhere to go |
 | Transport | no IUTF8 in the PTY request | backspace in `cat`, `read` or a password prompt left two bytes of a Chinese character behind |
 | Transport | the connect error was the channel's "end of file", and the session let the disconnect overwrite it | a changed host key showed as a generic failure — the one warning that must be read |
+| Modes | DECCOLM (`ESC [ ? 3 l`, in `reset` and `tput init`) ignored | `reset` and `tput init` did not clear the screen |
+| Erase | erase-to-end-of-line with a wrap pending erased the last cell | top's reverse header bar, written to the full width, lost its last column |
+| Charsets | the line-drawing set's control pictures were missing | `acsc` glyphs drawn as letters |
 
-## Cost
+## Performance
 
-The parser and buffer now do more per byte: wide-character bookkeeping,
-charsets, modes, replies. On the repository's own benchmarks
-(`Benchmarks/CoreBenchmarks`, release build, same machine, alternating runs)
-throughput is within 3–11% of what it was — plain output 15.7 vs 16.7 MB/s,
-full-screen repaint 21.2 vs 21.8, mixed UTF-8 16.1 vs 17.4, CSI-dense 38.8 vs
-43.5 — with run-to-run noise around 5%. That is still well over any rate an SSH
-link to a phone delivers.
+The fixes make the parser and buffer do more per byte, and the core is faster
+than it was all the same — on every workload the benchmark has, including five
+added for what editors and commands actually send. The work it shed is listed
+under "Optimizations Landed" in docs/PERFORMANCE.md; the largest were a hidden
+copy of the whole screen on every line feed, a move of the whole history on
+every line once the scrollback was full, and an `IndexSet` insertion per
+character. Median of 9 alternating runs against the code before the bench:
+
+| Workload | Change |
+|---|---:|
+| plain log output | −86.5% |
+| full-screen repaint | −92.1% |
+| mixed UTF-8 | −42.7% |
+| CSI/OSC-dense stream | −52.4% |
+| small update + snapshot | −49.0% |
+| large update + snapshot | −92.2% |
+| scrollback pressure | −84.9% |
+| log longer than the scrollback | −99.5% |
+| editor scrolling in a region | −76.9% |
+| syntax-highlighted repaint | −35.1% |
+| insert/delete lines | −80.9% |
+| CJK text | −25.0% |
+
+`Scripts/bench-compare.sh <ref>` reproduces the comparison against any commit.
 
 ## What it does not cover
 

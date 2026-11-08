@@ -13,8 +13,8 @@ final class EditorSession {
     let tmux: Tmux
     let name: String
     let pane: String
-    let cols: Int
-    let rows: Int
+    private(set) var cols: Int
+    private(set) var rows: Int
     let muxi: MuxiTerminal
     let directory: URL
     private let rawFile: URL
@@ -96,6 +96,30 @@ final class EditorSession {
             }
         }
         pump(quiet: quiet, timeout: 5)
+    }
+
+    /// Types a command line and presses return.
+    func run(_ command: String, quiet: TimeInterval = 0.2) {
+        send(.type(command), .softReturn, quiet: quiet)
+    }
+
+    /// The window changes size, as when the keyboard appears or the phone turns:
+    /// the program is told (SIGWINCH) and Muxi's grid follows.
+    func resize(cols: Int, rows: Int) throws {
+        try tmux.raw(["resize-window", "-t", name, "-x", "\(cols)", "-y", "\(rows)"])
+        self.cols = cols
+        self.rows = rows
+        muxi.resize(cols: cols, rows: rows)
+        pump(quiet: 0.3)
+    }
+
+    /// Appends to a file the program is watching, from outside it.
+    func append(_ text: String, to path: String) throws {
+        let url = directory.appendingPathComponent(path)
+        let handle = try FileHandle(forWritingTo: url)
+        defer { try? handle.close() }
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data(text.utf8))
     }
 
     func write(_ bytes: [UInt8]) {

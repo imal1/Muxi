@@ -133,6 +133,13 @@ public final class MuxiTerminal {
         return screen
     }
 
+    /// The view's grid itself, for reading it the way `TerminalView` does.
+    var viewGrid: TerminalGridCache {
+        lock.lock()
+        defer { lock.unlock() }
+        return grid
+    }
+
     /// The buffer the deltas were cut from, read directly.
     public var modelScreen: Screen {
         let snapshot = model.takeDirtySnapshot()
