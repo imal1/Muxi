@@ -209,6 +209,9 @@ character. Median of 9 alternating runs against the code before the bench:
 
 ## What it does not cover
 
+The device checklist for what follows — with a throwaway SSH host for the
+phone (`Scripts/device-host.sh`) — is docs/DEVICE-HANDOFF.md.
+
 The bench stops at the UIKit boundary. Not covered, and worth an XCUITest
 target on a simulator next:
 
