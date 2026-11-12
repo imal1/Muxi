@@ -50,12 +50,15 @@ final class TerminalView: UIView, UIKeyInput {
     private var cellSize = CGSize(width: 8.4, height: 17)
     private var colorCache: [TerminalColor: UIColor] = [:]
     private var textAttributesCache: [TextAttributesKey: [NSAttributedString.Key: Any]] = [:]
-    private var cachedVisibleCells: [TerminalCell] = []
-    private var cachedVisibleRows = 24
-    private var cachedVisibleCols = 80
-    private var cachedScrollbackCells: [TerminalCell] = []
-    private var cachedScrollbackRows = 0
-    private var cachedScrollbackCols = 80
+    /// The grid this view draws, merged from the engine's snapshots. The merge is
+    /// pure and lives in `TerminalGridCache` so the end-to-end bench can check
+    /// the same grid; these read through to it.
+    private var gridCache = TerminalGridCache()
+    private var cachedVisibleCells: [TerminalCell] { gridCache.visibleCells }
+    private var cachedVisibleRows: Int { gridCache.visibleRows }
+    private var cachedVisibleCols: Int { gridCache.visibleCols }
+    private var cachedScrollbackRows: Int { gridCache.scrollbackRows }
+    private var cachedScrollbackCols: Int { gridCache.scrollbackCols }
     private var lastReportedSize = TerminalWindowSize(cols: 0, rows: 0)
     private var activeTouch: UITouch?
     private var viewportOffsetRows = 0
@@ -142,6 +145,7 @@ final class TerminalView: UIView, UIKeyInput {
         let wasAtBottom = viewportOffsetRows == 0
         let previousCursorRow = self.snapshot.cursorRow
         let previousCursorCol = self.snapshot.cursorCol
+        let cursorWasVisible = self.snapshot.cursorVisible
         let focusWasEnabled = self.snapshot.focusReportingEnabled
         applyVisibleSnapshot(snapshot)
         applyScrollbackSnapshot(snapshot)
@@ -164,6 +168,9 @@ final class TerminalView: UIView, UIKeyInput {
             viewportOffsetRows = min(viewportOffsetRows, cachedScrollbackRows)
         }
         clampSelectionToSnapshot()
+        if cursorWasVisible != snapshot.cursorVisible {
+            setNeedsDisplay(rowRect(snapshot.cursorRow))
+        }
 
         if !wasAtBottom || viewportOffsetRows > 0 {
             setNeedsDisplay()
@@ -185,20 +192,17 @@ final class TerminalView: UIView, UIKeyInput {
         let signpost = TerminalSignposts.begin("TerminalView.insertText")
         defer { TerminalSignposts.end("TerminalView.insertText", signpost) }
 
-        // A modifier latched in the toolbar composes with the next key, wherever
-        // that key comes from.
-        if let character = text.first, latchedControl || latchedAlt {
-            let bytes = latchedControl
-                ? TerminalInputEncoder.bytes(for: .control(character))
-                : TerminalInputEncoder.bytes(for: .meta(character))
+        // The mapping is the encoder's, so the end-to-end bench types through
+        // exactly what this view sends.
+        let encoded = TerminalInputEncoder.insertedTextBytes(
+            text,
+            latchedControl: latchedControl,
+            latchedAlt: latchedAlt
+        )
+        if encoded.consumedLatch {
             modifiersConsumed?()
-            if !bytes.isEmpty {
-                inputSink?(bytes)
-                return
-            }
         }
-
-        inputSink?(Array(text.utf8))
+        inputSink?(encoded.bytes)
     }
 
     func deleteBackward() {
@@ -340,7 +344,9 @@ final class TerminalView: UIView, UIKeyInput {
         for row in startRow...endRow where row < snapshot.rows {
             drawRow(row, selection: selection, context: context)
         }
-        if viewportOffsetRows == 0, !isDimmed {
+        // A program hides the cursor while it repaints, and some — a pager, a
+        // progress display — keep it hidden.
+        if viewportOffsetRows == 0, !isDimmed, snapshot.cursorVisible {
             drawCursor(context)
         }
         if isDimmed {
@@ -359,13 +365,13 @@ final class TerminalView: UIView, UIKeyInput {
         while col < snapshot.cols {
             let cell = rowCells[rowStartIndex + col]
             let selected = selectedColumns?.contains(col) ?? false
-            let backgroundKey = BackgroundFillKey(color: cell.backgroundColor, selected: selected)
+            let backgroundKey = BackgroundFillKey(color: Self.drawnColors(cell).background, selected: selected)
             let startCol = col
             col += 1
             while col < snapshot.cols {
                 let nextCell = rowCells[rowStartIndex + col]
                 let nextSelected = selectedColumns?.contains(col) ?? false
-                let nextKey = BackgroundFillKey(color: nextCell.backgroundColor, selected: nextSelected)
+                let nextKey = BackgroundFillKey(color: Self.drawnColors(nextCell).background, selected: nextSelected)
                 guard nextKey == backgroundKey else { break }
                 col += 1
             }
@@ -420,11 +426,26 @@ final class TerminalView: UIView, UIKeyInput {
 
     private func textAttributesKey(for cell: TerminalCell, selected: Bool) -> TextAttributesKey {
         TextAttributesKey(
-            foreground: selected ? .defaultForeground : cell.foregroundColor,
+            foreground: selected ? .defaultForeground : Self.drawnColors(cell).foreground,
             bold: cell.bold,
             selected: selected,
-            unconfirmed: cell.unconfirmed
+            unconfirmed: cell.unconfirmed,
+            underline: cell.flags.contains(.underline),
+            dim: cell.flags.contains(.dim),
+            italic: cell.flags.contains(.italic)
         )
+    }
+
+    /// The colours a cell is drawn in. Reverse video swaps them, defaults
+    /// included: a status line in reverse is the theme's foreground as a fill
+    /// with the theme's background as text.
+    static func drawnColors(_ cell: TerminalCell) -> (foreground: TerminalColor, background: TerminalColor) {
+        guard cell.flags.contains(.inverse) else {
+            return (cell.foregroundColor, cell.backgroundColor)
+        }
+        let foreground: TerminalColor = cell.flags.contains(.defaultBackground) ? .defaultBackground : cell.backgroundColor
+        let background: TerminalColor = cell.flags.contains(.defaultForeground) ? .defaultForeground : cell.foregroundColor
+        return (foreground, background)
     }
 
     private func textAttributes(for key: TextAttributesKey) -> [NSAttributedString.Key: Any] {
@@ -443,10 +464,17 @@ final class TerminalView: UIView, UIKeyInput {
             foreground = cachedColor(key.foreground)
         }
 
-        let attrs: [NSAttributedString.Key: Any] = [
+        var attrs: [NSAttributedString.Key: Any] = [
             .font: key.bold ? boldFont : font,
-            .foregroundColor: foreground
+            .foregroundColor: key.dim && !key.selected ? foreground.withAlphaComponent(0.6) : foreground
         ]
+        if key.underline {
+            attrs[.underlineStyle] = NSUnderlineStyle.single.rawValue
+        }
+        if key.italic {
+            // The terminal faces have no italic cut; a slant reads as one.
+            attrs[.obliqueness] = 0.18
+        }
         textAttributesCache[key] = attrs
         return attrs
     }
@@ -549,84 +577,11 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func applyVisibleSnapshot(_ snapshot: TerminalSnapshot) {
-        let expectedCells = snapshot.cols * snapshot.rows
-        let cacheMatchesSnapshot = cachedVisibleCols == snapshot.cols &&
-            cachedVisibleRows == snapshot.rows &&
-            cachedVisibleCells.count == expectedCells
-        let deltaContainsCompleteGrid = snapshot.cellMode == .delta && snapshot.cells.count == expectedCells
-
-        if snapshot.cellMode == .full || deltaContainsCompleteGrid {
-            cachedVisibleCells = snapshot.cells
-            cachedVisibleRows = snapshot.rows
-            cachedVisibleCols = snapshot.cols
-            return
-        }
-
-        guard cacheMatchesSnapshot else {
-            cachedVisibleCells = Array(repeating: TerminalCell(), count: expectedCells)
-            cachedVisibleRows = snapshot.rows
-            cachedVisibleCols = snapshot.cols
-            mergeVisibleDelta(snapshot)
-            return
-        }
-
-        mergeVisibleDelta(snapshot)
-    }
-
-    private func mergeVisibleDelta(_ snapshot: TerminalSnapshot) {
-        var sourceRow = 0
-        for row in snapshot.dirtyRows {
-            guard row >= 0, row < snapshot.rows else { continue }
-            let sourceStart = sourceRow * snapshot.cols
-            let sourceEnd = sourceStart + snapshot.cols
-            guard sourceEnd <= snapshot.cells.count else { break }
-            let destinationStart = row * cachedVisibleCols
-            cachedVisibleCells.replaceSubrange(
-                destinationStart..<(destinationStart + cachedVisibleCols),
-                with: snapshot.cells[sourceStart..<sourceEnd]
-            )
-            sourceRow += 1
-        }
+        gridCache.applyVisible(snapshot)
     }
 
     private func applyScrollbackSnapshot(_ snapshot: TerminalSnapshot) {
-        guard !snapshot.usesAlternateScreen, snapshot.scrollbackRows > 0 else {
-            cachedScrollbackCells.removeAll(keepingCapacity: true)
-            cachedScrollbackRows = 0
-            cachedScrollbackCols = snapshot.cols
-            return
-        }
-
-        let expectedCells = snapshot.scrollbackRows * snapshot.cols
-        let deltaContainsCompleteHistory = snapshot.scrollbackMode == .delta && snapshot.scrollbackCells.count == expectedCells
-        if snapshot.scrollbackMode == .full || deltaContainsCompleteHistory {
-            cachedScrollbackCells = snapshot.scrollbackCells
-            cachedScrollbackRows = snapshot.scrollbackRows
-            cachedScrollbackCols = snapshot.cols
-            return
-        }
-
-        guard cachedScrollbackCols == snapshot.cols else {
-            cachedScrollbackCells.removeAll(keepingCapacity: true)
-            cachedScrollbackRows = 0
-            cachedScrollbackCols = snapshot.cols
-            return
-        }
-
-        let droppedCells = min(snapshot.scrollbackDroppedRows * snapshot.cols, cachedScrollbackCells.count)
-        if droppedCells > 0 {
-            cachedScrollbackCells.removeFirst(droppedCells)
-        }
-        if !snapshot.scrollbackCells.isEmpty {
-            cachedScrollbackCells.append(contentsOf: snapshot.scrollbackCells)
-        }
-
-        if cachedScrollbackCells.count > expectedCells {
-            cachedScrollbackCells.removeFirst(cachedScrollbackCells.count - expectedCells)
-        }
-
-        cachedScrollbackRows = cachedScrollbackCells.count / snapshot.cols
-        cachedScrollbackCols = snapshot.cols
+        gridCache.applyScrollback(snapshot)
     }
 
     @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) {
@@ -769,23 +724,16 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func cachedCellsForGlobalRow(_ row: Int) -> ArraySlice<TerminalCell>? {
-        let sourceCells: [TerminalCell]
-        let sourceCols: Int
-        let sourceRow: Int
         if row < cachedScrollbackRows {
-            sourceCells = cachedScrollbackCells
-            sourceCols = cachedScrollbackCols
-            sourceRow = row
-        } else {
-            sourceCells = cachedVisibleCells
-            sourceCols = cachedVisibleCols
-            sourceRow = row - cachedScrollbackRows
+            guard cachedScrollbackCols == snapshot.cols else { return nil }
+            return gridCache.scrollbackRowCells(row)
         }
-        guard sourceCols == snapshot.cols, sourceRow >= 0 else { return nil }
-        let start = sourceRow * sourceCols
-        let end = start + sourceCols
-        guard end <= sourceCells.count else { return nil }
-        return sourceCells[start..<end]
+        let sourceRow = row - cachedScrollbackRows
+        guard cachedVisibleCols == snapshot.cols, sourceRow >= 0 else { return nil }
+        let start = sourceRow * cachedVisibleCols
+        let end = start + cachedVisibleCols
+        guard end <= cachedVisibleCells.count else { return nil }
+        return cachedVisibleCells[start..<end]
     }
 
     private func visibleCell(row: Int, col: Int) -> TerminalCell {
@@ -793,7 +741,7 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     private func historyCell(row: Int, col: Int) -> TerminalCell {
-        cachedScrollbackCells[row * cachedScrollbackCols + col]
+        gridCache.scrollbackCell(row: row, col: col)
     }
 
     /// Presented whether or not anything is selected: with no selection there is
@@ -875,6 +823,9 @@ private struct TextAttributesKey: Hashable {
     /// Host's acknowledgement rewrites, so a cached colour that ignored it would
     /// outlive the reason it was chosen.
     var unconfirmed: Bool
+    var underline = false
+    var dim = false
+    var italic = false
 }
 
 private struct BackgroundFillKey: Hashable {

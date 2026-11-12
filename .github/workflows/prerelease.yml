@@ -1,0 +1,57 @@
+name: Prerelease
+
+# Publishes a GitHub prerelease for a tag with a pre-release suffix, such as
+# v0.1.0-beta.1. The notes are docs/releases/<tag>.md when the tagged commit
+# has one — its first line, without the leading "# ", is the title — and the
+# tag's own annotation otherwise. Nothing is built here: the app is built and
+# signed in Xcode, so a prerelease marks source that passed the end-to-end
+# bench (Scripts/e2e.sh) and is ready to be tried on a device.
+#
+#   git tag v0.1.0-beta.1 <commit> && git push origin v0.1.0-beta.1
+on:
+  push:
+    tags:
+      - "v*-*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gather the notes
+        id: notes
+        run: |
+          file="docs/releases/${GITHUB_REF_NAME}.md"
+          if [ -f "${file}" ]; then
+            title="$(head -n 1 "${file}" | sed 's/^# *//')"
+            tail -n +2 "${file}" > notes.md
+          else
+            # Checkout leaves an annotated tag as a plain ref; fetch the object.
+            git fetch --force --tags origin
+            title="$(git for-each-ref "refs/tags/${GITHUB_REF_NAME}" --format='%(contents:subject)')"
+            git for-each-ref "refs/tags/${GITHUB_REF_NAME}" --format='%(contents:body)' > notes.md
+          fi
+          echo "title=${title:-Muxi ${GITHUB_REF_NAME}}" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.notes.outputs.title }}
+        run: |
+          # A release made by hand from the GitHub page also creates the tag;
+          # there is nothing left to do then.
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            echo "A release for ${GITHUB_REF_NAME} already exists."
+            exit 0
+          fi
+          gh release create "${GITHUB_REF_NAME}" \
+            --verify-tag \
+            --prerelease \
+            --title "${TITLE}" \
+            --notes-file notes.md

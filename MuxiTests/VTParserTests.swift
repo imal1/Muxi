@@ -166,8 +166,10 @@ final class VTParserTests: XCTestCase {
         XCTAssertTrue(buffer.usesAlternateScreen)
         parser.parse(Array("alt".utf8), into: buffer)
 
+        // 1049 saves the cursor and leaves it where it was, as xterm does; the
+        // program positions it before it draws.
         var snapshot = buffer.takeDirtySnapshot()
-        XCTAssertEqual(rowText(snapshot, 0), "alt     ")
+        XCTAssertEqual(rowText(snapshot, 0), "    alt ")
 
         parser.parse([0x1b] + Array("[?1049l".utf8), into: buffer)
         XCTAssertFalse(buffer.usesAlternateScreen)

@@ -1,4 +1,10 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+// The end-to-end harness builds the transport on Linux, where swift-crypto
+// provides the same API under its own name.
+import Crypto
+#endif
 import Foundation
 import NIOCore
 import NIOSSH
