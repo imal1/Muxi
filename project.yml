@@ -33,6 +33,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.imali.Muxi
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Signing a build for a real device needs a team, and a team ID belongs to
         # a person rather than to this project. Export DEVELOPMENT_TEAM before
