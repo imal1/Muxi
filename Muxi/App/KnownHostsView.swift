@@ -272,6 +272,7 @@ struct KnownHostsView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Remove \(host.host)")
+                        .accessibilityIdentifier("knownHost.remove.\(host.id)")
                     }
                 }
             }

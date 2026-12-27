@@ -67,15 +67,11 @@ final class StringCatalogueTests: XCTestCase {
 
     // MARK: Reading the catalogue
 
-    /// The catalogue is compiled into `.lproj/.strings` before it reaches a
-    /// bundle, so the entries are read from the source file itself — the same
-    /// trick the debug password helper uses to find the repository.
+    /// Xcode compiles the app catalogue. The test target also carries the raw
+    /// JSON so the simulator never needs access to the developer's checkout.
     private var catalogue: [String: [String: Any]] {
-        let url = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("Muxi/Resources/Localizable.xcstrings")
         guard
+            let url = Bundle(for: Self.self).url(forResource: "Localizable", withExtension: "xcstrings"),
             let data = try? Data(contentsOf: url),
             let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
             let strings = parsed["strings"] as? [String: [String: Any]]

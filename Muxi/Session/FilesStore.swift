@@ -28,9 +28,15 @@ final class FilesStore: ObservableObject {
 
         let connection = SFTPConnection(profile: profile, keys: keys, knownHosts: knownHosts)
         connections[profile.id] = connection
-        let client = try await connection.connect()
-        clients[profile.id] = client
-        return client
+        do {
+            let client = try await connection.connect()
+            clients[profile.id] = client
+            return client
+        } catch {
+            // Release the failed login's event loop without closing a newer retry.
+            if connections[profile.id] === connection { disconnect(profile) }
+            throw error
+        }
     }
 
     func disconnect(_ profile: ConnectionProfile) {

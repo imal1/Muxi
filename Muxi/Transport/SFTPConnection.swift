@@ -30,7 +30,7 @@ final class SFTPConnection {
         self.group = group
 
         let client = SFTPClient { [weak self] bytes in self?.write(bytes) }
-        let root = try await SSHTransport.openConnection(
+        let (root, authenticated) = try await SSHTransport.openConnection(
             profile: profile,
             group: group,
             keys: keys,
@@ -38,6 +38,7 @@ final class SFTPConnection {
             onEnd: { error in client.fail(error ?? SFTPError.disconnected) }
         )
         rootChannel = root
+        try await authenticated.get()
 
         let sshHandler = try await root.pipeline.handler(type: NIOSSHHandler.self).get()
         let promise = root.eventLoop.makePromise(of: Channel.self)

@@ -40,36 +40,36 @@ xcodegen generate
 open Muxi.xcodeproj
 ```
 
-Select a development team in Xcode before running on device or simulator.
+Select a development team in Xcode before running on a physical device.
 
-Both targets pin `SWIFT_VERSION: "5.0"` in `project.yml`, so the Swift 6 compiler builds them in Swift 5 language mode and strict concurrency checking is off. This is deliberate: `TerminalEngine` is `@unchecked Sendable`, `SSHTransport` yields into an `AsyncStream` continuation from NIO event loop threads, and `TerminalSession` is `@MainActor` while the engine and transport it owns are not. Migrating to Swift 6 language mode is its own piece of work and should not be mixed into feature changes.
+All targets pin `SWIFT_VERSION: "5.0"` in `project.yml`, so the Swift 6 compiler builds them in Swift 5 language mode and strict concurrency checking is off. This is deliberate: `TerminalEngine` is `@unchecked Sendable`, `SSHTransport` yields into an `AsyncStream` continuation from NIO event loop threads, and `TerminalSession` is `@MainActor` while the engine and transport it owns are not. Migrating to Swift 6 language mode is its own piece of work and should not be mixed into feature changes.
 
 Building against a beta SDK is fine for development. App Store submission requires a released Xcode.
 
 ## Verification
 
-The pure terminal core compiles standalone and its behaviour harness passes:
+From the repository root, run the full iOS test gate with Xcode, XcodeGen, jq, Python 3 and an installed iOS 26 or newer Simulator runtime.
 
 ```sh
-swiftc Muxi/TerminalCore/*.swift /tmp/MuxiCoreHarness/main.swift -o /tmp/MuxiCoreHarness/corecheck-repo
-/tmp/MuxiCoreHarness/corecheck-repo
+Scripts/test.sh
 ```
 
-Note that when compiling several files together, Swift only allows top-level statements in a file named `main.swift`.
+The script generates the shared Muxi scheme and creates a disposable iPhone simulator. It removes that simulator on exit. If the runtime is missing, install it with `xcodebuild -downloadPlatform iOS`. For individual tests, open the generated project in Xcode and use the Test navigator on a separate test simulator. The UI tests create profiles, manage test keys and write to the simulator clipboard.
 
-Project generation and asset sanity:
+- `MuxiTests` exercises the terminal, session lifecycle, stores, protocol handling and rendering. `MuxiUITests` launches the app and drives user flows through XCUITest. SSH and SFTP tests use an ephemeral server on loopback with test credentials and an in-memory filesystem.
+- Both bundles must run and every case must pass. The gate checks `coveredLines × 100 >= executableLines × 98` on the entire `Muxi.app` target reported by Xcode. It uses integer line counts before rounding and excludes test bundles and package targets.
+- Each run writes the Xcode result bundle, build log, test and coverage JSON, and gate summary to `build/test-results/run.*/`. Open `Muxi.xcresult` in Xcode to inspect failures and missed lines.
+
+For a quick local check of the existing build and terminal harnesses and the gate parser, run the following commands.
 
 ```sh
-xcodegen generate
-jq empty Muxi/Resources/AppIcon.icon/icon.json
+Scripts/check.sh
+python3 -B Scripts/test_verify_tests.py
 ```
 
-With the toolchain above these should now also work, and the unit tests can run under XCTest:
+The GitHub Actions `Tests` workflow runs on pull requests, pushes to `main` and manual dispatch. It also runs `Scripts/check.sh --bench` to exercise the standalone terminal harnesses and the benchmark executable. It checks that the benchmarks complete successfully without imposing a timing threshold on shared runners.
 
-```sh
-xcodebuild -list -project Muxi.xcodeproj
-xcrun --sdk iphoneos --show-sdk-path
-```
+Actions publishes the Xcode results as an artifact for seven days. To block merges, require both `Test gate and resources` and `iOS unit, integration, UI and 98% coverage` in the repository's branch ruleset.
 
 ## Current scope
 

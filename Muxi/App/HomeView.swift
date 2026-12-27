@@ -220,6 +220,7 @@ struct HomeView: View {
 private enum DevelopmentPassword {
     static var value: String? {
 #if DEBUG
+        guard ProcessInfo.processInfo.environment["MUXI_DISABLE_DEVELOPMENT_PASSWORD"] != "1" else { return nil }
         let repository = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()

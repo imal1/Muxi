@@ -2625,6 +2625,22 @@
         }
       }
     },
+    "The host refused these credentials.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The host refused these credentials."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主机拒绝了这些凭据。"
+          }
+        }
+      }
+    },
     "The host refused these credentials. It accepts a password for this account.": {
       "localizations": {
         "en": {

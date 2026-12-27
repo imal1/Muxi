@@ -43,6 +43,10 @@ final class TerminalSessionTests: XCTestCase {
         let session = makeSession(transport)
 
         await session.connect()
+        XCTAssertEqual(transport.disconnectCount, 1)
+        // Teardown emits a clean disconnect. It must not erase the reason
+        // the attempted connection failed.
+        await Task.yield()
 
         guard case .failed(let failure) = session.state else {
             return XCTFail("expected a failure, got \(session.state)")
@@ -293,6 +297,120 @@ final class TerminalSessionTests: XCTestCase {
         session.stopRunbook()
         XCTAssertNil(session.runbook)
         XCTAssertEqual(transport.writes.count, 3, "stopping rolls nothing back")
+    }
+
+    func testRepeatedConnectUsesUpdatedCredentialsAndOnlyOneTransport() async {
+        let transport = FakeTransport()
+        let session = makeSession(transport)
+        defer { session.disconnect() }
+        XCTAssertEqual(session.state.label, "Not connected")
+        XCTAssertFalse(session.state.isLive)
+        XCTAssertNil(session.connectionDurationLabel)
+        session.update(password: "replacement")
+        await session.connect()
+        await session.connect()
+        XCTAssertEqual(session.state.label, "Connecting")
+        transport.emit(.connected)
+        await settle { session.state.isLive }
+        await session.connect()
+        XCTAssertEqual(session.state.label, "Connected")
+        XCTAssertFalse(session.state.isFailure)
+        XCTAssertEqual(transport.connectedProfiles.map(\.password), ["replacement"])
+        XCTAssertTrue(session.connectionDurationLabel?.hasSuffix("s") == true)
+        XCTAssertFalse(session.isAwaitingInput)
+    }
+
+    func testPeerErrorDuringHandshakeIsAFailureButAfterLoginIsADisconnect() async {
+        let error = NSError(domain: "test", code: 42, userInfo: [
+            NSLocalizedDescriptionKey: "Authentication denied"
+        ])
+        for loggedIn in [false, true] {
+            let transport = FakeTransport()
+            let session = makeSession(transport)
+            let view = TerminalView(frame: .zero)
+            session.attach(view)
+            XCTAssertTrue(view.isDimmed)
+            await session.connect()
+            if loggedIn {
+                transport.emit(.connected)
+                await settle { session.state.isLive }
+                XCTAssertFalse(view.isDimmed)
+            }
+            transport.emit(.disconnected(error))
+            await settle { session.state.isFailure || session.state == .disconnected }
+            XCTAssertTrue(view.isDimmed)
+            XCTAssertNil(session.connectionDuration)
+            if loggedIn {
+                XCTAssertEqual(session.state, .disconnected)
+                XCTAssertEqual(session.state.label, "Disconnected")
+            } else {
+                guard case .failed(let failure) = session.state else { return XCTFail("expected login failure") }
+                XCTAssertEqual(session.state.label, "Failed")
+                XCTAssertEqual(failure.kind, .authentication)
+                XCTAssertTrue(failure.summary.contains("credentials"))
+                XCTAssertEqual(failure.detail, String(describing: error))
+            }
+            session.disconnect()
+        }
+        XCTAssertEqual(SessionFailure(SSHTransportError.pseudoTerminalRefused).kind, .terminalRefused)
+        let network = URLError(.timedOut)
+        XCTAssertEqual(SessionFailure(network).kind, .other)
+        XCTAssertEqual(SessionFailure(network).summary, network.localizedDescription)
+    }
+
+    func testAttachmentForwardsInputResizeAndTitleThenRestoresTheScreenAfterDetaching() async {
+        let transport = FakeTransport()
+        let session = makeSession(transport)
+        defer { session.disconnect() }
+        await session.connect()
+        transport.emit(.connected)
+        await settle { session.state.isLive }
+        let view = TerminalView(frame: .zero)
+        let next = TerminalView(frame: .zero)
+        session.attach(view)
+        session.detach(next)
+        view.insertText("ls")
+        view.resizeSink?(0, -3)
+        await settle { !transport.resizes.isEmpty }
+        XCTAssertEqual(transport.resizes, [TerminalWindowSize(cols: 1, rows: 1)])
+        view.resizeSink?(20, 4)
+        await settle { view.snapshot.cols == 20 }
+        transport.emit(.data(Array("\u{1b}]0;/work\u{7}ready".utf8)))
+        await settle { session.remoteTitle == "/work" }
+        XCTAssertNotNil(session.lastOutputAt)
+        XCTAssertFalse(session.isAwaitingInput)
+        session.detach(view)
+        XCTAssertNil(view.inputSink)
+        XCTAssertNil(view.resizeSink)
+        view.insertText("ignored")
+        transport.emit(.data(Array("\r\n\u{1b}[?2004hnext".utf8)))
+        transport.emit(.stage("output queued"))
+        await settle { session.stages.last == "output queued" }
+        session.attach(next)
+        await settle { session.bracketedPasteEnabled && next.snapshot.bracketedPasteEnabled }
+        XCTAssertEqual(next.snapshot.cell(row: 1, col: 0).character, "n")
+        next.insertText("pwd")
+        XCTAssertEqual(transport.writes, [Array("ls".utf8), Array("pwd".utf8)])
+        session.refreshPreview()
+        await settle { session.preview.count == 2 }
+        XCTAssertEqual(session.preview.map(\.text), ["ready", "next"])
+    }
+
+    func testFilesOpeningDirectoryIsQuotedAndSentOnceForShellAndTmux() async {
+        for tmux in [false, true] {
+            let transport = FakeTransport()
+            var profile = ConnectionProfile.test()
+            profile.attachesTmux = tmux
+            let session = TerminalSession(profile: profile, makeTransport: { transport })
+            session.openingDirectory = "/work/Alice's folder"
+            await session.connect()
+            XCTAssertTrue(transport.writes.isEmpty)
+            transport.emit(.connected)
+            await settle { session.state.isLive }
+            let prefix = tmux ? "tmux new -A -s 'muxi' -c " : "cd "
+            XCTAssertEqual(transport.writes, [Array((prefix + "'/work/Alice'\\''s folder'\n").utf8)])
+            session.disconnect()
+        }
     }
 
     private func makeSession(

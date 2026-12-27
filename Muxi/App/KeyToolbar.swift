@@ -201,6 +201,7 @@ struct KeyToolbar: View {
                     .minimumScaleFactor(0.8)
             }
             .buttonStyle(KeyButtonStyle(theme: theme, fill: theme.keyGrad, foreground: theme.ink3))
+            .accessibilityIdentifier("terminal.snippets")
         }
     }
 

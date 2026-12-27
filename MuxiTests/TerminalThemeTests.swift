@@ -26,6 +26,28 @@ final class TerminalThemeTests: XCTestCase {
         XCTAssertEqual(alpha, expectedAlpha, accuracy: 0.005, file: file, line: line)
     }
 
+    func testTerminalDefaultsAndPaletteFallbacksFollowTheActiveTheme() {
+        for theme in [TerminalTheme.paper, .night] {
+            XCTAssertEqual(theme.color(.defaultForeground), theme.foreground)
+            XCTAssertEqual(theme.color(.defaultBackground), theme.background)
+            XCTAssertEqual(theme.dimForeground, theme.ink3)
+            XCTAssertEqual(theme.color(.ansi(-1)), theme.foreground)
+            XCTAssertEqual(theme.color(.ansi(256)), theme.foreground)
+        }
+    }
+
+    func testSystemThemeFollowsAppearanceAndExplicitChoicesOverrideIt() {
+        XCTAssertEqual(AppTheme.system.resolved(for: .dark), .night)
+        XCTAssertEqual(AppTheme.system.resolved(for: .light), .paper)
+        XCTAssertNil(AppTheme.system.preferredColorScheme)
+        XCTAssertEqual(AppTheme.day.resolved(for: .dark), .paper)
+        XCTAssertEqual(AppTheme.day.preferredColorScheme, .light)
+        XCTAssertEqual(AppTheme.night.resolved(for: .light), .night)
+        XCTAssertEqual(AppTheme.night.preferredColorScheme, .dark)
+        XCTAssertEqual(AppTheme.allCases.map(\.id), ["day", "night", "system"])
+        XCTAssertEqual(AppTheme.allCases.map(\.label), ["Day", "Night", "System"])
+    }
+
     func testDayTokensMatchTheDesign() {
         let theme = TerminalTheme.paper
         assertHex(theme.desk, 0xE7E3DA)

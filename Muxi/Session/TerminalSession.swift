@@ -42,6 +42,9 @@ struct SessionFailure: Equatable {
     init(_ error: Error) {
         detail = String(describing: error)
         switch error {
+        case SSHTransportError.authenticationRefused:
+            kind = .authentication
+            summary = error.localizedDescription
         case SSHTransportError.hostKeyChanged:
             kind = .hostKeyChanged
             summary = error.localizedDescription
@@ -189,6 +192,9 @@ final class TerminalSession: ObservableObject, Identifiable {
         do {
             try await transport.connect(profile, window: currentWindow)
         } catch {
+            guard self.transport === transport else { return }
+            eventLoop?.cancel()
+            transport.disconnect()
             state = .failed(SessionFailure(error))
             self.transport = nil
         }

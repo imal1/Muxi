@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Muxi
 
@@ -62,6 +63,51 @@ final class FileTransferTests: XCTestCase {
         XCTAssertEqual(transfer.state, .interrupted(SFTPError.disconnected.localizedDescription))
         XCTAssertEqual(try Data(contentsOf: destination), Data(contents.prefix(4)))
         XCTAssertTrue(transfer.state.isInterrupted)
+    }
+
+    func testRateAndETAUseTheLastSuccessfulChunkWhenAStreamIsInterrupted() async throws {
+        try await client.start()
+        let waitingForSecondChunk = expectation(description: "first chunk has been written")
+        host.reply = { [weak client] type, id, packet in
+            switch type {
+            case .open:
+                return [SFTPHost.handle(id: id)]
+            case .read where SFTPHost.readOffset(packet) == 0:
+                // Wait for the transfer's one-second sampling window without blocking its executor.
+                DispatchQueue.global().asyncAfter(deadline: .now() + 1.1) { [weak client] in
+                    client?.receive(SFTPHost.data(id: id, bytes: [1, 2, 3, 4]))
+                }
+                return []
+            case .read:
+                waitingForSecondChunk.fulfill()
+                return []
+            default:
+                return []
+            }
+        }
+        let transfer = FileTransfer(name: "part", path: "/part", total: 12, destination: destination) { [client] in
+            client!
+        }
+        XCTAssertNil(transfer.speed)
+        XCTAssertNil(transfer.remaining)
+        let download = Task { await transfer.run() }
+        await fulfillment(of: [waitingForSecondChunk], timeout: 8)
+        func card() -> Data? {
+            let content = TransferCard(transfer: transfer, theme: .night) {}.frame(width: 360)
+            return ImageRenderer(content: content).uiImage?.pngData()
+        }
+        XCTAssertEqual(transfer.state, .running)
+        let progress = card()
+        let sampled = transfer.speed
+        client.fail(SFTPError.disconnected)
+        await download.value
+        XCTAssertTrue(transfer.state.isInterrupted)
+        XCTAssertNotEqual(try XCTUnwrap(card()), try XCTUnwrap(progress))
+        XCTAssertEqual(transfer.speed, sampled)
+        XCTAssertEqual(transfer.fraction, 1.0 / 3, accuracy: 0.0001)
+        let speed = try XCTUnwrap(transfer.speed)
+        XCTAssertGreaterThan(speed, 0)
+        XCTAssertEqual(try XCTUnwrap(transfer.remaining) * speed, 8, accuracy: 0.001)
     }
 
     func testCancellingDiscardsThePartialFile() async throws {
@@ -138,7 +184,7 @@ final class FileTransferTests: XCTestCase {
     /// Four bytes a read, from the offset the client asks for.
     private func serve(_ contents: [UInt8], failingAfter chunks: Int = .max) {
         var served = 0
-        host.reply = { [client] type, id, packet in
+        host.reply = { [weak client] type, id, packet in
             switch type {
             case .open:
                 return [SFTPHost.handle(id: id)]

@@ -328,6 +328,7 @@ private struct TerminalTopBar: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Sessions")
+            .accessibilityIdentifier("terminal.sessions")
         }
         .padding(.leading, 4)
         .padding(.trailing, 6)

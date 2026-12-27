@@ -1,0 +1,55 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validation:
+    name: Test gate and resources
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash -n Scripts/test.sh && bash -n Scripts/check.sh
+      - run: python3 -B Scripts/test_verify_tests.py
+      - run: jq empty Muxi/Resources/AppIcon.icon/icon.json Muxi/Resources/Localizable.xcstrings
+
+  ios:
+    name: iOS unit, integration, UI and 98% coverage
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare XcodeGen
+        run: |
+          xcodebuild -version
+          command -v xcodegen || brew install xcodegen
+      - name: Check the terminal harnesses and run CoreBenchmarks
+        run: Scripts/check.sh --bench
+      - name: Run on a fresh iPhone simulator
+        run: Scripts/test.sh
+      - name: Publish test summary
+        if: always()
+        run: |
+          for file in build/test-results/*/summary.txt; do
+            if [[ -f "$file" ]]; then
+              sed 's/^/- /' "$file" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Muxi-test-results
+          path: build/test-results/
+          retention-days: 7
+          if-no-files-found: warn

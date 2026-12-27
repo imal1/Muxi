@@ -98,7 +98,7 @@ struct SettingsView: View {
         .background(Color(theme.paper))
         // A tab's root: the bar carries the title, and has nothing behind it to
         // offer a back control to.
-        .navigationTitle(Text("Settings"))
+        .navigationTitle(String(localized: "Settings", in: language.locale))
         .navigationBarTitleDisplayMode(.inline)
     }
 
