@@ -217,7 +217,7 @@ extension MuxiUITests {
         tap(app.buttons["Edit credentials"])
         fill(app.secureTextFields["profile.password"], LoopbackSSHServer.password, replacing: "incorrect".count)
         tap(app.navigationBars.buttons["Save"])
-        declinePasswordStorageIfOffered()
+        declinePasswordStorageIfOffered(returningTo: app.buttons["New host"])
         tap(button(containing: "\(LoopbackSSHServer.username)@127.0.0.1:\(server.port)"))
         wait(app.staticTexts["/home/tester"])
         XCTAssertEqual(server.events.passwordAttempts, 3)

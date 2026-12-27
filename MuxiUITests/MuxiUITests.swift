@@ -41,20 +41,23 @@ final class MuxiUITests: XCTestCase {
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: count) + value)
     }
 
-    func declinePasswordStorageIfOffered() {
+    func declinePasswordStorageIfOffered(returningTo control: XCUIElement) {
         // The system sheet follows the simulator language, independently of Muxi.
-        let later = app.sheets.buttons.matching(
+        let later = app.buttons.matching(
             NSPredicate(format: "label IN %@", ["Not Now", "Later", "以后", "稍后"])
         ).firstMatch
-        guard later.waitForExistence(timeout: 5) else { return }
-        // On first launch the system can expose the button before the sheet
-        // accepts taps. Only repeat the dismissal while that button is present.
-        for _ in 0..<2 {
-            guard later.wait(for: \.isHittable, toEqual: true, timeout: 3) else { break }
-            later.tap()
-            if later.waitForNonExistence(timeout: 2) { return }
+        if later.waitForExistence(timeout: 12) {
+            // On first launch the sheet can appear before it accepts taps.
+            for _ in 0..<2 {
+                guard later.wait(for: \.isHittable, toEqual: true, timeout: 5) else { break }
+                later.tap()
+                if later.waitForNonExistence(timeout: 3) { break }
+            }
+            XCTAssertTrue(later.waitForNonExistence(timeout: 3), "Password storage sheet is still open")
         }
-        XCTAssertTrue(later.waitForNonExistence(timeout: 3), "Password storage sheet is still open")
+        // The system can keep intercepting taps after its buttons disappear.
+        XCTAssertTrue(control.wait(for: \.isHittable, toEqual: true, timeout: 10),
+                      "The app is still covered after password entry")
     }
 
     func saveHost(_ name: String, port: Int, password: String = LoopbackSSHServer.password,
@@ -73,7 +76,13 @@ final class MuxiUITests: XCTestCase {
         XCTAssertTrue(save.isEnabled)
         tap(save)
         XCTAssertTrue(app.textFields["profile.name"].waitForNonExistence(timeout: 5))
-        if !password.isEmpty { declinePasswordStorageIfOffered() }
+        if !password.isEmpty {
+            // The editor is presented from either Welcome or Sessions.
+            let screen = app.buttons.matching(
+                NSPredicate(format: "identifier == 'welcome.sessions' OR label == 'New host'")
+            ).firstMatch
+            declinePasswordStorageIfOffered(returningTo: screen)
+        }
     }
 
     func startHost(_ name: String, server: LoopbackSSHServer, arguments: [String] = []) {
@@ -157,7 +166,7 @@ final class MuxiUITests: XCTestCase {
         tap(button(containing: name))
         fill(prompt.secureTextFields.firstMatch, LoopbackSSHServer.password)
         tap(prompt.buttons["Connect"])
-        declinePasswordStorageIfOffered()
+        declinePasswordStorageIfOffered(returningTo: app.buttons["Back"])
         wait(app.staticTexts["/home/tester"])
         tap(app.buttons["Back"])
         let saved = button(containing: "\(LoopbackSSHServer.username)@127.0.0.1:\(server.port)")
