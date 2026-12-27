@@ -3,6 +3,23 @@ import XCTest
 @testable import Muxi
 
 final class DesignIconTests: XCTestCase {
+    func testRelativeLinesReuseTheMoveOriginAfterClosingASubpath() {
+        let path = SVGPath.path("m1,2 3,0 v+4 H1 z m2 0 h3 V1 \n", scale: 2)
+        XCTAssertEqual(path.boundingRect, CGRect(x: 2, y: 2, width: 10, height: 10))
+        XCTAssertEqual(path.currentPoint, CGPoint(x: 12, y: 2))
+    }
+
+    func testZeroRadiusBecomesALineAndSmallRadiiGrowToFitBothEndpoints() {
+        let line = SVGPath.path("M1 2 a0 6 0 0 1 4 5", scale: 2)
+        XCTAssertEqual(line.boundingRect, CGRect(x: 2, y: 4, width: 8, height: 10))
+        let arc = SVGPath.path("M0 0 a1 1 0 0 1 10 0", scale: 2)
+        XCTAssertEqual(arc.boundingRect.width, 20, accuracy: 0.01)
+        XCTAssertEqual(arc.boundingRect.minY, -10, accuracy: 0.01)
+        let large = SVGPath.path("M0 0 A5 5 0 1 1 5 0", scale: 1)
+        XCTAssertGreaterThan(large.boundingRect.height, 9)
+        XCTAssertEqual(large.currentPoint?.x ?? 0, 5, accuracy: 0.01)
+    }
+
     /// The arc conversion is the only part of the parser that can be wrong without
     /// looking wrong. A half circle from (0,0) to (10,0) sweeping the positive
     /// direction has to bulge to y = -5 — the wrong sweep sign puts it at +5, which

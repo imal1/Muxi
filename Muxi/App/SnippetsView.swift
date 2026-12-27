@@ -304,6 +304,7 @@ struct RunbookEditorView: View {
                             // the name of one. They stay as they are in either
                             // language, the way the steps below them do.
                             TextField("Attach tmux", text: $draft.name)
+                                .accessibilityIdentifier("snippet.name")
                                 .font(Design.mono(14, .medium))
                                 .foregroundStyle(Color(theme.ink))
                                 .autocorrectionDisabled()
@@ -323,6 +324,7 @@ struct RunbookEditorView: View {
                                 // and a pinyin IME rewrites `tmux attach` into
                                 // characters no shell has ever run.
                                 TextField("uptime", text: $draft.steps[index], axis: .vertical)
+                                    .accessibilityIdentifier("snippet.step.\(index)")
                                     .font(Design.mono(13))
                                     .foregroundStyle(Color(theme.ink))
                                     .autocorrectionDisabled()

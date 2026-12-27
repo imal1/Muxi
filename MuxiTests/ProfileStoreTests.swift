@@ -176,6 +176,19 @@ final class SSHKeyStoreTests: XCTestCase {
         XCTAssertEqual(store.keys.map(\.name), ["id_ed25519", "id_ed25519_2"])
     }
 
+    func testRewritingProtectionKeepsIdentityNamesAndSigningKeys() throws {
+        try store.generate()
+        try store.generate()
+        let before = store.keys
+        XCTAssertEqual(before.map(\.name), ["id_ed25519", "id_ed25519_2", "id_ed25519_3"])
+        try store.applyPresenceRequirement(false)
+        XCTAssertEqual(store.keys, before)
+        for key in before {
+            let restored = try store.privateKey(key.id)
+            XCTAssertEqual(KnownHostStore.describe(restored.publicKey).fingerprint, key.fingerprint)
+        }
+    }
+
     func testDeletingTakesThePrivateHalfWithIt() throws {
         let key = try XCTUnwrap(store.keys.first)
         store.delete(key)

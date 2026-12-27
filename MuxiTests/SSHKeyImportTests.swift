@@ -82,6 +82,21 @@ final class SSHKeyImportTests: XCTestCase {
         XCTAssertTrue(store.keys.isEmpty, "nothing refused was written to the Keychain")
     }
 
+    func testInvalidEncodingAndWrongSizedSeedAreRejectedBeforeStorage() {
+        let fixtures = [
+            "-----BEGIN OPENSSH PRIVATE KEY-----\n%%%\n-----END OPENSSH PRIVATE KEY-----",
+            "-----BEGIN OPENSSH PRIVATE KEY-----\nYWJj\n-----END OPENSSH PRIVATE KEY-----",
+            Self.keyFile(publicKey: Array(repeating: 1, count: 32), secret: Array(repeating: 2, count: 63)),
+            Self.keyFile(publicKey: Array(repeating: 1, count: 32), secret: Array(repeating: 2, count: 65))
+        ]
+        for fixture in fixtures {
+            XCTAssertThrowsError(try OpenSSHPrivateKey.ed25519Seed(from: fixture)) {
+                XCTAssertEqual($0 as? SSHKeyStoreError, .unreadable)
+            }
+        }
+        XCTAssertTrue(store.keys.isEmpty)
+    }
+
     // MARK: Fixtures
 
     /// What `ssh-keygen` writes, built here rather than checked in: a real key

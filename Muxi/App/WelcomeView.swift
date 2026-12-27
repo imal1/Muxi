@@ -185,6 +185,7 @@ struct WelcomeView: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("welcome.sessions")
     }
 
     private func card(
@@ -215,6 +216,7 @@ struct WelcomeView: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("welcome.\(title.lowercased())")
     }
 
     private func icon(_ glyph: DesignIcon.Glyph, tint: Color) -> some View {
@@ -282,5 +284,6 @@ struct WelcomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(localized: label))
+        .accessibilityIdentifier("welcome.\(label.lowercased())")
     }
 }

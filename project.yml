@@ -51,10 +51,53 @@ targets:
     platform: iOS
     sources:
       - MuxiTests
+      - TestSupport
     dependencies:
       - target: Muxi
+    postBuildScripts:
+      - name: Copy source catalogue into test bundle
+        inputFiles:
+          - "$(SRCROOT)/Muxi/Resources/Localizable.xcstrings"
+        outputFiles:
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Localizable.xcstrings"
+        script: |
+          cp "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.imali.MuxiTests
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.0"
+  MuxiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - MuxiUITests
+      - TestSupport
+    dependencies:
+      - target: Muxi
+      - package: swift-nio
+        product: NIOCore
+      - package: swift-nio
+        product: NIOPosix
+      - package: swift-nio-ssh
+        product: NIOSSH
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.imali.MuxiUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Muxi
+        SWIFT_VERSION: "5.0"
+schemes:
+  Muxi:
+    build:
+      targets:
+        Muxi: all
+        MuxiTests: [test]
+        MuxiUITests: [test]
+    test:
+      config: Debug
+      gatherCoverageData: true
+      coverageTargets: [Muxi]
+      targets:
+        - MuxiTests
+        - MuxiUITests

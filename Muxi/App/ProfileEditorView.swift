@@ -113,6 +113,7 @@ struct ProfileEditorView: View {
                 // app authenticates by password.
                 DesignRow(theme: theme, label: "Password", minHeight: 48) {
                     SecureField("", text: $profile.password)
+                        .accessibilityIdentifier("profile.password")
                         .font(Design.mono(14, .medium))
                         .foregroundStyle(Color(theme.ink))
                 }
@@ -123,6 +124,7 @@ struct ProfileEditorView: View {
     private func field(_ label: String, text: Binding<String>, keyboard: UIKeyboardType = .default) -> some View {
         DesignRow(theme: theme, label: label, minHeight: 48) {
             TextField("", text: text)
+                .accessibilityIdentifier("profile.\(label.lowercased())")
                 .font(Design.mono(14, .medium))
                 .foregroundStyle(Color(theme.ink))
                 .keyboardType(keyboard)
@@ -190,12 +192,14 @@ struct ProfileEditorView: View {
                         .foregroundStyle(Color(theme.ink))
                     Spacer(minLength: 0)
                     Toggle("", isOn: $profile.attachesTmux)
+                        .accessibilityIdentifier("profile.tmux")
                         .labelsHidden()
                         .tint(Color(theme.accent))
                 }
                 DesignHairline(theme: theme)
                 DesignRow(theme: theme, label: "session", labelWidth: 78, minHeight: 48) {
                     TextField("", text: $profile.tmuxSession)
+                        .accessibilityIdentifier("profile.tmuxSession")
                         .font(Design.mono(13.5, .medium))
                         .foregroundStyle(Color(theme.ink))
                         .textInputAutocapitalization(.never)

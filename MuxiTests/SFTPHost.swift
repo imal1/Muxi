@@ -4,15 +4,18 @@ import Foundation
 /// A host that answers inside the client's own `send`, so every test is a
 /// synchronous exchange of encoded packets with no scheduling in it.
 final class SFTPHost {
-    private(set) var sent: [[UInt8]] = []
+    // CLOSE is sent in a separate task, possibly while a test inspects the log.
+    private let lock = NSLock()
+    private var packets: [[UInt8]] = []
+    var sent: [[UInt8]] { lock.withLock { packets } }
     var version: UInt32 = 3
     /// The type, the request id, and the whole packet — a reply that depends on
     /// what was asked for, such as the offset of a read, decodes it from the last.
     var reply: (SFTPPacketType, UInt32, [UInt8]) -> [[UInt8]] = { _, _, _ in [] }
-    var client: SFTPClient!
+    weak var client: SFTPClient!
 
     func send(_ packet: [UInt8]) {
-        sent.append(packet)
+        lock.withLock { packets.append(packet) }
         var reader = SFTPReader(Array(packet.dropFirst(4)))
         guard let raw = try? reader.uint8(), let type = SFTPPacketType(rawValue: raw) else { return }
 

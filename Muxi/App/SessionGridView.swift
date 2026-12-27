@@ -60,6 +60,7 @@ struct SessionGridView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("session.tile")
                     .contextMenu {
                         Button("Close", role: .destructive) {
                             sessions.close(session)
@@ -178,6 +179,7 @@ private struct NewSessionPicker: View {
                                 ProfileRow(profile: profile, theme: theme)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("sessionPicker.\(profile.title)")
                         }
                     }
                 }
