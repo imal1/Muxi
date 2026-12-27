@@ -34,8 +34,14 @@ extension MuxiUITests {
         saveHost(name, port: server.port) {
             XCTAssertFalse(app.buttons["Agent"].isEnabled)
             XCTAssertFalse(app.buttons["Mosh"].isEnabled)
-            tap(app.switches["profile.tmux"])
+            // Bring the tmux section above the keyboard before tapping the
+            // switch. A tap that also scrolls the form can miss the switch.
             fill(app.textFields["profile.tmuxSession"], "worker", replacing: 4)
+            let attach = app.switches["profile.tmux"]
+            XCTAssertTrue(attach.wait(for: \.isHittable, toEqual: true, timeout: 5))
+            XCTAssertEqual(attach.value as? String, "0")
+            attach.tap()
+            XCTAssertEqual(attach.value as? String, "1")
             tap(app.buttons["Remove LANG"])
             tap(app.buttons["+ Add variable"])
             fill(app.textFields["NAME"], "MODE")

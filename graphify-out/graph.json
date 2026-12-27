@@ -5892,13 +5892,13 @@
             "callee": "sleep",
             "receiver_type": "Task",
             "lang": "swift",
-            "line": "L100"
+            "line": "L106"
           }
         ]
       },
       "norm_label": ".testcancelwhilewaitingforauthenticationreturnstosessions()",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L88"
+      "source_location": "L94"
     },
     {
       "id": "muxiuitests_connectionflows_muxiuitests_testenvironmentandtmuxsettingsreachtheremoteshell",
@@ -5922,7 +5922,7 @@
       "file_type": "code",
       "norm_label": ".testkeygenerationandhosttrustaremanagedseparately()",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L109"
+      "source_location": "L115"
     },
     {
       "id": "muxiuitests_connectionflows_muxiuitests_testpasswordrejectionreturnstoretrywhenserverallowsanotherattempt",
@@ -5934,7 +5934,7 @@
       "file_type": "code",
       "norm_label": ".testpasswordrejectionreturnstoretrywhenserverallowsanotherattempt()",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L194"
+      "source_location": "L200"
     },
     {
       "id": "muxiuitests_connectionflows_muxiuitests_testreconnectafterremoteshellclosesandshortbackgroundtrip",
@@ -5968,7 +5968,7 @@
       "file_type": "code",
       "norm_label": ".testrefusedendpointshowsretryforterminalandfiles()",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L60"
+      "source_location": "L66"
     },
     {
       "id": "muxiuitests_connectionflows_muxiuitests_testsettingstitlechangeswiththeselectedlanguage",
@@ -5980,7 +5980,7 @@
       "file_type": "code",
       "norm_label": ".testsettingstitlechangeswiththeselectedlanguage()",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L177"
+      "source_location": "L183"
     },
     {
       "id": "muxiuitests_muxiuitests_muxiuitests_button",
@@ -84336,7 +84336,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L109",
+      "source_location": "L115",
       "weight": 1.0
     },
     {
@@ -84347,7 +84347,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L177",
+      "source_location": "L183",
       "weight": 1.0
     },
     {
@@ -84358,7 +84358,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L194",
+      "source_location": "L200",
       "weight": 1.0
     },
     {
@@ -84391,7 +84391,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L60",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -84402,7 +84402,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L88",
+      "source_location": "L94",
       "weight": 1.0
     },
     {
@@ -93479,42 +93479,6 @@
     },
     {
       "source": "muxiuitests_connectionflows_muxiuitests_testcancelwhilewaitingforauthenticationreturnstosessions",
-      "target": "testsupport_loopbacksshserver_loopbacksshserver",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "call",
-      "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L89",
-      "weight": 1.0
-    },
-    {
-      "source": "muxiuitests_connectionflows_muxiuitests_testcancelwhilewaitingforauthenticationreturnstosessions",
-      "target": "muxiuitests_muxiuitests_muxiuitests_launch",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "call",
-      "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L92",
-      "weight": 1.0
-    },
-    {
-      "source": "muxiuitests_connectionflows_muxiuitests_testcancelwhilewaitingforauthenticationreturnstosessions",
-      "target": "muxiuitests_muxiuitests_muxiuitests_tap",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "call",
-      "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L93",
-      "weight": 1.0
-    },
-    {
-      "source": "muxiuitests_connectionflows_muxiuitests_testcancelwhilewaitingforauthenticationreturnstosessions",
       "target": "muxiuitests_muxiuitests_muxiuitests_savehost",
       "relation": "calls",
       "_origin": "ast",
@@ -93522,7 +93486,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L95",
+      "source_location": "L101",
       "weight": 1.0
     },
     {
@@ -93534,7 +93498,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L96",
+      "source_location": "L102",
       "weight": 1.0
     },
     {
@@ -93546,7 +93510,43 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L97",
+      "source_location": "L103",
+      "weight": 1.0
+    },
+    {
+      "source": "muxiuitests_connectionflows_muxiuitests_testcancelwhilewaitingforauthenticationreturnstosessions",
+      "target": "testsupport_loopbacksshserver_loopbacksshserver",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "call",
+      "source_file": "MuxiUITests/ConnectionFlows.swift",
+      "source_location": "L95",
+      "weight": 1.0
+    },
+    {
+      "source": "muxiuitests_connectionflows_muxiuitests_testcancelwhilewaitingforauthenticationreturnstosessions",
+      "target": "muxiuitests_muxiuitests_muxiuitests_launch",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "call",
+      "source_file": "MuxiUITests/ConnectionFlows.swift",
+      "source_location": "L98",
+      "weight": 1.0
+    },
+    {
+      "source": "muxiuitests_connectionflows_muxiuitests_testcancelwhilewaitingforauthenticationreturnstosessions",
+      "target": "muxiuitests_muxiuitests_muxiuitests_tap",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "call",
+      "source_file": "MuxiUITests/ConnectionFlows.swift",
+      "source_location": "L99",
       "weight": 1.0
     },
     {
@@ -93606,7 +93606,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L38",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -93618,7 +93618,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L44",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -93630,7 +93630,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L45",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -93642,7 +93642,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L46",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -93654,7 +93654,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L110",
+      "source_location": "L116",
       "weight": 1.0
     },
     {
@@ -93666,7 +93666,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L111",
+      "source_location": "L117",
       "weight": 1.0
     },
     {
@@ -93678,7 +93678,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L113",
+      "source_location": "L119",
       "weight": 1.0
     },
     {
@@ -93690,7 +93690,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L114",
+      "source_location": "L120",
       "weight": 1.0
     },
     {
@@ -93702,7 +93702,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L116",
+      "source_location": "L122",
       "weight": 1.0
     },
     {
@@ -93714,7 +93714,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L117",
+      "source_location": "L123",
       "weight": 1.0
     },
     {
@@ -93726,7 +93726,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L149",
+      "source_location": "L155",
       "weight": 1.0
     },
     {
@@ -93738,7 +93738,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L195",
+      "source_location": "L201",
       "weight": 1.0
     },
     {
@@ -93750,7 +93750,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L198",
+      "source_location": "L204",
       "weight": 1.0
     },
     {
@@ -93762,7 +93762,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L199",
+      "source_location": "L205",
       "weight": 1.0
     },
     {
@@ -93774,7 +93774,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L201",
+      "source_location": "L207",
       "weight": 1.0
     },
     {
@@ -93786,7 +93786,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L202",
+      "source_location": "L208",
       "weight": 1.0
     },
     {
@@ -93798,7 +93798,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L203",
+      "source_location": "L209",
       "weight": 1.0
     },
     {
@@ -93810,7 +93810,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L212",
+      "source_location": "L218",
       "weight": 1.0
     },
     {
@@ -93822,7 +93822,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L214",
+      "source_location": "L220",
       "weight": 1.0
     },
     {
@@ -93894,7 +93894,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L62",
+      "source_location": "L68",
       "weight": 1.0
     },
     {
@@ -93906,7 +93906,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L65",
+      "source_location": "L71",
       "weight": 1.0
     },
     {
@@ -93918,7 +93918,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L66",
+      "source_location": "L72",
       "weight": 1.0
     },
     {
@@ -93930,7 +93930,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L68",
+      "source_location": "L74",
       "weight": 1.0
     },
     {
@@ -93942,7 +93942,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L69",
+      "source_location": "L75",
       "weight": 1.0
     },
     {
@@ -93954,7 +93954,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L70",
+      "source_location": "L76",
       "weight": 1.0
     },
     {
@@ -93966,7 +93966,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L178",
+      "source_location": "L184",
       "weight": 1.0
     },
     {
@@ -93978,7 +93978,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L179",
+      "source_location": "L185",
       "weight": 1.0
     },
     {
@@ -93990,7 +93990,7 @@
       "confidence_score": 0.85,
       "context": "call",
       "source_file": "MuxiUITests/ConnectionFlows.swift",
-      "source_location": "L182",
+      "source_location": "L188",
       "weight": 1.0
     },
     {
@@ -98279,5 +98279,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "2cfd9c433f301acec793b1a41e1cea4a3e7c7b19"
+  "built_at_commit": "8580d1ce7730dfc042b8cfb76a8f5d11c6de82b8"
 }
