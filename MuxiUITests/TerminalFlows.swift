@@ -102,6 +102,28 @@ extension MuxiUITests {
         wait(app.staticTexts[name])
     }
 
+    func testDeletingTheOnlySnippetReturnsToTheEmptyList() {
+        launch(arguments: ["-dev.imali.Muxi.runbooks", "<5b5d>"])
+        tap(app.buttons["welcome.snippets"])
+        wait(app.staticTexts["Nothing saved yet"])
+        createCommand("health", steps: ["whoami"])
+        deleteCommand("health")
+        wait(app.staticTexts["Nothing saved yet"])
+        XCTAssertTrue(app.buttons["New snippet"].isHittable)
+        createCommand("report", steps: ["pwd", "date"])
+        XCTAssertFalse(app.staticTexts["Nothing saved yet"].exists)
+        createCommand("status", steps: ["uptime"])
+        deleteCommand("status")
+        wait(app.staticTexts["report"])
+        wait(app.buttons["Run 2 steps"])
+        deleteCommand("report")
+        wait(app.staticTexts["Nothing saved yet"])
+        app.terminate()
+        launch()
+        tap(app.buttons["welcome.snippets"])
+        wait(app.staticTexts["Nothing saved yet"])
+    }
+
     private func deleteCommand(_ name: String) {
         let row = app.cells.containing(.staticText, identifier: name).firstMatch
         wait(row)

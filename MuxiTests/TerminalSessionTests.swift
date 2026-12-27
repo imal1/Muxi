@@ -43,6 +43,10 @@ final class TerminalSessionTests: XCTestCase {
         let session = makeSession(transport)
 
         await session.connect()
+        XCTAssertEqual(transport.disconnectCount, 1)
+        // Teardown emits a clean disconnect. It must not erase the reason
+        // the attempted connection failed.
+        await Task.yield()
 
         guard case .failed(let failure) = session.state else {
             return XCTFail("expected a failure, got \(session.state)")

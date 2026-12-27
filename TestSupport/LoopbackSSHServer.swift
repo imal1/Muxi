@@ -16,6 +16,12 @@ final class LoopbackSSHServer {
     private let listener: Channel
     private let log = Transcript()
 
+    enum PasswordPolicy {
+        case closeOnRejection
+        case allowRetry
+        case withholdReply
+    }
+
     struct Events {
         var terminal: String?
         var shellCount = 0
@@ -24,7 +30,8 @@ final class LoopbackSSHServer {
         var input = [UInt8]()
         var commands = [String]()
         var upload = [UInt8]()
-        var rejectedPassword = false
+        var passwordAttempts = 0
+        var rejectedPasswords = 0
     }
 
     fileprivate final class Transcript: @unchecked Sendable {
@@ -50,14 +57,21 @@ final class LoopbackSSHServer {
         try await shell.close().get()
     }
 
-    init(authorizedKey: NIOSSHPublicKey? = nil, closeOnRejection: Bool = true,
+    init(authorizedKey: NIOSSHPublicKey? = nil, passwordPolicy: PasswordPolicy = .closeOnRejection,
          namedLoopback: Bool = false) async throws {
         host = namedLoopback ? "localhost" : "127.0.0.1"
         let bootstrap = ServerBootstrap(group: group).childChannelInitializer { [hostKey, log] channel in
             channel.eventLoop.makeCompletedFuture {
-                let auth = Auth(key: authorizedKey) {
-                    log.update { $0.rejectedPassword = true }
-                    if closeOnRejection {
+                let auth = Auth(key: authorizedKey) { accepted, promise in
+                    log.update { $0.passwordAttempts += 1 }
+                    if passwordPolicy == .withholdReply {
+                        // Leave authentication in progress until the client cancels.
+                        channel.closeFuture.whenComplete { _ in promise.fail(ChannelError.eof) }
+                        return
+                    }
+                    if !accepted { log.update { $0.rejectedPasswords += 1 } }
+                    promise.succeed(accepted ? .success : .failure)
+                    if !accepted, passwordPolicy == .closeOnRejection {
                         channel.eventLoop.execute { channel.close(promise: nil) }
                     }
                 }
@@ -90,10 +104,11 @@ final class LoopbackSSHServer {
 
     private final class Auth: NIOSSHServerUserAuthenticationDelegate {
         let key: NIOSSHPublicKey?
-        let reject: () -> Void
-        init(key: NIOSSHPublicKey?, reject: @escaping () -> Void) {
+        let respondToPassword: (Bool, EventLoopPromise<NIOSSHUserAuthenticationOutcome>) -> Void
+        init(key: NIOSSHPublicKey?,
+             respondToPassword: @escaping (Bool, EventLoopPromise<NIOSSHUserAuthenticationOutcome>) -> Void) {
             self.key = key
-            self.reject = reject
+            self.respondToPassword = respondToPassword
         }
         var supportedAuthenticationMethods: NIOSSHAvailableUserAuthenticationMethods {
             key == nil ? .password : .publicKey
@@ -103,16 +118,15 @@ final class LoopbackSSHServer {
             request: NIOSSHUserAuthenticationRequest,
             responsePromise: EventLoopPromise<NIOSSHUserAuthenticationOutcome>
         ) {
-            let matches: Bool
+            let validUser = request.username == LoopbackSSHServer.username
             switch request.request {
-            case .password(let supplied): matches = key == nil && supplied.password == LoopbackSSHServer.password
-            case .publicKey(let supplied): matches = supplied.publicKey == key
-            default: matches = false
+            case .password(let supplied):
+                respondToPassword(validUser && key == nil && supplied.password == LoopbackSSHServer.password, responsePromise)
+            case .publicKey(let supplied):
+                responsePromise.succeed(validUser && supplied.publicKey == key ? .success : .failure)
+            default:
+                responsePromise.succeed(.failure)
             }
-            let accepted = matches && request.username == LoopbackSSHServer.username
-            responsePromise.succeed(accepted ? .success : .failure)
-            // Give a password one attempt. The initial authentication probe is free.
-            if !accepted, case .password = request.request { reject() }
         }
     }
 }

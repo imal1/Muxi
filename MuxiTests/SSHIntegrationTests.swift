@@ -134,6 +134,7 @@ final class SSHIntegrationTests: XCTestCase {
             try await retry.connect(host, window: .init(cols: 99, rows: 99))
             XCTFail("A changed host key must prevent opening the shell")
         } catch {
+            XCTAssertEqual(SessionFailure(error).kind, .hostKeyChanged)
             XCTAssertEqual(knownHosts.hosts.first?.fingerprint, KnownHostStore.describe(different.publicKey).fingerprint)
             XCTAssertEqual(server.events.size, [81, 25])
         }
@@ -187,36 +188,116 @@ final class SSHIntegrationTests: XCTestCase {
             XCTFail("A wrong password must not open a channel")
         } catch {
             XCTAssertEqual(knownHosts.hosts.count, 1, "The peer should have completed key exchange")
-            XCTAssertTrue(server.events.rejectedPassword)
+            XCTAssertEqual(server.events.rejectedPasswords, 1)
             XCTAssertNil(server.events.terminal)
             XCTAssertTrue(server.events.input.isEmpty)
         }
     }
 
-    func testDisconnectCancelsAuthenticationWhenPeerAllowsAnotherAttempt() async throws {
-        let server = try await LoopbackSSHServer(closeOnRejection: false)
+    func testRejectedPasswordEndsLoginEvenWhenPeerAllowsAnotherAttempt() async throws {
+        let server = try await LoopbackSSHServer(passwordPolicy: .allowRetry)
         addTeardownBlock { try await server.stop() }
         var host = profile(server)
         host.password = "incorrect"
         let transport = SSHTransport(knownHosts: knownHosts)
-        let finished = expectation(description: "Cancelled connection returned")
-        let attempt = Task { [host] in
+        defer { transport.disconnect() }
+        await expectAuthenticationFailure(passwordAllowed: true) { [host] in
+            try await transport.connect(host, window: .init(cols: 80, rows: 24))
+        }
+        XCTAssertEqual(server.events.passwordAttempts, 1)
+        XCTAssertEqual(server.events.rejectedPasswords, 1)
+        XCTAssertNil(server.events.terminal)
+    }
+
+    @MainActor
+    func testRejectedPasswordEndsSFTPLoginAndAllowsCorrectedCredentials() async throws {
+        let server = try await LoopbackSSHServer(passwordPolicy: .allowRetry)
+        addTeardownBlock { try await server.stop() }
+        var host = profile(server)
+        host.password = "incorrect"
+        let files = FilesStore(knownHosts: knownHosts)
+        defer { files.disconnect(host) }
+        await expectAuthenticationFailure(passwordAllowed: true) { [host] in
+            _ = try await files.client(for: host)
+        }
+        XCTAssertEqual(server.events.rejectedPasswords, 1)
+        host.password = LoopbackSSHServer.password
+        let client = try await files.client(for: host)
+        let home = try await client.realPath(".")
+        XCTAssertEqual(home, "/home/tester")
+        XCTAssertEqual(server.events.passwordAttempts, 2)
+        XCTAssertEqual(knownHosts.hosts.count, 1)
+    }
+
+    func testRejectedKeyEndsLoginWithoutFallingBackToAPassword() async throws {
+        let authorized = NIOSSHPrivateKey(ed25519Key: Curve25519.Signing.PrivateKey())
+        let server = try await startServer(key: authorized.publicKey)
+        let other = Curve25519.Signing.PrivateKey()
+        let keys = SSHKeyStore(copyMatching: { _, result in
+            result?.pointee = other.rawRepresentation as CFData
+            return errSecSuccess
+        })
+        var host = profile(server)
+        host.credential = .privateKey
+        host.keyID = UUID()
+        let transport = SSHTransport(knownHosts: knownHosts, keys: keys)
+        defer { transport.disconnect() }
+        await expectAuthenticationFailure(passwordAllowed: false) { [host] in
+            try await transport.connect(host, window: .init(cols: 80, rows: 24))
+        }
+        XCTAssertEqual(server.events.passwordAttempts, 0)
+        XCTAssertNil(server.events.terminal)
+    }
+
+    private func expectAuthenticationFailure(
+        passwordAllowed: Bool,
+        file: StaticString = #filePath, line: UInt = #line,
+        _ connect: @escaping () async throws -> Void
+    ) async {
+        let finished = expectation(description: "Authentication ended without waiting for the peer to disconnect")
+        let attempt = Task {
             defer { finished.fulfill() }
             do {
-                try await transport.connect(host, window: .init(cols: 80, rows: 24))
-                XCTFail("A cancelled login must not open a shell")
+                try await connect()
+                XCTFail("Invalid credentials must not open a channel", file: file, line: line)
             } catch {
-                XCTAssertNil(server.events.terminal)
+                guard !Task.isCancelled else { return }
+                guard case SSHTransportError.authenticationRefused(let advertised) = error else {
+                    return XCTFail("Expected a login rejection, got \(error)", file: file, line: line)
+                }
+                XCTAssertEqual(advertised, passwordAllowed, file: file, line: line)
+                let failure = SessionFailure(error)
+                XCTAssertEqual(failure.kind, .authentication, file: file, line: line)
+                XCTAssertEqual(failure.summary.contains("password"), passwordAllowed, file: file, line: line)
             }
+        }
+        await fulfillment(of: [finished], timeout: 5)
+        attempt.cancel()
+    }
+
+    @MainActor
+    func testDisconnectCancelsPendingAuthentication() async throws {
+        let server = try await LoopbackSSHServer(passwordPolicy: .withholdReply)
+        addTeardownBlock { try await server.stop() }
+        let transport = SSHTransport(knownHosts: knownHosts)
+        let session = TerminalSession(profile: profile(server), makeTransport: { transport })
+        let finished = expectation(description: "Cancelled connection returned")
+        let attempt = Task {
+            await session.connect()
+            finished.fulfill()
         }
         defer { attempt.cancel() }
         let deadline = ContinuousClock.now + .seconds(5)
-        while !server.events.rejectedPassword && ContinuousClock.now < deadline {
+        while server.events.passwordAttempts == 0 && ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(10))
         }
-        XCTAssertTrue(server.events.rejectedPassword)
-        transport.disconnect()
+        XCTAssertEqual(server.events.passwordAttempts, 1)
+        XCTAssertEqual(server.events.rejectedPasswords, 0)
+        XCTAssertEqual(session.state, .connecting)
+        session.disconnect()
         await fulfillment(of: [finished], timeout: 5)
+        XCTAssertEqual(session.state, .disconnected)
+        XCTAssertNil(server.events.terminal)
     }
 
     func testTransportErrorsIdentifyTheRefusedOperation() {

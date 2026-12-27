@@ -24,10 +24,12 @@ struct SnippetsView: View {
         VStack(spacing: 0) {
             header
 
-            if runbooks.runbooks.isEmpty {
-                empty.pullableEmptyState(theme: theme, open: openWelcome)
-            } else {
-                list
+            // Keep the List alive until it finishes the last swipe deletion.
+            // The empty message lets the list handle pulls back to Welcome.
+            list.overlay {
+                if runbooks.runbooks.isEmpty {
+                    empty.allowsHitTesting(false)
+                }
             }
         }
         .background(Color(theme.paper))
@@ -129,13 +131,15 @@ struct SnippetsView: View {
             section(title: "Pinned", entries: runbooks.snippets)
             section(title: "Runbooks", entries: runbooks.procedures)
 
-            Text("Swipe the terminal toolbar to insert a snippet without leaving the session; long-press to edit arguments before it runs.")
-                .font(Design.text(metrics.caption))
-                .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
-                .foregroundStyle(Color(theme.ink3))
-                .listRowInsets(EdgeInsets(top: 2, leading: 18, bottom: 26, trailing: 18))
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+            if !runbooks.runbooks.isEmpty {
+                Text("Swipe the terminal toolbar to insert a snippet without leaving the session; long-press to edit arguments before it runs.")
+                    .font(Design.text(metrics.caption))
+                    .lineSpacing(Design.lineSpacing(size: metrics.caption, lineHeight: metrics.captionLineHeight))
+                    .foregroundStyle(Color(theme.ink3))
+                    .listRowInsets(EdgeInsets(top: 2, leading: 18, bottom: 26, trailing: 18))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

@@ -86,18 +86,23 @@ extension MuxiUITests {
     }
 
     func testCancelWhileWaitingForAuthenticationReturnsToSessions() async throws {
-        let server = try await LoopbackSSHServer(closeOnRejection: false)
+        let server = try await LoopbackSSHServer(passwordPolicy: .withholdReply)
         addTeardownBlock { try await server.stop() }
         let name = "cancel\(server.port)"
         launch()
         tap(app.buttons["welcome.sessions"])
         tap(app.buttons["New host"])
-        saveHost(name, port: server.port, password: "incorrect")
+        saveHost(name, port: server.port)
         tap(button(containing: name))
         wait(app.staticTexts["TCP established"])
+        let deadline = ContinuousClock.now + .seconds(5)
+        while server.events.passwordAttempts == 0 && ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        XCTAssertEqual(server.events.passwordAttempts, 1)
         tap(button(containing: "Cancel"))
         wait(app.tabBars.buttons["Sessions"])
-        XCTAssertTrue(server.events.rejectedPassword)
+        XCTAssertEqual(server.events.rejectedPasswords, 0)
         XCTAssertNil(server.events.terminal)
     }
 
@@ -167,5 +172,49 @@ extension MuxiUITests {
         tap(app.buttons["welcome.sessions"])
         tap(button(containing: keyProfile))
         tap(app.alerts["Password"].buttons["Cancel"])
+    }
+
+    func testSettingsTitleChangesWithTheSelectedLanguage() {
+        launch(english: false)
+        tap(app.buttons["welcome.more"])
+        tap(app.buttons["welcome.settings"])
+        tap(app.buttons["中文"])
+        wait(app.staticTexts["语言"])
+        wait(app.navigationBars["设置"])
+        tap(app.buttons["English"])
+        wait(app.buttons["Night"])
+        XCTAssertTrue(app.buttons["English"].isSelected)
+        wait(app.navigationBars["Settings"])
+        tap(app.buttons["中文"])
+        wait(app.staticTexts["语言"])
+        XCTAssertTrue(app.buttons["中文"].isSelected)
+        wait(app.navigationBars["设置"])
+    }
+
+    func testPasswordRejectionReturnsToRetryWhenServerAllowsAnotherAttempt() async throws {
+        let server = try await LoopbackSSHServer(passwordPolicy: .allowRetry)
+        addTeardownBlock { try await server.stop() }
+        let name = "retry\(server.port)"
+        launch()
+        tap(app.buttons["welcome.sessions"])
+        tap(app.buttons["New host"])
+        saveHost(name, port: server.port, password: "incorrect")
+        tap(button(containing: name))
+        wait(app.buttons["Retry"])
+        wait(app.staticTexts["127.0.0.1 refused these credentials"])
+        XCTAssertEqual(server.events.rejectedPasswords, 1)
+        tap(app.buttons["Retry"])
+        wait(app.buttons["Edit credentials"])
+        XCTAssertEqual(server.events.rejectedPasswords, 2)
+        XCTAssertNil(server.events.terminal)
+
+        tap(app.buttons["Edit credentials"])
+        fill(app.secureTextFields["profile.password"], LoopbackSSHServer.password, replacing: "incorrect".count)
+        tap(app.navigationBars.buttons["Save"])
+        declinePasswordStorageIfOffered()
+        tap(button(containing: "\(LoopbackSSHServer.username)@127.0.0.1:\(server.port)"))
+        wait(app.staticTexts["/home/tester"])
+        XCTAssertEqual(server.events.passwordAttempts, 3)
+        XCTAssertEqual(server.events.shellCount, 1)
     }
 }

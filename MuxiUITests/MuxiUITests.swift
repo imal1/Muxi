@@ -41,7 +41,7 @@ final class MuxiUITests: XCTestCase {
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: count) + value)
     }
 
-    private func declinePasswordStorageIfOffered() {
+    func declinePasswordStorageIfOffered() {
         // The system sheet follows the simulator language, independently of Muxi.
         let later = app.sheets.buttons.matching(
             NSPredicate(format: "label IN %@", ["Not Now", "Later", "以后", "稍后"])
