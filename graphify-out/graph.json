@@ -111,56 +111,30 @@
       "source_location": "L4"
     },
     {
-      "id": "muxi_app_profilerow_profilerow",
-      "label": "ProfileRow",
+      "id": "muxi_app_welcomeview_welcomeview",
+      "label": "WelcomeView",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 105,
-      "community_name": "ProfileRow",
+      "community_name": "WelcomeView",
       "file_type": "code",
-      "norm_label": "profilerow",
-      "source_file": "Muxi/App/ProfileRow.swift",
-      "source_location": "L5"
+      "norm_label": "welcomeview",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L10"
     },
     {
-      "id": "muxi_app_sessiongridview_newsessionpicker",
-      "label": "NewSessionPicker",
+      "id": "muxi_terminalui_designicon_designicon",
+      "label": "DesignIcon",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 105,
-      "community_name": "ProfileRow",
+      "community_name": "WelcomeView",
       "file_type": "code",
-      "norm_label": "newsessionpicker",
-      "source_file": "Muxi/App/SessionGridView.swift",
-      "source_location": "L160"
-    },
-    {
-      "id": "muxi_app_sessiongridview_sessiongridview",
-      "label": "SessionGridView",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 105,
-      "community_name": "ProfileRow",
-      "file_type": "code",
-      "norm_label": "sessiongridview",
-      "source_file": "Muxi/App/SessionGridView.swift",
+      "norm_label": "designicon",
+      "source_file": "Muxi/TerminalUI/DesignIcon.swift",
       "source_location": "L9"
-    },
-    {
-      "id": "muxi_app_sessiongridview_sessiontile",
-      "label": "SessionTile",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 105,
-      "community_name": "ProfileRow",
-      "file_type": "code",
-      "norm_label": "sessiontile",
-      "source_file": "Muxi/App/SessionGridView.swift",
-      "source_location": "L100"
     },
     {
       "id": "muxi_session_runbookstore_runbook",
@@ -358,6 +332,45 @@
       "source_location": "L88"
     },
     {
+      "id": "muxi_app_sessiongridview_newsessionpicker",
+      "label": "NewSessionPicker",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "code",
+      "norm_label": "newsessionpicker",
+      "source_file": "Muxi/App/SessionGridView.swift",
+      "source_location": "L160"
+    },
+    {
+      "id": "muxi_app_sessiongridview_sessiongridview",
+      "label": "SessionGridView",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "code",
+      "norm_label": "sessiongridview",
+      "source_file": "Muxi/App/SessionGridView.swift",
+      "source_location": "L9"
+    },
+    {
+      "id": "muxi_app_sessiongridview_sessiontile",
+      "label": "SessionTile",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "code",
+      "norm_label": "sessiontile",
+      "source_file": "Muxi/App/SessionGridView.swift",
+      "source_location": "L100"
+    },
+    {
       "id": "muxi_app_snippetsview_runbookeditorview",
       "label": "RunbookEditorView",
       "_callable": true,
@@ -369,32 +382,6 @@
       "norm_label": "runbookeditorview",
       "source_file": "Muxi/App/SnippetsView.swift",
       "source_location": "L274"
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview",
-      "label": "WelcomeView",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": "welcomeview",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L10"
-    },
-    {
-      "id": "muxi_terminalui_designicon_designicon",
-      "label": "DesignIcon",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": "designicon",
-      "source_file": "Muxi/TerminalUI/DesignIcon.swift",
-      "source_location": "L9"
     },
     {
       "id": "muxi_terminalui_terminaltheme_terminaltheme",
@@ -1343,32 +1330,6 @@
       "source_location": "L5"
     },
     {
-      "id": "muxi_app_failureview_action",
-      "label": "Action",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 152,
-      "community_name": "TerminalScreen",
-      "file_type": "code",
-      "norm_label": "action",
-      "source_file": "Muxi/App/FailureView.swift",
-      "source_location": "L7"
-    },
-    {
-      "id": "muxi_app_failureview_failureview",
-      "label": "FailureView",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 152,
-      "community_name": "TerminalScreen",
-      "file_type": "code",
-      "norm_label": "failureview",
-      "source_file": "Muxi/App/FailureView.swift",
-      "source_location": "L6"
-    },
-    {
       "id": "muxi_app_terminalscreen_runbookbar",
       "label": "RunbookBar",
       "_callable": true,
@@ -1746,6 +1707,19 @@
       "source_location": "L3"
     },
     {
+      "id": "muxi_app_profilerow_profilerow",
+      "label": "ProfileRow",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "code",
+      "norm_label": "profilerow",
+      "source_file": "Muxi/App/ProfileRow.swift",
+      "source_location": "L5"
+    },
+    {
       "id": "muxi_terminalui_designsystem_designbuttonstyle",
       "label": "DesignButtonStyle",
       "_callable": true,
@@ -1770,6 +1744,19 @@
       "norm_label": "designcard",
       "source_file": "Muxi/TerminalUI/DesignSystem.swift",
       "source_location": "L138"
+    },
+    {
+      "id": "muxi_terminalui_designsystem_designhairline",
+      "label": "DesignHairline",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "code",
+      "norm_label": "designhairline",
+      "source_file": "Muxi/TerminalUI/DesignSystem.swift",
+      "source_location": "L199"
     },
     {
       "id": "muxi_terminalui_designsystem_designrow",
@@ -1887,19 +1874,6 @@
       "norm_label": "styledlabel",
       "source_file": "Muxi/TerminalUI/DesignSystem.swift",
       "source_location": "L322"
-    },
-    {
-      "id": "muxi_terminalui_designsystem_sunkenblock",
-      "label": "SunkenBlock",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "DesignCard",
-      "file_type": "code",
-      "norm_label": "sunkenblock",
-      "source_file": "Muxi/TerminalUI/DesignSystem.swift",
-      "source_location": "L423"
     },
     {
       "id": "muxi_terminalui_designsystem_view",
@@ -2318,6 +2292,32 @@
       "source_location": "L487"
     },
     {
+      "id": "muxi_app_failureview_action",
+      "label": "Action",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": "action",
+      "source_file": "Muxi/App/FailureView.swift",
+      "source_location": "L7"
+    },
+    {
+      "id": "muxi_app_failureview_failureview",
+      "label": "FailureView",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": "failureview",
+      "source_file": "Muxi/App/FailureView.swift",
+      "source_location": "L6"
+    },
+    {
       "id": "muxi_app_knownhostsview_knownhostsview",
       "label": "KnownHostsView",
       "_callable": true,
@@ -2329,6 +2329,19 @@
       "norm_label": "knownhostsview",
       "source_file": "Muxi/App/KnownHostsView.swift",
       "source_location": "L8"
+    },
+    {
+      "id": "muxi_terminalui_designsystem_sunkenblock",
+      "label": "SunkenBlock",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": "sunkenblock",
+      "source_file": "Muxi/TerminalUI/DesignSystem.swift",
+      "source_location": "L423"
     },
     {
       "id": "muxi_terminalcore_ghosttyterminal_callbackbox",
@@ -3358,19 +3371,6 @@
       "source_location": "L284"
     },
     {
-      "id": "muxi_terminalui_designsystem_designhairline",
-      "label": "DesignHairline",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 89,
-      "community_name": "SettingsView",
-      "file_type": "code",
-      "norm_label": "designhairline",
-      "source_file": "Muxi/TerminalUI/DesignSystem.swift",
-      "source_location": "L199"
-    },
-    {
       "id": "muxi_transport_moshtransport_direction",
       "label": "Direction",
       "_callable": true,
@@ -4355,16 +4355,64 @@
       "source_location": "L38"
     },
     {
-      "id": "muxi_terminalui_designsystem_view_themeedge",
-      "label": ".themeEdge()",
+      "id": "muxi_app_welcomeview_welcomeview_card",
+      "label": ".card()",
       "_callable": true,
       "_origin": "ast",
-      "community": 103,
-      "community_name": ".themeEdge",
+      "community": 105,
+      "community_name": "WelcomeView",
       "file_type": "code",
-      "norm_label": ".themeedge()",
-      "source_file": "Muxi/TerminalUI/DesignSystem.swift",
-      "source_location": "L178"
+      "norm_label": ".card()",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L192"
+    },
+    {
+      "id": "muxi_app_welcomeview_welcomeview_circle",
+      "label": ".circle()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": ".circle()",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L271"
+    },
+    {
+      "id": "muxi_app_welcomeview_welcomeview_go",
+      "label": ".go()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": ".go()",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L73"
+    },
+    {
+      "id": "muxi_app_welcomeview_welcomeview_icon",
+      "label": ".icon()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": ".icon()",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L223"
+    },
+    {
+      "id": "muxi_app_welcomeview_welcomeview_statusline",
+      "label": ".statusLine()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": ".statusline()",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L127"
     },
     {
       "id": "muxi_session_profilestore_profilestore_save",
@@ -4941,66 +4989,6 @@
       "norm_label": ".init()",
       "source_file": "Muxi/App/SnippetsView.swift",
       "source_location": "L282"
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview_card",
-      "label": ".card()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".card()",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L192"
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview_circle",
-      "label": ".circle()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".circle()",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L271"
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview_go",
-      "label": ".go()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".go()",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L73"
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview_icon",
-      "label": ".icon()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".icon()",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L223"
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview_statusline",
-      "label": ".statusLine()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".statusline()",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L127"
     },
     {
       "id": "muxi_terminalui_terminaltheme_terminaltheme_color",
@@ -10563,6 +10551,18 @@
       "norm_label": ".init()",
       "source_file": "Muxi/TerminalUI/DesignSystem.swift",
       "source_location": "L122"
+    },
+    {
+      "id": "muxi_terminalui_designsystem_view_themeedge",
+      "label": ".themeEdge()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "code",
+      "norm_label": ".themeedge()",
+      "source_file": "Muxi/TerminalUI/DesignSystem.swift",
+      "source_location": "L178"
     },
     {
       "id": "muxitests_terminalcelltests_terminalcelltests_testbrightcoloursmaptotheuppereight",
@@ -19594,68 +19594,11 @@
       "source_location": "L27"
     },
     {
-      "id": "muxi_terminalui_designsystem_designcard_body",
-      "label": ".body",
-      "_origin": "ast",
-      "community": 103,
-      "community_name": ".themeEdge",
-      "file_type": "code",
-      "metadata": {
-        "unresolved_calls": [
-          {
-            "callee": "padding",
-            "receiver_type": "Content",
-            "lang": "swift",
-            "line": "L145"
-          }
-        ]
-      },
-      "norm_label": ".body",
-      "source_file": "Muxi/TerminalUI/DesignSystem.swift",
-      "source_location": "L144"
-    },
-    {
-      "id": "scratch_system_materials_issues_09_decide_the_card_and_the_hairline",
-      "label": "09-decide-the-card-and-the-hairline.md",
-      "_origin": "ast",
-      "community": 103,
-      "community_name": ".themeEdge",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "09-decide-the-card-and-the-hairline.md",
-      "source_file": ".scratch/system-materials/issues/09-decide-the-card-and-the-hairline.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "scratch_system_materials_issues_09_decide_the_card_and_the_hairline_09_decide_the_fate_of_the_card_and_the_hairline",
-      "label": "09 \u2014 Decide the fate of the card and the hairline",
-      "_origin": "ast",
-      "community": 103,
-      "community_name": ".themeEdge",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "09 \u2014 decide the fate of the card and the hairline",
-      "source_file": ".scratch/system-materials/issues/09-decide-the-card-and-the-hairline.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "scratch_system_materials_issues_09_decide_the_card_and_the_hairline_answer",
-      "label": "Answer",
-      "_origin": "ast",
-      "community": 103,
-      "community_name": ".themeEdge",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "answer",
-      "source_file": ".scratch/system-materials/issues/09-decide-the-card-and-the-hairline.md",
-      "source_location": "L19"
-    },
-    {
       "id": "scratch_system_materials_issues_10_remaining_components_on_the_material_tokens",
       "label": "10-remaining-components-on-the-material-tokens.md",
       "_origin": "ast",
       "community": 103,
-      "community_name": ".themeEdge",
+      "community_name": "10 \u2014 Put what survived onto the material tokens",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "10-remaining-components-on-the-material-tokens.md",
@@ -19667,7 +19610,7 @@
       "label": "10 \u2014 Put what survived onto the material tokens",
       "_origin": "ast",
       "community": 103,
-      "community_name": ".themeEdge",
+      "community_name": "10 \u2014 Put what survived onto the material tokens",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "10 \u2014 put what survived onto the material tokens",
@@ -19679,7 +19622,7 @@
       "label": "From the device look, with button shapes turned on",
       "_origin": "ast",
       "community": 103,
-      "community_name": ".themeEdge",
+      "community_name": "10 \u2014 Put what survived onto the material tokens",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "from the device look, with button shapes turned on",
@@ -19691,7 +19634,7 @@
       "label": "Notes from the build",
       "_origin": "ast",
       "community": 103,
-      "community_name": ".themeEdge",
+      "community_name": "10 \u2014 Put what survived onto the material tokens",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "notes from the build",
@@ -19795,167 +19738,183 @@
       "source_location": "L69"
     },
     {
-      "id": "muxi_app_profilerow_profilerow_subtitle",
-      "label": ".subtitle",
+      "id": "muxi_app_welcomeview",
+      "label": "WelcomeView.swift",
       "_origin": "ast",
       "community": 105,
-      "community_name": "ProfileRow",
+      "community_name": "WelcomeView",
       "file_type": "code",
-      "norm_label": ".subtitle",
-      "source_file": "Muxi/App/ProfileRow.swift",
-      "source_location": "L55"
-    },
-    {
-      "id": "muxi_app_sessiongridview",
-      "label": "SessionGridView.swift",
-      "_origin": "ast",
-      "community": 105,
-      "community_name": "ProfileRow",
-      "file_type": "code",
-      "norm_label": "sessiongridview.swift",
-      "source_file": "Muxi/App/SessionGridView.swift",
+      "norm_label": "welcomeview.swift",
+      "source_file": "Muxi/App/WelcomeView.swift",
       "source_location": "L1"
     },
     {
-      "id": "muxi_app_sessiongridview_newsessionpicker_body",
-      "label": ".body",
-      "_origin": "ast",
-      "community": 105,
-      "community_name": "ProfileRow",
-      "file_type": "code",
-      "norm_label": ".body",
-      "source_file": "Muxi/App/SessionGridView.swift",
-      "source_location": "L167"
-    },
-    {
-      "id": "muxi_app_sessiongridview_swift_bool",
+      "id": "muxi_app_welcomeview_swift_bool",
       "label": "Bool",
       "_origin": "ast",
       "community": 105,
-      "community_name": "ProfileRow",
+      "community_name": "WelcomeView",
       "file_type": "code",
       "norm_label": "bool",
       "source_file": "",
       "source_location": ""
     },
     {
-      "id": "muxi_app_sessiongridview_swift_void",
+      "id": "muxi_app_welcomeview_swift_color",
+      "label": "Color",
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": "color",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "muxi_app_welcomeview_swift_string",
+      "label": "String",
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": "string",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "muxi_app_welcomeview_swift_void",
       "label": "Void",
       "_origin": "ast",
       "community": 105,
-      "community_name": "ProfileRow",
+      "community_name": "WelcomeView",
       "file_type": "code",
       "norm_label": "void",
       "source_file": "",
       "source_location": ""
     },
     {
-      "id": "docs_adr_0006_system_materials_over_hand_built_ones",
-      "label": "0006-system-materials-over-hand-built-ones.md",
+      "id": "muxi_app_welcomeview_welcomeview_banner",
+      "label": ".banner",
       "_origin": "ast",
       "community": 105,
-      "community_name": "ProfileRow",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "0006-system-materials-over-hand-built-ones.md",
-      "source_file": "docs/adr/0006-system-materials-over-hand-built-ones.md",
-      "source_location": "L1"
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": ".banner",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L82"
     },
     {
-      "id": "docs_adr_0006_system_materials_over_hand_built_ones_consequences",
-      "label": "Consequences",
+      "id": "muxi_app_welcomeview_welcomeview_body",
+      "label": ".body",
       "_origin": "ast",
       "community": 105,
-      "community_name": "ProfileRow",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "consequences",
-      "source_file": "docs/adr/0006-system-materials-over-hand-built-ones.md",
-      "source_location": "L9"
-    },
-    {
-      "id": "docs_adr_0006_system_materials_over_hand_built_ones_system_materials_over_hand_built_ones_and_the_ios_26_floor_that_buys_them",
-      "label": "System materials over hand-built ones, and the iOS 26 floor that buys them",
-      "_origin": "ast",
-      "community": 105,
-      "community_name": "ProfileRow",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "system materials over hand-built ones, and the ios 26 floor that buys them",
-      "source_file": "docs/adr/0006-system-materials-over-hand-built-ones.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "scratch_design_fidelity_issues_09_session_grid",
-      "label": "09-session-grid.md",
-      "_origin": "ast",
-      "community": 105,
-      "community_name": "ProfileRow",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "09-session-grid.md",
-      "source_file": ".scratch/design-fidelity/issues/09-session-grid.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "scratch_design_fidelity_issues_09_session_grid_09_make_the_session_grid_a_pull_down_overlay",
-      "label": "09 \u2014 Make the session grid a pull-down overlay",
-      "_origin": "ast",
-      "community": 105,
-      "community_name": "ProfileRow",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "09 \u2014 make the session grid a pull-down overlay",
-      "source_file": ".scratch/design-fidelity/issues/09-session-grid.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "scratch_design_fidelity_issues_09_session_grid_comments",
-      "label": "Comments",
-      "_origin": "ast",
-      "community": 105,
-      "community_name": "ProfileRow",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "comments",
-      "source_file": ".scratch/design-fidelity/issues/09-session-grid.md",
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": ".body",
+      "source_file": "Muxi/App/WelcomeView.swift",
       "source_location": "L32"
     },
     {
-      "id": "scratch_system_materials_issues_04_screen_header_on_the_navigation_bar",
-      "label": "04-screen-header-on-the-navigation-bar.md",
+      "id": "muxi_app_welcomeview_welcomeview_hostcount",
+      "label": ".hostCount",
       "_origin": "ast",
       "community": 105,
-      "community_name": "ProfileRow",
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": ".hostcount",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L148"
+    },
+    {
+      "id": "muxi_app_welcomeview_welcomeview_livesessions",
+      "label": ".liveSessions",
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": ".livesessions",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L140"
+    },
+    {
+      "id": "muxi_app_welcomeview_welcomeview_more",
+      "label": ".more",
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": ".more",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L237"
+    },
+    {
+      "id": "muxi_app_welcomeview_welcomeview_sessionscard",
+      "label": ".sessionsCard",
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": ".sessionscard",
+      "source_file": "Muxi/App/WelcomeView.swift",
+      "source_location": "L160"
+    },
+    {
+      "id": "muxi_terminalui_designicon_swift_color",
+      "label": "Color",
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": "color",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "muxi_terminalui_terminalinputencoder_key_enter",
+      "label": "enter",
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
+      "file_type": "code",
+      "norm_label": "enter",
+      "source_file": "Muxi/TerminalUI/TerminalInputEncoder.swift",
+      "source_location": "L43"
+    },
+    {
+      "id": "scratch_system_materials_issues_03_tab_bar_on_the_system_material",
+      "label": "03-tab-bar-on-the-system-material.md",
+      "_origin": "ast",
+      "community": 105,
+      "community_name": "WelcomeView",
       "file_type": "document",
       "node_kind": "page",
-      "norm_label": "04-screen-header-on-the-navigation-bar.md",
-      "source_file": ".scratch/system-materials/issues/04-screen-header-on-the-navigation-bar.md",
+      "norm_label": "03-tab-bar-on-the-system-material.md",
+      "source_file": ".scratch/system-materials/issues/03-tab-bar-on-the-system-material.md",
       "source_location": "L1"
     },
     {
-      "id": "scratch_system_materials_issues_04_screen_header_on_the_navigation_bar_04_put_the_screen_header_on_the_system_navigation_bar",
-      "label": "04 \u2014 Put the screen header on the system navigation bar",
+      "id": "scratch_system_materials_issues_03_tab_bar_on_the_system_material_03_put_the_tab_bar_on_the_system_material",
+      "label": "03 \u2014 Put the tab bar on the system material",
       "_origin": "ast",
       "community": 105,
-      "community_name": "ProfileRow",
+      "community_name": "WelcomeView",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "04 \u2014 put the screen header on the system navigation bar",
-      "source_file": ".scratch/system-materials/issues/04-screen-header-on-the-navigation-bar.md",
+      "norm_label": "03 \u2014 put the tab bar on the system material",
+      "source_file": ".scratch/system-materials/issues/03-tab-bar-on-the-system-material.md",
       "source_location": "L1"
     },
     {
-      "id": "scratch_system_materials_issues_04_screen_header_on_the_navigation_bar_notes_from_the_build",
+      "id": "scratch_system_materials_issues_03_tab_bar_on_the_system_material_notes_from_the_build",
       "label": "Notes from the build",
       "_origin": "ast",
       "community": 105,
-      "community_name": "ProfileRow",
+      "community_name": "WelcomeView",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "notes from the build",
-      "source_file": ".scratch/system-materials/issues/04-screen-header-on-the-navigation-bar.md",
-      "source_location": "L21"
+      "source_file": ".scratch/system-materials/issues/03-tab-bar-on-the-system-material.md",
+      "source_location": "L23"
     },
     {
       "id": "muxi_app_snippetsview_runbookeditorview_cleaned",
@@ -20734,6 +20693,39 @@
       "source_location": "L90"
     },
     {
+      "id": "muxi_app_sessiongridview",
+      "label": "SessionGridView.swift",
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "code",
+      "norm_label": "sessiongridview.swift",
+      "source_file": "Muxi/App/SessionGridView.swift",
+      "source_location": "L1"
+    },
+    {
+      "id": "muxi_app_sessiongridview_swift_bool",
+      "label": "Bool",
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "code",
+      "norm_label": "bool",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "muxi_app_sessiongridview_swift_void",
+      "label": "Void",
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "code",
+      "norm_label": "void",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "muxi_app_snippetsview",
       "label": "SnippetsView.swift",
       "_origin": "ast",
@@ -20756,72 +20748,6 @@
       "source_location": ""
     },
     {
-      "id": "muxi_app_welcomeview",
-      "label": "WelcomeView.swift",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": "welcomeview.swift",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L1"
-    },
-    {
-      "id": "muxi_app_welcomeview_swift_bool",
-      "label": "Bool",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": "bool",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "muxi_app_welcomeview_swift_color",
-      "label": "Color",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": "color",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "muxi_app_welcomeview_swift_string",
-      "label": "String",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": "string",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "muxi_app_welcomeview_swift_void",
-      "label": "Void",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": "void",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview_banner",
-      "label": ".banner",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".banner",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L82"
-    },
-    {
       "id": "muxi_app_welcomeview_welcomeview_blue",
       "label": ".blue",
       "_origin": "ast",
@@ -20831,17 +20757,6 @@
       "norm_label": ".blue",
       "source_file": "Muxi/App/WelcomeView.swift",
       "source_location": "L28"
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview_body",
-      "label": ".body",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".body",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L32"
     },
     {
       "id": "muxi_app_welcomeview_welcomeview_dim",
@@ -20866,28 +20781,6 @@
       "source_location": "L27"
     },
     {
-      "id": "muxi_app_welcomeview_welcomeview_hostcount",
-      "label": ".hostCount",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".hostcount",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L148"
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview_livesessions",
-      "label": ".liveSessions",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".livesessions",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L140"
-    },
-    {
       "id": "muxi_app_welcomeview_welcomeview_magenta",
       "label": ".magenta",
       "_origin": "ast",
@@ -20897,50 +20790,6 @@
       "norm_label": ".magenta",
       "source_file": "Muxi/App/WelcomeView.swift",
       "source_location": "L29"
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview_more",
-      "label": ".more",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".more",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L237"
-    },
-    {
-      "id": "muxi_app_welcomeview_welcomeview_sessionscard",
-      "label": ".sessionsCard",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": ".sessionscard",
-      "source_file": "Muxi/App/WelcomeView.swift",
-      "source_location": "L160"
-    },
-    {
-      "id": "muxi_terminalui_designicon_swift_color",
-      "label": "Color",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": "color",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
-      "id": "muxi_terminalui_terminalinputencoder_key_enter",
-      "label": "enter",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "code",
-      "norm_label": "enter",
-      "source_file": "Muxi/TerminalUI/TerminalInputEncoder.swift",
-      "source_location": "L43"
     },
     {
       "id": "muxi_terminalui_terminaltheme_swift_terminalcolor",
@@ -21031,6 +20880,42 @@
       "source_location": "L70"
     },
     {
+      "id": "docs_adr_0006_system_materials_over_hand_built_ones",
+      "label": "0006-system-materials-over-hand-built-ones.md",
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "0006-system-materials-over-hand-built-ones.md",
+      "source_file": "docs/adr/0006-system-materials-over-hand-built-ones.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "docs_adr_0006_system_materials_over_hand_built_ones_consequences",
+      "label": "Consequences",
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "consequences",
+      "source_file": "docs/adr/0006-system-materials-over-hand-built-ones.md",
+      "source_location": "L9"
+    },
+    {
+      "id": "docs_adr_0006_system_materials_over_hand_built_ones_system_materials_over_hand_built_ones_and_the_ios_26_floor_that_buys_them",
+      "label": "System materials over hand-built ones, and the iOS 26 floor that buys them",
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "system materials over hand-built ones, and the ios 26 floor that buys them",
+      "source_file": "docs/adr/0006-system-materials-over-hand-built-ones.md",
+      "source_location": "L1"
+    },
+    {
       "id": "scratch_design_fidelity_issues_01_palette",
       "label": "01-palette.md",
       "_origin": "ast",
@@ -21065,6 +20950,42 @@
       "norm_label": "comments",
       "source_file": ".scratch/design-fidelity/issues/01-palette.md",
       "source_location": "L55"
+    },
+    {
+      "id": "scratch_design_fidelity_issues_09_session_grid",
+      "label": "09-session-grid.md",
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "09-session-grid.md",
+      "source_file": ".scratch/design-fidelity/issues/09-session-grid.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_design_fidelity_issues_09_session_grid_09_make_the_session_grid_a_pull_down_overlay",
+      "label": "09 \u2014 Make the session grid a pull-down overlay",
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "09 \u2014 make the session grid a pull-down overlay",
+      "source_file": ".scratch/design-fidelity/issues/09-session-grid.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_design_fidelity_issues_09_session_grid_comments",
+      "label": "Comments",
+      "_origin": "ast",
+      "community": 113,
+      "community_name": "TerminalTheme",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "comments",
+      "source_file": ".scratch/design-fidelity/issues/09-session-grid.md",
+      "source_location": "L32"
     },
     {
       "id": "scratch_design_landing_issues_04_paper_theme_and_256_colours",
@@ -21103,31 +21024,31 @@
       "source_location": "L20"
     },
     {
-      "id": "scratch_system_materials_issues_03_tab_bar_on_the_system_material",
-      "label": "03-tab-bar-on-the-system-material.md",
+      "id": "scratch_system_materials_issues_04_screen_header_on_the_navigation_bar",
+      "label": "04-screen-header-on-the-navigation-bar.md",
       "_origin": "ast",
       "community": 113,
       "community_name": "TerminalTheme",
       "file_type": "document",
       "node_kind": "page",
-      "norm_label": "03-tab-bar-on-the-system-material.md",
-      "source_file": ".scratch/system-materials/issues/03-tab-bar-on-the-system-material.md",
+      "norm_label": "04-screen-header-on-the-navigation-bar.md",
+      "source_file": ".scratch/system-materials/issues/04-screen-header-on-the-navigation-bar.md",
       "source_location": "L1"
     },
     {
-      "id": "scratch_system_materials_issues_03_tab_bar_on_the_system_material_03_put_the_tab_bar_on_the_system_material",
-      "label": "03 \u2014 Put the tab bar on the system material",
+      "id": "scratch_system_materials_issues_04_screen_header_on_the_navigation_bar_04_put_the_screen_header_on_the_system_navigation_bar",
+      "label": "04 \u2014 Put the screen header on the system navigation bar",
       "_origin": "ast",
       "community": 113,
       "community_name": "TerminalTheme",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "03 \u2014 put the tab bar on the system material",
-      "source_file": ".scratch/system-materials/issues/03-tab-bar-on-the-system-material.md",
+      "norm_label": "04 \u2014 put the screen header on the system navigation bar",
+      "source_file": ".scratch/system-materials/issues/04-screen-header-on-the-navigation-bar.md",
       "source_location": "L1"
     },
     {
-      "id": "scratch_system_materials_issues_03_tab_bar_on_the_system_material_notes_from_the_build",
+      "id": "scratch_system_materials_issues_04_screen_header_on_the_navigation_bar_notes_from_the_build",
       "label": "Notes from the build",
       "_origin": "ast",
       "community": 113,
@@ -21135,20 +21056,8 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "notes from the build",
-      "source_file": ".scratch/system-materials/issues/03-tab-bar-on-the-system-material.md",
-      "source_location": "L23"
-    },
-    {
-      "id": "scratch_system_materials_spec_what_is_not_in_scope",
-      "label": "What is not in scope",
-      "_origin": "ast",
-      "community": 113,
-      "community_name": "TerminalTheme",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "what is not in scope",
-      "source_file": ".scratch/system-materials/spec.md",
-      "source_location": "L19"
+      "source_file": ".scratch/system-materials/issues/04-screen-header-on-the-navigation-bar.md",
+      "source_location": "L21"
     },
     {
       "id": "mlkem768",
@@ -24547,6 +24456,17 @@
       "source_location": ""
     },
     {
+      "id": "buttonstyle",
+      "label": "ButtonStyle",
+      "_origin": "ast",
+      "community": 151,
+      "community_name": "View",
+      "file_type": "code",
+      "norm_label": "buttonstyle",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "muxi_app_keytoolbar",
       "label": "KeyToolbar.swift",
       "_origin": "ast",
@@ -24748,17 +24668,6 @@
       "source_location": ""
     },
     {
-      "id": "muxi_app_failureview",
-      "label": "FailureView.swift",
-      "_origin": "ast",
-      "community": 152,
-      "community_name": "TerminalScreen",
-      "file_type": "code",
-      "norm_label": "failureview.swift",
-      "source_file": "Muxi/App/FailureView.swift",
-      "source_location": "L1"
-    },
-    {
       "id": "muxi_app_failureview_action_dismiss",
       "label": "dismiss",
       "_origin": "ast",
@@ -24768,83 +24677,6 @@
       "norm_label": "dismiss",
       "source_file": "Muxi/App/FailureView.swift",
       "source_location": "L12"
-    },
-    {
-      "id": "muxi_app_failureview_action_editprofile",
-      "label": "editProfile",
-      "_origin": "ast",
-      "community": 152,
-      "community_name": "TerminalScreen",
-      "file_type": "code",
-      "norm_label": "editprofile",
-      "source_file": "Muxi/App/FailureView.swift",
-      "source_location": "L9"
-    },
-    {
-      "id": "muxi_app_failureview_action_forgethostkey",
-      "label": "forgetHostKey",
-      "_origin": "ast",
-      "community": 152,
-      "community_name": "TerminalScreen",
-      "file_type": "code",
-      "norm_label": "forgethostkey",
-      "source_file": "Muxi/App/FailureView.swift",
-      "source_location": "L10"
-    },
-    {
-      "id": "muxi_app_failureview_action_openknownhosts",
-      "label": "openKnownHosts",
-      "_origin": "ast",
-      "community": 152,
-      "community_name": "TerminalScreen",
-      "file_type": "code",
-      "norm_label": "openknownhosts",
-      "source_file": "Muxi/App/FailureView.swift",
-      "source_location": "L11"
-    },
-    {
-      "id": "muxi_app_failureview_action_retry",
-      "label": "retry",
-      "_origin": "ast",
-      "community": 152,
-      "community_name": "TerminalScreen",
-      "file_type": "code",
-      "norm_label": "retry",
-      "source_file": "Muxi/App/FailureView.swift",
-      "source_location": "L8"
-    },
-    {
-      "id": "muxi_app_failureview_failureview_log",
-      "label": ".log",
-      "_origin": "ast",
-      "community": 152,
-      "community_name": "TerminalScreen",
-      "file_type": "code",
-      "norm_label": ".log",
-      "source_file": "Muxi/App/FailureView.swift",
-      "source_location": "L112"
-    },
-    {
-      "id": "muxi_app_failureview_failureview_title",
-      "label": ".title",
-      "_origin": "ast",
-      "community": 152,
-      "community_name": "TerminalScreen",
-      "file_type": "code",
-      "norm_label": ".title",
-      "source_file": "Muxi/App/FailureView.swift",
-      "source_location": "L131"
-    },
-    {
-      "id": "muxi_app_failureview_swift_void",
-      "label": "Void",
-      "_origin": "ast",
-      "community": 152,
-      "community_name": "TerminalScreen",
-      "file_type": "code",
-      "norm_label": "void",
-      "source_file": "",
-      "source_location": ""
     },
     {
       "id": "muxi_app_terminalscreen",
@@ -27376,17 +27208,6 @@
       "source_location": ""
     },
     {
-      "id": "buttonstyle",
-      "label": "ButtonStyle",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "DesignCard",
-      "file_type": "code",
-      "norm_label": "buttonstyle",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "edgeinsets",
       "label": "EdgeInsets",
       "_origin": "ast",
@@ -27409,6 +27230,17 @@
       "source_location": ""
     },
     {
+      "id": "muxi_app_filesview_filesview_root",
+      "label": ".root",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "code",
+      "norm_label": ".root",
+      "source_file": "Muxi/App/FilesView.swift",
+      "source_location": "L41"
+    },
+    {
       "id": "muxi_app_homeview_homeview_hosts",
       "label": ".hosts",
       "_origin": "ast",
@@ -27418,17 +27250,6 @@
       "norm_label": ".hosts",
       "source_file": "Muxi/App/HomeView.swift",
       "source_location": "L163"
-    },
-    {
-      "id": "muxi_app_knownhostsview_knownhostsview_knownhosts",
-      "label": ".knownHosts",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "DesignCard",
-      "file_type": "code",
-      "norm_label": ".knownhosts",
-      "source_file": "Muxi/App/KnownHostsView.swift",
-      "source_location": "L239"
     },
     {
       "id": "muxi_app_profileeditorview_profileeditorview_fields",
@@ -27453,15 +27274,26 @@
       "source_location": "L186"
     },
     {
-      "id": "muxi_app_settingsview_settingsview_body",
+      "id": "muxi_app_profilerow_profilerow_subtitle",
+      "label": ".subtitle",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "code",
+      "norm_label": ".subtitle",
+      "source_file": "Muxi/App/ProfileRow.swift",
+      "source_location": "L55"
+    },
+    {
+      "id": "muxi_app_sessiongridview_newsessionpicker_body",
       "label": ".body",
       "_origin": "ast",
       "community": 3,
       "community_name": "DesignCard",
       "file_type": "code",
       "norm_label": ".body",
-      "source_file": "Muxi/App/SettingsView.swift",
-      "source_location": "L29"
+      "source_file": "Muxi/App/SessionGridView.swift",
+      "source_location": "L167"
     },
     {
       "id": "muxi_app_snippetsview_runbookeditorview_body",
@@ -27495,6 +27327,38 @@
       "norm_label": ".glass",
       "source_file": "Muxi/TerminalUI/DesignSystem.swift",
       "source_location": "L350"
+    },
+    {
+      "id": "muxi_terminalui_designsystem_designcard_body",
+      "label": ".body",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "code",
+      "metadata": {
+        "unresolved_calls": [
+          {
+            "callee": "padding",
+            "receiver_type": "Content",
+            "lang": "swift",
+            "line": "L145"
+          }
+        ]
+      },
+      "norm_label": ".body",
+      "source_file": "Muxi/TerminalUI/DesignSystem.swift",
+      "source_location": "L144"
+    },
+    {
+      "id": "muxi_terminalui_designsystem_designhairline_body",
+      "label": ".body",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "code",
+      "norm_label": ".body",
+      "source_file": "Muxi/TerminalUI/DesignSystem.swift",
+      "source_location": "L202"
     },
     {
       "id": "muxi_terminalui_designsystem_environmentvalues_languagemetrics",
@@ -27573,6 +27437,17 @@
       "source_location": "L327"
     },
     {
+      "id": "muxi_terminalui_designsystem_swift_bool",
+      "label": "Bool",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "code",
+      "norm_label": "bool",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "muxi_terminalui_designsystem_swift_configuration",
       "label": "Configuration",
       "_origin": "ast",
@@ -27615,18 +27490,6 @@
       "norm_label": "value",
       "source_file": "",
       "source_location": ""
-    },
-    {
-      "id": "docs_design_project_uploads_design_brief_4_3_muxi_\u7684\u5177\u4f53\u7740\u9646\u70b9",
-      "label": "4.3 Muxi \u7684\u5177\u4f53\u7740\u9646\u70b9",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "DesignCard",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "4.3 muxi \u7684\u5177\u4f53\u7740\u9646\u70b9",
-      "source_file": "docs/design/project/uploads/design-brief.md",
-      "source_location": "L100"
     },
     {
       "id": "docs_design_project_uploads_design_brief_6_\u5b9e\u73b0\u4fa7\u73b0\u72b6_\u8bbe\u8ba1\u7248\u672c\u5230\u4f4d\u540e\u4f1a\u88ab\u66ff\u6362",
@@ -27677,40 +27540,28 @@
       "source_location": "L36"
     },
     {
-      "id": "scratch_design_fidelity_issues_11_failure_screen",
-      "label": "design-fidelity/issues/11-failure-screen.md",
+      "id": "scratch_design_fidelity_issues_12_settings_screen",
+      "label": "design-fidelity/issues/12-settings-screen.md",
       "_origin": "ast",
       "community": 3,
       "community_name": "DesignCard",
       "file_type": "document",
       "node_kind": "page",
-      "norm_label": "design-fidelity/issues/11-failure-screen.md",
-      "source_file": ".scratch/design-fidelity/issues/11-failure-screen.md",
+      "norm_label": "design-fidelity/issues/12-settings-screen.md",
+      "source_file": ".scratch/design-fidelity/issues/12-settings-screen.md",
       "source_location": "L1"
     },
     {
-      "id": "scratch_design_fidelity_issues_11_failure_screen_11_give_the_failure_screen_the_design_s_structure",
-      "label": "11 \u2014 Give the failure screen the design's structure",
+      "id": "scratch_design_fidelity_issues_12_settings_screen_12_build_the_settings_screen_the_design_specifies",
+      "label": "12 \u2014 Build the settings screen the design specifies",
       "_origin": "ast",
       "community": 3,
       "community_name": "DesignCard",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "11 \u2014 give the failure screen the design's structure",
-      "source_file": ".scratch/design-fidelity/issues/11-failure-screen.md",
+      "norm_label": "12 \u2014 build the settings screen the design specifies",
+      "source_file": ".scratch/design-fidelity/issues/12-settings-screen.md",
       "source_location": "L1"
-    },
-    {
-      "id": "scratch_design_fidelity_issues_11_failure_screen_comments",
-      "label": "Comments",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "DesignCard",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "comments",
-      "source_file": ".scratch/design-fidelity/issues/11-failure-screen.md",
-      "source_location": "L29"
     },
     {
       "id": "scratch_design_fidelity_issues_12_settings_screen_comments",
@@ -27759,18 +27610,6 @@
       "norm_label": "comments",
       "source_file": ".scratch/design-v2/issues/01-i18n-foundation.md",
       "source_location": "L23"
-    },
-    {
-      "id": "scratch_plastic_feel_design_brief_4_3_muxi_\u7684\u5177\u4f53\u7740\u9646\u70b9",
-      "label": "4.3 Muxi \u7684\u5177\u4f53\u7740\u9646\u70b9",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "DesignCard",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "4.3 muxi \u7684\u5177\u4f53\u7740\u9646\u70b9",
-      "source_file": ".scratch/plastic-feel/design-brief.md",
-      "source_location": "L100"
     },
     {
       "id": "scratch_plastic_feel_design_brief_6_\u5b9e\u73b0\u4fa7\u73b0\u72b6_\u8bbe\u8ba1\u7248\u672c\u5230\u4f4d\u540e\u4f1a\u88ab\u66ff\u6362",
@@ -27831,6 +27670,54 @@
       "norm_label": "notes from the build",
       "source_file": ".scratch/system-materials/issues/07-buttons-on-the-system-glass-style.md",
       "source_location": "L21"
+    },
+    {
+      "id": "scratch_system_materials_issues_09_decide_the_card_and_the_hairline",
+      "label": "09-decide-the-card-and-the-hairline.md",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "09-decide-the-card-and-the-hairline.md",
+      "source_file": ".scratch/system-materials/issues/09-decide-the-card-and-the-hairline.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_system_materials_issues_09_decide_the_card_and_the_hairline_09_decide_the_fate_of_the_card_and_the_hairline",
+      "label": "09 \u2014 Decide the fate of the card and the hairline",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "09 \u2014 decide the fate of the card and the hairline",
+      "source_file": ".scratch/system-materials/issues/09-decide-the-card-and-the-hairline.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_system_materials_issues_09_decide_the_card_and_the_hairline_answer",
+      "label": "Answer",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "answer",
+      "source_file": ".scratch/system-materials/issues/09-decide-the-card-and-the-hairline.md",
+      "source_location": "L19"
+    },
+    {
+      "id": "scratch_system_materials_spec_what_is_not_in_scope",
+      "label": "What is not in scope",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "DesignCard",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "what is not in scope",
+      "source_file": ".scratch/system-materials/spec.md",
+      "source_location": "L19"
     },
     {
       "id": "docs_performance_optimizations_landed",
@@ -28167,6 +28054,17 @@
       "norm_label": ".body",
       "source_file": "Muxi/App/SessionGridView.swift",
       "source_location": "L105"
+    },
+    {
+      "id": "muxi_app_settingsview_settingsview_body",
+      "label": ".body",
+      "_origin": "ast",
+      "community": 32,
+      "community_name": "Text",
+      "file_type": "code",
+      "norm_label": ".body",
+      "source_file": "Muxi/App/SettingsView.swift",
+      "source_location": "L29"
     },
     {
       "id": "muxi_app_snippetsview_snippetsview_body",
@@ -29314,17 +29212,6 @@
       "source_location": "L85"
     },
     {
-      "id": "muxi_app_filesview_filesview_root",
-      "label": ".root",
-      "_origin": "ast",
-      "community": 45,
-      "community_name": "SFTPEntry",
-      "file_type": "code",
-      "norm_label": ".root",
-      "source_file": "Muxi/App/FilesView.swift",
-      "source_location": "L41"
-    },
-    {
       "id": "muxi_app_filesview_swift_bool",
       "label": "Bool",
       "_origin": "ast",
@@ -29624,17 +29511,6 @@
       "source_location": "L500"
     },
     {
-      "id": "muxi_terminalui_designsystem_swift_bool",
-      "label": "Bool",
-      "_origin": "ast",
-      "community": 46,
-      "community_name": "LatencyBars",
-      "file_type": "code",
-      "norm_label": "bool",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "muxi_terminalui_designsystem_swift_color",
       "label": "Color",
       "_origin": "ast",
@@ -29882,6 +29758,94 @@
       "source_location": "L1"
     },
     {
+      "id": "muxi_app_failureview",
+      "label": "FailureView.swift",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": "failureview.swift",
+      "source_file": "Muxi/App/FailureView.swift",
+      "source_location": "L1"
+    },
+    {
+      "id": "muxi_app_failureview_action_editprofile",
+      "label": "editProfile",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": "editprofile",
+      "source_file": "Muxi/App/FailureView.swift",
+      "source_location": "L9"
+    },
+    {
+      "id": "muxi_app_failureview_action_forgethostkey",
+      "label": "forgetHostKey",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": "forgethostkey",
+      "source_file": "Muxi/App/FailureView.swift",
+      "source_location": "L10"
+    },
+    {
+      "id": "muxi_app_failureview_action_openknownhosts",
+      "label": "openKnownHosts",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": "openknownhosts",
+      "source_file": "Muxi/App/FailureView.swift",
+      "source_location": "L11"
+    },
+    {
+      "id": "muxi_app_failureview_action_retry",
+      "label": "retry",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": "retry",
+      "source_file": "Muxi/App/FailureView.swift",
+      "source_location": "L8"
+    },
+    {
+      "id": "muxi_app_failureview_failureview_log",
+      "label": ".log",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": ".log",
+      "source_file": "Muxi/App/FailureView.swift",
+      "source_location": "L112"
+    },
+    {
+      "id": "muxi_app_failureview_failureview_title",
+      "label": ".title",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": ".title",
+      "source_file": "Muxi/App/FailureView.swift",
+      "source_location": "L131"
+    },
+    {
+      "id": "muxi_app_failureview_swift_void",
+      "label": "Void",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": "void",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
       "id": "muxi_app_knownhostsview_knownhostsview_actions",
       "label": ".actions",
       "_origin": "ast",
@@ -29915,6 +29879,17 @@
       "source_location": "L112"
     },
     {
+      "id": "muxi_app_knownhostsview_knownhostsview_knownhosts",
+      "label": ".knownHosts",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "code",
+      "norm_label": ".knownhosts",
+      "source_file": "Muxi/App/KnownHostsView.swift",
+      "source_location": "L239"
+    },
+    {
       "id": "muxi_app_knownhostsview_swift_string",
       "label": "String",
       "_origin": "ast",
@@ -29924,6 +29899,54 @@
       "norm_label": "string",
       "source_file": "",
       "source_location": ""
+    },
+    {
+      "id": "docs_design_project_uploads_design_brief_4_3_muxi_\u7684\u5177\u4f53\u7740\u9646\u70b9",
+      "label": "4.3 Muxi \u7684\u5177\u4f53\u7740\u9646\u70b9",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "4.3 muxi \u7684\u5177\u4f53\u7740\u9646\u70b9",
+      "source_file": "docs/design/project/uploads/design-brief.md",
+      "source_location": "L100"
+    },
+    {
+      "id": "scratch_design_fidelity_issues_11_failure_screen",
+      "label": "design-fidelity/issues/11-failure-screen.md",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "design-fidelity/issues/11-failure-screen.md",
+      "source_file": ".scratch/design-fidelity/issues/11-failure-screen.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_design_fidelity_issues_11_failure_screen_11_give_the_failure_screen_the_design_s_structure",
+      "label": "11 \u2014 Give the failure screen the design's structure",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "11 \u2014 give the failure screen the design's structure",
+      "source_file": ".scratch/design-fidelity/issues/11-failure-screen.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "scratch_design_fidelity_issues_11_failure_screen_comments",
+      "label": "Comments",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "comments",
+      "source_file": ".scratch/design-fidelity/issues/11-failure-screen.md",
+      "source_location": "L29"
     },
     {
       "id": "scratch_design_fidelity_issues_14_keys_screen",
@@ -29960,6 +29983,18 @@
       "norm_label": "comments",
       "source_file": ".scratch/design-fidelity/issues/14-keys-screen.md",
       "source_location": "L32"
+    },
+    {
+      "id": "scratch_plastic_feel_design_brief_4_3_muxi_\u7684\u5177\u4f53\u7740\u9646\u70b9",
+      "label": "4.3 Muxi \u7684\u5177\u4f53\u7740\u9646\u70b9",
+      "_origin": "ast",
+      "community": 48,
+      "community_name": "KnownHostsView",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "4.3 muxi \u7684\u5177\u4f53\u7740\u9646\u70b9",
+      "source_file": ".scratch/plastic-feel/design-brief.md",
+      "source_location": "L100"
     },
     {
       "id": "docs_superpowers_plans_2026_06_30_performance_baseline_implementation_plan",
@@ -35389,41 +35424,6 @@
       "source_location": ""
     },
     {
-      "id": "muxi_terminalui_designsystem_designhairline_body",
-      "label": ".body",
-      "_origin": "ast",
-      "community": 89,
-      "community_name": "SettingsView",
-      "file_type": "code",
-      "norm_label": ".body",
-      "source_file": "Muxi/TerminalUI/DesignSystem.swift",
-      "source_location": "L202"
-    },
-    {
-      "id": "scratch_design_fidelity_issues_12_settings_screen",
-      "label": "design-fidelity/issues/12-settings-screen.md",
-      "_origin": "ast",
-      "community": 89,
-      "community_name": "SettingsView",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "design-fidelity/issues/12-settings-screen.md",
-      "source_file": ".scratch/design-fidelity/issues/12-settings-screen.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "scratch_design_fidelity_issues_12_settings_screen_12_build_the_settings_screen_the_design_specifies",
-      "label": "12 \u2014 Build the settings screen the design specifies",
-      "_origin": "ast",
-      "community": 89,
-      "community_name": "SettingsView",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "12 \u2014 build the settings screen the design specifies",
-      "source_file": ".scratch/design-fidelity/issues/12-settings-screen.md",
-      "source_location": "L1"
-    },
-    {
       "id": "bootstraphandler",
       "label": "BootstrapHandler",
       "_origin": "ast",
@@ -40248,6 +40248,18 @@
       "context": "call",
       "source_file": "Muxi/App/SettingsView.swift",
       "source_location": "L137",
+      "weight": 1.0
+    },
+    {
+      "source": "muxi_app_settingsview_settingsview_security",
+      "target": "muxi_app_settingsview_settingsview_applykeypresence",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "Muxi/App/SettingsView.swift",
+      "source_location": "L149",
       "weight": 1.0
     },
     {
@@ -117186,5 +117198,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "ac869ae1ca6e345c6fa8c853acc87872c8878882"
+  "built_at_commit": "f033d6d4948def3507df33a71854bee25cbcbc45"
 }

@@ -1,17 +1,17 @@
 # Graph Report - Muxi  (2026-12-28)
 
 ## Corpus Check
-- 206 files · ~251,812 words
+- 206 files · ~251,814 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .xcstrings 1)
 
 ## Summary
-- 2855 nodes · 6888 edges · 161 communities (107 shown, 54 thin omitted)
+- 2855 nodes · 6889 edges · 161 communities (107 shown, 54 thin omitted)
 - Extraction: 83% EXTRACTED · 17% INFERRED · 0% AMBIGUOUS · INFERRED: 1187 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ac869ae1`
+- Built from commit: `f033d6d4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -117,9 +117,9 @@
 - MouseTrackingMode
 - AppTheme
 - TerminalEngine
-- .themeEdge
+- 10 — Put what survived onto the material tokens
 - User Stories
-- ProfileRow
+- WelcomeView
 - Runbook
 - Why the interface reads as plastic on a device
 - LanguageMetricsTests
@@ -216,7 +216,7 @@ Nodes (10): Consequences, Stages are reported as they complete, not declared up 
 
 ### Community 3 - "DesignCard"
 Cohesion: 0.06
-Nodes (40): 4.3 Muxi 的具体着陆点, 6. 实现侧现状（设计版本到位后会被替换）, .hosts, .knownHosts, .fields, .tmux, .body, .body (+32 more)
+Nodes (44): 6. 实现侧现状（设计版本到位后会被替换）, .root, .hosts, .fields, .tmux, ProfileRow, .subtitle, .body (+36 more)
 
 ### Community 5 - "GhosttyTerminal"
 Cohesion: 0.07
@@ -308,7 +308,7 @@ Nodes (5): FilesStore, SSHTransport, SSHIntegrationTests, 07 — Build the Files
 
 ### Community 32 - "Text"
 Cohesion: 0.09
-Nodes (38): .body, .body, .body, .body, .body, .body, FontSample, .body (+30 more)
+Nodes (39): .body, .body, .body, .body, .body, .body, FontSample, .body (+31 more)
 
 ### Community 33 - "Key"
 Cohesion: 0.23
@@ -328,7 +328,7 @@ Nodes (5): MouseAction, drag, move, press, release
 
 ### Community 45 - "SFTPEntry"
 Cohesion: 0.10
-Nodes (22): FileListView, .body, .pathRow, .transfers, FileLocation, FileRow, .isOwnerOnly, .meta (+14 more)
+Nodes (21): FileListView, .body, .pathRow, .transfers, FileLocation, FileRow, .isOwnerOnly, .meta (+13 more)
 
 ### Community 46 - "LatencyBars"
 Cohesion: 0.09
@@ -339,8 +339,8 @@ Cohesion: 0.17
 Nodes (11): 0. 给 Claude Design 的一句话任务, 1. Muxi 是什么（v1 未决项，已回答）, 2. 真正的成因（v1 第 3 节作废）, 3. 已锁定的决策（v1 保留，不再讨论）, 4.1 直接治塑料感的, 4.2 新的硬约束, 4. 本轮的重点：iOS 27（用户明确要求加重）, 5. 请求交付物 (+3 more)
 
 ### Community 48 - "KnownHostsView"
-Cohesion: 0.27
-Nodes (6): KnownHostsView, .actions, .body, .inventory, 14 — Add the key inventory the keys screen is missing, Comments
+Cohesion: 0.09
+Nodes (20): 4.3 Muxi 的具体着陆点, Action, editProfile, forgetHostKey, openKnownHosts, retry, FailureView, .log (+12 more)
 
 ### Community 49 - "Implementation Slices"
 Cohesion: 0.14
@@ -439,8 +439,8 @@ Cohesion: 0.33
 Nodes (5): MouseTrackingMode, any, drag, normal, off
 
 ### Community 89 - "SettingsView"
-Cohesion: 0.19
-Nodes (11): SettingsView, .ai, .appearance, .keyboard, .keys, .security, .terminal, View (+3 more)
+Cohesion: 0.23
+Nodes (8): SettingsView, .ai, .appearance, .keyboard, .keys, .security, .terminal, View
 
 ### Community 90 - "Muxi Performance"
 Cohesion: 0.20
@@ -486,17 +486,17 @@ Nodes (15): Conventions, Issue tracker: Local Markdown, Wayfinding operations, W
 Cohesion: 0.11
 Nodes (9): Minimum Deployable Performance MVP, Signposts, Slice 7: App-Side Signpost Plan Stub, TerminalSignposts, State, TerminalEngine, TerminalEngineTests, OSLog (+1 more)
 
-### Community 103 - ".themeEdge"
-Cohesion: 0.22
-Nodes (6): .body, 09 — Decide the fate of the card and the hairline, Answer, 10 — Put what survived onto the material tokens, From the device look, with button shapes turned on, Notes from the build
+### Community 103 - "10 — Put what survived onto the material tokens"
+Cohesion: 0.50
+Nodes (3): 10 — Put what survived onto the material tokens, From the device look, with button shapes turned on, Notes from the build
 
 ### Community 104 - "User Stories"
 Cohesion: 0.25
 Nodes (8): Assistance, Establishing a Session, Hosts, Profiles and credentials, Reading the terminal, Returning to work, Settings, User Stories, Working in the terminal
 
-### Community 105 - "ProfileRow"
-Cohesion: 0.12
-Nodes (12): Consequences, System materials over hand-built ones, and the iOS 26 floor that buys them, ProfileRow, .subtitle, NewSessionPicker, .body, SessionGridView, SessionTile (+4 more)
+### Community 105 - "WelcomeView"
+Cohesion: 0.15
+Nodes (11): WelcomeView, .banner, .body, .hostCount, .liveSessions, .more, .sessionsCard, DesignIcon (+3 more)
 
 ### Community 106 - "Runbook"
 Cohesion: 0.13
@@ -520,7 +520,7 @@ Nodes (27): TerminalCellFlags, TerminalCellStyle, TerminalColor, ansi, defaultBa
 
 ### Community 113 - "TerminalTheme"
 Cohesion: 0.06
-Nodes (27): RunbookEditorView, WelcomeView, .banner, .blue, .body, .dim, .green, .hostCount (+19 more)
+Nodes (24): Consequences, System materials over hand-built ones, and the iOS 26 floor that buys them, NewSessionPicker, SessionGridView, SessionTile, RunbookEditorView, .blue, .dim (+16 more)
 
 ### Community 114 - "Error"
 Cohesion: 0.13
@@ -595,12 +595,12 @@ Cohesion: 0.24
 Nodes (3): CollectedOutput, .text, SSHTransportResolutionTests
 
 ### Community 151 - "View"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (7): KeyButtonStyle, KeyToolbar, .body, CGFloat, .nonZero, 06 — Rebuild the key toolbar to the design's one-row layout, Comments
 
 ### Community 152 - "TerminalScreen"
-Cohesion: 0.09
-Nodes (18): ConnectingView, .subtitle, .sweep, Action, dismiss, editProfile, forgetHostKey, openKnownHosts (+10 more)
+Cohesion: 0.15
+Nodes (10): ConnectingView, .subtitle, .sweep, dismiss, RunbookBar, .isFinished, TerminalScreen, .body (+2 more)
 
 ### Community 153 - "TerminalFontFace"
 Cohesion: 0.11
@@ -638,7 +638,7 @@ Nodes (8): EnvironmentPair, ProfileEditorView, .actions, .body, .canSave, .envir
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ConnectionProfile` connect `ConnectionProfile` to `RootTabView`, `TransportEvent`, `DesignCard`, `SSHKey`, `.connect`, `SSHKeyAlgorithm`, `MoshTransport`, `SFTP opens its own SSH connection rather than riding the Session's`, `TerminalScreen`, `ProfileStore`, `Identifiable`, `TerminalWindowSize`, `SSHTransport`, `TerminalSession`, `SFTPEntry`, `CodingKeys`, `KnownHostsView`, `ProfileEditorView`, `Muxi`, `HomeView`, `SSHTransportError`, `Sendable`, `.generate`, `SFTPConnection`, `MuxiSwiftDataVault`, `ProfileRow`, `Runbook`, `TerminalTheme`, `SessionStore`, `FakeTransport`?**
+- **Why does `ConnectionProfile` connect `ConnectionProfile` to `RootTabView`, `TransportEvent`, `DesignCard`, `SSHKey`, `.connect`, `SSHKeyAlgorithm`, `MoshTransport`, `SFTP opens its own SSH connection rather than riding the Session's`, `TerminalScreen`, `ProfileStore`, `Identifiable`, `TerminalWindowSize`, `SSHTransport`, `TerminalSession`, `SFTPEntry`, `CodingKeys`, `KnownHostsView`, `ProfileEditorView`, `Muxi`, `HomeView`, `SSHTransportError`, `Sendable`, `.generate`, `SFTPConnection`, `MuxiSwiftDataVault`, `WelcomeView`, `Runbook`, `TerminalTheme`, `SessionStore`, `FakeTransport`?**
   _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `TerminalView` (e.g. with `The key toolbar takes layout space instead of floating over the terminal` and `Optimizations Landed`) actually correct?**
   _`TerminalView` has 13 INFERRED edges - model-reasoned connections that need verification._
@@ -646,7 +646,7 @@ _Questions this graph is uniquely positioned to answer:_
   _513 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `TerminalView` be split into smaller, more focused modules?**
   _Cohesion score 0.06560283687943262 - nodes in this community are weakly interconnected._
-- **Why does `TerminalTheme` connect `TerminalTheme` to `RootTabView`, `DesignCard`, `AIDrawer`, `View`, `TerminalScreen`, `Text`, `SFTPEntry`, `LatencyBars`, `Handoff — Muxi iOS UI「塑料感」重设计（v2，可直接投给 Claude Design）`, `KnownHostsView`, `Landing the visual design the interface was built from`, `.buildRenderFrame`, `ProfileEditorView`, `Handoff — Muxi iOS UI「塑料感」重设计（v2，可直接投给 Claude Design）`, `Muxi`, `HomeView`, `Sendable`, `资源目录`, `SettingsView`, `FontSettingsView`, `AppTheme`, `.themeEdge`, `ProfileRow`, `PullToWelcome`?**
+- **Why does `TerminalTheme` connect `TerminalTheme` to `RootTabView`, `DesignCard`, `AIDrawer`, `View`, `TerminalScreen`, `Text`, `SFTPEntry`, `LatencyBars`, `Handoff — Muxi iOS UI「塑料感」重设计（v2，可直接投给 Claude Design）`, `KnownHostsView`, `Landing the visual design the interface was built from`, `.buildRenderFrame`, `ProfileEditorView`, `Handoff — Muxi iOS UI「塑料感」重设计（v2，可直接投给 Claude Design）`, `Muxi`, `HomeView`, `Sendable`, `资源目录`, `SettingsView`, `FontSettingsView`, `AppTheme`, `WelcomeView`, `PullToWelcome`?**
   _High betweenness centrality (0.092) - this node is a cross-community bridge._
 - **Are the 21 inferred relationships involving `TerminalSession` (e.g. with `SFTP opens its own SSH connection rather than riding the Session's` and `Optimizations Landed`) actually correct?**
   _`TerminalSession` has 21 INFERRED edges - model-reasoned connections that need verification._
