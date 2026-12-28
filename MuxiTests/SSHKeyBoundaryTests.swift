@@ -31,12 +31,12 @@ final class SSHKeyBoundaryTests: XCTestCase {
         let id = UUID()
         let created = Date(timeIntervalSince1970: 1_700_000_000)
         let raw = Curve25519.Signing.PrivateKey().rawRepresentation
-        let rows: [[String: Any]] = [
-            [kSecAttrAccount as String: "invalid"],
-            [kSecAttrAccount as String: id.uuidString, kSecAttrCreationDate as String: created,
-             kSecAttrGeneric as String: Data([0])]
-        ]
         let store = SSHKeyStore(copyMatching: { query, result in
+            let rows: [[String: Any]] = [
+                [kSecAttrAccount as String: "invalid"],
+                [kSecAttrAccount as String: id.uuidString, kSecAttrCreationDate as String: created,
+                 kSecAttrGeneric as String: Data([0])]
+            ]
             let fields = query as? [String: Any]
             if fields?[kSecReturnAttributes as String] as? Bool == true {
                 result?.pointee = rows as CFArray

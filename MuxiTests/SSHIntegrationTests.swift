@@ -1,9 +1,11 @@
 import CryptoKit
 import NIOSSH
 import Security
+import Synchronization
 import XCTest
 @testable import Muxi
 
+@MainActor
 final class SSHIntegrationTests: XCTestCase {
     private var knownHosts: KnownHostStore!
 
@@ -11,7 +13,7 @@ final class SSHIntegrationTests: XCTestCase {
         let suite = "SSHIntegrationTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         knownHosts = KnownHostStore(defaults: defaults)
-        addTeardownBlock { defaults.removePersistentDomain(forName: suite) }
+        addTeardownBlock { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
     }
 
     private func startServer(key: NIOSSHPublicKey? = nil) async throws -> LoopbackSSHServer {
@@ -47,6 +49,7 @@ final class SSHIntegrationTests: XCTestCase {
                         echoed.fulfill()
                         return
                     }
+                case .latency: break
                 case .disconnected: return
                 }
             }
@@ -252,7 +255,7 @@ final class SSHIntegrationTests: XCTestCase {
     private func expectAuthenticationFailure(
         passwordAllowed: Bool,
         file: StaticString = #filePath, line: UInt = #line,
-        _ connect: @escaping () async throws -> Void
+        _ connect: @escaping @MainActor () async throws -> Void
     ) async {
         let finished = expectation(description: "Authentication ended without waiting for the peer to disconnect")
         let attempt = Task {
@@ -386,12 +389,11 @@ final class SSHIntegrationTests: XCTestCase {
         var host = profile(server)
         host.credential = .privateKey
         host.keyID = UUID()
-        let lock = NSLock()
-        var reads = 0
+        let reads = Mutex(0)
         let keys = SSHKeyStore(copyMatching: { _, result in
-            lock.withLock {
-                reads += 1
-                guard reads > 1 else { return errSecItemNotFound }
+            reads.withLock { count in
+                count += 1
+                guard count > 1 else { return errSecItemNotFound }
                 result?.pointee = fresh.rawRepresentation as CFData
                 return errSecSuccess
             }
@@ -419,7 +421,7 @@ final class SSHIntegrationTests: XCTestCase {
         }
         XCTAssertEqual(transfer.state, .running)
         try await waitForTransfer(transfer)
-        XCTAssertEqual(lock.withLock { reads }, 2)
+        XCTAssertEqual(reads.withLock { $0 }, 2)
         XCTAssertEqual(try Data(contentsOf: transfer.destination), Data(SFTPFixture.contents))
         store.cancel(transfer)
         XCTAssertTrue(store.transfers.isEmpty)

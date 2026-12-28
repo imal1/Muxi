@@ -1,23 +1,22 @@
 import Foundation
 import NIOCore
-import NIOPosix
 import NIOSSH
+import NIOTransportServices
+import Synchronization
 
-/// An `SFTPClient` on a real SSH connection of its own.
-///
-/// Its own, rather than the Session's: a NIO child channel belongs to the
-/// connection that opened it, and `SSHTransport` gives no way to hand one out
-/// without making the terminal's connection an object other screens hold. See
-/// ADR-0005 for why the design's "transfers ride the same connection" is not what
-/// ships. The cost is a second authentication, which for a key means a second
-/// Face ID check.
-final class SFTPConnection {
+/// An `SFTPClient` on a dedicated `Network.framework` (`NIOTS`) SSH connection
+/// sharing `NIOTSEventLoopGroup.singleton` (preserving ADR-0005 while eliminating
+/// per-connection event-loop thread creation).
+final class SFTPConnection: Sendable {
+    private struct ConnectionState {
+        var rootChannel: Channel?
+        var channel: Channel?
+    }
+
     private let profile: ConnectionProfile
     private let keys: SSHKeyStore
     private let knownHosts: KnownHostStore
-    private var group: EventLoopGroup?
-    private var rootChannel: Channel?
-    private var channel: Channel?
+    private let state = Mutex(ConnectionState())
 
     init(profile: ConnectionProfile, keys: SSHKeyStore = .shared, knownHosts: KnownHostStore = .shared) {
         self.profile = profile
@@ -26,43 +25,39 @@ final class SFTPConnection {
     }
 
     func connect() async throws -> SFTPClient {
-        let group = MultiThreadedEventLoopGroup(numberOfThreads: 1)
-        self.group = group
-
         let client = SFTPClient { [weak self] bytes in self?.write(bytes) }
         let (root, authenticated) = try await SSHTransport.openConnection(
             profile: profile,
-            group: group,
+            group: NIOTSEventLoopGroup.singleton,
             keys: keys,
             knownHosts: knownHosts,
             onEnd: { error in client.fail(error ?? SFTPError.disconnected) }
         )
-        rootChannel = root
+        state.withLock { $0.rootChannel = root }
         try await authenticated.get()
 
-        let sshHandler = try await root.pipeline.handler(type: NIOSSHHandler.self).get()
         let promise = root.eventLoop.makePromise(of: Channel.self)
-        // On the event loop: `createChannel` reads the handler's own channel to
-        // open the child, and the connection is only authenticated by the time it
-        // does.
         root.eventLoop.execute {
-            sshHandler.createChannel(promise, channelType: .session) { child, _ in
-                child.eventLoop.makeCompletedFuture {
-                    try child.pipeline.syncOperations.addHandler(
-                        SSHInboundHandler(includesStandardError: false) { bytes in client.receive(bytes) }
-                    )
-                    try child.pipeline.syncOperations.addHandler(
-                        TransportErrorHandler { error in client.fail(error ?? SFTPError.disconnected) }
-                    )
+            do {
+                let sshHandler = try root.pipeline.syncOperations.handler(type: NIOSSHHandler.self)
+                sshHandler.createChannel(promise, channelType: .session) { child, _ in
+                    child.eventLoop.makeCompletedFuture {
+                        try child.pipeline.syncOperations.addHandler(
+                            SSHInboundHandler(includesStandardError: false) { bytes in client.receive(bytes) }
+                        )
+                        try child.pipeline.syncOperations.addHandler(
+                            TransportErrorHandler { error in client.fail(error ?? SFTPError.disconnected) }
+                        )
+                    }
                 }
+            } catch {
+                promise.fail(error)
             }
         }
 
         let child = try await promise.futureResult.get()
-        channel = child
+        state.withLock { $0.channel = child }
 
-        // A host with no sftp subsystem refuses here, which is the one place the
-        // difference between "no SFTP" and "no connection" can still be told.
         let requested = child.eventLoop.makePromise(of: Void.self)
         child.triggerUserOutboundEvent(
             SSHChannelRequestEvent.SubsystemRequest(subsystem: "sftp", wantReply: true),
@@ -79,16 +74,18 @@ final class SFTPConnection {
     }
 
     func disconnect() {
+        let (channel, rootChannel) = state.withLock { state -> (Channel?, Channel?) in
+            let snapshot = (state.channel, state.rootChannel)
+            state.channel = nil
+            state.rootChannel = nil
+            return snapshot
+        }
         channel?.close(promise: nil)
         rootChannel?.close(promise: nil)
-        group?.shutdownGracefully { _ in }
-        channel = nil
-        rootChannel = nil
-        group = nil
     }
 
     private func write(_ bytes: [UInt8]) {
-        guard let channel else { return }
+        guard let channel = state.withLock({ $0.channel }) else { return }
         channel.eventLoop.execute {
             var buffer = channel.allocator.buffer(capacity: bytes.count)
             buffer.writeBytes(bytes)

@@ -3,18 +3,23 @@ import Foundation
 import NIOCore
 import NIOPosix
 import NIOSSH
+import Synchronization
 
 /// Each test binds an ephemeral loopback port with its own host key. No request
 /// runs a process or reads the machine's shell, SSH configuration or filesystem.
-final class LoopbackSSHServer {
+final class LoopbackSSHServer: Sendable {
     static let username = "tester"
     static let password = "muxitest"
     let host: String
     let port: Int
-    let hostKey = NIOSSHPrivateKey(ed25519Key: Curve25519.Signing.PrivateKey())
+    var hostKey: NIOSSHPrivateKey { log.hostKey }
     private let group = MultiThreadedEventLoopGroup(numberOfThreads: 1)
     private let listener: Channel
     private let log = Transcript()
+
+    func rotateHostKey() {
+        log.rotateHostKey()
+    }
 
     enum PasswordPolicy {
         case closeOnRejection
@@ -22,7 +27,7 @@ final class LoopbackSSHServer {
         case withholdReply
     }
 
-    struct Events {
+    struct Events: Sendable {
         var terminal: String?
         var shellCount = 0
         var environment: [String: String] = [:]
@@ -34,20 +39,28 @@ final class LoopbackSSHServer {
         var rejectedPasswords = 0
     }
 
-    fileprivate final class Transcript: @unchecked Sendable {
-        private let lock = NSLock()
-        private var events = Events()
-        private weak var shell: Channel?
+    fileprivate final class Transcript: Sendable {
+        private struct State {
+            var events = Events()
+            var hostKey = NIOSSHPrivateKey(ed25519Key: Curve25519.Signing.PrivateKey())
+            weak var shell: Channel?
+        }
 
-        var snapshot: Events { lock.withLock { events } }
-        func update(_ change: (inout Events) -> Void) { lock.withLock { change(&events) } }
+        private let state = Mutex(State())
+
+        var snapshot: Events { state.withLock { $0.events } }
+        var hostKey: NIOSSHPrivateKey { state.withLock { $0.hostKey } }
+        func rotateHostKey() {
+            state.withLock { $0.hostKey = NIOSSHPrivateKey(ed25519Key: Curve25519.Signing.PrivateKey()) }
+        }
+        func update(_ change: (inout Events) -> Void) { state.withLock { change(&$0.events) } }
         func opened(_ channel: Channel) {
-            lock.withLock {
-                shell = channel
-                events.shellCount += 1
+            state.withLock {
+                $0.shell = channel
+                $0.events.shellCount += 1
             }
         }
-        var currentShell: Channel? { lock.withLock { shell } }
+        var currentShell: Channel? { state.withLock { $0.shell } }
     }
 
     var events: Events { log.snapshot }
@@ -60,8 +73,9 @@ final class LoopbackSSHServer {
     init(authorizedKey: NIOSSHPublicKey? = nil, passwordPolicy: PasswordPolicy = .closeOnRejection,
          namedLoopback: Bool = false) async throws {
         host = namedLoopback ? "localhost" : "127.0.0.1"
-        let bootstrap = ServerBootstrap(group: group).childChannelInitializer { [hostKey, log] channel in
+        let bootstrap = ServerBootstrap(group: group).childChannelInitializer { [log] channel in
             channel.eventLoop.makeCompletedFuture {
+                let currentKey = log.hostKey
                 let auth = Auth(key: authorizedKey) { accepted, promise in
                     log.update { $0.passwordAttempts += 1 }
                     if passwordPolicy == .withholdReply {
@@ -76,7 +90,7 @@ final class LoopbackSSHServer {
                     }
                 }
                 let handler = NIOSSHHandler(
-                    role: .server(.init(hostKeys: [hostKey], userAuthDelegate: auth)),
+                    role: .server(.init(hostKeys: [currentKey], userAuthDelegate: auth)),
                     allocator: channel.allocator
                 ) { child, kind in
                     child.eventLoop.makeCompletedFuture {

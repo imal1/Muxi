@@ -16,12 +16,13 @@ struct HomeView: View {
     /// title header goes with the magnifier the design took out of it.
     var search: Binding<String>?
 
-    @EnvironmentObject private var profiles: ProfileStore
-    @EnvironmentObject private var sessions: SessionStore
+    @Environment(ProfileStore.self) private var profiles
+    @Environment(SessionStore.self) private var sessions
     @Environment(\.languageMetrics) private var metrics
     @Environment(\.openWelcome) private var openWelcome
     @State private var passwordPrompt: ConnectionProfile?
     @State private var typedPassword = ""
+    @State private var pendingForgetProfile: ConnectionProfile?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -82,6 +83,20 @@ struct HomeView: View {
             }
         } message: {
             Text("Passwords are not stored on disk, so they are asked for once per launch.")
+        }
+        .alert(
+            "Remove the saved fingerprint?",
+            isPresented: Binding(get: { pendingForgetProfile != nil }, set: { if !$0 { pendingForgetProfile = nil } })
+        ) {
+            Button("Cancel", role: .cancel) { pendingForgetProfile = nil }
+            Button("Remove", role: .destructive) {
+                if let profile = pendingForgetProfile {
+                    KnownHostStore.shared.forget(host: profile.host, port: profile.port)
+                }
+                pendingForgetProfile = nil
+            }
+        } message: {
+            Text("Your host profile will be kept. Muxi will trust the key it receives on the next connection.")
         }
     }
 
@@ -168,6 +183,11 @@ struct HomeView: View {
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button("Edit") { editedProfile = profile }
+                        if KnownHostStore.shared.host(for: profile.host, port: profile.port) != nil {
+                            Button("Forget fingerprint", role: .destructive) {
+                                pendingForgetProfile = profile
+                            }
+                        }
                         Button("Delete", role: .destructive) { profiles.delete(profile) }
                     }
                 }
@@ -236,7 +256,7 @@ private enum DevelopmentPassword {
 }
 
 private struct SessionCard: View {
-    @ObservedObject var session: TerminalSession
+    let session: TerminalSession
     let theme: TerminalTheme
 
     @Environment(\.languageMetrics) private var metrics

@@ -1,21 +1,40 @@
 import Foundation
+import Synchronization
 @testable import Muxi
 
 /// A host that answers inside the client's own `send`, so every test is a
 /// synchronous exchange of encoded packets with no scheduling in it.
-final class SFTPHost {
-    // CLOSE is sent in a separate task, possibly while a test inspects the log.
-    private let lock = NSLock()
-    private var packets: [[UInt8]] = []
-    var sent: [[UInt8]] { lock.withLock { packets } }
-    var version: UInt32 = 3
+final class SFTPHost: Sendable {
+    private struct State {
+        var packets: [[UInt8]] = []
+        var version: UInt32 = 3
+        var reply: @Sendable (SFTPPacketType, UInt32, [UInt8]) -> [[UInt8]] = { _, _, _ in [] }
+        weak var client: SFTPClient?
+    }
+
+    private let state = Mutex(State())
+    var sent: [[UInt8]] { state.withLock { $0.packets } }
+    var version: UInt32 {
+        get { state.withLock { $0.version } }
+        set { state.withLock { $0.version = newValue } }
+    }
     /// The type, the request id, and the whole packet — a reply that depends on
     /// what was asked for, such as the offset of a read, decodes it from the last.
-    var reply: (SFTPPacketType, UInt32, [UInt8]) -> [[UInt8]] = { _, _, _ in [] }
-    weak var client: SFTPClient!
+    var reply: @Sendable (SFTPPacketType, UInt32, [UInt8]) -> [[UInt8]] {
+        get { state.withLock { $0.reply } }
+        set { state.withLock { $0.reply = newValue } }
+    }
+    var client: SFTPClient! {
+        get { state.withLock { $0.client } }
+        set { state.withLock { $0.client = newValue } }
+    }
 
     func send(_ packet: [UInt8]) {
-        lock.withLock { packets.append(packet) }
+        let (version, reply, client) = state.withLock { state -> (UInt32, @Sendable (SFTPPacketType, UInt32, [UInt8]) -> [[UInt8]], SFTPClient?) in
+            state.packets.append(packet)
+            return (state.version, state.reply, state.client)
+        }
+        guard let client else { return }
         var reader = SFTPReader(Array(packet.dropFirst(4)))
         guard let raw = try? reader.uint8(), let type = SFTPPacketType(rawValue: raw) else { return }
 

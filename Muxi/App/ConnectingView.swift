@@ -3,7 +3,7 @@ import SwiftUI
 /// Stages settle one at a time. The list is built from what the transport
 /// reports — nothing declares how many there will be (ADR-0003).
 struct ConnectingView: View {
-    @ObservedObject var session: TerminalSession
+    let session: TerminalSession
     let theme: TerminalTheme
     let onCancel: () -> Void
 
@@ -19,7 +19,9 @@ struct ConnectingView: View {
         "Name resolved": "DNS",
         "TCP established": "SYN",
         "Authentication complete": "KEX",
-        "Shell open": "UP"
+        "Shell open": "UP",
+        "Mosh server started": "MOSH",
+        "UDP established": "UDP"
     ]
 
     var body: some View {

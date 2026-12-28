@@ -1,4 +1,5 @@
 import Foundation
+import GhosttyVt
 
 struct BenchResult {
     let name: String
@@ -185,11 +186,22 @@ func scrollbackCOWAfterSnapshot(iterations: Int) -> BenchResult {
     }
 }
 
+func ghosttyWorkload(bytes: [UInt8], iterations: Int, name: String) -> BenchResult {
+    measure(name, iterations: iterations, bytesPerIteration: bytes.count) {
+        let terminal = GhosttyTerminal(cols: 80, rows: 24)
+        terminal.feed(bytes)
+        _ = terminal.takeDirtySnapshot(cellMode: .delta, scrollbackMode: .delta)
+    }
+}
+
 let results = [
     parseWorkload(bytes: makeLogBytes(lines: 500, width: 80), iterations: 20, name: "plain_log_output"),
+    ghosttyWorkload(bytes: makeLogBytes(lines: 500, width: 80), iterations: 20, name: "ghostty_plain_log_output"),
     parseWorkload(bytes: makeTUIRepaintBytes(rows: 24, cols: 80), iterations: 200, name: "tui_full_repaint"),
+    ghosttyWorkload(bytes: makeTUIRepaintBytes(rows: 24, cols: 80), iterations: 200, name: "ghostty_tui_full_repaint"),
     parseWorkload(bytes: makeUTF8Bytes(repetitions: 500), iterations: 40, name: "utf8_mixed_scalars"),
     parseWorkload(bytes: makeControlMixedBytes(repetitions: 300), iterations: 40, name: "csi_osc_mixed_stream"),
+    ghosttyWorkload(bytes: makeControlMixedBytes(repetitions: 300), iterations: 40, name: "ghostty_csi_osc_mixed_stream"),
     snapshotSmallUpdate(iterations: 10_000),
     snapshotLargeUpdate(iterations: 500),
     scrollbackPressure(iterations: 20),

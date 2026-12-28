@@ -15,10 +15,11 @@ struct WelcomeView: View {
     /// Going in dismisses the layer; the pull-down on any list brings it back.
     let enter: () -> Void
 
-    @EnvironmentObject private var profiles: ProfileStore
-    @EnvironmentObject private var sessions: SessionStore
-    @EnvironmentObject private var runbooks: RunbookStore
+    @Environment(ProfileStore.self) private var profiles
+    @Environment(SessionStore.self) private var sessions
+    @Environment(RunbookStore.self) private var runbooks
     @Environment(\.languageMetrics) private var metrics
+    @Namespace private var glassNamespace
     @State private var moreOpen = false
 
     /// The terminal's own green, blue and magenta. Colour lands only on the three
@@ -234,30 +235,32 @@ struct WelcomeView: View {
     /// layer. Settings is the whole app's, and `+` is the one thing the front door
     /// otherwise cannot reach — `+` lives in the Sessions header.
     private var more: some View {
-        VStack(spacing: 10) {
-            if moreOpen {
-                circle(size: 52, label: "Settings", action: {
-                    moreOpen = false
-                    showSettings = true
-                }) {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 52 * 0.36, weight: .medium))
+        GlassEffectContainer(spacing: 10) {
+            VStack(spacing: 10) {
+                if moreOpen {
+                    circle(size: 52, id: "settings", label: "Settings", action: {
+                        moreOpen = false
+                        showSettings = true
+                    }) {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 52 * 0.36, weight: .medium))
+                    }
+                    circle(size: 52, id: "newHost", label: "New host", action: {
+                        moreOpen = false
+                        editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
+                    }) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 52 * 0.36, weight: .medium))
+                    }
                 }
-                circle(size: 52, label: "New host", action: {
-                    moreOpen = false
-                    editedProfile = ConnectionProfile(host: "", port: 22, username: "", password: "")
-                }) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 52 * 0.36, weight: .medium))
+                circle(size: 52, id: "more", label: "More", action: { moreOpen.toggle() }) {
+                    // The design's own character, blown up, rather than SF Symbols'
+                    // `ellipsis`: the symbol's dots are small and sit on the
+                    // baseline, and this control is a glyph the design chose. 24pt
+                    // puts the three dots on the design's own 17pt span.
+                    Text(verbatim: "\u{22EF}")
+                        .font(.system(size: 24, weight: .semibold))
                 }
-            }
-            circle(size: 52, label: "More", action: { moreOpen.toggle() }) {
-                // The design's own character, blown up, rather than SF Symbols'
-                // `ellipsis`: the symbol's dots are small and sit on the
-                // baseline, and this control is a glyph the design chose. 24pt
-                // puts the three dots on the design's own 17pt span.
-                Text(verbatim: "\u{22EF}")
-                    .font(.system(size: 24, weight: .semibold))
             }
         }
         .padding(.trailing, 20)
@@ -267,6 +270,7 @@ struct WelcomeView: View {
 
     private func circle(
         size: CGFloat,
+        id: String,
         label: String,
         action: @escaping () -> Void,
         @ViewBuilder icon: () -> some View
@@ -278,6 +282,7 @@ struct WelcomeView: View {
                 // The material draws its own highlight, shadow and illumination;
                 // nothing here draws a rim of its own (ADR-0006).
                 .glassEffect(.regular.interactive(), in: .circle)
+                .glassEffectID(id, in: glassNamespace)
                 // Without this the button is only as tappable as the glyph it
                 // draws — three dots a few points wide, on a 58pt target.
                 .contentShape(.circle)

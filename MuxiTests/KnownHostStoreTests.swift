@@ -43,6 +43,24 @@ final class KnownHostStoreTests: XCTestCase {
         XCTAssertEqual(store.hosts.count, 1)
     }
 
+    func testDefaultsObserverCanReadTheFingerprintDuringVerification() throws {
+        let store = KnownHostStore(defaults: defaults)
+        let key = Self.makeKey()
+        let fingerprint = KnownHostStore.describe(key).fingerprint
+        let observed = expectation(description: "Known hosts are readable during the defaults notification")
+        let token = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: defaults, queue: nil
+        ) { _ in
+            XCTAssertEqual(store.host(for: "example.test", port: 22)?.fingerprint, fingerprint)
+            XCTAssertEqual(store.hosts.map(\.fingerprint), [fingerprint])
+            observed.fulfill()
+        }
+        defer { NotificationCenter.default.removeObserver(token) }
+
+        try store.verify(host: "example.test", port: 22, key: key)
+        wait(for: [observed], timeout: 1)
+    }
+
     func testAChangedKeyIsRefusedWithADistinctError() throws {
         let store = KnownHostStore(defaults: defaults)
         let first = Self.makeKey()
@@ -64,6 +82,10 @@ final class KnownHostStoreTests: XCTestCase {
 
         XCTAssertNoThrow(try store.verify(host: "example.test", port: 2222, key: Self.makeKey()))
         XCTAssertEqual(store.hosts.count, 2)
+
+        let otherPort = try XCTUnwrap(store.host(for: "example.test", port: 2222))
+        store.forget(host: "example.test", port: 22)
+        XCTAssertEqual(store.hosts, [otherPort])
     }
 
     func testFingerprintsSurviveARestart() throws {
@@ -79,12 +101,16 @@ final class KnownHostStoreTests: XCTestCase {
     func testForgettingAHostReturnsItToFirstUse() throws {
         let store = KnownHostStore(defaults: defaults)
         try store.verify(host: "example.test", port: 22, key: Self.makeKey())
-        let recorded = try XCTUnwrap(store.hosts.first)
+        let recorded = try XCTUnwrap(store.host(for: "example.test", port: 22))
+        XCTAssertEqual(recorded, store.hosts.first)
 
         store.forget(recorded)
 
+        XCTAssertNil(store.host(for: "example.test", port: 22))
         XCTAssertTrue(store.hosts.isEmpty)
         XCTAssertNoThrow(try store.verify(host: "example.test", port: 22, key: Self.makeKey()))
+        store.forget(host: "example.test", port: 22)
+        XCTAssertTrue(store.hosts.isEmpty)
     }
 
     private static func makeKey() -> NIOSSHPublicKey {

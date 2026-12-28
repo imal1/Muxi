@@ -1,3 +1,4 @@
+import GhosttyVt
 import UIKit
 
 enum TerminalInputEncoder {
@@ -181,8 +182,17 @@ enum TerminalInputEncoder {
         focused ? focusInBytes : focusOutBytes
     }
 
-    static func bytes(for press: UIPress, optionAsMeta: Bool = true) -> [UInt8]? {
+    @MainActor
+    static func bytes(
+        for press: UIPress,
+        optionAsMeta: Bool = true,
+        kittyFlags: UInt8 = 0
+    ) -> [UInt8]? {
         guard let key = press.key else { return nil }
+
+        if kittyFlags != 0, let encoded = kittyBytes(for: key, optionAsMeta: optionAsMeta, kittyFlags: kittyFlags) {
+            return encoded
+        }
 
         if key.modifierFlags.contains(.control),
            let character = key.charactersIgnoringModifiers.first {
@@ -250,6 +260,88 @@ enum TerminalInputEncoder {
             return bytes(for: .function(12))
         default:
             return nil
+        }
+    }
+
+    @MainActor
+    private static func kittyBytes(
+        for key: UIKey,
+        optionAsMeta: Bool,
+        kittyFlags: UInt8
+    ) -> [UInt8]? {
+        guard let ghosttyKey = mapGhosttyKey(key.keyCode) else { return nil }
+        var mods: GhosttyMods = 0
+        if key.modifierFlags.contains(.shift) { mods |= GhosttyMods(GHOSTTY_MODS_SHIFT) }
+        if key.modifierFlags.contains(.control) { mods |= GhosttyMods(GHOSTTY_MODS_CTRL) }
+        if key.modifierFlags.contains(.alternate) { mods |= GhosttyMods(GHOSTTY_MODS_ALT) }
+        if key.modifierFlags.contains(.command) { mods |= GhosttyMods(GHOSTTY_MODS_SUPER) }
+        if key.modifierFlags.contains(.alphaShift) { mods |= GhosttyMods(GHOSTTY_MODS_CAPS_LOCK) }
+        let unshifted = key.charactersIgnoringModifiers.unicodeScalars.first?.value ?? 0
+        return GhosttyTerminal.encodeKittyKey(
+            key: ghosttyKey,
+            mods: mods,
+            utf8: key.characters.isEmpty ? nil : key.characters,
+            unshiftedCodepoint: unshifted,
+            kittyFlags: kittyFlags,
+            optionAsAlt: optionAsMeta
+        )
+    }
+
+    private static func mapGhosttyKey(_ code: UIKeyboardHIDUsage) -> GhosttyKey? {
+        switch code {
+        case .keyboardEscape: return GHOSTTY_KEY_ESCAPE
+        case .keyboardTab: return GHOSTTY_KEY_TAB
+        case .keyboardReturnOrEnter: return GHOSTTY_KEY_ENTER
+        case .keyboardDeleteOrBackspace: return GHOSTTY_KEY_BACKSPACE
+        case .keyboardDeleteForward: return GHOSTTY_KEY_DELETE
+        case .keyboardSpacebar: return GHOSTTY_KEY_SPACE
+        case .keyboardUpArrow: return GHOSTTY_KEY_ARROW_UP
+        case .keyboardDownArrow: return GHOSTTY_KEY_ARROW_DOWN
+        case .keyboardLeftArrow: return GHOSTTY_KEY_ARROW_LEFT
+        case .keyboardRightArrow: return GHOSTTY_KEY_ARROW_RIGHT
+        case .keyboardHome: return GHOSTTY_KEY_HOME
+        case .keyboardEnd: return GHOSTTY_KEY_END
+        case .keyboardPageUp: return GHOSTTY_KEY_PAGE_UP
+        case .keyboardPageDown: return GHOSTTY_KEY_PAGE_DOWN
+        case .keyboardF1: return GHOSTTY_KEY_F1
+        case .keyboardF2: return GHOSTTY_KEY_F2
+        case .keyboardF3: return GHOSTTY_KEY_F3
+        case .keyboardF4: return GHOSTTY_KEY_F4
+        case .keyboardF5: return GHOSTTY_KEY_F5
+        case .keyboardF6: return GHOSTTY_KEY_F6
+        case .keyboardF7: return GHOSTTY_KEY_F7
+        case .keyboardF8: return GHOSTTY_KEY_F8
+        case .keyboardF9: return GHOSTTY_KEY_F9
+        case .keyboardF10: return GHOSTTY_KEY_F10
+        case .keyboardF11: return GHOSTTY_KEY_F11
+        case .keyboardF12: return GHOSTTY_KEY_F12
+        case .keyboardA: return GHOSTTY_KEY_A
+        case .keyboardB: return GHOSTTY_KEY_B
+        case .keyboardC: return GHOSTTY_KEY_C
+        case .keyboardD: return GHOSTTY_KEY_D
+        case .keyboardE: return GHOSTTY_KEY_E
+        case .keyboardF: return GHOSTTY_KEY_F
+        case .keyboardG: return GHOSTTY_KEY_G
+        case .keyboardH: return GHOSTTY_KEY_H
+        case .keyboardI: return GHOSTTY_KEY_I
+        case .keyboardJ: return GHOSTTY_KEY_J
+        case .keyboardK: return GHOSTTY_KEY_K
+        case .keyboardL: return GHOSTTY_KEY_L
+        case .keyboardM: return GHOSTTY_KEY_M
+        case .keyboardN: return GHOSTTY_KEY_N
+        case .keyboardO: return GHOSTTY_KEY_O
+        case .keyboardP: return GHOSTTY_KEY_P
+        case .keyboardQ: return GHOSTTY_KEY_Q
+        case .keyboardR: return GHOSTTY_KEY_R
+        case .keyboardS: return GHOSTTY_KEY_S
+        case .keyboardT: return GHOSTTY_KEY_T
+        case .keyboardU: return GHOSTTY_KEY_U
+        case .keyboardV: return GHOSTTY_KEY_V
+        case .keyboardW: return GHOSTTY_KEY_W
+        case .keyboardX: return GHOSTTY_KEY_X
+        case .keyboardY: return GHOSTTY_KEY_Y
+        case .keyboardZ: return GHOSTTY_KEY_Z
+        default: return nil
         }
     }
 }

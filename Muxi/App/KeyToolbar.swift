@@ -21,7 +21,7 @@ struct KeyToolbar: View {
     @Binding var control: Bool
     @Binding var alt: Bool
 
-    @EnvironmentObject private var runbooks: RunbookStore
+    @Environment(RunbookStore.self) private var runbooks
     @Environment(\.languageMetrics) private var metrics
     @State private var page = Page.modifiers
     /// `barSafePad` in the design: 26pt with the keyboard down, 2pt with it up.

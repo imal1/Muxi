@@ -653,6 +653,19 @@ struct TerminalSnapshot: Sendable {
     var sgrMouseEnabled = false
     var clipboardWrite: String?
     var title: String?
+    /// Sparse extended cell styles (24-bit TrueColor, italic, underline, strikethrough, inverse)
+    /// keyed by `row * cols + col` in visible grid coordinates.
+    var styles: [Int: TerminalCellStyle] = [:]
+    /// Sparse multi-scalar grapheme clusters / complex emoji keyed by `row * cols + col`.
+    var graphemes: [Int: String] = [:]
+    /// Active Kitty keyboard protocol bitflags reported by the terminal core.
+    var kittyKeyboardFlags: UInt8 = 0
+    /// OSC 133 semantic shell integration state (prompt, pwd, last command + exit code).
+    var semanticPrompt: SemanticPromptState = .empty
+    /// Pending terminal replies (DA1/DSR/DECRPM/etc.) to forward back to the remote host.
+    var ptyReplies: [[UInt8]] = []
+    /// Synchronized output (DEC mode 2026) frame hold state.
+    var renderHeld = false
 
     func cell(row: Int, col: Int) -> TerminalCell {
         switch cellMode {

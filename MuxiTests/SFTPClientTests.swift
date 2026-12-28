@@ -1,3 +1,4 @@
+import Synchronization
 import XCTest
 @testable import Muxi
 
@@ -34,14 +35,17 @@ final class SFTPClientTests: XCTestCase {
     func testAListingSpansAsManyReaddirPacketsAsTheHostSends() async throws {
         try await client.start()
 
-        var readdirs = 0
+        let readdirs = Mutex(0)
         host.reply = { type, id, _ in
             switch type {
             case .opendir:
                 return [SFTPHost.handle(id: id)]
             case .readdir:
-                readdirs += 1
-                switch readdirs {
+                let call = readdirs.withLock { value -> Int in
+                    value += 1
+                    return value
+                }
+                switch call {
                 case 1:
                     return [SFTPHost.names(id: id, entries: [
                         SFTPHost.Entry(name: ".", permissions: 0o040755),
@@ -68,7 +72,7 @@ final class SFTPClientTests: XCTestCase {
         XCTAssertEqual(entries.map(\.size), [12, 3, 9, 0])
         XCTAssertEqual(entries.map(\.isDirectory), [false, false, false, true])
         XCTAssertEqual(entries.first?.modified, Date(timeIntervalSince1970: 1_700_000_000))
-        XCTAssertEqual(readdirs, 3, "the client must keep asking until the host says EOF")
+        XCTAssertEqual(readdirs.withLock { $0 }, 3, "the client must keep asking until the host says EOF")
     }
 
     func testAListingThatTheHostRefusesIsAnErrorRatherThanAnEmptyDirectory() async throws {

@@ -2,8 +2,9 @@ import CryptoKit
 import Foundation
 import NIOCore
 import NIOSSH
+import Synchronization
 
-struct KnownHost: Codable, Equatable, Identifiable {
+struct KnownHost: Codable, Equatable, Identifiable, Sendable {
     var host: String
     var port: Int
     var keyType: String
@@ -14,50 +15,57 @@ struct KnownHost: Codable, Equatable, Identifiable {
 
 /// Trust on first use, then pin: the first key seen for a host is recorded, and
 /// every later connection to that host must present the same one.
-///
-/// The store holds fingerprints, which are public information, so user defaults
-/// is enough. Credentials are a separate, larger piece of work.
-final class KnownHostStore: @unchecked Sendable {
+final class KnownHostStore: Sendable {
     static let shared = KnownHostStore()
 
-    private let defaults: UserDefaults
+    // UserDefaults is documented thread-safe by Foundation; writes to the encoded
+    // dictionary are still serialized by `mutex` so concurrent verify/forget calls
+    // never lose updates.
+    private nonisolated(unsafe) let defaults: UserDefaults
     private let storageKey = "dev.imali.Muxi.knownHosts"
-    // Verification runs on a NIO event loop thread, listing runs on the main actor.
-    private let lock = NSLock()
+    private let mutex = Mutex<Void>(())
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
     }
 
+    // Read a single UserDefaults snapshot without taking the writer lock.
+    // A write can synchronously notify SwiftUI while it is rendering these rows.
     var hosts: [KnownHost] {
         stored().values.sorted { $0.id < $1.id }
+    }
+
+    func host(for host: String, port: Int) -> KnownHost? {
+        stored()["\(host):\(port)"]
     }
 
     /// Records the key on first sight; afterwards throws if it has changed.
     func verify(host: String, port: Int, key: NIOSSHPublicKey) throws {
         let (keyType, fingerprint) = Self.describe(key)
-        lock.lock()
-        defer { lock.unlock() }
-
-        var known = stored()
-        let id = "\(host):\(port)"
-        if let existing = known[id] {
-            guard existing.fingerprint != fingerprint else { return }
-            throw SSHTransportError.hostKeyChanged(expected: existing.fingerprint, actual: fingerprint)
+        try mutex.withLock { _ in
+            var known = stored()
+            let id = "\(host):\(port)"
+            if let existing = known[id] {
+                guard existing.fingerprint != fingerprint else { return }
+                throw SSHTransportError.hostKeyChanged(expected: existing.fingerprint, actual: fingerprint)
+            }
+            known[id] = KnownHost(host: host, port: port, keyType: keyType, fingerprint: fingerprint)
+            write(known)
         }
-        known[id] = KnownHost(host: host, port: port, keyType: keyType, fingerprint: fingerprint)
-        write(known)
     }
 
     /// Returns the host to first-use state, which is the only route back after a
     /// key change and is deliberately a separate, deliberate act.
     func forget(_ host: KnownHost) {
-        lock.lock()
-        defer { lock.unlock() }
+        forget(host: host.host, port: host.port)
+    }
 
-        var known = stored()
-        known[host.id] = nil
-        write(known)
+    func forget(host: String, port: Int) {
+        mutex.withLock { _ in
+            var known = stored()
+            known["\(host):\(port)"] = nil
+            write(known)
+        }
     }
 
     /// OpenSSH's own fingerprint form, so it can be compared against what
@@ -86,7 +94,7 @@ final class KnownHostStore: @unchecked Sendable {
     }
 }
 
-final class KnownHostsAuthenticationDelegate: NIOSSHClientServerAuthenticationDelegate {
+final class KnownHostsAuthenticationDelegate: NIOSSHClientServerAuthenticationDelegate, Sendable {
     private let host: String
     private let port: Int
     private let store: KnownHostStore

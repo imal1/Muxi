@@ -1,14 +1,33 @@
 import Foundation
+import Network
 import NIOCore
-import NIOPosix
 import NIOSSH
+import NIOTransportServices
+import Synchronization
 
-final class SSHTransport: TerminalTransport {
+final class SSHTransport: TerminalTransport, Sendable {
+    private struct ConnectionState {
+        var rootChannel: Channel?
+        var shellChannel: Channel?
+    }
+
+    private enum ResolvedCredential: Sendable {
+        case password(username: String, password: String)
+        case privateKey(username: String, key: NIOSSHPrivateKey)
+
+        func makeDelegate() -> NIOSSHClientUserAuthenticationDelegate {
+            switch self {
+            case .password(let username, let password):
+                return SimplePasswordDelegate(username: username, password: password)
+            case .privateKey(let username, let key):
+                return PrivateKeyAuthenticationDelegate(username: username, key: key)
+            }
+        }
+    }
+
     let events: AsyncStream<TransportEvent>
     private let continuation: AsyncStream<TransportEvent>.Continuation
-    private var group: EventLoopGroup?
-    private var rootChannel: Channel?
-    private var shellChannel: Channel?
+    private let state = Mutex(ConnectionState())
     private let knownHosts: KnownHostStore
     private let keys: SSHKeyStore
 
@@ -21,44 +40,49 @@ final class SSHTransport: TerminalTransport {
     }
 
     func connect(_ profile: ConnectionProfile, window: TerminalWindowSize) async throws {
-        let group = MultiThreadedEventLoopGroup(numberOfThreads: 1)
-        self.group = group
-
         let (channel, authenticated) = try await Self.openConnection(
             profile: profile,
-            group: group,
+            group: NIOTSEventLoopGroup.singleton,
             keys: keys,
             knownHosts: knownHosts,
             stage: { [weak self] stage in self?.continuation.yield(.stage(stage)) },
             onEnd: { [weak self] error in self?.continuation.yield(.disconnected(error)) }
         )
-        rootChannel = channel
+        state.withLock { $0.rootChannel = channel }
         try await authenticated.get()
         try await openShell(on: channel, profile: profile, window: window)
         continuation.yield(.connected)
     }
 
-    /// Give both terminal and SFTP a channel they can close while waiting for
-    /// login. Opening a child too early would turn a login error into a generic
-    /// EOF when NIOSSH drains its queue of pending channels.
+    /// Opens an SSH connection over Apple's native `Network.framework` (`NIOTS`)
+    /// sharing `NIOTSEventLoopGroup.singleton` for Happy Eyeballs IPv4/IPv6 racing,
+    /// Wi-Fi/5G mobility, VPN/system-proxy awareness, and minimal thread overhead.
     static func openConnection(
         profile: ConnectionProfile,
-        group: EventLoopGroup,
+        group: NIOTSEventLoopGroup = .singleton,
         keys: SSHKeyStore,
         knownHosts: KnownHostStore,
-        stage: @escaping (String) -> Void = { _ in },
-        onEnd: @escaping (Error?) -> Void
+        stage: @escaping @Sendable (String) -> Void = { _ in },
+        onEnd: @escaping @Sendable (Error?) -> Void
     ) async throws -> (Channel, EventLoopFuture<Void>) {
-        let authDelegate = try authenticationDelegate(for: profile, keys: keys)
-        let address = try await resolve(host: profile.host, port: profile.port)
+        let credential = try resolveCredential(for: profile, keys: keys)
+        let isHostname = (try? SocketAddress(ipAddress: profile.host, port: profile.port)) == nil
         let authenticated = group.next().makePromise(of: Void.self)
 
-        let bootstrap = ClientBootstrap(group: group)
+        let tcpOptions = NWProtocolTCP.Options()
+        tcpOptions.noDelay = true
+        tcpOptions.enableKeepalive = true
+        tcpOptions.keepaliveIdle = 30
+        tcpOptions.connectionTimeout = 15
+
+        let bootstrap = NIOTSConnectionBootstrap(group: group)
+            .tcpOptions(tcpOptions)
+            .channelOption(NIOTSChannelOptions.waitForActivity, value: false)
             .channelInitializer { channel in
                 channel.eventLoop.makeCompletedFuture {
                     let handler = NIOSSHHandler(
                         role: .client(.init(
-                            userAuthDelegate: ProfileAuthentication(delegate: authDelegate),
+                            userAuthDelegate: ProfileAuthentication(delegate: credential.makeDelegate()),
                             serverAuthDelegate: KnownHostsAuthenticationDelegate(
                                 host: profile.host,
                                 port: profile.port,
@@ -74,20 +98,16 @@ final class SSHTransport: TerminalTransport {
                     )
                 }
             }
-            .channelOption(ChannelOptions.socket(SocketOptionLevel(SOL_SOCKET), SO_REUSEADDR), value: 1)
-            .channelOption(ChannelOptions.socket(SocketOptionLevel(IPPROTO_TCP), TCP_NODELAY), value: 1)
 
         let channel: Channel
         do {
-            if let address {
-                stage("Name resolved")
-                channel = try await bootstrap.connect(to: address).get()
-            } else {
-                channel = try await bootstrap.connect(host: profile.host, port: profile.port).get()
-            }
+            channel = try await bootstrap.connect(host: profile.host, port: profile.port).get()
         } catch {
             authenticated.fail(error)
             throw error
+        }
+        if isHostname {
+            stage("Name resolved")
         }
         stage("TCP established")
         return (channel, authenticated.futureResult)
@@ -96,21 +116,18 @@ final class SSHTransport: TerminalTransport {
     /// Password or key, decided before a socket is opened so a profile pointing at
     /// a key that is no longer in the Keychain fails with a sentence about the key
     /// rather than as a refused authentication.
-    private static func authenticationDelegate(
+    private static func resolveCredential(
         for profile: ConnectionProfile,
         keys: SSHKeyStore
-    ) throws -> NIOSSHClientUserAuthenticationDelegate {
+    ) throws -> ResolvedCredential {
         switch profile.credential {
         case .password:
-            return SimplePasswordDelegate(username: profile.username, password: profile.password)
+            return .password(username: profile.username, password: profile.password)
         case .privateKey:
             guard let id = profile.keyID else { throw SSHTransportError.keyMissing }
             do {
-                // Reading the key is where the Keychain asks for Face ID, so a
-                // refused check stops the connection here, before a socket, with
-                // the store's own sentence about why.
                 let key = try keys.privateKey(id)
-                return PrivateKeyAuthenticationDelegate(username: profile.username, key: key)
+                return .privateKey(username: profile.username, key: key)
             } catch SSHKeyStoreError.missing {
                 throw SSHTransportError.keyMissing
             }
@@ -119,18 +136,10 @@ final class SSHTransport: TerminalTransport {
         }
     }
 
-    /// Nil when the host is already an address and there is nothing to resolve.
-    ///
-    /// The connecting screen shows name resolution as its own stage, which means
-    /// somebody has to be able to see it finish; `ClientBootstrap.connect(host:)`
-    /// resolves privately. The cost of doing it here is that the connection loses
-    /// NIO's happy-eyeballs racing between the A and AAAA answers — it takes the
-    /// first address `getaddrinfo` returns and connects to that one.
+    /// Nil when the host is already an IP literal; resolves hostnames off the cooperative pool.
     static func resolve(host: String, port: Int) async throws -> SocketAddress? {
         if (try? SocketAddress(ipAddress: host, port: port)) != nil { return nil }
         return try await withCheckedThrowingContinuation { continuation in
-            // `makeAddressResolvingHost` is a blocking `getaddrinfo`, so it must
-            // not run on the cooperative pool.
             DispatchQueue.global().async {
                 continuation.resume(with: Result {
                     try SocketAddress.makeAddressResolvingHost(host, port: port)
@@ -140,7 +149,7 @@ final class SSHTransport: TerminalTransport {
     }
 
     func write(_ bytes: [UInt8]) {
-        guard let shellChannel else { return }
+        guard let shellChannel = state.withLock({ $0.shellChannel }) else { return }
         shellChannel.eventLoop.execute {
             var buffer = shellChannel.allocator.buffer(capacity: bytes.count)
             buffer.writeBytes(bytes)
@@ -149,7 +158,7 @@ final class SSHTransport: TerminalTransport {
     }
 
     func resize(_ window: TerminalWindowSize) {
-        guard let shellChannel else { return }
+        guard let shellChannel = state.withLock({ $0.shellChannel }) else { return }
         shellChannel.eventLoop.execute {
             shellChannel.triggerUserOutboundEvent(
                 SSHChannelRequestEvent.WindowChangeRequest(
@@ -164,21 +173,22 @@ final class SSHTransport: TerminalTransport {
     }
 
     func run(_ command: String) async throws -> String {
-        guard let rootChannel else { throw SSHTransportError.notConnected }
-        let sshHandler = try await rootChannel.pipeline.handler(type: NIOSSHHandler.self).get()
+        guard let rootChannel = state.withLock({ $0.rootChannel }) else { throw SSHTransportError.notConnected }
         let promise = rootChannel.eventLoop.makePromise(of: Channel.self)
         let output = CollectedOutput()
 
-        // On the event loop: once the connection is authenticated `createChannel`
-        // opens the channel there and then, and it reads the handler's own channel
-        // to do it — off the loop that is a trap, not an error.
         rootChannel.eventLoop.execute {
-            sshHandler.createChannel(promise, channelType: .session) { childChannel, _ in
-                childChannel.eventLoop.makeCompletedFuture {
-                    try childChannel.pipeline.syncOperations.addHandler(SSHInboundHandler { bytes in
-                        output.append(bytes)
-                    })
+            do {
+                let sshHandler = try rootChannel.pipeline.syncOperations.handler(type: NIOSSHHandler.self)
+                sshHandler.createChannel(promise, channelType: .session) { childChannel, _ in
+                    childChannel.eventLoop.makeCompletedFuture {
+                        try childChannel.pipeline.syncOperations.addHandler(SSHInboundHandler { bytes in
+                            output.append(bytes)
+                        })
+                    }
                 }
+            } catch {
+                promise.fail(error)
             }
         }
 
@@ -189,9 +199,6 @@ final class SSHTransport: TerminalTransport {
             failure: .execRefused
         )
 
-        // The remote closes the channel when the command exits. A host that does
-        // not must not hold this call open: the caller wants an answer or nothing,
-        // and nothing is a legitimate answer here.
         let deadline = child.eventLoop.scheduleTask(in: .seconds(5)) { child.close(promise: nil) }
         try? await child.closeFuture.get()
         deadline.cancel()
@@ -199,41 +206,49 @@ final class SSHTransport: TerminalTransport {
     }
 
     func disconnect() {
-        shellChannel?.close(promise: nil)
-        rootChannel?.close(promise: nil)
-        group?.shutdownGracefully { [weak self] _ in
-            self?.continuation.yield(.disconnected(nil))
+        let (shellChannel, rootChannel) = state.withLock { state -> (Channel?, Channel?) in
+            let snapshot = (state.shellChannel, state.rootChannel)
+            state.shellChannel = nil
+            state.rootChannel = nil
+            return snapshot
         }
-        shellChannel = nil
-        rootChannel = nil
-        group = nil
+        shellChannel?.close(promise: nil)
+        let continuation = self.continuation
+        if let rootChannel {
+            rootChannel.close().whenComplete { _ in
+                continuation.yield(.disconnected(nil))
+            }
+        } else {
+            continuation.yield(.disconnected(nil))
+        }
     }
 
     private func openShell(on channel: Channel, profile: ConnectionProfile, window: TerminalWindowSize) async throws {
-        let sshHandler = try await channel.pipeline.handler(type: NIOSSHHandler.self).get()
         let promise = channel.eventLoop.makePromise(of: Channel.self)
+        let continuation = self.continuation
 
         channel.eventLoop.execute {
-            sshHandler.createChannel(promise, channelType: .session) { [weak self] childChannel, _ in
-                childChannel.eventLoop.makeCompletedFuture {
-                    try childChannel.pipeline.syncOperations.addHandler(SSHInboundHandler { [weak self] bytes in
-                        self?.continuation.yield(.data(bytes))
-                    })
-                    try childChannel.pipeline.syncOperations.addHandler(TransportErrorHandler { [weak self] error in
-                        self?.continuation.yield(.disconnected(error))
-                    })
+            do {
+                let sshHandler = try channel.pipeline.syncOperations.handler(type: NIOSSHHandler.self)
+                sshHandler.createChannel(promise, channelType: .session) { childChannel, _ in
+                    childChannel.eventLoop.makeCompletedFuture {
+                        try childChannel.pipeline.syncOperations.addHandler(SSHInboundHandler { bytes in
+                            continuation.yield(.data(bytes))
+                        })
+                        try childChannel.pipeline.syncOperations.addHandler(TransportErrorHandler { error in
+                            continuation.yield(.disconnected(error))
+                        })
+                    }
                 }
+            } catch {
+                promise.fail(error)
             }
         }
 
         let child = try await promise.futureResult.get()
-        shellChannel = child
+        state.withLock { $0.shellChannel = child }
         continuation.yield(.stage("Authentication complete"))
 
-        // A refused pseudo-terminal or shell is fatal to a terminal, so both are
-        // sent expecting a reply and awaited. Environment requests are the one
-        // case where no reply is genuinely fine: servers routinely reject
-        // variables they do not allow and the shell still works.
         try await request(
             SSHChannelRequestEvent.PseudoTerminalRequest(
                 wantReply: true,
@@ -263,7 +278,7 @@ final class SSHTransport: TerminalTransport {
         continuation.yield(.stage("Shell open"))
     }
 
-    private func request(_ event: Any, on channel: Channel, failure: SSHTransportError) async throws {
+    private func request<Event: Sendable>(_ event: Event, on channel: Channel, failure: SSHTransportError) async throws {
         let promise = channel.eventLoop.makePromise(of: Void.self)
         channel.triggerUserOutboundEvent(event, promise: promise)
         do {
@@ -274,9 +289,6 @@ final class SSHTransport: TerminalTransport {
     }
 }
 
-/// Each profile has a single credential. A nil offer leaves NIOSSH waiting
-/// indefinitely if the server permits another attempt. Fail that challenge
-/// explicitly so the caller can ask the user for new credentials.
 private struct ProfileAuthentication: NIOSSHClientUserAuthenticationDelegate {
     let delegate: NIOSSHClientUserAuthenticationDelegate
 
@@ -295,7 +307,7 @@ private struct ProfileAuthentication: NIOSSHClientUserAuthenticationDelegate {
     }
 }
 
-enum SSHTransportError: LocalizedError {
+enum SSHTransportError: LocalizedError, Equatable, Sendable {
     case authenticationRefused(passwordAllowed: Bool)
     case pseudoTerminalRefused
     case shellRefused
@@ -333,31 +345,20 @@ enum SSHTransportError: LocalizedError {
     }
 }
 
-/// Gathers what a one-shot command wrote. Filled on the event loop and read once
-/// the channel has closed, so the lock is what makes the handover legal rather
-/// than merely likely.
-private final class CollectedOutput {
-    private let lock = NSLock()
-    private var bytes: [UInt8] = []
+private final class CollectedOutput: Sendable {
+    private let bytes = Mutex<[UInt8]>([])
 
     func append(_ more: [UInt8]) {
-        lock.lock()
-        defer { lock.unlock() }
-        bytes.append(contentsOf: more)
+        bytes.withLock { $0.append(contentsOf: more) }
     }
 
     var text: String {
-        lock.lock()
-        defer { lock.unlock() }
-        return String(decoding: bytes, as: UTF8.self)
+        bytes.withLock { String(decoding: $0, as: UTF8.self) }
     }
 }
 
 final class SSHInboundHandler: ChannelInboundHandler {
     typealias InboundIn = SSHChannelData
-    /// A shell's diagnostics belong on the screen with the rest of its output. A
-    /// protocol's do not: a warning printed by the host's login scripts would be
-    /// read as SFTP and end the conversation.
     private let includesStandardError: Bool
     private let onBytes: ([UInt8]) -> Void
 
@@ -378,9 +379,6 @@ final class SSHInboundHandler: ChannelInboundHandler {
     }
 }
 
-/// Reports the link ending, however it ends. A host that closes the connection
-/// cleanly raises no error at all, so without the inactive case the screen would
-/// go on claiming to be connected to a shell that is gone.
 final class TransportErrorHandler: ChannelInboundHandler {
     typealias InboundIn = Any
     private var authentication: EventLoopPromise<Void>?
@@ -410,14 +408,10 @@ final class TransportErrorHandler: ChannelInboundHandler {
     }
 
     func handlerRemoved(context: ChannelHandlerContext) {
-        // NIOSSH consumes the parent channelInactive. A local cancellation
-        // or a peer closing mid-login must still release the waiting caller.
         authentication?.fail(ChannelError.eof)
     }
 
     private func end(_ error: Error?) {
-        // A login failure belongs to connect(). Its following channelInactive
-        // must not replace the failure screen with a disconnected terminal.
         if let authentication {
             authentication.fail(error ?? ChannelError.eof)
         } else {

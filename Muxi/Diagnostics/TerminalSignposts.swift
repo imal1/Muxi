@@ -1,20 +1,19 @@
 import Foundation
-import os
+import OSLog
 
 enum TerminalSignposts {
-    private static let log = OSLog(subsystem: "dev.imali.Muxi", category: "TerminalPipeline")
+    private static let signposter = OSSignposter(subsystem: "dev.imali.Muxi", category: "TerminalPipeline")
 
-    static func begin(_ name: StaticString) -> OSSignpostID {
-        let id = OSSignpostID(log: log)
-        os_signpost(.begin, log: log, name: name, signpostID: id)
-        return id
+    static func begin(_ name: StaticString) -> OSSignpostIntervalState {
+        let id = signposter.makeSignpostID()
+        return signposter.beginInterval(name, id: id)
     }
 
-    static func end(_ name: StaticString, _ id: OSSignpostID) {
-        os_signpost(.end, log: log, name: name, signpostID: id)
+    static func end(_ name: StaticString, _ state: OSSignpostIntervalState) {
+        signposter.endInterval(name, state)
     }
 
     static func event(_ name: StaticString) {
-        os_signpost(.event, log: log, name: name)
+        signposter.emitEvent(name)
     }
 }

@@ -56,9 +56,9 @@ enum SettingsRoute: Hashable {
 struct RootTabView: View {
     let theme: TerminalTheme
 
-    @EnvironmentObject private var profiles: ProfileStore
-    @EnvironmentObject private var sessions: SessionStore
-    @EnvironmentObject private var runbooks: RunbookStore
+    @Environment(ProfileStore.self) private var profiles
+    @Environment(SessionStore.self) private var sessions
+    @Environment(RunbookStore.self) private var runbooks
 
     /// The selection, and the two sheets below, are the root's: the front door is
     /// a sibling of this view and raises the same two.
@@ -74,6 +74,8 @@ struct RootTabView: View {
     /// The toolbar's last slot asks for the Snippets tab, which is behind the
     /// terminal. Like `editRequest`, it is honoured once the cover is gone.
     @State private var snippetsRequest = false
+    /// Set when a host-key mismatch asks to open Known hosts once the terminal closes.
+    @State private var knownHostsRequest = false
     /// The search sheet's field is the system's; the query it holds is the app's,
     /// so it lives here rather than inside the list that reads it.
     @State private var searchQuery = ""
@@ -84,6 +86,7 @@ struct RootTabView: View {
     @State private var searchPresented = false
 
     var body: some View {
+        @Bindable var sessions = sessions
         // The system's own floating tab bar: it draws its glass, its highlight and
         // its shadow, and insets the scroll views underneath on its own. The old
         // `safeAreaInset` that did that by hand is gone with it.
@@ -127,7 +130,7 @@ struct RootTabView: View {
             isSearching = true
         }
         .sheet(isPresented: $isSearching) { searchSheet }
-        .sheet(isPresented: $showSettings) { settingsSheet }
+        .sheet(isPresented: $showSettings, onDismiss: { settingsPath = [] }) { settingsSheet }
         .sheet(item: $editedProfile) { profile in
             ProfileEditorView(profile: profile, theme: theme) { edited in
                 profiles.save(edited)
@@ -142,11 +145,21 @@ struct RootTabView: View {
                 snippetsRequest = false
                 tab = .snippets
             }
+            if knownHostsRequest {
+                knownHostsRequest = false
+                settingsPath = [.keys]
+                showSettings = true
+            }
         } content: { session in
-            TerminalScreen(session: session, editRequest: $editRequest, snippetsRequest: $snippetsRequest)
-                .environmentObject(sessions)
-                .environmentObject(profiles)
-                .environmentObject(runbooks)
+            TerminalScreen(
+                session: session,
+                editRequest: $editRequest,
+                snippetsRequest: $snippetsRequest,
+                knownHostsRequest: $knownHostsRequest
+            )
+                .environment(sessions)
+                .environment(profiles)
+                .environment(runbooks)
         }
         // Keyed on the terminal being open, so leaving it refreshes the cards the
         // user is looking at again. A plain `.task` runs once and never notices
@@ -173,7 +186,12 @@ struct RootTabView: View {
                     switch route {
                     case .keys:
                         KnownHostsView(theme: theme)
-                            .environmentObject(profiles)
+                            .environment(profiles)
+                            .toolbar {
+                                ToolbarItem(placement: .confirmationAction) {
+                                    Button("Done") { showSettings = false }
+                                }
+                            }
                     case .font:
                         FontSettingsView(theme: theme)
                     }

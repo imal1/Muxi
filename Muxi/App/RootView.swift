@@ -1,11 +1,11 @@
 import SwiftUI
 
 struct RootView: View {
-    @StateObject private var profiles = ProfileStore()
-    @StateObject private var sessions = SessionStore()
-    @StateObject private var runbooks = RunbookStore()
-    @StateObject private var files = FilesStore()
-    @StateObject private var lock = AppLock()
+    @State private var profiles = ProfileStore()
+    @State private var sessions = SessionStore()
+    @State private var runbooks = RunbookStore()
+    @State private var files = FilesStore()
+    @State private var lock = AppLock()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var systemColorScheme
     @AppStorage(SettingsKey.theme) private var themeChoice = SettingsDefault.theme
@@ -58,10 +58,10 @@ struct RootView: View {
             }
         }
             .animation(.spring(response: 0.34, dampingFraction: 0.86), value: showWelcome)
-            .environmentObject(profiles)
-            .environmentObject(sessions)
-            .environmentObject(runbooks)
-            .environmentObject(files)
+            .environment(profiles)
+            .environment(sessions)
+            .environment(runbooks)
+            .environment(files)
             // The way back, for the three lists buried inside the tab view. A
             // closure rather than four more initialiser parameters: only the lists
             // that draw the pull-down row need it.

@@ -1,3 +1,5 @@
+import Metal
+import QuartzCore
 import UIKit
 
 final class TerminalView: UIView, UIKeyInput {
@@ -12,15 +14,14 @@ final class TerminalView: UIView, UIKeyInput {
     /// The last snapshot the session delivered. Readable so a test can take what
     /// the transport produced, flag it, and hand it back.
     private(set) var snapshot = TerminalSnapshot(cols: 80, rows: 24, cells: [], dirtyRows: [], cursorRow: 0, cursorCol: 0)
-    /// The colour caches below are keyed on cell attributes, which do not include
-    /// the theme, so both are dropped whenever the theme changes.
+    /// The colour cache below is keyed on cell colours, which do not include
+    /// the theme, so it is dropped whenever the theme changes.
     var theme = TerminalTheme.paper {
         didSet {
             guard theme != oldValue else { return }
             colorCache.removeAll(keepingCapacity: true)
-            textAttributesCache.removeAll(keepingCapacity: true)
             backgroundColor = theme.background
-            setNeedsDisplay()
+            scheduleRender()
         }
     }
     /// A disconnected session keeps its last screen, greyed, so the user does not
@@ -28,7 +29,7 @@ final class TerminalView: UIView, UIKeyInput {
     var isDimmed = false {
         didSet {
             guard isDimmed != oldValue else { return }
-            setNeedsDisplay()
+            scheduleRender()
         }
     }
     /// Setting either recomputes the cell metrics, which the existing
@@ -49,8 +50,9 @@ final class TerminalView: UIView, UIKeyInput {
     private var boldFont = TerminalFontFace.system.font(size: 14, bold: true)
     private var cellSize = CGSize(width: 8.4, height: 17)
     private var colorCache: [TerminalColor: UIColor] = [:]
-    private var textAttributesCache: [TextAttributesKey: [NSAttributedString.Key: Any]] = [:]
     private var cachedVisibleCells: [TerminalCell] = []
+    private var cachedVisibleStyles: [Int: TerminalCellStyle] = [:]
+    private var cachedVisibleGraphemes: [Int: String] = [:]
     private var cachedVisibleRows = 24
     private var cachedVisibleCols = 80
     private var cachedScrollbackCells: [TerminalCell] = []
@@ -65,10 +67,11 @@ final class TerminalView: UIView, UIKeyInput {
     private var focusReported = false
     private var previousTitle: String?
     private var cursorOn = true
-    private var blinkTimer: Timer?
-    /// UIMenuController does nothing from iOS 18 on, which left copy and paste
-    /// unreachable however long the terminal was pressed.
+    private var blinkTask: Task<Void, Never>?
     private lazy var editMenu = UIEditMenuInteraction(delegate: nil)
+
+    private var metalRenderer: MetalTerminalRenderer?
+    private let metalLayer = CAMetalLayer()
 
     /// `padding:9px 10px 12px` on the design's scroll area. Glyphs sat against the
     /// bezel without it. It has to reach the hit-testing and the size reported to
@@ -84,6 +87,10 @@ final class TerminalView: UIView, UIKeyInput {
         max(1, Int((bounds.height - contentInset.top - contentInset.bottom) / cellSize.height))
     }
 
+    /// True when the GPU Metal pipeline is active (and reports Metal 4 capability on device).
+    var isMetalRenderingActive: Bool { metalRenderer != nil }
+    var supportsMetal4: Bool { metalRenderer?.supportsMetal4 ?? false }
+
     private func originX(col: Int) -> CGFloat { contentInset.left + CGFloat(col) * cellSize.width }
     private func originY(row: Int) -> CGFloat { contentInset.top + CGFloat(row) * cellSize.height }
 
@@ -94,6 +101,7 @@ final class TerminalView: UIView, UIKeyInput {
     private func row(atY y: CGFloat) -> Int {
         min(max(Int((y - contentInset.top) / cellSize.height), 0), max(snapshot.rows - 1, 0))
     }
+
     var hasText: Bool { true }
     override var canBecomeFirstResponder: Bool { true }
     var keyboardAppearance: UIKeyboardAppearance {
@@ -123,17 +131,38 @@ final class TerminalView: UIView, UIKeyInput {
         NotificationCenter.default.addObserver(self, selector: #selector(applicationDidBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(applicationWillResignActive), name: UIApplication.willResignActiveNotification, object: nil)
         recalculateMetrics()
+        configureMetalLayer()
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    deinit {
+    isolated deinit {
         NotificationCenter.default.removeObserver(self)
-        blinkTimer?.invalidate()
+        blinkTask?.cancel()
     }
 
+    private var currentScale: CGFloat {
+        window?.windowScene?.screen.scale ?? traitCollection.displayScale.nonZero ?? 2.0
+    }
+
+    private func configureMetalLayer() {
+        metalRenderer = MetalTerminalRenderer(
+            regularFont: font,
+            boldFont: boldFont,
+            cellSize: cellSize,
+            scale: currentScale
+        )
+        guard let metalRenderer else { return }
+        metalLayer.device = metalRenderer.device
+        metalLayer.pixelFormat = .bgra8Unorm
+        metalLayer.framebufferOnly = false
+        metalLayer.isOpaque = true
+        metalLayer.contentsScale = currentScale
+        metalLayer.frame = bounds
+        layer.addSublayer(metalLayer)
+    }
 
     func apply(_ snapshot: TerminalSnapshot) {
         let signpost = TerminalSignposts.begin("TerminalView.apply")
@@ -165,19 +194,16 @@ final class TerminalView: UIView, UIKeyInput {
         }
         clampSelectionToSnapshot()
 
+        guard !snapshot.renderHeld else { return }
+
         if !wasAtBottom || viewportOffsetRows > 0 {
-            setNeedsDisplay()
+            scheduleRender()
         } else if snapshot.dirtyRows.isEmpty {
-            setNeedsDisplayForCursorMove(
-                fromRow: previousCursorRow,
-                fromCol: previousCursorCol,
-                toRow: snapshot.cursorRow,
-                toCol: snapshot.cursorCol
-            )
-        } else {
-            for row in snapshot.dirtyRows {
-                setNeedsDisplay(rowRect(row))
+            if previousCursorRow != snapshot.cursorRow || previousCursorCol != snapshot.cursorCol {
+                scheduleRender(in: [rowRect(previousCursorRow), rowRect(snapshot.cursorRow)])
             }
+        } else {
+            scheduleRender(in: snapshot.dirtyRows.map { rowRect($0) })
         }
     }
 
@@ -185,8 +211,6 @@ final class TerminalView: UIView, UIKeyInput {
         let signpost = TerminalSignposts.begin("TerminalView.insertText")
         defer { TerminalSignposts.end("TerminalView.insertText", signpost) }
 
-        // A modifier latched in the toolbar composes with the next key, wherever
-        // that key comes from.
         if let character = text.first, latchedControl || latchedAlt {
             let bytes = latchedControl
                 ? TerminalInputEncoder.bytes(for: .control(character))
@@ -244,7 +268,11 @@ final class TerminalView: UIView, UIKeyInput {
 
         var handled = false
         for press in presses {
-            guard let bytes = TerminalInputEncoder.bytes(for: press, optionAsMeta: optionAsMeta) else { continue }
+            guard let bytes = TerminalInputEncoder.bytes(
+                for: press,
+                optionAsMeta: optionAsMeta,
+                kittyFlags: snapshot.kittyKeyboardFlags
+            ) else { continue }
             inputSink?(bytes)
             handled = true
         }
@@ -255,9 +283,14 @@ final class TerminalView: UIView, UIKeyInput {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        metalLayer.frame = bounds
+        metalLayer.contentsScale = currentScale
+        CATransaction.commit()
         recalculateMetrics()
         reportResizeIfNeeded()
-        setNeedsDisplay()
+        scheduleRender()
     }
 
     override func didMoveToWindow() {
@@ -265,19 +298,22 @@ final class TerminalView: UIView, UIKeyInput {
         becomeFirstResponder()
         if window == nil {
             sendFocusIfNeeded(false)
-            // The blink is a timer; it stops rather than ticking behind a screen
-            // nobody is looking at.
             stopBlinking()
         } else {
+            metalLayer.contentsScale = currentScale
+            metalRenderer?.atlas.reconfigure(
+                regularFont: font,
+                boldFont: boldFont,
+                cellSize: cellSize,
+                scale: currentScale
+            )
             sendFocusIfNeeded(true)
             startBlinking()
+            scheduleRender()
         }
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // Anything else on screen that takes the keyboard — the toolbar, the
-        // drawer, a sheet — leaves the terminal deaf until it is touched again,
-        // and a terminal nobody can type into is not worth showing.
         if !isFirstResponder {
             becomeFirstResponder()
         }
@@ -325,137 +361,275 @@ final class TerminalView: UIView, UIKeyInput {
         super.touchesCancelled(touches, with: event)
     }
 
+    // MARK: - GPU Metal Rendering
+
+    private func scheduleRender(in dirtyRects: [CGRect]? = nil) {
+        if let frame = buildRenderFrame() {
+            if window != nil {
+                metalLayer.isHidden = false
+                metalRenderer?.render(frame, to: metalLayer)
+            }
+        }
+        if let dirtyRects, !dirtyRects.isEmpty {
+            for rect in dirtyRects {
+                setNeedsDisplay(rect)
+            }
+        } else {
+            setNeedsDisplay()
+        }
+    }
+
     override func draw(_ rect: CGRect) {
         let signpost = TerminalSignposts.begin("TerminalView.draw")
         defer { TerminalSignposts.end("TerminalView.draw", signpost) }
 
-        guard let context = UIGraphicsGetCurrentContext(), !cachedVisibleCells.isEmpty else { return }
+        guard let context = UIGraphicsGetCurrentContext() else { return }
         context.setFillColor(theme.background.cgColor)
         context.fill(rect)
 
-        let startRow = max(0, Int((rect.minY - contentInset.top) / cellSize.height))
-        let endRow = min(snapshot.rows - 1, Int((rect.maxY.nextDown - contentInset.top) / cellSize.height))
-        guard startRow <= endRow else { return }
-        let selection = selectionRange()
-        for row in startRow...endRow where row < snapshot.rows {
-            drawRow(row, selection: selection, context: context)
+        guard let metalRenderer, let frame = buildRenderFrame(),
+              let image = metalRenderer.renderOffscreen(frame) else {
+            return
         }
-        if viewportOffsetRows == 0, !isDimmed {
-            drawCursor(context)
-        }
-        if isDimmed {
-            context.setFillColor(theme.background.withAlphaComponent(0.55).cgColor)
-            context.fill(rect)
-        }
+        // `CGContext.draw(image, in:)` flips vertically in UIKit's top-left context.
+        context.saveGState()
+        context.translateBy(x: 0, y: bounds.height)
+        context.scaleBy(x: 1, y: -1)
+        context.draw(image, in: bounds)
+        context.restoreGState()
     }
 
-    private func drawRow(_ row: Int, selection: CellRange?, context: CGContext) {
-        let y = originY(row: row)
-        let globalRow = globalRow(forVisibleRow: row)
-        guard let rowCells = cachedCellsForGlobalRow(globalRow) else { return }
-        let rowStartIndex = rowCells.startIndex
-        let selectedColumns = selectedColumns(globalRow: globalRow, in: selection)
-        var col = 0
-        while col < snapshot.cols {
-            let cell = rowCells[rowStartIndex + col]
-            let selected = selectedColumns?.contains(col) ?? false
-            let backgroundKey = BackgroundFillKey(color: cell.backgroundColor, selected: selected)
-            let startCol = col
-            col += 1
-            while col < snapshot.cols {
-                let nextCell = rowCells[rowStartIndex + col]
-                let nextSelected = selectedColumns?.contains(col) ?? false
-                let nextKey = BackgroundFillKey(color: nextCell.backgroundColor, selected: nextSelected)
-                guard nextKey == backgroundKey else { break }
-                col += 1
-            }
-            fillBackground(rowY: y, startCol: startCol, endCol: col, key: backgroundKey, context: context)
+    private func buildRenderFrame() -> MetalTerminalRenderer.Frame? {
+        guard let metalRenderer,
+              bounds.width > 0, bounds.height > 0,
+              !cachedVisibleCells.isEmpty else {
+            return nil
         }
 
-        col = 0
-        while col < snapshot.cols {
-            let cell = rowCells[rowStartIndex + col]
-            guard !cell.isBlank else {
-                col += 1
-                continue
-            }
+        let scale = currentScale
+        metalRenderer.atlas.reconfigure(
+            regularFont: font,
+            boldFont: boldFont,
+            cellSize: cellSize,
+            scale: scale
+        )
 
-            let selected = selectedColumns?.contains(col) ?? false
-            let key = textAttributesKey(for: cell, selected: selected)
-            let startCol = col
-            var text = ""
-            text.unicodeScalars.append(cell.unicodeScalar)
-            col += 1
+        var quads: [MetalTerminalRenderer.QuadInstance] = []
+        var glyphs: [MetalTerminalRenderer.GlyphInstance] = []
+        let selection = selectionRange()
+
+        for row in 0..<snapshot.rows {
+            let y = originY(row: row)
+            let globalRow = globalRow(forVisibleRow: row)
+            guard let rowCells = cachedCellsForGlobalRow(globalRow) else { continue }
+            let rowStartIndex = rowCells.startIndex
+            let selectedColumns = selectedColumns(globalRow: globalRow, in: selection)
+            let isVisibleRow = globalRow >= cachedScrollbackRows
+
+            // 1. Coalesced background runs.
+            var col = 0
             while col < snapshot.cols {
-                let nextCell = rowCells[rowStartIndex + col]
-                guard !nextCell.isBlank else { break }
-                let nextSelected = selectedColumns?.contains(col) ?? false
-                guard textAttributesKey(for: nextCell, selected: nextSelected) == key else { break }
-                text.unicodeScalars.append(nextCell.unicodeScalar)
+                let cell = rowCells[rowStartIndex + col]
+                let selected = selectedColumns?.contains(col) ?? false
+                let extended = isVisibleRow ? cachedVisibleStyles[row * snapshot.cols + col] : nil
+                let bgColor = resolvedBackgroundColor(cell: cell, style: extended, selected: selected)
+                let startCol = col
                 col += 1
+                while col < snapshot.cols {
+                    let nextCell = rowCells[rowStartIndex + col]
+                    let nextSelected = selectedColumns?.contains(col) ?? false
+                    let nextExtended = isVisibleRow ? cachedVisibleStyles[row * snapshot.cols + col] : nil
+                    guard resolvedBackgroundColor(cell: nextCell, style: nextExtended, selected: nextSelected) == bgColor else {
+                        break
+                    }
+                    col += 1
+                }
+                if let bgColor {
+                    quads.append(
+                        MetalTerminalRenderer.QuadInstance(
+                            rect: SIMD4<Float>(
+                                Float(originX(col: startCol)),
+                                Float(y),
+                                Float(CGFloat(col - startCol) * cellSize.width),
+                                Float(cellSize.height)
+                            ),
+                            color: MetalTerminalRenderer.rgba(bgColor),
+                            style: 0
+                        )
+                    )
+                }
             }
 
-            text.draw(
-                at: CGPoint(x: originX(col: startCol), y: y),
-                withAttributes: textAttributes(for: key)
+            // 2. Glyphs and text decorations (underline / curly / strikethrough / overline).
+            for col in 0..<snapshot.cols {
+                let cell = rowCells[rowStartIndex + col]
+                let visibleIndex = row * snapshot.cols + col
+                let extended = isVisibleRow ? cachedVisibleStyles[visibleIndex] : nil
+                let grapheme = isVisibleRow ? cachedVisibleGraphemes[visibleIndex] : nil
+                let selected = selectedColumns?.contains(col) ?? false
+                let fgColor = resolvedForegroundColor(cell: cell, style: extended, selected: selected)
+                let fgRGBA = MetalTerminalRenderer.rgba(fgColor)
+                let x = originX(col: col)
+
+                if let grapheme, !grapheme.isEmpty {
+                    let span = displaySpan(for: grapheme)
+                    if let entry = metalRenderer.atlas.entry(
+                        for: grapheme,
+                        bold: extended?.bold ?? cell.bold,
+                        italic: extended?.italic ?? false,
+                        cellSpan: span
+                    ) {
+                        var flags: UInt32 = entry.isColor ? 1 : 0
+                        if (extended?.faint ?? cell.flags.contains(.dim)) { flags |= 2 }
+                        glyphs.append(
+                            MetalTerminalRenderer.GlyphInstance(
+                                rect: SIMD4<Float>(
+                                    Float(x),
+                                    Float(y),
+                                    Float(entry.sizePoints.width),
+                                    Float(entry.sizePoints.height)
+                                ),
+                                uvRect: entry.uvRect,
+                                color: fgRGBA,
+                                flags: flags
+                            )
+                        )
+                    }
+                } else if !cell.isBlank {
+                    let text = String(cell.unicodeScalar)
+                    let span = displaySpan(for: cell.unicodeScalar)
+                    if let entry = metalRenderer.atlas.entry(
+                        for: text,
+                        bold: extended?.bold ?? cell.bold,
+                        italic: extended?.italic ?? false,
+                        cellSpan: span
+                    ) {
+                        var flags: UInt32 = entry.isColor ? 1 : 0
+                        if (extended?.faint ?? cell.flags.contains(.dim)) { flags |= 2 }
+                        glyphs.append(
+                            MetalTerminalRenderer.GlyphInstance(
+                                rect: SIMD4<Float>(
+                                    Float(x),
+                                    Float(y),
+                                    Float(entry.sizePoints.width),
+                                    Float(entry.sizePoints.height)
+                                ),
+                                uvRect: entry.uvRect,
+                                color: fgRGBA,
+                                flags: flags
+                            )
+                        )
+                    }
+                }
+
+                if let extended {
+                    appendDecorations(
+                        for: extended,
+                        defaultColor: fgRGBA,
+                        x: x,
+                        y: y,
+                        into: &quads
+                    )
+                }
+            }
+        }
+
+        // 3. Cursor block.
+        if viewportOffsetRows == 0, !isDimmed {
+            let cursorColor = theme.accent.withAlphaComponent(cursorOn ? 1 : 0.05)
+            let rect = cursorRect
+            quads.append(
+                MetalTerminalRenderer.QuadInstance(
+                    rect: SIMD4<Float>(Float(rect.minX), Float(rect.minY), Float(rect.width), Float(rect.height)),
+                    color: MetalTerminalRenderer.rgba(cursorColor),
+                    style: 0
+                )
             )
         }
-    }
 
-    private func fillBackground(rowY: CGFloat, startCol: Int, endCol: Int, key: BackgroundFillKey, context: CGContext) {
-        guard key.selected || key.color != .defaultBackground else { return }
-        let rect = CGRect(
-            x: originX(col: startCol),
-            y: rowY,
-            width: CGFloat(endCol - startCol) * cellSize.width,
-            height: cellSize.height
-        )
-        context.setFillColor(backgroundColor(for: key).cgColor)
-        context.fill(rect)
-    }
-
-    private func backgroundColor(for key: BackgroundFillKey) -> UIColor {
-        key.selected ? theme.selection : cachedColor(key.color)
-    }
-
-    private func textAttributesKey(for cell: TerminalCell, selected: Bool) -> TextAttributesKey {
-        TextAttributesKey(
-            foreground: selected ? .defaultForeground : cell.foregroundColor,
-            bold: cell.bold,
-            selected: selected,
-            unconfirmed: cell.unconfirmed
+        return MetalTerminalRenderer.Frame(
+            viewportSize: bounds.size,
+            scale: scale,
+            clearColor: MetalTerminalRenderer.rgba(theme.background),
+            quads: quads,
+            glyphs: glyphs,
+            dimOverlayAlpha: isDimmed ? 0.55 : 0,
+            dimOverlayColor: MetalTerminalRenderer.rgba(theme.background)
         )
     }
 
-    private func textAttributes(for key: TextAttributesKey) -> [NSAttributedString.Key: Any] {
-        if let cached = textAttributesCache[key] {
-            return cached
-        }
-
-        // Selection wins over prediction: a highlighted run has to stay legible
-        // against the selection fill whatever the Host has confirmed.
-        let foreground: UIColor
-        if key.selected {
-            foreground = theme.selectedForeground
-        } else if key.unconfirmed {
-            foreground = theme.predict
-        } else {
-            foreground = cachedColor(key.foreground)
-        }
-
-        let attrs: [NSAttributedString.Key: Any] = [
-            .font: key.bold ? boldFont : font,
-            .foregroundColor: foreground
-        ]
-        textAttributesCache[key] = attrs
-        return attrs
+    private func resolvedBackgroundColor(
+        cell: TerminalCell,
+        style: TerminalCellStyle?,
+        selected: Bool
+    ) -> UIColor? {
+        if selected { return theme.selection }
+        let color = style?.background ?? cell.backgroundColor
+        if color == .defaultBackground { return nil }
+        return cachedColor(color)
     }
 
-    private func drawCursor(_ context: CGContext) {
-        // It was white at 22% alpha, which on the day theme's #FBFAF5 paper is
-        // white on near-white — the cursor was very nearly invisible.
-        context.setFillColor(theme.accent.withAlphaComponent(cursorOn ? 1 : 0.05).cgColor)
-        context.fill(cursorRect)
+    private func resolvedForegroundColor(
+        cell: TerminalCell,
+        style: TerminalCellStyle?,
+        selected: Bool
+    ) -> UIColor {
+        if selected { return theme.selectedForeground }
+        if cell.unconfirmed { return theme.predict }
+        let color = style?.foreground ?? cell.foregroundColor
+        return cachedColor(color)
+    }
+
+    private func appendDecorations(
+        for style: TerminalCellStyle,
+        defaultColor: SIMD4<Float>,
+        x: CGFloat,
+        y: CGFloat,
+        into quads: inout [MetalTerminalRenderer.QuadInstance]
+    ) {
+        let decorColor = style.underlineColor.map { MetalTerminalRenderer.rgba(cachedColor($0)) } ?? defaultColor
+        let width = Float(cellSize.width)
+        let fx = Float(x)
+        let fy = Float(y)
+
+        switch style.underline {
+        case .none:
+            break
+        case .single:
+            quads.append(.init(rect: SIMD4(fx, fy + Float(cellSize.height) - 2, width, 1), color: decorColor, style: 0))
+        case .double:
+            quads.append(.init(rect: SIMD4(fx, fy + Float(cellSize.height) - 3, width, 1), color: decorColor, style: 0))
+            quads.append(.init(rect: SIMD4(fx, fy + Float(cellSize.height) - 1, width, 1), color: decorColor, style: 0))
+        case .curly:
+            quads.append(.init(rect: SIMD4(fx, fy + Float(cellSize.height) - 3.5, width, 3), color: decorColor, style: 3))
+        case .dotted:
+            quads.append(.init(rect: SIMD4(fx, fy + Float(cellSize.height) - 2, width, 1.5), color: decorColor, style: 4))
+        case .dashed:
+            quads.append(.init(rect: SIMD4(fx, fy + Float(cellSize.height) - 2, width, 1.5), color: decorColor, style: 5))
+        }
+
+        if style.strikethrough {
+            quads.append(.init(rect: SIMD4(fx, fy + Float(cellSize.height * 0.5), width, 1), color: defaultColor, style: 0))
+        }
+        if style.overline {
+            quads.append(.init(rect: SIMD4(fx, fy + 1, width, 1), color: defaultColor, style: 0))
+        }
+    }
+
+    private func displaySpan(for scalar: UnicodeScalar) -> Int {
+        switch scalar.value {
+        case 0x1100...0x115F, 0x2E80...0xA4CF, 0xAC00...0xD7A3,
+             0xF900...0xFAFF, 0xFE10...0xFE19, 0xFE30...0xFE6F,
+             0xFF00...0xFF60, 0xFFE0...0xFFE6, 0x1F300...0x1FAFF:
+            return 2
+        default:
+            return 1
+        }
+    }
+
+    private func displaySpan(for grapheme: String) -> Int {
+        guard let first = grapheme.unicodeScalars.first else { return 1 }
+        return first.properties.isEmojiPresentation ? 2 : displaySpan(for: first)
     }
 
     private var cursorRect: CGRect {
@@ -468,41 +642,29 @@ final class TerminalView: UIView, UIKeyInput {
     }
 
     /// `animation:mxCaret 1.1s steps(1)` — on for the first 48% of the cycle, then
-    /// `.05` for the rest. Stepped, so it is a timer flipping a flag rather than an
-    /// animation interpolating an alpha.
+    /// `.05` for the rest.
     private static let cursorWidth: CGFloat = 7
     private static let blinkPeriod: TimeInterval = 1.1
     private static let blinkOnFraction = 0.48
 
     private func startBlinking() {
-        blinkTimer?.invalidate()
+        blinkTask?.cancel()
         cursorOn = true
-        scheduleBlink()
-    }
-
-    private func scheduleBlink() {
-        let interval = Self.blinkPeriod * (cursorOn ? Self.blinkOnFraction : 1 - Self.blinkOnFraction)
-        blinkTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated {
+        blinkTask = Task { [weak self] in
+            while !Task.isCancelled {
                 guard let self else { return }
+                let interval = Self.blinkPeriod * (self.cursorOn ? Self.blinkOnFraction : 1 - Self.blinkOnFraction)
+                try? await Task.sleep(for: .seconds(interval))
+                guard !Task.isCancelled else { return }
                 self.cursorOn.toggle()
-                self.setNeedsDisplay(self.cursorRect)
-                self.scheduleBlink()
+                self.scheduleRender(in: [self.cursorRect])
             }
         }
     }
 
     private func stopBlinking() {
-        blinkTimer?.invalidate()
-        blinkTimer = nil
-    }
-
-    private func setNeedsDisplayForCursorMove(fromRow: Int, fromCol: Int, toRow: Int, toCol: Int) {
-        guard fromRow != toRow || fromCol != toCol else { return }
-        setNeedsDisplay(rowRect(fromRow))
-        if toRow != fromRow {
-            setNeedsDisplay(rowRect(toRow))
-        }
+        blinkTask?.cancel()
+        blinkTask = nil
     }
 
     private func rowRect(_ row: Int) -> CGRect {
@@ -513,29 +675,30 @@ final class TerminalView: UIView, UIKeyInput {
         font = fontFace.font(size: fontSize, bold: false)
         boldFont = fontFace.font(size: fontSize, bold: true)
         colorCache.removeAll(keepingCapacity: true)
-        textAttributesCache.removeAll(keepingCapacity: true)
         recalculateMetrics()
+        metalRenderer?.atlas.reconfigure(
+            regularFont: font,
+            boldFont: boldFont,
+            cellSize: cellSize,
+            scale: currentScale
+        )
         reportResizeIfNeeded()
-        setNeedsDisplay()
+        scheduleRender()
     }
 
-    /// The design's line height is 1.42 — 19.9pt at a 14pt font. Deriving it from
-    /// `font.lineHeight` gave about 1.36, which is the font's own leading rather
-    /// than the design's.
+    /// The design's line height is 1.42 — 19.9pt at a 14pt font.
     static let lineHeightRatio: CGFloat = 1.42
 
     private func recalculateMetrics() {
         let sample = "M" as NSString
         let size = sample.size(withAttributes: [.font: font])
         cellSize = CGSize(width: ceil(size.width), height: ceil(font.pointSize * Self.lineHeightRatio))
-        textAttributesCache.removeAll(keepingCapacity: true)
     }
 
     private func cachedColor(_ color: TerminalColor) -> UIColor {
         if let cached = colorCache[color] {
             return cached
         }
-
         let uiColor = theme.color(color)
         colorCache[color] = uiColor
         return uiColor
@@ -557,6 +720,8 @@ final class TerminalView: UIView, UIKeyInput {
 
         if snapshot.cellMode == .full || deltaContainsCompleteGrid {
             cachedVisibleCells = snapshot.cells
+            cachedVisibleStyles = snapshot.styles
+            cachedVisibleGraphemes = snapshot.graphemes
             cachedVisibleRows = snapshot.rows
             cachedVisibleCols = snapshot.cols
             return
@@ -564,6 +729,8 @@ final class TerminalView: UIView, UIKeyInput {
 
         guard cacheMatchesSnapshot else {
             cachedVisibleCells = Array(repeating: TerminalCell(), count: expectedCells)
+            cachedVisibleStyles = snapshot.styles
+            cachedVisibleGraphemes = snapshot.graphemes
             cachedVisibleRows = snapshot.rows
             cachedVisibleCols = snapshot.cols
             mergeVisibleDelta(snapshot)
@@ -585,6 +752,11 @@ final class TerminalView: UIView, UIKeyInput {
                 destinationStart..<(destinationStart + cachedVisibleCols),
                 with: snapshot.cells[sourceStart..<sourceEnd]
             )
+            for col in 0..<cachedVisibleCols {
+                let idx = destinationStart + col
+                cachedVisibleStyles[idx] = snapshot.styles[idx]
+                cachedVisibleGraphemes[idx] = snapshot.graphemes[idx]
+            }
             sourceRow += 1
         }
     }
@@ -642,7 +814,7 @@ final class TerminalView: UIView, UIKeyInput {
         guard rowDelta != 0 else { return }
         viewportOffsetRows = min(max(viewportOffsetRows + rowDelta, 0), cachedScrollbackRows)
         recognizer.setTranslation(.zero, in: self)
-        setNeedsDisplay()
+        scheduleRender()
     }
 
     @objc private func handleLongPress(_ recognizer: UILongPressGestureRecognizer) {
@@ -694,12 +866,6 @@ final class TerminalView: UIView, UIKeyInput {
         return CellPosition(row: globalRow(forVisibleRow: visibleRow), col: col)
     }
 
-    private func isSelected(globalRow: Int, col: Int, in range: CellRange?) -> Bool {
-        guard let range else { return false }
-        let position = CellPosition(row: globalRow, col: col)
-        return range.contains(position)
-    }
-
     private func selectedColumns(globalRow: Int, in range: CellRange?) -> ClosedRange<Int>? {
         guard let range, globalRow >= range.start.row, globalRow <= range.end.row else { return nil }
         let startCol: Int
@@ -732,9 +898,7 @@ final class TerminalView: UIView, UIKeyInput {
         addVisibleRows(for: oldRange, to: &rows)
         addVisibleRows(for: newRange, to: &rows)
         guard !rows.isEmpty else { return }
-        for row in rows {
-            setNeedsDisplay(rowRect(row))
-        }
+        scheduleRender(in: rows.map { rowRect($0) })
     }
 
     private func addVisibleRows(for range: CellRange?, to rows: inout IndexSet) {
@@ -796,8 +960,6 @@ final class TerminalView: UIView, UIKeyInput {
         cachedScrollbackCells[row * cachedScrollbackCols + col]
     }
 
-    /// Presented whether or not anything is selected: with no selection there is
-    /// still Paste, and canPerformAction decides what the menu actually offers.
     private func showCopyMenu(at point: CGPoint) {
         editMenu.presentEditMenu(with: UIEditMenuConfiguration(identifier: nil, sourcePoint: point))
     }
@@ -826,6 +988,10 @@ final class TerminalView: UIView, UIKeyInput {
         inputSink?(bytes)
         focusReported = focused
     }
+}
+
+private extension CGFloat {
+    var nonZero: CGFloat? { self > 0 ? self : nil }
 }
 
 private struct CellPosition: Comparable {
@@ -865,21 +1031,6 @@ private struct CellRange {
         }
         return true
     }
-}
-
-private struct TextAttributesKey: Hashable {
-    var foreground: TerminalColor
-    var bold: Bool
-    var selected: Bool
-    /// Part of the key, not a lookup made after it. The flag is buffer state the
-    /// Host's acknowledgement rewrites, so a cached colour that ignored it would
-    /// outlive the reason it was chosen.
-    var unconfirmed: Bool
-}
-
-private struct BackgroundFillKey: Hashable {
-    var color: TerminalColor
-    var selected: Bool
 }
 
 private extension String {

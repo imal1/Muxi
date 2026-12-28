@@ -1,4 +1,5 @@
 import SwiftUI
+import Synchronization
 import XCTest
 @testable import Muxi
 
@@ -134,7 +135,7 @@ final class FileTransferTests: XCTestCase {
         let contents = Array("0123456789abcdef".utf8)
         try Data(contents).write(to: destination)
 
-        var written: [UInt8] = []
+        let written = Mutex<[UInt8]>([])
         host.reply = { type, id, packet in
             switch type {
             case .stat:
@@ -142,7 +143,7 @@ final class FileTransferTests: XCTestCase {
             case .open:
                 return [SFTPHost.handle(id: id)]
             case .write:
-                written += SFTPHost.writtenBytes(packet) ?? []
+                written.withLock { $0 += SFTPHost.writtenBytes(packet) ?? [] }
                 return [SFTPHost.status(id: id, code: 0)]
             default:
                 return []
@@ -159,7 +160,7 @@ final class FileTransferTests: XCTestCase {
         )
         await transfer.run()
 
-        XCTAssertEqual(written, Array(contents.dropFirst(5)), "the five bytes the host has must not be sent again")
+        XCTAssertEqual(written.withLock { $0 }, Array(contents.dropFirst(5)), "the five bytes the host has must not be sent again")
         XCTAssertEqual(transfer.state, .finished)
         XCTAssertEqual(transfer.received, UInt64(contents.count))
     }
@@ -183,14 +184,17 @@ final class FileTransferTests: XCTestCase {
 
     /// Four bytes a read, from the offset the client asks for.
     private func serve(_ contents: [UInt8], failingAfter chunks: Int = .max) {
-        var served = 0
+        let served = Mutex(0)
         host.reply = { [weak client] type, id, packet in
             switch type {
             case .open:
                 return [SFTPHost.handle(id: id)]
             case .read:
-                served += 1
-                if served > chunks {
+                let count = served.withLock { value -> Int in
+                    value += 1
+                    return value
+                }
+                if count > chunks {
                     client!.fail(SFTPError.disconnected)
                     return []
                 }

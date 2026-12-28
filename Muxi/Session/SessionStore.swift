@@ -1,16 +1,18 @@
 import Foundation
+import Observation
 
 /// Owns the live sessions. They stay resident for as long as the app runs, which
 /// is what the home screen and the session grid render from.
 @MainActor
-final class SessionStore: ObservableObject {
-    @Published private(set) var sessions: [TerminalSession] = []
+@Observable
+final class SessionStore {
+    private(set) var sessions: [TerminalSession] = []
     /// The session the user is looking at — the only one reconnected on return.
-    @Published var displayed: TerminalSession.ID?
+    var displayed: TerminalSession.ID?
     /// The session the terminal is open over, if any. The terminal is presented
     /// above the tab bar rather than inside a tab, so this is what asks for it: any
     /// tab can put a session on screen without first sending the user to Sessions.
-    @Published var presented: TerminalSession?
+    var presented: TerminalSession?
 
     private let makeSession: (ConnectionProfile) -> TerminalSession
 

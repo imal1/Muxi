@@ -12,9 +12,12 @@ struct TerminalScreen: View {
     /// Set when the toolbar's last slot is tapped; the root switches tabs once
     /// this screen is gone.
     @Binding var snippetsRequest: Bool
+    /// Set when a host-key mismatch asks to open Known hosts once this screen closes.
+    @Binding var knownHostsRequest: Bool
 
-    @EnvironmentObject private var sessions: SessionStore
-    @EnvironmentObject private var profiles: ProfileStore
+    @Environment(SessionStore.self) private var sessions
+    @Environment(ProfileStore.self) private var profiles
+    @Environment(RunbookStore.self) private var runbooks
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var systemColorScheme
     @AppStorage(SettingsKey.theme) private var themeChoice = SettingsDefault.theme
@@ -28,10 +31,16 @@ struct TerminalScreen: View {
     @State private var control = false
     @State private var alt = false
 
-    init(session: TerminalSession, editRequest: Binding<ConnectionProfile?>, snippetsRequest: Binding<Bool>) {
+    init(
+        session: TerminalSession,
+        editRequest: Binding<ConnectionProfile?>,
+        snippetsRequest: Binding<Bool>,
+        knownHostsRequest: Binding<Bool> = .constant(false)
+    ) {
         _session = State(initialValue: session)
         _editRequest = editRequest
         _snippetsRequest = snippetsRequest
+        _knownHostsRequest = knownHostsRequest
     }
 
     private var theme: TerminalTheme { themeChoice.resolved(for: systemColorScheme) }
@@ -56,20 +65,18 @@ struct TerminalScreen: View {
                     }
             )
 
-            Observing(session: session) {
-                switch session.state {
-                case .connecting, .idle:
-                    ConnectingView(session: session, theme: theme) {
-                        session.disconnect()
-                        dismiss()
-                    }
-                case .failed(let failure):
-                    FailureView(failure: failure, profile: session.profile, theme: theme) { action in
-                        handle(action)
-                    }
-                case .connected, .disconnected:
-                    terminal
+            switch session.state {
+            case .connecting, .idle:
+                ConnectingView(session: session, theme: theme) {
+                    session.disconnect()
+                    dismiss()
                 }
+            case .failed(let failure):
+                FailureView(failure: failure, profile: session.profile, theme: theme) { action in
+                    handle(action)
+                }
+            case .connected, .disconnected:
+                terminal
             }
         }
         .background(Color(theme.background))
@@ -85,8 +92,8 @@ struct TerminalScreen: View {
                 },
                 onDone: { showingGrid = false }
             )
-            .environmentObject(sessions)
-            .environmentObject(profiles)
+            .environment(sessions)
+            .environment(profiles)
             .presentationDetents([.medium, .large])
         }
         .task(id: session.id) {
@@ -123,7 +130,13 @@ struct TerminalScreen: View {
             }
 
             if showingDrawer {
-                AIDrawer(theme: theme, bracketedPaste: session.bracketedPasteEnabled, send: session.write) {
+                AIDrawer(
+                    theme: theme,
+                    bracketedPaste: session.bracketedPasteEnabled,
+                    semanticPrompt: session.semanticPrompt,
+                    onSaveRunbook: { runbooks.save($0) },
+                    send: session.write
+                ) {
                     showingDrawer = false
                 }
             }
@@ -170,29 +183,18 @@ struct TerminalScreen: View {
         case .editProfile:
             editRequest = session.profile
             dismiss()
+        case .forgetHostKey:
+            KnownHostStore.shared.forget(host: session.profile.host, port: session.profile.port)
+            Task { await connect() }
+        case .openKnownHosts:
+            knownHostsRequest = true
+            dismiss()
         case .dismiss:
             dismiss()
         }
     }
 }
 
-/// The session is held in @State above so the grid can swap it, and @State does
-/// not subscribe to an ObservableObject. Anything that reads the session's own
-/// state goes in here, which does.
-private struct Observing<Content: View>: View {
-    @ObservedObject var session: TerminalSession
-    @ViewBuilder var content: () -> Content
-
-    var body: some View { content() }
-}
-
-/// A run in progress: which step is next, how many there are, and the one control
-/// that writes it. It sits between the terminal and the toolbar because the
-/// output it is about is directly above it.
-///
-/// There is no tick, cross or status anywhere on it. Whether `make test` passed
-/// is on the screen above, and an app that guessed would be wrong at the moment
-/// it mattered most.
 private struct RunbookBar: View {
     let runbook: Runbook
     /// How many steps have been written. Also the index of the next one.
@@ -266,7 +268,7 @@ private struct RunbookBar: View {
 }
 
 private struct TerminalTopBar: View {
-    @ObservedObject var session: TerminalSession
+    let session: TerminalSession
     let theme: TerminalTheme
     /// The AI control is the only one in the bar with an active state.
     let drawerOpen: Bool
