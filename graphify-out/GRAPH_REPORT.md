@@ -1,7 +1,7 @@
 # Graph Report - Muxi  (2026-12-28)
 
 ## Corpus Check
-- 206 files · ~251,814 words
+- 206 files · ~251,890 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .xcstrings 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f033d6d4`
+- Built from commit: `c559f852`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

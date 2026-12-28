@@ -96,7 +96,17 @@ extension MuxiUITests {
         addTeardownBlock { try await server.stop() }
         let name = "cancel\(server.port)"
         launch()
-        tap(app.buttons["welcome.sessions"])
+        // On a cold simulator the first tap can be lost. New host is in the
+        // accessibility tree even while the welcome screen covers it.
+        let sessions = app.buttons["welcome.sessions"]
+        tap(sessions)
+        if !sessions.waitForNonExistence(timeout: 5), sessions.isHittable {
+            sessions.tap()
+        }
+        guard sessions.waitForNonExistence(timeout: 5) else {
+            XCTFail("The welcome screen still covers Sessions")
+            return
+        }
         tap(app.buttons["New host"])
         saveHost(name, port: server.port)
         tap(button(containing: name))
@@ -253,8 +263,11 @@ extension MuxiUITests {
         wait(app.staticTexts[endpoint])
         let remove = app.buttons["knownHost.remove.\(endpoint)"]
         wait(remove)
-        XCTAssertGreaterThanOrEqual(remove.frame.width, 44)
-        XCTAssertGreaterThanOrEqual(remove.frame.height, 44)
+        // Accessibility can report a 44 pt frame as 43.99999999999994 after coordinate conversion.
+        let frame = remove.frame
+        let roundingTolerance: CGFloat = 1e-6
+        XCTAssertGreaterThanOrEqual(frame.width + roundingTolerance, 44)
+        XCTAssertGreaterThanOrEqual(frame.height + roundingTolerance, 44)
         XCTAssertEqual(server.events.shellCount, 1)
         tap(app.navigationBars["Keys and credentials"].buttons["Done"])
         XCTAssertTrue(app.navigationBars["Keys and credentials"].waitForNonExistence(timeout: 5))
