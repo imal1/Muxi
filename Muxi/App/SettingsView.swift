@@ -146,7 +146,7 @@ struct SettingsView: View {
             toggleRow(
                 "Unlock stored keys with Face ID",
                 subtitle: "Asked for once per connection, when the key is read",
-                isOn: Binding(get: { keyPresence }, set: applyKeyPresence)
+                isOn: Binding(get: { keyPresence }, set: { applyKeyPresence($0) })
             )
         }
         .alert(
