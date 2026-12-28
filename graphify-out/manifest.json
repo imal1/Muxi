@@ -1,19 +1,19 @@
 {
   "Benchmarks/CoreBenchmarks/Package.swift": {
-    "mtime": 1798430563.391101,
-    "seen": 1798433023.904027,
+    "mtime": 1798444380.953344,
+    "seen": 1798446654.490029,
     "ast_hash": "77968d5b69f04812b5274e9bf996e15a",
     "semantic_hash": ""
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalBuffer.swift": {
-    "mtime": 1798429495.4752257,
-    "seen": 1798433023.904029,
+    "mtime": 1798444380.972494,
+    "seen": 1798446654.490031,
     "ast_hash": "69bf1794a8fa87f6bb6dd6ea2dd44175",
     "semantic_hash": ""
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/TerminalCell.swift": {
-    "mtime": 1798429495.44998,
-    "seen": 1798433023.9040298,
+    "mtime": 1798444380.9731681,
+    "seen": 1798446654.4900322,
     "ast_hash": "abd614f3f5321235ba8e00dcd80176ab",
     "semantic_hash": ""
   },
@@ -30,8 +30,8 @@
     "semantic_hash": ""
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/main.swift": {
-    "mtime": 1798430586.3720222,
-    "seen": 1798433023.904032,
+    "mtime": 1798444380.9538922,
+    "seen": 1798446654.4900339,
     "ast_hash": "d6fc669926142d599a69582d9a198f17",
     "semantic_hash": ""
   },
@@ -42,38 +42,38 @@
     "semantic_hash": ""
   },
   "Muxi/Diagnostics/TerminalSignposts.swift": {
-    "mtime": 1798428757.8392167,
-    "seen": 1798433023.904045,
+    "mtime": 1798444380.9671268,
+    "seen": 1798446654.490047,
     "ast_hash": "8dbf08b25a64090c6990a69bb922b9fc",
     "semantic_hash": ""
   },
   "Muxi/Session/ConnectionProfile.swift": {
-    "mtime": 1798430264.5098453,
-    "seen": 1798433023.904046,
+    "mtime": 1798444380.9679885,
+    "seen": 1798446654.4900491,
     "ast_hash": "34be61cb5208267088738001e976dcec",
     "semantic_hash": ""
   },
   "Muxi/Session/TerminalEngine.swift": {
-    "mtime": 1798429578.8734174,
-    "seen": 1798433023.9040499,
+    "mtime": 1798444380.971155,
+    "seen": 1798446654.4900532,
     "ast_hash": "d0100eb594b3a4cf15e36b8b8362cf1f",
     "semantic_hash": ""
   },
   "Muxi/Session/TerminalSession.swift": {
-    "mtime": 1798430264.5291278,
-    "seen": 1798433023.9040499,
+    "mtime": 1798444380.9715533,
+    "seen": 1798446654.4900532,
     "ast_hash": "7ea90ab72f617b58d245a9221ffcc457",
     "semantic_hash": ""
   },
   "Muxi/TerminalCore/TerminalBuffer.swift": {
-    "mtime": 1798429495.4752257,
-    "seen": 1798433023.9040508,
+    "mtime": 1798444380.972494,
+    "seen": 1798446654.490054,
     "ast_hash": "69bf1794a8fa87f6bb6dd6ea2dd44175",
     "semantic_hash": ""
   },
   "Muxi/TerminalCore/TerminalCell.swift": {
-    "mtime": 1798429495.44998,
-    "seen": 1798433023.9040508,
+    "mtime": 1798444380.9731681,
+    "seen": 1798446654.490054,
     "ast_hash": "abd614f3f5321235ba8e00dcd80176ab",
     "semantic_hash": ""
   },
@@ -90,32 +90,32 @@
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalHostView.swift": {
-    "mtime": 1798429260.7968214,
-    "seen": 1798433023.904056,
+    "mtime": 1798444380.974035,
+    "seen": 1798446654.490059,
     "ast_hash": "e680975a5668907b6e9b6d1e06a505b4",
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalInputEncoder.swift": {
-    "mtime": 1798429678.156471,
-    "seen": 1798433023.904056,
+    "mtime": 1798444380.9744759,
+    "seen": 1798446654.49006,
     "ast_hash": "eaca221d59f3e5814535a29778a049b1",
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalView.swift": {
-    "mtime": 1798430009.289026,
-    "seen": 1798433023.904057,
+    "mtime": 1798444380.9752936,
+    "seen": 1798446654.490061,
     "ast_hash": "7d8832c089c968a2600b0d8bbdd7e6b3",
     "semantic_hash": ""
   },
   "Muxi/Transport/SSHTransport.swift": {
-    "mtime": 1798430446.6557767,
-    "seen": 1798433023.9040608,
+    "mtime": 1798444380.978068,
+    "seen": 1798446654.4900649,
     "ast_hash": "9091dfe539a835165858ba56e6f561d4",
     "semantic_hash": ""
   },
   "Muxi/Transport/TerminalTransport.swift": {
-    "mtime": 1798430264.49579,
-    "seen": 1798433023.9040608,
+    "mtime": 1798444380.9789245,
+    "seen": 1798446654.4900649,
     "ast_hash": "d6f74614a82450dc1cdd990721e86910",
     "semantic_hash": ""
   },
@@ -138,8 +138,8 @@
     "semantic_hash": ""
   },
   "Scripts/check.sh": {
-    "mtime": 1798430616.8458714,
-    "seen": 1798433023.9040792,
+    "mtime": 1798444380.985194,
+    "seen": 1798446654.4900868,
     "ast_hash": "b8ee8e26a5b7e3594a9031aaef3ebcb7",
     "semantic_hash": ""
   },
@@ -228,8 +228,8 @@
     "semantic_hash": ""
   },
   "project.yml": {
-    "mtime": 1798441948.8206053,
-    "seen": 1798442031.3130088,
+    "mtime": 1798444381.001092,
+    "seen": 1798446654.490147,
     "ast_hash": "62663a69d49e19e4666120080308408f",
     "semantic_hash": ""
   },
@@ -396,20 +396,20 @@
     "semantic_hash": ""
   },
   "Muxi/Transport/KnownHostStore.swift": {
-    "mtime": 1798440039.5816321,
-    "seen": 1798440441.187189,
+    "mtime": 1798444380.9755485,
+    "seen": 1798446654.490062,
     "ast_hash": "cbda3d2a6eb0f4ffbe9012ffdd72ed29",
     "semantic_hash": ""
   },
   "MuxiTests/FakeTransport.swift": {
-    "mtime": 1798428878.5815778,
-    "seen": 1798433023.904062,
+    "mtime": 1798444380.9794812,
+    "seen": 1798446654.490067,
     "ast_hash": "3e85627bbd0dfc7a73211e2dfd2c9fdb",
     "semantic_hash": ""
   },
   "MuxiTests/KnownHostStoreTests.swift": {
-    "mtime": 1798440357.8835158,
-    "seen": 1798440441.187207,
+    "mtime": 1798444380.980356,
+    "seen": 1798446654.490068,
     "ast_hash": "e765944b5fed64ec8686e640f6cc518c",
     "semantic_hash": ""
   },
@@ -420,26 +420,26 @@
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalTheme.swift": {
-    "mtime": 1798429495.4637885,
-    "seen": 1798433023.904057,
+    "mtime": 1798444380.974952,
+    "seen": 1798446654.490061,
     "ast_hash": "8d79878c96a7b37940b18cbfd0642b1f",
     "semantic_hash": ""
   },
   "Muxi/App/AIDrawer.swift": {
-    "mtime": 1798431574.491465,
-    "seen": 1798433023.904033,
+    "mtime": 1798444380.9542277,
+    "seen": 1798446654.4900339,
     "ast_hash": "44b6206a49748bff11afde3309c5c2a0",
     "semantic_hash": ""
   },
   "Muxi/App/ConnectingView.swift": {
-    "mtime": 1798430264.5442095,
-    "seen": 1798433023.9040341,
+    "mtime": 1798444380.9554992,
+    "seen": 1798446654.490036,
     "ast_hash": "102775767c176df4a44bd0580df56c12",
     "semantic_hash": ""
   },
   "Muxi/App/FailureView.swift": {
-    "mtime": 1798440329.4746065,
-    "seen": 1798440441.187166,
+    "mtime": 1798444380.9605017,
+    "seen": 1798446654.490036,
     "ast_hash": "803d0a55f9995da87688eff7e0f9f5ee",
     "semantic_hash": ""
   },
@@ -450,20 +450,20 @@
     "semantic_hash": ""
   },
   "Muxi/App/HomeView.swift": {
-    "mtime": 1798440329.4773607,
-    "seen": 1798440441.187168,
+    "mtime": 1798444380.9621825,
+    "seen": 1798446654.490038,
     "ast_hash": "450ec5147ba2de9d218125c434899053",
     "semantic_hash": ""
   },
   "Muxi/App/KeyToolbar.swift": {
-    "mtime": 1798429269.5377736,
-    "seen": 1798433023.9040372,
+    "mtime": 1798444380.9626184,
+    "seen": 1798446654.490038,
     "ast_hash": "735789de105f34a1260b7272ab07d54e",
     "semantic_hash": ""
   },
   "Muxi/App/KnownHostsView.swift": {
-    "mtime": 1798440329.4790292,
-    "seen": 1798440441.18717,
+    "mtime": 1798444380.9632397,
+    "seen": 1798446654.490039,
     "ast_hash": "b58f197952a9d432c123587ade0a8e7a",
     "semantic_hash": ""
   },
@@ -474,14 +474,14 @@
     "semantic_hash": ""
   },
   "Muxi/App/RootView.swift": {
-    "mtime": 1798429260.7563112,
-    "seen": 1798433023.904041,
+    "mtime": 1798444380.9646742,
+    "seen": 1798446654.490043,
     "ast_hash": "e6cb37c848564b05e14a785acc7489a4",
     "semantic_hash": ""
   },
   "Muxi/App/SessionGridView.swift": {
-    "mtime": 1798429277.131197,
-    "seen": 1798433023.904042,
+    "mtime": 1798444380.965188,
+    "seen": 1798446654.4900439,
     "ast_hash": "3701477bddab526b54b6a2b55fb63652",
     "semantic_hash": ""
   },
@@ -492,26 +492,26 @@
     "semantic_hash": ""
   },
   "Muxi/App/SettingsView.swift": {
-    "mtime": 1798442722.081845,
-    "seen": 1798442727.573931,
+    "mtime": 1798444380.965543,
+    "seen": 1798446654.4900448,
     "ast_hash": "1917bbeb954351e5ffc74d3dcc1c39be",
     "semantic_hash": ""
   },
   "Muxi/App/TerminalScreen.swift": {
-    "mtime": 1798437418.957657,
-    "seen": 1798440441.187176,
+    "mtime": 1798444380.9663413,
+    "seen": 1798446654.490046,
     "ast_hash": "b0abbbc65b37ab67bd141a59ac543301",
     "semantic_hash": ""
   },
   "Muxi/Session/ProfileStore.swift": {
-    "mtime": 1798430343.675405,
-    "seen": 1798433023.9040482,
+    "mtime": 1798444380.9690979,
+    "seen": 1798446654.49005,
     "ast_hash": "d70a5b86bf77d77d786c3c60a3a3bc1d",
     "semantic_hash": ""
   },
   "Muxi/Session/SessionStore.swift": {
-    "mtime": 1798429234.5418537,
-    "seen": 1798433023.904049,
+    "mtime": 1798444380.9706013,
+    "seen": 1798446654.490051,
     "ast_hash": "3a81e483dafafe3d6faa29634e327661",
     "semantic_hash": ""
   },
@@ -636,8 +636,8 @@
     "semantic_hash": ""
   },
   "Muxi/Transport/SSHKeyStore.swift": {
-    "mtime": 1798431574.462422,
-    "seen": 1798433023.90406,
+    "mtime": 1798444380.977429,
+    "seen": 1798446654.4900649,
     "ast_hash": "798b79efe38ce1e045dd8349d58bfce1",
     "semantic_hash": ""
   },
@@ -786,8 +786,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/RootTabView.swift": {
-    "mtime": 1798438498.2775648,
-    "seen": 1798440441.1871731,
+    "mtime": 1798444380.963921,
+    "seen": 1798446654.490043,
     "ast_hash": "ac4a04734b2a135f8965595240574b2d",
     "semantic_hash": ""
   },
@@ -804,20 +804,20 @@
     "semantic_hash": ""
   },
   "Muxi/App/AppLock.swift": {
-    "mtime": 1798429234.5798328,
-    "seen": 1798433023.9040341,
+    "mtime": 1798444380.954813,
+    "seen": 1798446654.490035,
     "ast_hash": "e0beec89681709aa14aa0453038125cb",
     "semantic_hash": ""
   },
   "Muxi/App/SnippetsView.swift": {
-    "mtime": 1798429269.5190396,
-    "seen": 1798433023.904043,
+    "mtime": 1798444380.9660313,
+    "seen": 1798446654.490046,
     "ast_hash": "a1dcd3565dafcb03b90809edb8e4c9ef",
     "semantic_hash": ""
   },
   "Muxi/Session/RunbookStore.swift": {
-    "mtime": 1798430343.6983745,
-    "seen": 1798433023.9040482,
+    "mtime": 1798444380.9699194,
+    "seen": 1798446654.490051,
     "ast_hash": "e7ec266533b52ec4437752c8d2964e39",
     "semantic_hash": ""
   },
@@ -828,44 +828,44 @@
     "semantic_hash": ""
   },
   "Muxi/Transport/SFTPClient.swift": {
-    "mtime": 1798428757.8624587,
-    "seen": 1798433023.904059,
+    "mtime": 1798444380.976584,
+    "seen": 1798446654.4900632,
     "ast_hash": "bb50120db615df188da4cbd659500e51",
     "semantic_hash": ""
   },
   "Muxi/Transport/SFTPConnection.swift": {
-    "mtime": 1798430113.8663628,
-    "seen": 1798433023.90406,
+    "mtime": 1798444380.9768264,
+    "seen": 1798446654.490064,
     "ast_hash": "82d1a7990ea8bbc7b3fda5b522cd019a",
     "semantic_hash": ""
   },
   "MuxiTests/SFTPClientTests.swift": {
-    "mtime": 1798429138.8854406,
-    "seen": 1798433023.904067,
+    "mtime": 1798444380.982089,
+    "seen": 1798446654.4900732,
     "ast_hash": "4c01a996f4aff5cde1ac38a9b8f4cffd",
     "semantic_hash": ""
   },
   "Muxi/App/FilesView.swift": {
-    "mtime": 1798429277.1152203,
-    "seen": 1798433023.904035,
+    "mtime": 1798444380.9615602,
+    "seen": 1798446654.490037,
     "ast_hash": "ec547700627a18227f383b8e35d1a535",
     "semantic_hash": ""
   },
   "Muxi/Session/FilesStore.swift": {
-    "mtime": 1798429234.5635312,
-    "seen": 1798433023.904047,
+    "mtime": 1798444380.9684222,
+    "seen": 1798446654.4900491,
     "ast_hash": "625241babf86667c85dfecab914e4ef9",
     "semantic_hash": ""
   },
   "MuxiTests/FileTransferTests.swift": {
-    "mtime": 1798429089.834344,
-    "seen": 1798433023.904062,
+    "mtime": 1798444380.9799335,
+    "seen": 1798446654.490067,
     "ast_hash": "812a08622d4fa08c63bc466d07e44674",
     "semantic_hash": ""
   },
   "MuxiTests/SFTPHost.swift": {
-    "mtime": 1798429059.9861548,
-    "seen": 1798433023.904067,
+    "mtime": 1798444380.9824696,
+    "seen": 1798446654.4900742,
     "ast_hash": "7f258eee35e394feac95c5327c3545a3",
     "semantic_hash": ""
   },
@@ -1020,8 +1020,8 @@
     "semantic_hash": ""
   },
   "Muxi/App/WelcomeView.swift": {
-    "mtime": 1798429260.805079,
-    "seen": 1798433023.904044,
+    "mtime": 1798444380.9667368,
+    "seen": 1798446654.490047,
     "ast_hash": "57ed10c3b5453049464f0b9562c05ee5",
     "semantic_hash": ""
   },
@@ -1086,26 +1086,26 @@
     "semantic_hash": ""
   },
   "MuxiTests/PersistenceBoundaryTests.swift": {
-    "mtime": 1798430309.9833496,
-    "seen": 1798433023.904066,
+    "mtime": 1798444380.9812818,
+    "seen": 1798446654.490071,
     "ast_hash": "7e624e050678f886d54ee8c2cb645447",
     "semantic_hash": ""
   },
   "MuxiTests/SFTPProtocolTests.swift": {
-    "mtime": 1798429060.009075,
-    "seen": 1798433023.904068,
+    "mtime": 1798444380.9828339,
+    "seen": 1798446654.4900742,
     "ast_hash": "a81062f829ce71e8bbfb740651b5d789",
     "semantic_hash": ""
   },
   "MuxiTests/SSHIntegrationTests.swift": {
-    "mtime": 1798430415.977002,
-    "seen": 1798433023.904068,
+    "mtime": 1798444380.9832401,
+    "seen": 1798446654.4900749,
     "ast_hash": "d039d9e4f965100319f0a3c4aa83db95",
     "semantic_hash": ""
   },
   "MuxiTests/SSHKeyBoundaryTests.swift": {
-    "mtime": 1798429158.3496704,
-    "seen": 1798433023.9040692,
+    "mtime": 1798444380.9835098,
+    "seen": 1798446654.4900749,
     "ast_hash": "c164295fa806a7491177639258bc7817",
     "semantic_hash": ""
   },
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "MuxiUITests/ConnectionFlows.swift": {
-    "mtime": 1798440357.8828592,
-    "seen": 1798440441.187219,
-    "ast_hash": "e27eb815d77f2c03363b53808ffe521d",
+    "mtime": 1798446650.7220635,
+    "seen": 1798446654.4900842,
+    "ast_hash": "c571d610939454f3e74cbc6c7b080aeb",
     "semantic_hash": ""
   },
   "MuxiUITests/MuxiUITests.swift": {
@@ -1176,8 +1176,8 @@
     "semantic_hash": ""
   },
   "TestSupport/LoopbackSSHServer.swift": {
-    "mtime": 1798437507.2525232,
-    "seen": 1798440441.187222,
+    "mtime": 1798444380.9862292,
+    "seen": 1798446654.490089,
     "ast_hash": "5c19425d65a437dcba7fe25320899da2",
     "semantic_hash": ""
   },
@@ -1524,92 +1524,92 @@
     "semantic_hash": ""
   },
   "Benchmarks/CoreBenchmarks/Sources/CoreBenchmarks/GhosttyTerminal.swift": {
-    "mtime": 1798431574.5261462,
-    "seen": 1798433023.904028,
+    "mtime": 1798444380.9719756,
+    "seen": 1798446654.49003,
     "ast_hash": "3316218988a137316ea62ff51d45edee",
     "semantic_hash": ""
   },
   "Muxi/App/MuxiIntents.swift": {
-    "mtime": 1798430330.1598842,
-    "seen": 1798433023.904038,
+    "mtime": 1798444380.9635255,
+    "seen": 1798446654.49004,
     "ast_hash": "2cbc98021a70412db212c851ecb61471",
     "semantic_hash": ""
   },
   "Muxi/Session/MuxiModelContainer.swift": {
-    "mtime": 1798434450.5723917,
-    "seen": 1798434656.872881,
+    "mtime": 1798444380.9686568,
+    "seen": 1798446654.49005,
     "ast_hash": "3e914307507d0dbaa0471489484a08b0",
     "semantic_hash": ""
   },
   "Muxi/Session/TerminalAssistant.swift": {
-    "mtime": 1798430309.9974573,
-    "seen": 1798433023.904049,
+    "mtime": 1798444380.9708943,
+    "seen": 1798446654.490052,
     "ast_hash": "539f255e1d344e07da5cd8e1c5a5a575",
     "semantic_hash": ""
   },
   "Muxi/TerminalCore/GhosttyTerminal.swift": {
-    "mtime": 1798431574.5261462,
-    "seen": 1798433023.9040499,
+    "mtime": 1798444380.9719756,
+    "seen": 1798446654.4900532,
     "ast_hash": "3316218988a137316ea62ff51d45edee",
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/GlyphAtlas.swift": {
-    "mtime": 1798429909.8959792,
-    "seen": 1798433023.904054,
+    "mtime": 1798444380.9734204,
+    "seen": 1798446654.490057,
     "ast_hash": "96f3105833683e5c7086a1861b282381",
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/MetalTerminalRenderer.swift": {
-    "mtime": 1798430035.0482025,
-    "seen": 1798433023.904055,
+    "mtime": 1798444380.9737825,
+    "seen": 1798446654.490058,
     "ast_hash": "f4f163eb0305d348d887d805f9699789",
     "semantic_hash": ""
   },
   "Muxi/TerminalUI/TerminalShaders.swift": {
-    "mtime": 1798430035.0259314,
-    "seen": 1798433023.904056,
+    "mtime": 1798444380.9746897,
+    "seen": 1798446654.49006,
     "ast_hash": "51d82e971d2101308e85ed6b731dd6be",
     "semantic_hash": ""
   },
   "Muxi/Transport/MoshTransport.swift": {
-    "mtime": 1798432189.5520337,
-    "seen": 1798433023.9040582,
+    "mtime": 1798444380.9759178,
+    "seen": 1798446654.490062,
     "ast_hash": "80c27bdd1b708a44906650b7c94be253",
     "semantic_hash": ""
   },
   "Muxi/Transport/PostQuantumKEX.swift": {
-    "mtime": 1798430216.3725681,
-    "seen": 1798433023.904059,
+    "mtime": 1798444380.9761267,
+    "seen": 1798446654.4900632,
     "ast_hash": "69ddce5741fcf78c13f4aa2ec61886e2",
     "semantic_hash": ""
   },
   "MuxiTests/ModernArchitectureTests.swift": {
-    "mtime": 1798434450.592981,
-    "seen": 1798434656.872923,
+    "mtime": 1798444380.9808578,
+    "seen": 1798446654.49007,
     "ast_hash": "ed6bab717bb543085e70eead498e5543",
     "semantic_hash": ""
   },
   "Packages/GhosttyVt/Package.swift": {
-    "mtime": 1798429390.8446672,
-    "seen": 1798433023.9040792,
+    "mtime": 1798444380.9846115,
+    "seen": 1798446654.4900858,
     "ast_hash": "ba354cd0197048165fc1c5ef6c7052f7",
     "semantic_hash": ""
   },
   "MuxiTests/RealDeviceTests.swift": {
-    "mtime": 1798434572.2910473,
-    "seen": 1798434656.872927,
+    "mtime": 1798444380.9817092,
+    "seen": 1798446654.490072,
     "ast_hash": "700355078e760b178e471a2eec181c1c",
     "semantic_hash": ""
   },
   "MuxiUITests/RealDeviceSmokeTests.swift": {
-    "mtime": 1798434450.6117494,
-    "seen": 1798434656.8729532,
+    "mtime": 1798444380.984161,
+    "seen": 1798446654.4900851,
     "ast_hash": "e254de59f3dbe4fd4d9948e529edf959",
     "semantic_hash": ""
   },
   "Scripts/test-device.sh": {
-    "mtime": 1798436585.52544,
-    "seen": 1798440441.187221,
+    "mtime": 1798444380.9857843,
+    "seen": 1798446654.4900868,
     "ast_hash": "3128493de315bed8452c244161836813",
     "semantic_hash": ""
   }
