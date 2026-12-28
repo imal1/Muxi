@@ -79,6 +79,13 @@ struct TerminalTheme: Equatable {
         case .ansi(let index):
             guard index >= 0, index < palette.count else { return foreground }
             return palette[index]
+        case .rgb(let red, let green, let blue):
+            return UIColor(
+                red: CGFloat(red) / 255.0,
+                green: CGFloat(green) / 255.0,
+                blue: CGFloat(blue) / 255.0,
+                alpha: 1
+            )
         }
     }
 }

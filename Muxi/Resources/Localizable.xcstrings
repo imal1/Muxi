@@ -993,6 +993,38 @@
         }
       }
     },
+    "Forget fingerprint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget fingerprint"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘记指纹"
+          }
+        }
+      }
+    },
+    "Forget fingerprint and retry": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget fingerprint and retry"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忘记旧指纹并重试"
+          }
+        }
+      }
+    },
     "Generate a key": {
       "localizations": {
         "en": {
@@ -1373,6 +1405,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muxi 已锁定"
+          }
+        }
+      }
+    },
+    "Muxi will reconnect immediately and trust the key it receives. Continue only if you have verified the new fingerprint.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muxi will reconnect immediately and trust the key it receives. Continue only if you have verified the new fingerprint."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muxi 将立即重连并信任收到的主机密钥。请仅在核对新指纹无误后继续。"
           }
         }
       }
@@ -1921,18 +1969,18 @@
         }
       }
     },
-    "Remove this host?": {
+    "Remove the saved fingerprint?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove this host?"
+            "value": "Remove the saved fingerprint?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "移除这台主机？"
+            "value": "移除已保存的指纹？"
           }
         }
       }
@@ -2657,22 +2705,6 @@
         }
       }
     },
-    "The next connection to it will be trusted on sight, as if for the first time.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The next connection to it will be trusted on sight, as if for the first time."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下一次连接会像第一次那样直接信任它。"
-          }
-        }
-      }
-    },
     "The passcode stands in where there is no biometry": {
       "localizations": {
         "en": {
@@ -2717,22 +2749,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已存密钥保持原状"
-          }
-        }
-      }
-    },
-    "To connect again, remove this host from Known hosts, having checked the fingerprint against the machine itself.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To connect again, remove this host from Known hosts, having checked the fingerprint against the machine itself."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要再次连接，请先对着机器本身核对指纹，然后在「已知主机」中移除它。"
           }
         }
       }
@@ -2913,6 +2929,22 @@
         }
       }
     },
+    "Verify the new fingerprint on the server before removing the old one.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify the new fingerprint on the server before removing the old one."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在服务器上核对新指纹，确认无误后再移除旧指纹。"
+          }
+        }
+      }
+    },
     "Waiting for input": {
       "localizations": {
         "en": {
@@ -2973,6 +3005,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "渲染为可点卡片，不改终端字节流"
+          }
+        }
+      }
+    },
+    "Your host profile will be kept. Muxi will trust the key it receives on the next connection.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your host profile will be kept. Muxi will trust the key it receives on the next connection."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主机配置会保留。下次连接时，Muxi 会直接信任收到的主机密钥。"
           }
         }
       }

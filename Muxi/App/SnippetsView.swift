@@ -10,9 +10,9 @@ import SwiftUI
 struct SnippetsView: View {
     let theme: TerminalTheme
 
-    @EnvironmentObject private var runbooks: RunbookStore
-    @EnvironmentObject private var sessions: SessionStore
-    @EnvironmentObject private var profiles: ProfileStore
+    @Environment(RunbookStore.self) private var runbooks
+    @Environment(SessionStore.self) private var sessions
+    @Environment(ProfileStore.self) private var profiles
     @Environment(\.languageMetrics) private var metrics
     @Environment(\.locale) private var locale
     @Environment(\.openWelcome) private var openWelcome

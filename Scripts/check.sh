@@ -405,6 +405,15 @@ fi
 
 section "TerminalCore"
 if command -v swiftc >/dev/null 2>&1; then
+  GHOSTTY_MACOS_DIR="$(find "${ROOT_DIR}/Benchmarks/CoreBenchmarks/.build/artifacts" "${HOME}/Library/Developer/Xcode/DerivedData" -type d -path "*/ghostty-vt.xcframework/macos-arm64_x86_64" 2>/dev/null | head -n 1)"
+  if [[ -z "${GHOSTTY_MACOS_DIR}" ]]; then
+    (cd "${ROOT_DIR}" && swift package --package-path Benchmarks/CoreBenchmarks resolve >/dev/null 2>&1 || true)
+    GHOSTTY_MACOS_DIR="$(find "${ROOT_DIR}/Benchmarks/CoreBenchmarks/.build/artifacts" "${HOME}/Library/Developer/Xcode/DerivedData" -type d -path "*/ghostty-vt.xcframework/macos-arm64_x86_64" 2>/dev/null | head -n 1)"
+  fi
+  GHOSTTY_SWIFTC_FLAGS=()
+  if [[ -n "${GHOSTTY_MACOS_DIR}" ]]; then
+    GHOSTTY_SWIFTC_FLAGS=(-I "${GHOSTTY_MACOS_DIR}/Headers" -L "${GHOSTTY_MACOS_DIR}" -lghostty-vt)
+  fi
   TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/muxi-core-check.XXXXXX")"
   HARNESS="${TMP_DIR}/main.swift"
   BINARY="${TMP_DIR}/corecheck"
@@ -471,7 +480,7 @@ print("corecheck ok")
 SWIFT
 
   run_or_fail "TerminalCore compiles" \
-    swiftc "${ROOT_DIR}"/Muxi/TerminalCore/*.swift "${HARNESS}" -o "${BINARY}"
+    swiftc "${GHOSTTY_SWIFTC_FLAGS[@]}" "${ROOT_DIR}"/Muxi/TerminalCore/*.swift "${HARNESS}" -o "${BINARY}"
 
   if [[ -x "${BINARY}" ]]; then
     run_or_fail "TerminalCore behavior harness" "${BINARY}"
@@ -541,7 +550,7 @@ print("enginecheck ok")
 SWIFT
 
   run_or_fail "TerminalEngine diagnostics compile" \
-    swiftc "${ROOT_DIR}"/Muxi/TerminalCore/*.swift \
+    swiftc "${GHOSTTY_SWIFTC_FLAGS[@]}" "${ROOT_DIR}"/Muxi/TerminalCore/*.swift \
       "${ROOT_DIR}"/Muxi/Diagnostics/*.swift \
       "${ROOT_DIR}"/Muxi/Session/TerminalEngine.swift \
       "${ENGINE_HARNESS}" \

@@ -33,7 +33,7 @@ extension MuxiUITests {
         tap(app.buttons["New host"])
         saveHost(name, port: server.port) {
             XCTAssertFalse(app.buttons["Agent"].isEnabled)
-            XCTAssertFalse(app.buttons["Mosh"].isEnabled)
+            XCTAssertTrue(app.buttons["Mosh"].isEnabled)
             // Bring the tmux section above the keyboard before tapping the
             // switch. A tap that also scrolls the form can miss the switch.
             fill(app.textFields["profile.tmuxSession"], "worker", replacing: 4)
@@ -222,5 +222,64 @@ extension MuxiUITests {
         wait(app.staticTexts["/home/tester"])
         XCTAssertEqual(server.events.passwordAttempts, 3)
         XCTAssertEqual(server.events.shellCount, 1)
+    }
+
+    func testHostKeyChangeCanOpenKnownHostsAndForgetFingerprintToReconnect() async throws {
+        let server = try await server()
+        let name = "rotated\(server.port)"
+        startHost(name, server: server)
+        XCTAssertEqual(server.events.shellCount, 1)
+
+        // Close the live session, rotate the host key, and dial again to trigger hostKeyChanged.
+        tap(app.buttons["Back"])
+        let live = button(containing: "ready")
+        wait(live)
+        live.press(forDuration: 0.8)
+        tap(app.buttons["Close"])
+        XCTAssertTrue(live.waitForNonExistence(timeout: 5))
+
+        server.rotateHostKey()
+        tap(button(containing: name))
+        wait(app.staticTexts["127.0.0.1 is not the machine it was"])
+
+        // Cancelling keeps the old fingerprint in Known hosts and does not retry.
+        let retry = app.buttons["Forget fingerprint and retry"]
+        let confirmation = app.alerts["Remove the saved fingerprint?"]
+        tap(retry)
+        tap(confirmation.buttons["Cancel"])
+        tap(app.buttons["Known hosts"])
+        wait(app.navigationBars["Keys and credentials"])
+        let endpoint = "127.0.0.1:\(server.port)"
+        wait(app.staticTexts[endpoint])
+        let remove = app.buttons["knownHost.remove.\(endpoint)"]
+        wait(remove)
+        XCTAssertGreaterThanOrEqual(remove.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(remove.frame.height, 44)
+        XCTAssertEqual(server.events.shellCount, 1)
+        tap(app.navigationBars["Keys and credentials"].buttons["Done"])
+        XCTAssertTrue(app.navigationBars["Keys and credentials"].waitForNonExistence(timeout: 5))
+
+        // Explicit confirmation reconnects with the new key.
+        tap(button(containing: name))
+        wait(app.staticTexts["127.0.0.1 is not the machine it was"])
+        tap(retry)
+        tap(confirmation.buttons["Remove"])
+        wait(app.staticTexts["/home/tester"])
+        XCTAssertEqual(server.events.shellCount, 2)
+
+        // Only confirming the menu action removes the pin, leaving the profile intact.
+        tap(app.buttons["Back"])
+        let hostRow = button(containing: "\(LoopbackSSHServer.username)@\(endpoint)")
+        let forget = app.buttons["Forget fingerprint"]
+        wait(hostRow)
+        hostRow.press(forDuration: 0.8)
+        tap(forget)
+        tap(confirmation.buttons["Cancel"])
+        hostRow.press(forDuration: 0.8)
+        tap(forget)
+        tap(confirmation.buttons["Remove"])
+        hostRow.press(forDuration: 0.8)
+        wait(app.buttons["Edit"])
+        XCTAssertFalse(forget.exists)
     }
 }

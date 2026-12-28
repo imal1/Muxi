@@ -80,7 +80,7 @@ final class PersistenceBoundaryTests: XCTestCase {
         XCTAssertEqual(CredentialKind.allCases.filter(\.isAvailable), [.password, .privateKey])
         XCTAssertEqual(CredentialKind.allCases.map(\.id), ["password", "privateKey", "agent"])
         XCTAssertEqual(CredentialKind.allCases.map(\.label), ["Password", "Private key", "Agent"])
-        XCTAssertEqual(TransportKind.allCases.filter(\.isAvailable), [.ssh])
+        XCTAssertEqual(TransportKind.allCases.filter(\.isAvailable), [.ssh, .mosh])
         XCTAssertEqual(TransportKind.allCases.map(\.id), ["ssh", "mosh"])
         XCTAssertEqual(TransportKind.allCases.map(\.label), ["SSH", "Mosh"])
     }

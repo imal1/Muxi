@@ -1,16 +1,33 @@
 import Foundation
+import Observation
 
 /// The saved hosts, in the order the user put them.
 @MainActor
-final class ProfileStore: ObservableObject {
-    @Published private(set) var profiles: [ConnectionProfile] = []
+@Observable
+final class ProfileStore {
+    private(set) var profiles: [ConnectionProfile] = []
 
     private let defaults: UserDefaults
     private let storageKey = "dev.imali.Muxi.profiles"
+    private let vault: MuxiSwiftDataVault?
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, vault: MuxiSwiftDataVault? = nil) {
         self.defaults = defaults
-        profiles = load()
+        self.vault = vault
+        if let vault {
+            let stored = vault.loadProfiles()
+            if !stored.isEmpty {
+                profiles = stored
+            } else {
+                let legacy = loadLegacy(from: defaults, key: "dev.imali.Muxi.profiles")
+                profiles = legacy
+                if !legacy.isEmpty {
+                    vault.saveProfiles(legacy)
+                }
+            }
+        } else {
+            profiles = loadLegacy(from: defaults, key: "dev.imali.Muxi.profiles")
+        }
     }
 
     func save(_ profile: ConnectionProfile) {
@@ -59,8 +76,8 @@ final class ProfileStore: ObservableObject {
         if changed { persist() }
     }
 
-    private func load() -> [ConnectionProfile] {
-        guard let data = defaults.data(forKey: storageKey),
+    private func loadLegacy(from defaults: UserDefaults, key: String) -> [ConnectionProfile] {
+        guard let data = defaults.data(forKey: key),
               let decoded = try? JSONDecoder().decode([ConnectionProfile].self, from: data) else {
             return []
         }
@@ -68,6 +85,10 @@ final class ProfileStore: ObservableObject {
     }
 
     private func persist() {
+        if let vault {
+            vault.saveProfiles(profiles)
+            return
+        }
         guard let data = try? JSONEncoder().encode(profiles) else { return }
         defaults.set(data, forKey: storageKey)
     }

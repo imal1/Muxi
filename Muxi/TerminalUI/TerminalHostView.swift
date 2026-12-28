@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct TerminalHostView: UIViewRepresentable {
-    @ObservedObject var session: TerminalSession
+    let session: TerminalSession
     var theme = TerminalTheme.paper
     var fontFace = TerminalFontFace.system
     var fontSize = 14.0

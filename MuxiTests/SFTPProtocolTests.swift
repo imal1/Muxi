@@ -1,3 +1,4 @@
+import Synchronization
 import XCTest
 @testable import Muxi
 
@@ -39,16 +40,15 @@ final class SFTPProtocolTests: XCTestCase {
     func testSimultaneousStatsMatchByRequestIDWhenRepliesArriveInReverseOrder() async throws {
         let host = SFTPHost()
         let client = try await connect(host)
-        let lock = NSLock()
-        var first: [UInt8]?
+        let first = Mutex<[UInt8]?>(nil)
         host.reply = { type, id, packet in
             XCTAssertEqual(type, .stat)
             var reader = SFTPReader(Array(packet.dropFirst(9)))
             let name = try? reader.text()
             let reply = SFTPHost.attributes(id: id, size: name == "/a" ? 5 : 23, permissions: 0o600, modified: 0)
-            return lock.withLock {
-                if let first { return [reply + first] }
-                first = reply
+            return first.withLock { stored in
+                if let stored { return [reply + stored] }
+                stored = reply
                 return []
             }
         }
@@ -61,17 +61,19 @@ final class SFTPProtocolTests: XCTestCase {
 
     func testShortVersionAndTransportFailureResolveNegotiation() async {
         for error in [SFTPError.malformedPacket, .disconnected] {
-            var client: SFTPClient!
-            client = SFTPClient { _ in
+            let box = Mutex<SFTPClient?>(nil)
+            let client = SFTPClient { _ in
+                guard let client = box.withLock({ $0 }) else { return }
                 if error == .malformedPacket {
                     client.receive([0, 0, 0, 2, SFTPPacketType.version.rawValue, 3])
                 } else {
                     client.fail(error)
                 }
             }
+            box.withLock { $0 = client }
             await expect(error) { try await client.start() }
             XCTAssertFalse(client.isLive)
-            client = nil
+            box.withLock { $0 = nil }
         }
     }
 

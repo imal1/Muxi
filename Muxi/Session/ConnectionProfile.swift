@@ -1,6 +1,6 @@
 import Foundation
 
-struct ConnectionProfile: Codable, Equatable, Identifiable {
+struct ConnectionProfile: Codable, Equatable, Identifiable, Sendable {
     var id = UUID()
     var name = ""
     var host: String
@@ -103,7 +103,7 @@ struct ConnectionProfile: Codable, Equatable, Identifiable {
     }
 }
 
-enum CredentialKind: String, Codable, CaseIterable, Identifiable {
+enum CredentialKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case password
     case privateKey
     case agent
@@ -124,7 +124,7 @@ enum CredentialKind: String, Codable, CaseIterable, Identifiable {
     var isAvailable: Bool { self != .agent }
 }
 
-enum TransportKind: String, Codable, CaseIterable, Identifiable {
+enum TransportKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case ssh
     case mosh
 
@@ -137,5 +137,5 @@ enum TransportKind: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    var isAvailable: Bool { self == .ssh }
+    var isAvailable: Bool { true }
 }

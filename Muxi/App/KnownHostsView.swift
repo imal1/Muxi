@@ -10,7 +10,7 @@ struct KnownHostsView: View {
     var store = KnownHostStore.shared
     var keyStore = SSHKeyStore.shared
 
-    @EnvironmentObject private var profiles: ProfileStore
+    @Environment(ProfileStore.self) private var profiles
     @Environment(\.languageMetrics) private var metrics
     @Environment(\.locale) private var locale
     @State private var hosts: [KnownHost] = []
@@ -45,7 +45,7 @@ struct KnownHostsView: View {
         .navigationTitle(Text("Keys and credentials"))
         .navigationBarTitleDisplayMode(.inline)
         .alert(
-            "Remove this host?",
+            "Remove the saved fingerprint?",
             isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } })
         ) {
             Button("Cancel", role: .cancel) { pendingRemoval = nil }
@@ -57,7 +57,7 @@ struct KnownHostsView: View {
                 hosts = store.hosts
             }
         } message: {
-            Text("The next connection to it will be trusted on sight, as if for the first time.")
+            Text("Your host profile will be kept. Muxi will trust the key it receives on the next connection.")
         }
         .alert(
             "Delete this key?",
@@ -266,9 +266,10 @@ struct KnownHostsView: View {
                             pendingRemoval = host
                         } label: {
                             Image(systemName: "xmark")
-                                .font(.system(size: 10))
+                                .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(Color(theme.ink3))
-                                .padding(4)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Remove \(host.host)")

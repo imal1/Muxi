@@ -7,6 +7,8 @@ struct FailureView: View {
     enum Action {
         case retry
         case editProfile
+        case forgetHostKey
+        case openKnownHosts
         case dismiss
     }
 
@@ -16,6 +18,7 @@ struct FailureView: View {
     let perform: (Action) -> Void
 
     @Environment(\.languageMetrics) private var metrics
+    @State private var confirmingForget = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -57,7 +60,7 @@ struct FailureView: View {
                 .padding(.top, 7)
 
             if failure.kind == .hostKeyChanged {
-                Text("To connect again, remove this host from Known hosts, having checked the fingerprint against the machine itself.")
+                Text("Verify the new fingerprint on the server before removing the old one.")
                     .font(Design.text(metrics.body))
                     .lineSpacing(Design.lineSpacing(size: metrics.body, lineHeight: metrics.bodyLineHeight))
                     .foregroundStyle(Color(theme.ink2))
@@ -71,10 +74,12 @@ struct FailureView: View {
             VStack(spacing: 9) {
                 switch failure.kind {
                 case .hostKeyChanged:
-                    // No one-tap way to continue, by design: the machine answering
-                    // is not the one that answered last time.
-                    Button("Back") { perform(.dismiss) }
+                    // Always guarded by an explicit destructive confirmation dialog
+                    // so a changed host key is never bypassed in a single tap.
+                    Button("Forget fingerprint and retry") { confirmingForget = true }
                         .buttonStyle(DesignButtonStyle(kind: .primary, theme: theme))
+                    Button("Known hosts") { perform(.openKnownHosts) }
+                        .buttonStyle(DesignButtonStyle(kind: .secondary, theme: theme))
                 case .authentication:
                     Button("Edit credentials") { perform(.editProfile) }
                         .buttonStyle(DesignButtonStyle(kind: .primary, theme: theme))
@@ -94,6 +99,12 @@ struct FailureView: View {
         .padding(.horizontal, 22)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Color(theme.paper))
+        .alert("Remove the saved fingerprint?", isPresented: $confirmingForget) {
+            Button("Cancel", role: .cancel) {}
+            Button("Remove", role: .destructive) { perform(.forgetHostKey) }
+        } message: {
+            Text("Muxi will reconnect immediately and trust the key it receives. Continue only if you have verified the new fingerprint.")
+        }
     }
 
     /// Always visible. The last line of a failed handshake is usually the one that

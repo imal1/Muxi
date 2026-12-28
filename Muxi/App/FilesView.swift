@@ -16,9 +16,9 @@ struct FileLocation: Hashable {
 struct FilesView: View {
     let theme: TerminalTheme
 
-    @EnvironmentObject private var profiles: ProfileStore
-    @EnvironmentObject private var files: FilesStore
-    @EnvironmentObject private var sessions: SessionStore
+    @Environment(ProfileStore.self) private var profiles
+    @Environment(FilesStore.self) private var files
+    @Environment(SessionStore.self) private var sessions
     @Environment(\.languageMetrics) private var metrics
     @Environment(\.openWelcome) private var openWelcome
     @State private var path: [FileLocation] = []
@@ -114,8 +114,8 @@ struct FileListView: View {
     let theme: TerminalTheme
     @Binding var path: [FileLocation]
 
-    @EnvironmentObject private var files: FilesStore
-    @EnvironmentObject private var sessions: SessionStore
+    @Environment(FilesStore.self) private var files
+    @Environment(SessionStore.self) private var sessions
     @Environment(\.languageMetrics) private var metrics
 
     @State private var directory = ""
@@ -431,7 +431,7 @@ struct FileRow: View {
 /// is already in the background the moment the tab is left, so a control that only
 /// said so would do nothing.
 struct TransferCard: View {
-    @ObservedObject var transfer: FileTransfer
+    let transfer: FileTransfer
     let theme: TerminalTheme
     let cancel: () -> Void
 

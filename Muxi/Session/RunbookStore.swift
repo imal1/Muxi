@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// A name and the commands it stands for, in order.
 ///
@@ -21,15 +22,31 @@ struct Runbook: Identifiable, Codable, Equatable {
 /// The saved commands, in the order the user put them. Not tied to a Host: the
 /// design says "run in any session", so nothing here refers to a Profile.
 @MainActor
-final class RunbookStore: ObservableObject {
-    @Published private(set) var runbooks: [Runbook] = []
+@Observable
+final class RunbookStore {
+    private(set) var runbooks: [Runbook] = []
 
     private let defaults: UserDefaults
     private let storageKey = "dev.imali.Muxi.runbooks"
+    private let vault: MuxiSwiftDataVault?
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, vault: MuxiSwiftDataVault? = nil) {
         self.defaults = defaults
-        runbooks = load()
+        self.vault = vault
+        if let vault {
+            let stored = vault.loadRunbooks()
+            if !stored.isEmpty {
+                runbooks = stored
+            } else {
+                let legacy = loadLegacy(from: defaults, key: "dev.imali.Muxi.runbooks")
+                runbooks = legacy
+                if !legacy.isEmpty {
+                    vault.saveRunbooks(legacy)
+                }
+            }
+        } else {
+            runbooks = loadLegacy(from: defaults, key: "dev.imali.Muxi.runbooks")
+        }
     }
 
     /// The single-step entries, which are the ones the toolbar offers.
@@ -65,8 +82,8 @@ final class RunbookStore: ObservableObject {
         persist()
     }
 
-    private func load() -> [Runbook] {
-        guard let data = defaults.data(forKey: storageKey),
+    private func loadLegacy(from defaults: UserDefaults, key: String) -> [Runbook] {
+        guard let data = defaults.data(forKey: key),
               let decoded = try? JSONDecoder().decode([Runbook].self, from: data) else {
             return []
         }
@@ -74,6 +91,10 @@ final class RunbookStore: ObservableObject {
     }
 
     private func persist() {
+        if let vault {
+            vault.saveRunbooks(runbooks)
+            return
+        }
         guard let data = try? JSONEncoder().encode(runbooks) else { return }
         defaults.set(data, forKey: storageKey)
     }

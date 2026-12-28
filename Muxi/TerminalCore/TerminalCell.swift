@@ -27,9 +27,7 @@ struct TerminalCell: Equatable, Sendable {
         set { if newValue { flags.insert(.bold) } else { flags.remove(.bold) } }
     }
 
-    /// Locally echoed but not yet acknowledged by the Host. Nothing sets it under
-    /// SSH — there is no acknowledgement to clear it with (ADR-0002) — but the
-    /// renderer honours it, so a producer would show up on screen without one.
+    /// Locally echoed but not yet acknowledged by the Host.
     var unconfirmed: Bool {
         get { flags.contains(.unconfirmed) }
         set { if newValue { flags.insert(.unconfirmed) } else { flags.remove(.unconfirmed) } }
@@ -72,9 +70,9 @@ struct TerminalCellFlags: OptionSet, Hashable, Sendable {
     }
 
     static let bold = TerminalCellFlags(rawValue: 1 << 0)
-    /// Reserved: faint text.
+    /// Faint (dim) text.
     static let dim = TerminalCellFlags(rawValue: 1 << 1)
-    /// Reserved: text Mosh has predicted but the server has not confirmed.
+    /// Text Mosh has predicted but the server has not confirmed.
     static let unconfirmed = TerminalCellFlags(rawValue: 1 << 2)
     static let defaultForeground = TerminalCellFlags(rawValue: 1 << 3)
     static let defaultBackground = TerminalCellFlags(rawValue: 1 << 4)
@@ -84,6 +82,51 @@ enum TerminalColor: Hashable, Sendable {
     case defaultForeground
     case defaultBackground
     case ansi(Int)
+    case rgb(UInt8, UInt8, UInt8)
+}
+
+enum TerminalUnderlineStyle: UInt8, Hashable, Sendable {
+    case none = 0
+    case single = 1
+    case double = 2
+    case curly = 3
+    case dotted = 4
+    case dashed = 5
+}
+
+/// Sparse extended visual attributes produced by `libghostty-vt` (24-bit TrueColor,
+/// italic, underline styles, strikethrough, inverse, faint, overline). Kept outside
+/// the 8-byte `TerminalCell` so ordinary cells preserve minimal memory footprint.
+struct TerminalCellStyle: Equatable, Hashable, Sendable {
+    var foreground: TerminalColor = .defaultForeground
+    var background: TerminalColor = .defaultBackground
+    var underlineColor: TerminalColor?
+    var bold = false
+    var italic = false
+    var faint = false
+    var inverse = false
+    var strikethrough = false
+    var overline = false
+    var underline: TerminalUnderlineStyle = .none
+}
+
+/// One shell command captured via OSC 133 semantic prompt markers.
+struct SemanticCommandRecord: Equatable, Sendable {
+    var command: String
+    var output: String
+    var exitCode: Int32?
+    var error: String?
+}
+
+/// Live shell integration state extracted by `libghostty-vt` (OSC 133 + OSC 7).
+struct SemanticPromptState: Equatable, Sendable {
+    var hasMarkers = false
+    var isAtPrompt = false
+    var pwd: String?
+    var activeCommand: String?
+    var lastCommand: SemanticCommandRecord?
+
+    static let empty = SemanticPromptState()
 }
 
 /// A stretch of preview text that is all one colour.

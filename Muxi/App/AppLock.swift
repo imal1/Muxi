@@ -1,4 +1,5 @@
 import LocalAuthentication
+import Observation
 import SwiftUI
 
 /// The door on the app itself. It covers the screen and nothing else: sessions
@@ -8,11 +9,12 @@ import SwiftUI
 /// The real boundary is the access control on the key items in `SSHKeyStore` —
 /// this is the visible half, and on its own it would be a curtain.
 @MainActor
-final class AppLock: ObservableObject {
-    @Published private(set) var isLocked: Bool
+@Observable
+final class AppLock {
+    private(set) var isLocked: Bool
     /// What the last check said, so the lock screen can explain itself rather
     /// than sit there with a button that appears to do nothing.
-    @Published private(set) var failure: String?
+    private(set) var failure: String?
 
     private let policy: LAPolicy
     private var isChecking = false

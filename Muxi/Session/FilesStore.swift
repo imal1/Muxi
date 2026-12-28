@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// One host's SFTP connection and the downloads pulled from it.
 ///
@@ -6,8 +7,9 @@ import Foundation
 /// screen it was started from: leaving the tab, or leaving the app, must not stop
 /// bytes arriving.
 @MainActor
-final class FilesStore: ObservableObject {
-    @Published private(set) var transfers: [FileTransfer] = []
+@Observable
+final class FilesStore {
+    private(set) var transfers: [FileTransfer] = []
 
     private let keys: SSHKeyStore
     private let knownHosts: KnownHostStore
@@ -104,7 +106,8 @@ final class FilesStore: ObservableObject {
 /// progress several times a second, and redrawing the whole directory for each
 /// chunk would be the most expensive thing on the screen.
 @MainActor
-final class FileTransfer: ObservableObject, Identifiable {
+@Observable
+final class FileTransfer: Identifiable {
     enum State: Equatable {
         case running
         case interrupted(String)
@@ -134,10 +137,10 @@ final class FileTransfer: ObservableObject, Identifiable {
     /// resumed transfer asks from.
     let destination: URL
 
-    @Published private(set) var received: UInt64 = 0
-    @Published private(set) var state: State = .running
+    private(set) var received: UInt64 = 0
+    private(set) var state: State = .running
     /// Bytes a second over the last sample, or nil until there is one.
-    @Published private(set) var speed: Double?
+    private(set) var speed: Double?
 
     private let client: () async throws -> SFTPClient
     private var task: Task<Void, Never>?

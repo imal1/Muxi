@@ -4,35 +4,49 @@ import LocalAuthentication
 import NIOCore
 import NIOSSH
 import Security
+import Synchronization
+
+/// Supported SSH client key algorithms.
+enum SSHKeyAlgorithm: String, Codable, CaseIterable, Sendable {
+    case ed25519 = "ssh-ed25519"
+    case p256 = "ecdsa-sha2-nistp256"
+    case secureEnclaveP256 = "ecdsa-sha2-nistp256-se"
+
+    var defaultBaseName: String {
+        switch self {
+        case .ed25519: return "id_ed25519"
+        case .p256: return "id_ecdsa"
+        case .secureEnclaveP256: return "id_se_p256"
+        }
+    }
+
+    var isHardwareBacked: Bool { self == .secureEnclaveP256 }
+}
 
 /// One of the user's own keys, described by everything that is safe to show. The
-/// private half stays in the Keychain item it was written to and is read only when
-/// a connection needs to sign with it.
-struct SSHKey: Identifiable, Equatable {
+/// private half stays in the Keychain item (or Secure Enclave) it was written to
+/// and is read only when a connection needs to sign with it.
+struct SSHKey: Identifiable, Equatable, Sendable {
     let id: UUID
     var name: String
     var createdAt: Date
-    /// `ssh-ed25519`, as OpenSSH names it.
+    /// OpenSSH wire algorithm (`ssh-ed25519` or `ecdsa-sha2-nistp256`).
     var keyType: String
     var fingerprint: String
-
-    /// The `authorized_keys` line, which is the only useful thing to do with a key
-    /// the app just made: it has to reach the host somehow.
+    /// The `authorized_keys` line.
     var publicKeyLine: String
+    /// True when the private key is non-exportably bound to Apple Secure Enclave hardware.
+    var isHardwareBacked = false
 }
 
-enum SSHKeyStoreError: LocalizedError, Equatable {
+enum SSHKeyStoreError: LocalizedError, Equatable, Sendable {
     case keychain(OSStatus)
-    /// The Keychain asked for Face ID, the passcode, or both, and did not get a
-    /// pass. The key stays where it is.
     case presenceRefused
     case missing
-    /// Offered for import and not an OpenSSH private key, or one that has been
-    /// cut short. Nothing was stored.
     case unreadable
     case encrypted
-    /// An OpenSSH private key of a kind this app cannot sign with.
     case unsupportedType(String)
+    case secureEnclaveUnavailable
 
     var errorDescription: String? {
         switch self {
@@ -48,26 +62,36 @@ enum SSHKeyStoreError: LocalizedError, Equatable {
         case .encrypted:
             return "That key is protected by a passphrase, which Muxi cannot ask for or remove. Import a copy with the passphrase taken off it."
         case .unsupportedType(let type):
-            return "Muxi signs with ed25519 keys only, and that is a \(type) key. Generate an ed25519 key here and add its public half to the host."
+            return "Muxi signs with ed25519 and ecdsa-sha2-nistp256 keys, and that is a \(type) key. Generate a key here and add its public half to the host."
+        case .secureEnclaveUnavailable:
+            return "Secure Enclave hardware keys are not available on this device."
         }
     }
 }
 
-/// Reads the private half out of an OpenSSH key file — the `openssh-key-v1`
-/// format `ssh-keygen` has written since 2014.
-///
-/// Only the unencrypted ed25519 case is understood, and everything else is told
-/// apart well enough to say which it was: a passphrase and an RSA key are
-/// different problems with different answers, and "could not import" would leave
-/// the user to guess which one they have.
+/// Parsed OpenSSH v1 private key payload ready to store in Keychain.
+enum ImportedOpenSSHKey: Equatable, Sendable {
+    case ed25519(Data)
+    case p256(Data)
+}
+
+/// Reads the private half out of an OpenSSH key file (`openssh-key-v1`).
 enum OpenSSHPrivateKey {
     private static let header = "-----BEGIN OPENSSH PRIVATE KEY-----"
     private static let footer = "-----END OPENSSH PRIVATE KEY-----"
     private static let magic = Array("openssh-key-v1\u{0}".utf8)
 
-    /// The 32-byte seed a `Curve25519.Signing.PrivateKey` is built from. OpenSSH
-    /// stores 64: the seed followed by the public half, which is derived from it.
+    /// The 32-byte seed a `Curve25519.Signing.PrivateKey` is built from.
     static func ed25519Seed(from text: String) throws -> Data {
+        switch try parse(from: text) {
+        case .ed25519(let seed):
+            return seed
+        case .p256:
+            throw SSHKeyStoreError.unsupportedType("ecdsa-sha2-nistp256")
+        }
+    }
+
+    static func parse(from text: String) throws -> ImportedOpenSSHKey {
         let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
         guard lines.first == header, lines.last == footer, lines.count > 2 else {
             throw SSHKeyStoreError.unreadable
@@ -81,29 +105,50 @@ enum OpenSSHPrivateKey {
         guard let cipher = reader.string(),
               reader.string() != nil,  // kdfname
               reader.blob() != nil,    // kdfoptions
-              reader.uint32() != nil,  // how many keys, always 1 in practice
-              reader.blob() != nil,    // the public half, which is in the private one too
+              reader.uint32() != nil,  // key count
+              reader.blob() != nil,    // public section
               let privateSection = reader.blob() else {
             throw SSHKeyStoreError.unreadable
         }
-        // Anything else is a passphrase-derived cipher, and what follows is
-        // ciphertext rather than a key.
         guard cipher == "none" else { throw SSHKeyStoreError.encrypted }
 
         var section = Reader(privateSection)
-        // Two check integers the format uses to notice a wrong passphrase. With
-        // no passphrase they carry nothing.
         guard section.uint32() != nil, section.uint32() != nil, let type = section.string() else {
             throw SSHKeyStoreError.unreadable
         }
-        guard type == "ssh-ed25519" else { throw SSHKeyStoreError.unsupportedType(type) }
-        guard section.blob() != nil, let secret = section.blob(), secret.count == 64 else {
-            throw SSHKeyStoreError.unreadable
+        switch type {
+        case "ssh-ed25519":
+            guard section.blob() != nil, let secret = section.blob(), secret.count == 64 else {
+                throw SSHKeyStoreError.unreadable
+            }
+            return .ed25519(Data(secret.prefix(32)))
+        case "ecdsa-sha2-nistp256":
+            guard let curve = section.string(), curve == "nistp256",
+                  section.blob() != nil,
+                  let scalarBytes = section.blob() else {
+                throw SSHKeyStoreError.unreadable
+            }
+            let normalized = normalizeP256Scalar(scalarBytes)
+            guard normalized.count == 32 else { throw SSHKeyStoreError.unreadable }
+            return .p256(normalized)
+        default:
+            throw SSHKeyStoreError.unsupportedType(type)
         }
-        return Data(secret.prefix(32))
     }
 
-    /// The SSH wire format: 32-bit big-endian lengths in front of everything.
+    /// OpenSSH encodes the P-256 scalar as an mpint (potentially prefixed with 0x00
+    /// or shorter than 32 bytes when leading bytes are zero).
+    private static func normalizeP256Scalar(_ bytes: [UInt8]) -> Data {
+        var trimmed = bytes
+        while trimmed.count > 32, trimmed.first == 0 {
+            trimmed.removeFirst()
+        }
+        if trimmed.count < 32 {
+            trimmed = [UInt8](repeating: 0, count: 32 - trimmed.count) + trimmed
+        }
+        return Data(trimmed)
+    }
+
     private struct Reader {
         private let bytes: [UInt8]
         private var offset = 0
@@ -128,43 +173,36 @@ enum OpenSSHPrivateKey {
     }
 }
 
-/// Generates and holds the user's own keys.
-///
-/// ed25519 only, and that is a property of what the app can authenticate with
-/// rather than a preference: NIOSSH signs with Curve25519 and the NIST curves and
-/// has no RSA at all, so an RSA key could be stored here and never used.
-final class SSHKeyStore {
+/// Generates and holds the user's own keys: software Ed25519, software ECDSA P-256,
+/// and hardware-isolated Apple Secure Enclave P-256 keys.
+final class SSHKeyStore: Sendable {
     static let shared = SSHKeyStore()
 
-    /// Everything about a key that is safe to show, written into the item's own
-    /// attributes so that listing the keys never reads the private half — and so
-    /// never asks the user for Face ID to draw a screen.
     private struct StoredKey: Codable {
         var keyType: String
         var fingerprint: String
         var publicKeyLine: String
         var createdAt: Date
+        var algorithm: SSHKeyAlgorithm?
     }
 
     private let service: String
-    private let requiresPresence: () -> Bool
-    /// Injected so a test can refuse the presence check the way the Keychain does.
-    private let copyMatching: (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus
+    private let requiresPresence: @Sendable () -> Bool
+    private let copyMatching: @Sendable (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus
+    private let algorithmCache = Mutex<[UUID: SSHKeyAlgorithm]>([:])
 
     init(
         service: String = "dev.imali.Muxi.keys",
-        requiresPresence: @escaping () -> Bool = {
+        requiresPresence: @escaping @Sendable () -> Bool = {
             UserDefaults.standard.object(forKey: SettingsKey.keyPresence) as? Bool ?? SettingsDefault.keyPresence
         },
-        copyMatching: @escaping (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus = SecItemCopyMatching
+        copyMatching: @escaping @Sendable (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus = SecItemCopyMatching
     ) {
         self.service = service
         self.requiresPresence = requiresPresence
         self.copyMatching = copyMatching
     }
 
-    /// Oldest first, so a generated key lands at the bottom of the card rather
-    /// than reshuffling the ones above it.
     var keys: [SSHKey] {
         described().sorted { $0.createdAt < $1.createdAt }
     }
@@ -174,80 +212,133 @@ final class SSHKeyStore {
     }
 
     @discardableResult
-    func generate() throws -> SSHKey {
-        let crypto = Curve25519.Signing.PrivateKey()
-        let described = Self.describe(crypto)
+    func generate(algorithm: SSHKeyAlgorithm = .ed25519) throws -> SSHKey {
+        let presence = requiresPresence()
+        let raw: Data
+        let described: (keyType: String, fingerprint: String, publicKeyLine: String)
+
+        switch algorithm {
+        case .ed25519:
+            let crypto = Curve25519.Signing.PrivateKey()
+            raw = crypto.rawRepresentation
+            described = Self.describe(NIOSSHPrivateKey(ed25519Key: crypto).publicKey)
+        case .p256:
+            let crypto = P256.Signing.PrivateKey()
+            raw = crypto.rawRepresentation
+            described = Self.describe(NIOSSHPrivateKey(p256Key: crypto).publicKey)
+        case .secureEnclaveP256:
+            guard SecureEnclave.isAvailable else {
+                throw SSHKeyStoreError.secureEnclaveUnavailable
+            }
+            let access = Self.secureEnclaveAccessControl(presence: presence)
+            let enclaveKey = try SecureEnclave.P256.Signing.PrivateKey(
+                compactRepresentable: true,
+                accessControl: access
+            )
+            raw = enclaveKey.dataRepresentation
+            described = Self.describe(NIOSSHPrivateKey(secureEnclaveP256Key: enclaveKey).publicKey)
+        }
+
         let key = SSHKey(
             id: UUID(),
-            name: nextName("id_ed25519"),
+            name: nextName(algorithm.defaultBaseName),
             createdAt: Date(),
             keyType: described.keyType,
             fingerprint: described.fingerprint,
-            publicKeyLine: described.publicKeyLine
+            publicKeyLine: described.publicKeyLine,
+            isHardwareBacked: algorithm.isHardwareBacked
         )
-        try add(key, raw: crypto.rawRepresentation, presence: requiresPresence())
+        try add(key, algorithm: algorithm, raw: raw, presence: algorithm.isHardwareBacked ? false : presence)
+        algorithmCache.withLock { $0[key.id] = algorithm }
         return key
     }
 
-    /// Takes a key the user already has. A file that is not a key, is encrypted,
-    /// or is of a kind this app cannot sign with is refused by name — the point
-    /// is to say which, rather than to store something broken and fail at the
-    /// moment a connection needs it.
     @discardableResult
     func importKey(_ text: String, name: String) throws -> SSHKey {
-        let seed = try OpenSSHPrivateKey.ed25519Seed(from: text)
-        guard let crypto = try? Curve25519.Signing.PrivateKey(rawRepresentation: seed) else {
-            throw SSHKeyStoreError.unreadable
+        let parsed = try OpenSSHPrivateKey.parse(from: text)
+        let algorithm: SSHKeyAlgorithm
+        let raw: Data
+        let described: (keyType: String, fingerprint: String, publicKeyLine: String)
+
+        switch parsed {
+        case .ed25519(let seed):
+            guard let crypto = try? Curve25519.Signing.PrivateKey(rawRepresentation: seed) else {
+                throw SSHKeyStoreError.unreadable
+            }
+            algorithm = .ed25519
+            raw = crypto.rawRepresentation
+            described = Self.describe(NIOSSHPrivateKey(ed25519Key: crypto).publicKey)
+        case .p256(let scalar):
+            guard let crypto = try? P256.Signing.PrivateKey(rawRepresentation: scalar) else {
+                throw SSHKeyStoreError.unreadable
+            }
+            algorithm = .p256
+            raw = crypto.rawRepresentation
+            described = Self.describe(NIOSSHPrivateKey(p256Key: crypto).publicKey)
         }
-        let described = Self.describe(crypto)
+
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let key = SSHKey(
             id: UUID(),
-            name: nextName(trimmed.isEmpty ? "id_ed25519" : trimmed),
+            name: nextName(trimmed.isEmpty ? algorithm.defaultBaseName : trimmed),
             createdAt: Date(),
             keyType: described.keyType,
             fingerprint: described.fingerprint,
-            publicKeyLine: described.publicKeyLine
+            publicKeyLine: described.publicKeyLine,
+            isHardwareBacked: false
         )
-        try add(key, raw: crypto.rawRepresentation, presence: requiresPresence())
+        try add(key, algorithm: algorithm, raw: raw, presence: requiresPresence())
+        algorithmCache.withLock { $0[key.id] = algorithm }
         return key
     }
 
     func delete(_ key: SSHKey) {
+        algorithmCache.withLock { $0[key.id] = nil }
         SecItemDelete(itemQuery(key.id) as CFDictionary)
     }
 
-    /// The private half. The transport is the only caller, and this is the call
-    /// the Keychain gates on the user being present.
     func privateKey(_ id: UUID) throws -> NIOSSHPrivateKey {
-        // The read is `try`, not `try?`: a refused presence check is its own
-        // sentence and must not be reported as a key that is no longer there.
         let raw = try rawKey(id)
-        guard let crypto = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw) else {
-            throw SSHKeyStoreError.missing
+        let algorithm = algorithmCache.withLock { $0[id] } ?? (raw.count == 32 ? .ed25519 : .secureEnclaveP256)
+
+        switch algorithm {
+        case .ed25519:
+            guard let crypto = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw) else {
+                throw SSHKeyStoreError.missing
+            }
+            return NIOSSHPrivateKey(ed25519Key: crypto)
+        case .p256:
+            guard let crypto = try? P256.Signing.PrivateKey(rawRepresentation: raw) else {
+                throw SSHKeyStoreError.missing
+            }
+            return NIOSSHPrivateKey(p256Key: crypto)
+        case .secureEnclaveP256:
+            let context = LAContext()
+            context.localizedReason = String(localized: "Unlock the SSH key to connect", in: AppLanguage.stored.locale)
+            guard let enclaveKey = try? SecureEnclave.P256.Signing.PrivateKey(
+                dataRepresentation: raw,
+                authenticationContext: context
+            ) else {
+                throw SSHKeyStoreError.missing
+            }
+            return NIOSSHPrivateKey(secureEnclaveP256Key: enclaveKey)
         }
-        return NIOSSHPrivateKey(ed25519Key: crypto)
     }
 
-    /// Puts every stored key behind the presence check, or takes them out from
-    /// behind it. An item's access control cannot be changed in place, so each key
-    /// is read once — which the check itself gates while it is on — and written
-    /// back. A write that fails is put back the way it was rather than dropped.
     func applyPresenceRequirement(_ required: Bool) throws {
-        for key in keys {
+        for key in keys where !key.isHardwareBacked {
+            let algorithm = algorithmCache.withLock { $0[key.id] } ?? .ed25519
             let raw = try rawKey(key.id)
             SecItemDelete(itemQuery(key.id) as CFDictionary)
             do {
-                try add(key, raw: raw, presence: required)
+                try add(key, algorithm: algorithm, raw: raw, presence: required)
             } catch {
-                try? add(key, raw: raw, presence: !required)
+                try? add(key, algorithm: algorithm, raw: raw, presence: !required)
                 throw error
             }
         }
     }
 
-    /// The name asked for — `id_ed25519` for a generated key, the file's own name
-    /// for an imported one — with a numbered suffix once that one is taken.
     private func nextName(_ base: String) -> String {
         let taken = Set(described().map(\.name))
         guard taken.contains(base) else { return base }
@@ -264,12 +355,13 @@ final class SSHKeyStore {
         ]
     }
 
-    private func add(_ key: SSHKey, raw: Data, presence: Bool) throws {
+    private func add(_ key: SSHKey, algorithm: SSHKeyAlgorithm, raw: Data, presence: Bool) throws {
         let stored = StoredKey(
             keyType: key.keyType,
             fingerprint: key.fingerprint,
             publicKeyLine: key.publicKeyLine,
-            createdAt: key.createdAt
+            createdAt: key.createdAt,
+            algorithm: algorithm
         )
         var attributes = itemQuery(key.id)
         attributes[kSecAttrLabel as String] = key.name
@@ -281,12 +373,6 @@ final class SSHKeyStore {
         guard status == errSecSuccess else { throw SSHKeyStoreError.keychain(status) }
     }
 
-    /// This key belongs to this phone. A backup restored onto another one must not
-    /// carry it, and nothing here is readable while the phone is locked.
-    ///
-    /// `.userPresence` is Face ID *or* the device passcode, in that order: a phone
-    /// with no biometry enrolled still asks, and a user who declines the scan is
-    /// offered the passcode rather than shut out of their own key.
     private static func protection(presence: Bool) -> [String: Any] {
         guard presence,
               let control = SecAccessControlCreateWithFlags(
@@ -298,6 +384,16 @@ final class SSHKeyStore {
             return [kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
         }
         return [kSecAttrAccessControl as String: control]
+    }
+
+    static func secureEnclaveAccessControl(presence: Bool) -> SecAccessControl {
+        let flags: SecAccessControlCreateFlags = presence ? [.privateKeyUsage, .userPresence] : [.privateKeyUsage]
+        return SecAccessControlCreateWithFlags(
+            nil,
+            kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+            flags,
+            nil
+        )!
     }
 
     private func rawKey(_ id: UUID) throws -> Data {
@@ -345,18 +441,19 @@ final class SSHKeyStore {
         let name = row[kSecAttrLabel as String] as? String ?? "id_ed25519"
         if let blob = row[kSecAttrGeneric as String] as? Data,
            let stored = try? JSONDecoder().decode(StoredKey.self, from: blob) {
+            let resolvedAlgorithm = stored.algorithm ?? (stored.keyType == "ecdsa-sha2-nistp256" ? .p256 : .ed25519)
+            algorithmCache.withLock { $0[id] = resolvedAlgorithm }
             return SSHKey(
                 id: id,
                 name: name,
                 createdAt: stored.createdAt,
                 keyType: stored.keyType,
                 fingerprint: stored.fingerprint,
-                publicKeyLine: stored.publicKeyLine
+                publicKeyLine: stored.publicKeyLine,
+                isHardwareBacked: resolvedAlgorithm.isHardwareBacked
             )
         }
 
-        // Written before the description was stored alongside the item. Those keys
-        // predate the presence check as well, so reading one asks for nothing.
         guard let raw = try? rawKey(id), let described = Self.describe(raw) else { return nil }
         return SSHKey(
             id: id,
@@ -364,21 +461,19 @@ final class SSHKeyStore {
             createdAt: row[kSecAttrCreationDate as String] as? Date ?? Date(),
             keyType: described.keyType,
             fingerprint: described.fingerprint,
-            publicKeyLine: described.publicKeyLine
+            publicKeyLine: described.publicKeyLine,
+            isHardwareBacked: false
         )
     }
 
     private static func describe(_ raw: Data) -> (keyType: String, fingerprint: String, publicKeyLine: String)? {
         guard let crypto = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw) else { return nil }
-        return describe(crypto)
+        return describe(NIOSSHPrivateKey(ed25519Key: crypto).publicKey)
     }
 
-    /// The fingerprint comes from the same function the known hosts use, so a key
-    /// the app made and a key the host reports are described the same way.
     private static func describe(
-        _ crypto: Curve25519.Signing.PrivateKey
+        _ publicKey: NIOSSHPublicKey
     ) -> (keyType: String, fingerprint: String, publicKeyLine: String) {
-        let publicKey = NIOSSHPrivateKey(ed25519Key: crypto).publicKey
         let described = KnownHostStore.describe(publicKey)
         return (described.keyType, described.fingerprint, String(openSSHPublicKey: publicKey))
     }

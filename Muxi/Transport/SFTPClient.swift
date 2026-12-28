@@ -1,7 +1,8 @@
 import Foundation
+import Synchronization
 
 /// A directory entry, as SFTP describes one.
-struct SFTPEntry: Identifiable, Equatable {
+struct SFTPEntry: Identifiable, Equatable, Sendable {
     var name: String
     var attributes: SFTPAttributes
 
@@ -14,7 +15,7 @@ struct SFTPEntry: Identifiable, Equatable {
 /// The subset of `SSH_FILEXFER_ATTRS` this client has a use for. Everything else
 /// in the structure is read past rather than kept, because the fields are ordered
 /// and skipping one would misread the rest.
-struct SFTPAttributes: Equatable {
+struct SFTPAttributes: Equatable, Sendable {
     var size: UInt64 = 0
     var permissions: UInt32 = 0
     var modified = Date(timeIntervalSince1970: 0)
@@ -63,24 +64,62 @@ enum SFTPError: LocalizedError, Equatable {
 /// can be driven from a test without a socket.
 ///
 /// `SFTPConnection` is what puts it on a real subsystem channel.
-/// Unchecked, because the lock is what makes it safe: bytes arrive on a NIO event
-/// loop while requests are made from wherever the caller happens to be.
-final class SFTPClient: @unchecked Sendable {
-    private let send: ([UInt8]) -> Void
-    private let lock = NSLock()
-    private var inbox: [UInt8] = []
-    private var pending: [UInt32: CheckedContinuation<SFTPResponse, Error>] = [:]
-    private var negotiation: CheckedContinuation<Void, Error>?
-    private var nextID: UInt32 = 1
-    private var ended: Error?
+final class SFTPClient: Sendable {
+    private struct State {
+        var inbox: [UInt8] = []
+        var pending: [UInt32: CheckedContinuation<SFTPResponse, Error>] = [:]
+        var negotiation: CheckedContinuation<Void, Error>?
+        var nextID: UInt32 = 1
+        var ended: Error?
+
+        mutating func takePacket() -> [UInt8]? {
+            guard inbox.count >= 4 else { return nil }
+            let length = Int(inbox[0]) << 24 | Int(inbox[1]) << 16 | Int(inbox[2]) << 8 | Int(inbox[3])
+            guard length > 0, inbox.count >= 4 + length else { return nil }
+            defer { inbox.removeFirst(4 + length) }
+            return Array(inbox[4..<(4 + length)])
+        }
+
+        mutating func handle(_ body: [UInt8]) -> @Sendable () -> Void {
+            var reader = SFTPReader(body)
+            do {
+                let type = SFTPPacketType(rawValue: try reader.uint8())
+                if type == .version {
+                    let version = try reader.uint32()
+                    let waiting = negotiation
+                    negotiation = nil
+                    guard version == 3 else {
+                        return { waiting?.resume(throwing: SFTPError.unsupportedVersion(version)) }
+                    }
+                    return { waiting?.resume() }
+                }
+
+                let id = try reader.uint32()
+                let response = try SFTPClient.response(type, &reader)
+                guard let waiting = pending.removeValue(forKey: id) else { return {} }
+                return { waiting.resume(returning: response) }
+            } catch {
+                ended = SFTPError.malformedPacket
+                let waiting = Array(pending.values)
+                pending.removeAll()
+                let negotiating = negotiation
+                negotiation = nil
+                return {
+                    waiting.forEach { $0.resume(throwing: SFTPError.malformedPacket) }
+                    negotiating?.resume(throwing: SFTPError.malformedPacket)
+                }
+            }
+        }
+    }
+
+    private let send: @Sendable ([UInt8]) -> Void
+    private let state = Mutex(State())
 
     /// False once the channel under it has gone. A caller holding one of these
     /// asks before reusing it, rather than sending into a socket that is closed
     /// and waiting for an answer that cannot come.
     var isLive: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return ended == nil
+        state.withLock { $0.ended == nil }
     }
 
     /// `SSH_FX_EOF`. It ends a listing and ends a read, and is not a failure in
@@ -92,7 +131,7 @@ final class SFTPClient: @unchecked Sendable {
     private static let write: UInt32 = 0x2
     private static let create: UInt32 = 0x8
 
-    init(send: @escaping ([UInt8]) -> Void) {
+    init(send: @escaping @Sendable ([UInt8]) -> Void) {
         self.send = send
     }
 
@@ -101,9 +140,7 @@ final class SFTPClient: @unchecked Sendable {
     /// Sends `SSH_FXP_INIT` and waits for the host's `SSH_FXP_VERSION`.
     func start() async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            lock.lock()
-            negotiation = continuation
-            lock.unlock()
+            state.withLock { $0.negotiation = continuation }
             var writer = SFTPWriter()
             writer.uint32(3)
             send(writer.packet(type: .initialise))
@@ -258,14 +295,12 @@ final class SFTPClient: @unchecked Sendable {
         _ type: SFTPPacketType,
         _ body: (inout SFTPWriter) -> Void
     ) async throws -> SFTPResponse {
-        lock.lock()
-        if let ended {
-            lock.unlock()
-            throw ended
+        let id = try state.withLock { state in
+            if let ended = state.ended { throw ended }
+            let next = state.nextID
+            state.nextID &+= 1
+            return next
         }
-        let id = nextID
-        nextID &+= 1
-        lock.unlock()
 
         var writer = SFTPWriter()
         writer.uint32(id)
@@ -273,9 +308,7 @@ final class SFTPClient: @unchecked Sendable {
         let packet = writer.packet(type: type)
 
         return try await withCheckedThrowingContinuation { continuation in
-            lock.lock()
-            pending[id] = continuation
-            lock.unlock()
+            state.withLock { $0.pending[id] = continuation }
             // Outside the lock: a test's fake host answers inside `send`, and the
             // answer takes the lock again.
             send(packet)
@@ -287,77 +320,33 @@ final class SFTPClient: @unchecked Sendable {
     /// Bytes off the channel, in whatever sizes they arrived in. Packets are
     /// length-framed, so this reassembles before it parses.
     func receive(_ more: [UInt8]) {
-        var resumptions: [() -> Void] = []
-        lock.lock()
-        inbox += more
-        while let body = takePacket() {
-            resumptions.append(handle(body))
+        let resumptions: [@Sendable () -> Void] = state.withLock { state in
+            var pendingResumptions: [@Sendable () -> Void] = []
+            state.inbox += more
+            while let body = state.takePacket() {
+                pendingResumptions.append(state.handle(body))
+            }
+            return pendingResumptions
         }
-        lock.unlock()
         resumptions.forEach { $0() }
     }
 
     /// The channel ended with requests outstanding. Without this they would wait
     /// for a host that is gone.
     func fail(_ error: Error) {
-        lock.lock()
-        ended = error
-        let waiting = Array(pending.values)
-        pending.removeAll()
-        let negotiating = negotiation
-        negotiation = nil
-        lock.unlock()
+        let (waiting, negotiating) = state.withLock { state -> ([CheckedContinuation<SFTPResponse, Error>], CheckedContinuation<Void, Error>?) in
+            state.ended = error
+            let waiting = Array(state.pending.values)
+            state.pending.removeAll()
+            let negotiating = state.negotiation
+            state.negotiation = nil
+            return (waiting, negotiating)
+        }
         waiting.forEach { $0.resume(throwing: error) }
         negotiating?.resume(throwing: error)
     }
 
-    private func takePacket() -> [UInt8]? {
-        guard inbox.count >= 4 else { return nil }
-        let length = Int(inbox[0]) << 24 | Int(inbox[1]) << 16 | Int(inbox[2]) << 8 | Int(inbox[3])
-        guard length > 0, inbox.count >= 4 + length else { return nil }
-        defer { inbox.removeFirst(4 + length) }
-        return Array(inbox[4..<(4 + length)])
-    }
-
-    /// Returns the resumption rather than performing it, so the caller can leave
-    /// the lock before waking anybody.
-    private func handle(_ body: [UInt8]) -> () -> Void {
-        var reader = SFTPReader(body)
-        do {
-            let type = SFTPPacketType(rawValue: try reader.uint8())
-            if type == .version {
-                let version = try reader.uint32()
-                let waiting = negotiation
-                negotiation = nil
-                guard version == 3 else {
-                    return { waiting?.resume(throwing: SFTPError.unsupportedVersion(version)) }
-                }
-                return { waiting?.resume() }
-            }
-
-            let id = try reader.uint32()
-            let response = try Self.response(type, &reader)
-            // A reply to a request nobody is waiting for is the close this client
-            // deliberately stopped listening for.
-            guard let waiting = pending.removeValue(forKey: id) else { return {} }
-            return { waiting.resume(returning: response) }
-        } catch {
-            // The stream is framed by lengths this client can no longer trust, so
-            // one unreadable packet ends the conversation rather than just the
-            // request it belonged to.
-            ended = SFTPError.malformedPacket
-            let waiting = Array(pending.values)
-            pending.removeAll()
-            let negotiating = negotiation
-            negotiation = nil
-            return {
-                waiting.forEach { $0.resume(throwing: SFTPError.malformedPacket) }
-                negotiating?.resume(throwing: SFTPError.malformedPacket)
-            }
-        }
-    }
-
-    private static func response(_ type: SFTPPacketType?, _ reader: inout SFTPReader) throws -> SFTPResponse {
+    fileprivate static func response(_ type: SFTPPacketType?, _ reader: inout SFTPReader) throws -> SFTPResponse {
         switch type {
         case .handle:
             return .handle(try reader.string())
@@ -385,7 +374,7 @@ final class SFTPClient: @unchecked Sendable {
     }
 }
 
-enum SFTPResponse: Equatable {
+enum SFTPResponse: Equatable, Sendable {
     case handle([UInt8])
     case data([UInt8])
     case names([SFTPEntry])

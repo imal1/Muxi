@@ -1,15 +1,17 @@
 import Foundation
 
-enum TransportEvent {
+enum TransportEvent: Sendable {
     /// One establishment step finished. A transport yields these as it goes and
     /// the UI appends them; nothing declares up front how many there will be.
     case stage(String)
     case connected
     case data([UInt8])
+    /// Measured round-trip latency in milliseconds (emitted by roaming transports such as Mosh).
+    case latency(Double)
     case disconnected(Error?)
 }
 
-protocol TerminalTransport: AnyObject {
+protocol TerminalTransport: AnyObject, Sendable {
     var events: AsyncStream<TransportEvent> { get }
     func connect(_ profile: ConnectionProfile, window: TerminalWindowSize) async throws
     func write(_ bytes: [UInt8])
@@ -23,7 +25,7 @@ protocol TerminalTransport: AnyObject {
     func run(_ command: String) async throws -> String
 }
 
-struct TerminalWindowSize: Equatable {
+struct TerminalWindowSize: Equatable, Sendable {
     var cols: Int
     var rows: Int
 }

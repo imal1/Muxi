@@ -11,8 +11,8 @@ struct SessionGridView: View {
     let onSelect: (TerminalSession) -> Void
     let onDone: () -> Void
 
-    @EnvironmentObject private var sessions: SessionStore
-    @EnvironmentObject private var profiles: ProfileStore
+    @Environment(SessionStore.self) private var sessions
+    @Environment(ProfileStore.self) private var profiles
     @Environment(\.languageMetrics) private var metrics
     @State private var startingNew = false
 
@@ -26,7 +26,7 @@ struct SessionGridView: View {
                 let session = sessions.start(profile)
                 onSelect(session)
             }
-            .environmentObject(profiles)
+            .environment(profiles)
         }
         .task {
             await sessions.refreshPreviews()
@@ -98,7 +98,7 @@ struct SessionGridView: View {
 }
 
 private struct SessionTile: View {
-    @ObservedObject var session: TerminalSession
+    let session: TerminalSession
     let theme: TerminalTheme
     let active: Bool
 
@@ -161,7 +161,7 @@ private struct NewSessionPicker: View {
     let theme: TerminalTheme
     let onPick: (ConnectionProfile) -> Void
 
-    @EnvironmentObject private var profiles: ProfileStore
+    @Environment(ProfileStore.self) private var profiles
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import UIKit
 
 enum SessionState: Equatable {
@@ -65,76 +66,86 @@ struct SessionFailure: Equatable {
 }
 
 @MainActor
-final class TerminalSession: ObservableObject, Identifiable {
+@Observable
+final class TerminalSession: Identifiable {
     let id = UUID()
 
-    private let engine: TerminalEngine
-    private let makeTransport: () -> TerminalTransport
-    private let resizeDebounce: Duration
+    @ObservationIgnored private let engine: TerminalEngine
+    @ObservationIgnored private let makeTransport: () -> TerminalTransport
+    @ObservationIgnored private let resizeDebounce: Duration
     /// How long the platform keeps scheduling the app after it leaves the
     /// foreground. Past this the connections are reclaimed; see ADR-0001.
-    private let backgroundGrace: TimeInterval
-    private var backgroundedAt: Date?
-    private var backgroundTask = UIBackgroundTaskIdentifier.invalid
-    private var transport: TerminalTransport?
-    private weak var terminalView: TerminalView?
-    private var currentWindow = TerminalWindowSize(cols: 80, rows: 24)
-    private var pendingResize: Task<Void, Never>?
-    private var graceExpiry: Task<Void, Never>?
-    private var eventLoop: Task<Void, Never>?
+    @ObservationIgnored private let backgroundGrace: TimeInterval
+    @ObservationIgnored private var backgroundedAt: Date?
+    @ObservationIgnored private var backgroundTask = UIBackgroundTaskIdentifier.invalid
+    @ObservationIgnored private var transport: TerminalTransport?
+    @ObservationIgnored private weak var terminalView: TerminalView?
+    @ObservationIgnored private var currentWindow = TerminalWindowSize(cols: 80, rows: 24)
+    @ObservationIgnored private var pendingResize: Task<Void, Never>?
+    @ObservationIgnored private var graceExpiry: Task<Void, Never>?
+    @ObservationIgnored private var eventLoop: Task<Void, Never>?
 
-    @Published private(set) var profile: ConnectionProfile
-    @Published private(set) var state = SessionState.idle
-    @Published private(set) var stages: [String] = []
-    @Published private(set) var preview: [PreviewLine] = []
-    @Published private(set) var connectedAt: Date?
+    private(set) var profile: ConnectionProfile
+    private(set) var state = SessionState.idle
+    private(set) var stages: [String] = []
+    private(set) var preview: [PreviewLine] = []
+    private(set) var connectedAt: Date?
     /// What the remote program set as the window title, shown as the path.
-    @Published private(set) var remoteTitle: String?
+    private(set) var remoteTitle: String?
     /// Stays empty until a transport that measures round trips exists. The
     /// sparkline draws a flat baseline from it rather than inventing values.
-    @Published private(set) var latencySamples: [Double] = []
+    private(set) var latencySamples: [Double] = []
     /// How many windows the attached tmux session holds, once it has been asked.
-    @Published private(set) var tmuxWindows: Int?
-    /// Not published: it moves with every byte the host writes, and republishing
+    private(set) var tmuxWindows: Int?
+    /// Not observed: it moves with every byte the host writes, and notifying
     /// at that rate would redraw the whole screen around the terminal. The one
     /// reader below is asked when the grid refreshes.
-    private(set) var lastOutputAt: Date?
+    @ObservationIgnored private(set) var lastOutputAt: Date?
     /// Set by the remote program. Multi-line text written from the AI drawer is
     /// bracketed when it is on, so the shell does not run each line as it lands.
-    @Published private(set) var bracketedPasteEnabled = false
+    private(set) var bracketedPasteEnabled = false
+    /// OSC 133 semantic shell integration state (prompt, working directory, last command).
+    private(set) var semanticPrompt = SemanticPromptState.empty
 
-    /// A shell that has stopped writing is sitting at a prompt. Read when the
-    /// grid refreshes rather than on a timer — being told is worth less than not
-    /// being interrupted.
-    /// ponytail: quiet-output heuristic; a real answer needs the remote shell's
-    /// job state, which nothing here can see.
+    /// A shell that has stopped writing is sitting at a prompt. When the shell
+    /// emits OSC 133 markers, `libghostty-vt` tells us directly; otherwise we fall
+    /// back to the quiet-output heuristic.
     var isAwaitingInput: Bool {
-        guard state == .connected, let lastOutputAt else { return false }
+        guard state == .connected else { return false }
+        if semanticPrompt.hasMarkers {
+            return semanticPrompt.isAtPrompt
+        }
+        guard let lastOutputAt else { return false }
         return Date().timeIntervalSince(lastOutputAt) > 2
     }
 
     /// The directory the shell should start in, when the session was opened from
     /// somewhere that knows one — the Files tab. Written once, on connection.
-    var openingDirectory: String?
+    @ObservationIgnored var openingDirectory: String?
 
     /// The Runbook being walked through, and how many of its steps have been
     /// written. Held by the session rather than the screen, so leaving the
     /// terminal and coming back finds the run where it was left.
-    @Published private(set) var runbook: Runbook?
-    @Published private(set) var runbookStep = 0
+    private(set) var runbook: Runbook?
+    private(set) var runbookStep = 0
 
     /// A transport is built per connection rather than held, because a transport
     /// that has been disconnected cannot be reused.
     init(
         profile: ConnectionProfile,
-        makeTransport: @escaping () -> TerminalTransport = { SSHTransport() },
+        makeTransport: (() -> TerminalTransport)? = nil,
         scrollbackRows: Int = 5000,
         resizeDebounce: Duration = .milliseconds(120),
         backgroundGrace: TimeInterval = 28
     ) {
         self.profile = profile
         self.engine = TerminalEngine(scrollbackRows: scrollbackRows)
-        self.makeTransport = makeTransport
+        self.makeTransport = makeTransport ?? {
+            switch profile.transportKind {
+            case .ssh: return SSHTransport()
+            case .mosh: return MoshTransport()
+            }
+        }
         self.resizeDebounce = resizeDebounce
         self.backgroundGrace = backgroundGrace
     }
@@ -334,6 +345,12 @@ final class TerminalSession: ObservableObject, Identifiable {
 
     private func deliver(_ snapshot: TerminalSnapshot) {
         bracketedPasteEnabled = snapshot.bracketedPasteEnabled
+        if snapshot.semanticPrompt != semanticPrompt {
+            semanticPrompt = snapshot.semanticPrompt
+        }
+        for reply in snapshot.ptyReplies where !reply.isEmpty {
+            write(reply)
+        }
         terminalView?.apply(snapshot)
     }
 
@@ -350,8 +367,13 @@ final class TerminalSession: ObservableObject, Identifiable {
             lastOutputAt = Date()
             engine.feed(bytes) { [weak self] snapshot in
                 Task { @MainActor [weak self] in
-                    self?.terminalView?.apply(snapshot)
+                    self?.deliver(snapshot)
                 }
+            }
+        case .latency(let milliseconds):
+            latencySamples.append(milliseconds)
+            if latencySamples.count > 24 {
+                latencySamples.removeFirst(latencySamples.count - 24)
             }
         case .disconnected(let error):
             connectedAt = nil
