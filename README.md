@@ -99,4 +99,4 @@ Next:
 
 ## License
 
-Muxi’s original code is licensed under [MITNC-1.1 (No Capture)](LICENSE). Third-party components retain their respective licenses.
+Muxi’s original code is licensed under [MITNC-1.0 (MIT + NO CLAUDE)](LICENSE). Third-party components retain their respective licenses.
