@@ -96,3 +96,7 @@ Next:
 - Metal/CoreText renderer benchmarks.
 - Keychain-backed credentials and private key auth.
 - Mosh transport and tmux/rmux session helpers.
+
+## License
+
+Muxi’s original code is licensed under [MITNC-1.1 (No Capture)](LICENSE). Third-party components retain their respective licenses.
